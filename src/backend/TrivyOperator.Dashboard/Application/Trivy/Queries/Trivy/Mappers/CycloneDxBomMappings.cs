@@ -1,4 +1,5 @@
-﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
@@ -88,15 +89,7 @@ public static class CycloneDxBomMappings
                     Phone = component.Supplier.Phone,
                 },
 
-            LicensesXml =
-            [
-                .. component.Licenses.Select(license => new CycloneDxLicense
-                {
-                    Id = license.Id,
-                    Name = license.Name,
-                    Url = license.Url?.ToString(),
-                }),
-            ],
+            LicensesXml = ToCycloneDxLicenses(component.Licenses),
 
             Properties =
             [
@@ -104,6 +97,34 @@ public static class CycloneDxBomMappings
                 {
                     Name = property.Name,
                     Value = property.Value,
+                }),
+            ],
+        };
+    }
+
+    // CycloneDX allows several licenses or one expression, not a mix: with any expression in the component, all of
+    // them go into one expression (see ToSpdxExpression); null (omitted) when the component has no license
+    private static CycloneDxLicenses? ToCycloneDxLicenses(IReadOnlyList<License> licenses)
+    {
+        if (licenses.Count == 0)
+        {
+            return null;
+        }
+
+        if (licenses.Any(static x => x.IsExpression))
+        {
+            return new CycloneDxLicenses { Expression = licenses.ToSpdxExpression() };
+        }
+
+        return new CycloneDxLicenses
+        {
+            Licenses =
+            [
+                .. licenses.Select(static x => new CycloneDxLicense
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Url = x.Url?.ToString(),
                 }),
             ],
         };

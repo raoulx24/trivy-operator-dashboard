@@ -94,18 +94,16 @@ public class CycloneDxComponent
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("licenses")]
     [XmlIgnore]
-    public List<CycloneDxLicenseContainer>? LicensesJson => LicensesXml?.Select(xmlLicense =>
-            new CycloneDxLicenseContainer
-            {
-                License = xmlLicense,
-            }
-        )
-        .ToList();
+    public List<CycloneDxLicenseContainer>? LicensesJson => LicensesXml switch
+    {
+        null => null,
+        { Expression: { } expression } => [new CycloneDxLicenseContainer { Expression = expression }],
+        _ => [.. LicensesXml.Licenses.Select(static x => new CycloneDxLicenseContainer { License = x })],
+    };
 
-    [XmlArray("licenses")]
-    [XmlArrayItem("license")]
+    [XmlElement("licenses")]
     [JsonIgnore]
-    public List<CycloneDxLicense>? LicensesXml { get; set; }
+    public CycloneDxLicenses? LicensesXml { get; set; }
 
     [JsonPropertyName("purl")]
     [XmlElement("purl")]
@@ -135,11 +133,25 @@ public class CycloneDxSupplier
     public string? Phone { get; set; }
 }
 
+// CycloneDX license choice: several licenses, or a single SPDX expression (never both)
+public class CycloneDxLicenses
+{
+    [XmlElement("license")]
+    public List<CycloneDxLicense> Licenses { get; set; } = [];
+
+    [XmlElement("expression")]
+    public string? Expression { get; set; }
+}
+
 public class CycloneDxLicenseContainer
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("license")]
-    public CycloneDxLicense License { get; set; } = new();
+    public CycloneDxLicense? License { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("expression")]
+    public string? Expression { get; set; }
 }
 
 public class CycloneDxLicense

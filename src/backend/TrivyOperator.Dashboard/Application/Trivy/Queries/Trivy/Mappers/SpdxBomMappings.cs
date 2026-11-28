@@ -1,4 +1,5 @@
-﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
@@ -36,9 +37,7 @@ public static class SpdxBomMappings
                     SPDXID = $"SPDXRef-{component.Id.Value}",
                     Name = component.Name.Value,
                     VersionInfo = component.Version.Value,
-                    LicenseDeclared =
-                        component.Licenses.FirstOrDefault()?.Id
-                        ?? "NOASSERTION",
+                    LicenseDeclared = component.Licenses.ToSpdxExpression() ?? "NOASSERTION",
                     LicenseConcluded = "NOASSERTION",
                 }),
             ],

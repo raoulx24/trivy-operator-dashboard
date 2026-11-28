@@ -6,6 +6,10 @@ public class LicenseContainerCr
 {
     [JsonPropertyName("license")]
     public LicenseCr? License { get; set; }
+
+    // CycloneDX: an entry has either "license" or "expression" (SPDX expression, e.g. "MIT OR Apache-2.0")
+    [JsonPropertyName("expression")]
+    public string? Expression { get; set; }
 }
 
 public class LicenseCr

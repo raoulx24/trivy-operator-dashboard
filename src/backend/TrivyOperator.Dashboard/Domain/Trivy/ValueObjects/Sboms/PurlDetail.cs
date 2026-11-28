@@ -24,20 +24,21 @@ public sealed record PurlDetail : IDetail<Purl>
 
     public IReadOnlyList<License> Licenses { get; }
 
-    // licenses: by id, else by name (no url); without both they are skipped; duplicates are removed, the order is
-    // ordinal (id first, then name), so the same set gives the same shared list
+    // licenses: expressions as they are, else by id, else by name (no url); duplicates are removed, the order is
+    // ordinal (expressions, then ids, then names), so the same set gives the same shared list
+    // expressions are kept whole (split by the readers): the distinct ones are few (tens in a real cluster)
     public static PurlDetail Create(Purl id, IEnumerable<License> licenses)
     {
         License[] slim =
         [
             .. licenses
-                .Select(static x => x.Id is not null
-                    ? new License(x.Id, null, null)
-                    : x.Name is not null ? new License(null, x.Name, null) : null)
+                .Select(static x => x.IsExpression ? x
+                    : x.Id is not null ? License.FromIdOrName(x.Id, null, null)
+                    : License.FromIdOrName(null, x.Name, null))
                 .OfType<License>()
                 .Distinct()
-                .OrderBy(static x => x.Id is null)
-                .ThenBy(static x => x.Id ?? x.Name, StringComparer.Ordinal),
+                .OrderBy(static x => Rank(x))
+                .ThenBy(static x => x.Expression ?? x.Id ?? x.Name, StringComparer.Ordinal),
         ];
 
         if (slim.Length == 0)
@@ -45,7 +46,9 @@ public sealed record PurlDetail : IDetail<Purl>
             return new PurlDetail(id, []);
         }
 
-        string key = string.Join('\n', slim.Select(static x => x.Id is not null ? $"i:{x.Id}" : $"n:{x.Name}"));
+        string key = string.Join('\n', slim.Select(static x => x.IsExpression ? $"e:{x.Expression}"
+            : x.Id is not null ? $"i:{x.Id}"
+            : $"n:{x.Name}"));
 
         License[] shared = LicenseListPool.GetOrAdd(
             key,
@@ -61,4 +64,6 @@ public sealed record PurlDetail : IDetail<Purl>
            Licenses.SequenceEqual(other.Licenses);
 
     public override int GetHashCode() => Id.GetHashCode();
+
+    private static int Rank(License license) => license.IsExpression ? 0 : license.Id is not null ? 1 : 2;
 }

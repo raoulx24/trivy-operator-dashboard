@@ -1,4 +1,5 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Identity;
+using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
@@ -91,11 +92,7 @@ public static class TrivyReportMappings
                 .. component.GetAllProperties(layers, isRoot)
                     .Select(static x => new SbomReportDetailPropertyDto(x.Name, x.Value)),
             ],
-            Licenses:
-            [
-                .. component.Licenses.Select(x => x.Name ?? x.Id ?? string.Empty)
-                       .Where(x => !string.IsNullOrWhiteSpace(x)),
-            ],
+            Licenses: component.Licenses.ToLabels(),
             CriticalCount: severityCounters?.CriticalCount,
             HighCount: severityCounters?.HighCount,
             MediumCount: severityCounters?.MediumCount,

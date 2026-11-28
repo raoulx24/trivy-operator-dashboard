@@ -28,5 +28,7 @@ public sealed partial record ComponentPropertyPersistenceModel(
 public sealed partial record LicensePersistenceModel(
     string? Id,
     string? Name,
-    string? Url
+    string? Url,
+    // last on purpose: MemoryPack reads older data (without it) as null; set only for the expression form
+    string? Expression
 );

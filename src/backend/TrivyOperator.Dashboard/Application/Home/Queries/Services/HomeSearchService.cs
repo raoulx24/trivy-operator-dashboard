@@ -3,6 +3,7 @@ using TrivyOperator.Dashboard.Application.Home.Models;
 using TrivyOperator.Dashboard.Application.Home.Queries.Models;
 using TrivyOperator.Dashboard.Application.Home.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Services;
+using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
@@ -314,8 +315,7 @@ public partial class HomeSearchService(
                     .Select(x => purlDetails.GetValueOrDefault(x))
                     .OfType<PurlDetail>()
                     .SelectMany(x => x.Licenses)
-                    .Select(ToLicenseLabel)
-                    .Where(x => x.Length > 0)
+                    .SelectMany(LicenseLabels.ToLabels)
                     .Distinct()
                     .Order(StringComparer.Ordinal),
             ];
@@ -645,7 +645,7 @@ public partial class HomeSearchService(
 
         foreach ((Purl purl, PurlDetail detail) in purlDetails)
         {
-            foreach (string license in detail.Licenses.Select(ToLicenseLabel).Where(x => x.Length > 0).Distinct())
+            foreach (string license in detail.Licenses.ToLabels())
             {
                 if (!accepts(license))
                 {
@@ -676,9 +676,6 @@ public partial class HomeSearchService(
 
         return (byLicense, WithoutSbomNote(imagesWithoutSbom));
     }
-
-    // the license as stored: its SPDX id, else its name (see PurlDetail.Create)
-    private static string ToLicenseLabel(License license) => license.Id ?? license.Name ?? string.Empty;
 
     // the sbom purls of the running images in scope, and how many of them have no sbom yet
     private async Task<(IReadOnlyDictionary<Digest, ImagePurls> ImagePurls, int ImagesWithoutSbom)> GetImagePurls(

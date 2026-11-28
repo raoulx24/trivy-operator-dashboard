@@ -30,7 +30,8 @@ public static class ComponentPersistenceMapper
                 .Select(static x => new LicensePersistenceModel(
                     x.Id,
                     x.Name,
-                    x.Url?.ToString()))
+                    x.Url?.ToString(),
+                    x.Expression))
                 .ToArray(),
             domain.Properties
                 .Select(static x => new ComponentPropertyPersistenceModel(x.Name, x.Value))
@@ -57,10 +58,10 @@ public static class ComponentPersistenceMapper
                     dto.SupplierEmail,
                     dto.SupplierPhone),
             dto.Licenses
-                .Select(static x => new License(
-                    x.Id,
-                    x.Name,
-                    x.Url is null ? null : new Uri(x.Url)))
+                .Select(static x => x.Expression is not null
+                    ? License.FromExpression(x.Expression)
+                    : License.FromIdOrName(x.Id, x.Name, x.Url is null ? null : new Uri(x.Url)))
+                .OfType<License>()
                 .ToArray(),
             dto.Properties
                 .Select(static x => new ComponentProperty(x.Name, x.Value))

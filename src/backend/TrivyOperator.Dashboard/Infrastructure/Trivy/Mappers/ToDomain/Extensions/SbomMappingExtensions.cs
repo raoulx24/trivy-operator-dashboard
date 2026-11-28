@@ -169,17 +169,15 @@ public static class SbomMappingExtensions
 
         for (int i = 0; i < licenses.Length; i++)
         {
-            LicenseCr? l = licenses[i].License;
-            if (l is null)
-                continue;
+            LicenseContainerCr container = licenses[i];
 
-            if (!string.IsNullOrWhiteSpace(l.Name) || !string.IsNullOrWhiteSpace(l.Id))
-            {
-                result.Add(new License(
-                    l.Id,
-                    l.Name,
-                    TryUri(l.Url)));
-            }
+            // one of the two forms per entry; "license" wins if a producer ever sends both
+            License? license = container.License is { } l
+                ? License.FromIdOrName(l.Id, l.Name, TryUri(l.Url))
+                : License.FromExpression(container.Expression);
+
+            if (license is not null)
+                result.Add(license);
         }
 
         return result;
