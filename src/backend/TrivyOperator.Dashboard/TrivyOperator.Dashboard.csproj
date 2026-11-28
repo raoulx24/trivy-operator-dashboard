@@ -45,6 +45,11 @@
         <Content Update="wwwroot/favicon.ico">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
+        <!-- local, git ignored developer overrides: copied next to the build output, never published -->
+        <Content Update="appsettings.Development.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+        </Content>
         <None Include="packages.lock.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>

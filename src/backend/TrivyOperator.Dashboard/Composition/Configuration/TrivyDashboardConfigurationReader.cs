@@ -13,8 +13,15 @@ public static class TrivyDashboardConfigurationReader
 
     public static IConfiguration CreateConfiguration()
     {
+        // appsettings.{Environment}.json is optional; for local dev, appsettings.Development.json is git ignored
+        // and never published
+        string environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                                 ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                                 ?? "Production";
+
         IConfigurationBuilder configurationBuilder =
             new ConfigurationBuilder().AddJsonFile("appsettings.json", true)
+                .AddJsonFile($"appsettings.{environmentName}.json", true)
                 .AddJsonFile("serilog.config.json", true)
                 .AddEnvironmentVariables();
         IConfiguration configuration = configurationBuilder.Build();
