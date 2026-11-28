@@ -52,6 +52,12 @@ export class ScanOnDemandFormComponent {
     LocalStorageUtils.setItem(SUBMIT_FORM_STORAGE_KEY, JSON.stringify({ image: this.image, types: this.selectedTypes }));
   }
 
+  // after the scan was accepted: the image is gone, the types stay
+  clearImage() {
+    this.image = '';
+    this.onInputChange();
+  }
+
   onSubmit() {
     const image = this.image.trim();
 

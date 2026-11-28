@@ -11,7 +11,7 @@
           [allowedTypes]="allowedTypes()"
           [isSubmitting]="isSubmitting()"
           [serverError]="submitError()"
-          (submitted)="submit($event)"
+          (submitted)="submit($event, true)"
         />
         <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
           <app-trivy-table

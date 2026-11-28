@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 
 import { ConfirmationService } from 'primeng/api';
@@ -70,6 +71,8 @@ export class ScanOnDemandComponent {
   readonly rows = computed<OnDemandScanRow[]>(() => this.scans().map(toScanRow));
   readonly isScansLoading = signal<boolean>(false);
   readonly columns: TrivyTableColumn[] = [...onDemandScanColumns];
+
+  private readonly form = viewChild(ScanOnDemandFormComponent);
 
   readonly isSubmitting = signal<boolean>(false);
   readonly submitError = signal<string | undefined>(undefined);
@@ -203,13 +206,17 @@ export class ScanOnDemandComponent {
   // #endregion
 
   // #region submit
-  submit(request: ScanSubmitRequest) {
+  // isFromForm: the image typed in the form is cleared once the scan is accepted (not for a re-scan)
+  submit(request: ScanSubmitRequest, isFromForm = false) {
     this.isSubmitting.set(true);
     this.submitError.set(undefined);
 
     this.api.submitOnDemandScan({ body: { image: request.image, reportTypes: request.types } }).subscribe({
       next: (response) => {
         this.isSubmitting.set(false);
+        if (isFromForm) {
+          this.form()?.clearImage();
+        }
         if (response.isExisting) {
           this.log.info('The same scan is already waiting or running.', { toast: true });
         }

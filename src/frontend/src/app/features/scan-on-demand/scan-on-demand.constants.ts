@@ -78,13 +78,33 @@ export const scanReports = (scan: OnDemandScanDto): string =>
     )
     .join(' ');
 
-// requested types as tags: primary when the scan produced it, secondary otherwise (not done, or not produced)
-export const scanReportTags = (scan: OnDemandScanDto): TagListItem[] =>
-  scan.requestedReportTypes.map((x) => ({
+// a completed scan can miss requested reports: the backend completes it a grace period after the first report, whatever
+// the others did (they were slow or failed; the backend does not record which)
+export const missingReportTypes = (scan: OnDemandScanDto): string[] =>
+  scan.state === 'Completed'
+    ? scan.requestedReportTypes.filter((x) => !scan.producedReportTypes.includes(x))
+    : [];
+
+// requested types as tags (a type that was not requested has none): primary when the scan produced it, secondary otherwise
+// (not done yet, or not produced: the message of the row says which)
+export const scanReportTags = (scan: OnDemandScanDto): TagListItem[] => {
+  const missing = missingReportTypes(scan);
+
+  return scan.requestedReportTypes.map((x) => ({
     label: SCAN_REPORT_TYPE_SHORT[x] ?? x,
-    isPrimary: scan.state === 'Completed' && scan.producedReportTypes.includes(x),
+    isPrimary: scan.state === 'Completed' && !missing.includes(x),
     tooltip: reportTypeLabel(x),
   }));
+};
+
+// the message of the row: the failure, or what a completed scan did not produce
+export const scanMessage = (scan: OnDemandScanDto): string | null | undefined => {
+  const missing = missingReportTypes(scan);
+
+  return scan.failureMessage ?? (missing.length > 0
+    ? `${missing.map(reportTypeLabel).join(', ')} requested but not produced (not ready in time, or the report failed)`
+    : undefined);
+};
 
 export const toScanRow = (scan: OnDemandScanDto): OnDemandScanRow => {
   const isFinal = isFinalScanState(scan.state);
@@ -92,6 +112,7 @@ export const toScanRow = (scan: OnDemandScanDto): OnDemandScanRow => {
     ...scan,
     duration: scanDuration(scan),
     reports: scanReportTags(scan),
+    failureMessage: scanMessage(scan),
     inspect: '',
     rescan: '',
     cancel: '',

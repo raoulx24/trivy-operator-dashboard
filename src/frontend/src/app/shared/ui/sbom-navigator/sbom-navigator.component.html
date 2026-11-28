@@ -1,4 +1,4 @@
-<!-- the table and the graph share, half each, the height the quick info leaves -->
+<!-- the table and the graph share, half each, the height the quick info leaves; a selection in one is made in the other -->
 <!-- dataKey and rowExpansionRender go together: trivy-table adds the expander cell per row for the first and the
      expander header for the second -->
 <app-trivy-table
@@ -8,10 +8,13 @@
   [extraClasses]="'trivy-fill'"
   [rowExpandData]="rowExpand()"
   [rowExpansionRender]="'table'"
+  [selectedData]="tableSelection()"
+  [selectionMode]="'single'"
   [stateKey]="`${stateKey()} - Neighbours`"
   [trivyTableColumns]="columns"
   (rowActionRequested)="onRowAction($event)"
   (rowExpandDataChange)="onRowExpand($event)"
+  (selectedDataChange)="onTableSelectionChange($event)"
 />
 
 <app-sbom-quick-info [dto]="hoveredDto()" [index]="index()" />
@@ -23,6 +26,8 @@
   [isFillHeight]="true"
   [layout]="'layered'"
   [nodeDataDtos]="nodeDataDtos()"
+  [selectedNodeId]="selectedNodeId()"
   (activeNodeIdChange)="onActiveNodeIdChange($event)"
   (hoveredNodeIdChange)="onHoveredNodeIdChange($event)"
+  (selectedNodeIdChange)="onGraphSelectedNodeIdChange($event)"
 />

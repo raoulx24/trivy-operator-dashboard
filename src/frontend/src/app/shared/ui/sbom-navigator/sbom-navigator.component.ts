@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 
 import { CytoscapeGraphComponent } from '../cytoscape-graph/cytoscape-graph.component';
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
@@ -10,13 +10,13 @@ import {
 import { GenericSbomReportDetailDto, SbomIndex } from '../generic-sbom/generic-sbom.types';
 import { SbomQuickInfoComponent } from '../sbom-quick-info/sbom-quick-info.component';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
-import { TrivyTableColumn, TrivyTableExpandRowData } from '../trivy-table/trivy-table.types';
+import { SelectedDtosEvent, TrivyTableColumn, TrivyTableExpandRowData } from '../trivy-table/trivy-table.types';
 import { SbomNeighbourLevel, SbomNeighbourRow } from './sbom-navigator.types';
 
 // the direct neighbours of one SBOM package (an SBOM is a graph, so a package can be used by several others): one
 // table (used by, then depends on), the quick info of the node hovered in the graph, and a small layered graph
-// the table is static: the only actions are the dive and the select buttons of each row; in the graph a click only selects (in the graph)
-// and a double click dives
+// the table's actions are the dive and the select buttons of each row; a click selects a package in the table and in
+// the graph together (not in generic-sbom's list), and a double click in the graph dives
 @Component({
   selector: 'app-sbom-navigator',
   standalone: true,
@@ -88,6 +88,31 @@ export class SbomNavigatorComponent {
 
   // the quick info: the node hovered in the graph only (the table does not feed it)
   readonly hoveredDto = signal<GenericSbomReportDetailDto | undefined>(undefined);
+
+  // the package selected in the small graph and in the table, kept the same in both (a click in either one); back to
+  // none for another shown package (the graph then starts with its main node selected, which has no row)
+  readonly selectedNodeId = linkedSignal<string | undefined>(() => {
+    this.bomRef();
+    this.index();
+
+    return undefined;
+  });
+  // the table's side: the row of the selected package (the first one, if it is both a parent and a child), from code,
+  // so the table scrolls to it
+  readonly tableSelection = computed<SelectedDtosEvent<SbomNeighbourRow>>(() => {
+    const nodeId = this.selectedNodeId();
+    const row = nodeId ? this.rows().find((x) => x.bomRef === nodeId) : undefined;
+
+    return { source: 'programmatic', selectedDtos: row ? [row] : [] };
+  });
+
+  onTableSelectionChange(event: SelectedDtosEvent<SbomNeighbourRow>) {
+    this.selectedNodeId.set(event.selectedDtos[0]?.bomRef ?? undefined);
+  }
+
+  onGraphSelectedNodeIdChange(nodeId: string | undefined) {
+    this.selectedNodeId.set(nodeId);
+  }
 
   // the expanded row shows the package's properties, as in generic-sbom's package list
   readonly rowExpand = signal<TrivyTableExpandRowData<SbomNeighbourRow> | undefined>(undefined);

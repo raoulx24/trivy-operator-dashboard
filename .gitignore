@@ -2,3 +2,6 @@
 .vscode
 
 CLAUDE.md
+
+# local developer overrides, not committed
+appsettings.Development.json
