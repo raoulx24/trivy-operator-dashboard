@@ -113,7 +113,8 @@ public static class AuthenticationServiceRegistrationExtensions
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = isProduction ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
 
-        // idle timeout; the absolute one is enforced by SessionCookieEvents and InMemoryTicketStore
+        // idle timeout (renewed once more than half of it has passed); InMemoryTicketStore enforces it together with the
+        // absolute one, and audits the expiry
         options.ExpireTimeSpan = TimeSpan.FromMinutes(sessionOptions.IdleTimeoutMinutes);
         options.SlidingExpiration = true;
 

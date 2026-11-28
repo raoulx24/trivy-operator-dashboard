@@ -11,22 +11,29 @@ namespace TrivyOperator.Dashboard.Infrastructure.Authentication;
 
 // server-side sessions: the cookie carries only a random key (256 bits); the ticket (claims + id token) stays here.
 // Logout removes it, so a copied cookie is dead afterwards.
-// Its own MemoryCache, not shared with the app caches (their size limits and expirations do not apply here):
-// sliding = idle timeout, absolute = sign-in time + absolute timeout. Expired entries are cleaned up lazily (on the
-// next cache access, at most once a minute), so the "session expired" audit lines can come late
+// The one place where a session expires, and where that is audited:
+// - the deadline is the earlier of the ticket's ExpiresUtc (idle: set and slid by the cookie handler, which renews it
+//   once more than half of the idle timeout has passed) and sign-in time + absolute timeout
+// - a request after the deadline: RetrieveAsync logs the expiry and returns nothing (the request is challenged). It
+//   decides before the cookie handler does: the handler would remove an expired ticket itself, silently
+// - nobody comes back: the cache entry expires at the same deadline and is evicted lazily (on a later cache access,
+//   at most once a minute), so that audit line can come late
+// Its own MemoryCache, not shared with the app caches (their size limits and expirations do not apply here)
 public sealed class InMemoryTicketStore : ITicketStore, IDisposable
 {
     // stamped by SessionCookieEvents at sign-in; the cookie handler's IssuedUtc moves with every sliding renewal
     public const string SignInTimeKey = "tod.signin_utc";
 
+    // the cookie handler checks the same ExpiresUtc a moment after RetrieveAsync; deciding slightly early here keeps
+    // the expiry (and its audit line) on this side
+    private static readonly TimeSpan ExpiryMargin = TimeSpan.FromSeconds(1);
+
     private readonly MemoryCache cache = new(new MemoryCacheOptions());
-    private readonly TimeSpan idleTimeout;
     private readonly TimeSpan absoluteTimeout;
     private readonly ILogger<InMemoryTicketStore> logger;
 
     public InMemoryTicketStore(IOptions<AuthenticationOptions> options, ILogger<InMemoryTicketStore> logger)
     {
-        idleTimeout = TimeSpan.FromMinutes(options.Value.Session.IdleTimeoutMinutes);
         absoluteTimeout = TimeSpan.FromHours(options.Value.Session.AbsoluteTimeoutHours);
         this.logger = logger;
     }
@@ -46,8 +53,26 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         return Task.CompletedTask;
     }
 
-    public Task<AuthenticationTicket?> RetrieveAsync(string key) =>
-        Task.FromResult(cache.TryGetValue(key, out AuthenticationTicket? ticket) ? ticket : null);
+    public Task<AuthenticationTicket?> RetrieveAsync(string key)
+    {
+        if (!cache.TryGetValue(key, out AuthenticationTicket? ticket) || ticket is null)
+        {
+            return Task.FromResult<AuthenticationTicket?>(null);
+        }
+
+        Deadline? deadline = GetDeadline(ticket.Properties);
+
+        if (deadline is not null && DateTimeOffset.UtcNow < deadline.Value.At - ExpiryMargin)
+        {
+            return Task.FromResult<AuthenticationTicket?>(ticket);
+        }
+
+        // a Removed eviction, which OnEvicted does not log again
+        LogExpired(ticket, deadline);
+        cache.Remove(key);
+
+        return Task.FromResult<AuthenticationTicket?>(null);
+    }
 
     public Task RemoveAsync(string key)
     {
@@ -58,28 +83,48 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
 
     public void Dispose() => cache.Dispose();
 
-    public static DateTimeOffset? GetSignInTime(AuthenticationProperties properties) =>
+    private static DateTimeOffset? GetSignInTime(AuthenticationProperties properties) =>
         properties.Items.TryGetValue(SignInTimeKey, out string? value) &&
         DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset signIn)
             ? signIn
             : null;
 
+    // null (fail closed: expired at once) when the ticket lacks the sign-in time or ExpiresUtc; neither happens with
+    // a ticket from the cookie handler after SessionCookieEvents.SigningIn
+    private Deadline? GetDeadline(AuthenticationProperties properties)
+    {
+        DateTimeOffset? signIn = GetSignInTime(properties);
+
+        if (signIn is null || properties.ExpiresUtc is null)
+        {
+            return null;
+        }
+
+        DateTimeOffset idle = properties.ExpiresUtc.Value;
+        DateTimeOffset absolute = signIn.Value.Add(absoluteTimeout);
+
+        return absolute <= idle ? new Deadline(absolute, "absolute") : new Deadline(idle, "idle");
+    }
+
     private void Set(string key, AuthenticationTicket ticket)
     {
-        DateTimeOffset absoluteExpiration =
-            (GetSignInTime(ticket.Properties) ?? DateTimeOffset.UtcNow).Add(absoluteTimeout);
+        Deadline? deadline = GetDeadline(ticket.Properties);
 
-        MemoryCacheEntryOptions entryOptions = new()
+        if (deadline is null)
         {
-            SlidingExpiration = idleTimeout,
-            AbsoluteExpiration = absoluteExpiration,
-        };
+            // not stored: the next RetrieveAsync finds nothing and the request is challenged
+            logger.LogWarning("Session not stored: the ticket has no sign-in time or expiry");
+            return;
+        }
+
+        MemoryCacheEntryOptions entryOptions = new() { AbsoluteExpiration = deadline.Value.At };
         entryOptions.RegisterPostEvictionCallback(OnEvicted);
 
         cache.Set(key, ticket, entryOptions);
     }
 
-    // Removed (logout) and Replaced (renewal) are not expiries; the sign-out has its own audit line
+    // Removed (logout, or expired in RetrieveAsync, which logs it) and Replaced (renewal) are not logged here; the
+    // sign-out has its own audit line
     private void OnEvicted(object key, object? value, EvictionReason reason, object? state)
     {
         if (reason != EvictionReason.Expired || value is not AuthenticationTicket ticket)
@@ -87,14 +132,14 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
             return;
         }
 
-        DateTimeOffset? signIn = GetSignInTime(ticket.Properties);
-        string timeout = signIn is not null && DateTimeOffset.UtcNow >= signIn.Value.Add(absoluteTimeout)
-            ? "absolute"
-            : "idle";
+        LogExpired(ticket, GetDeadline(ticket.Properties));
+    }
 
+    private void LogExpired(AuthenticationTicket ticket, Deadline? deadline) =>
         logger.LogInformation(
             "Audit: session expired ({Timeout} timeout) - {AuthenticatedUser}",
-            timeout,
+            deadline?.Timeout ?? "unknown",
             AuthenticatedUserDescriber.Describe(ticket.Principal));
-    }
+
+    private readonly record struct Deadline(DateTimeOffset At, string Timeout);
 }

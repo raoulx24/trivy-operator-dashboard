@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using AuthenticationOptions = TrivyOperator.Dashboard.Application.Authentication.Options.AuthenticationOptions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 
@@ -9,15 +12,27 @@ namespace TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 // - allowed: Sec-Fetch-Site = same-origin; or an Origin that is the app's own (PublicBaseUrl when set, else the
 //   request's scheme + host, after the forwarded headers) or allowed by AllowedOriginsPolicy; or neither header (not
 //   a browser: curl, scripts - with authentication on they need the cookie anyway)
+// - the one exception: with authentication on, the POST to the OIDC callback (/signin-oidc). In production the provider
+//   sends the authorization code as a cross-site form post (response_mode=form_post, keeps the code out of the ingress
+//   logs), so this check would block every sign-in. That endpoint has its own, stronger protection: state, the encrypted
+//   correlation cookie, the nonce and PKCE. Exact path match (the handler's own CallbackPath, as the handler matches
+//   it), POST only - never widen it to a prefix
 public class SameOriginRequestMiddleware(
     AllowedOriginsPolicy allowedOriginsPolicy,
     PublicAddress publicAddress,
+    IOptions<AuthenticationOptions> authenticationOptions,
+    IOptionsMonitor<OpenIdConnectOptions> oidcOptions,
     ILogger<SameOriginRequestMiddleware> logger) : IMiddleware
 {
     private const string SecFetchSiteHeader = "Sec-Fetch-Site";
 
     // the origin part of PublicBaseUrl (an origin has no path)
     private readonly string? publicOrigin = publicAddress.Origin;
+
+    // null with authentication off (no OIDC handler, nothing to exempt)
+    private readonly PathString? oidcCallbackPath = authenticationOptions.Value.Enabled
+        ? oidcOptions.Get(OpenIdConnectDefaults.AuthenticationScheme).CallbackPath
+        : null;
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
@@ -37,9 +52,14 @@ public class SameOriginRequestMiddleware(
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
     }
 
-    private static bool NeedsCheck(HttpContext context)
+    private bool NeedsCheck(HttpContext context)
     {
         string method = context.Request.Method;
+
+        if (IsOidcCallbackPost(context.Request))
+        {
+            return false;
+        }
 
         return HttpMethods.IsPost(method) ||
                HttpMethods.IsPut(method) ||
@@ -47,6 +67,13 @@ public class SameOriginRequestMiddleware(
                HttpMethods.IsDelete(method) ||
                context.WebSockets.IsWebSocketRequest;
     }
+
+    // the same match as the OIDC handler (PathString equality: whole path, case-insensitive; the path base is already
+    // split off), so exactly the requests the handler takes as its callback are exempt
+    private bool IsOidcCallbackPost(HttpRequest request) =>
+        oidcCallbackPath is { HasValue: true } callbackPath &&
+        HttpMethods.IsPost(request.Method) &&
+        request.Path == callbackPath;
 
     private bool IsAllowed(HttpRequest request, out string? origin, out string? secFetchSite)
     {

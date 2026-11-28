@@ -1,22 +1,15 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.Extensions.Options;
-using AuthenticationOptions = TrivyOperator.Dashboard.Application.Authentication.Options.AuthenticationOptions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Authentication;
 
-// the cookie events (resolved from DI through CookieAuthenticationOptions.EventsType): audit lines, sign-in time,
-// absolute timeout; status codes instead of login/access denied pages
-public class SessionCookieEvents(IOptions<AuthenticationOptions> options, ILogger<SessionCookieEvents> logger)
-    : CookieAuthenticationEvents
+// the cookie events (resolved from DI through CookieAuthenticationOptions.EventsType): audit lines, sign-in time;
+// status codes instead of login/access denied pages. The session timeouts (idle and absolute) are enforced, and their
+// expiry audited, by InMemoryTicketStore
+public class SessionCookieEvents(ILogger<SessionCookieEvents> logger) : CookieAuthenticationEvents
 {
-    // set when the absolute timeout signs the user out, so SigningOut does not log a user sign-out too
-    private const string SessionExpiredItemKey = "tod.session_expired";
-
-    private readonly TimeSpan absoluteTimeout = TimeSpan.FromHours(options.Value.Session.AbsoluteTimeoutHours);
-
-    // before the ticket is stored, so the sign-in time goes into the session
+    // before the ticket is stored, so the sign-in time goes into the session (the absolute timeout counts from it)
     public override Task SigningIn(CookieSigningInContext context)
     {
         context.Properties.Items[InMemoryTicketStore.SignInTimeKey] =
@@ -29,34 +22,11 @@ public class SessionCookieEvents(IOptions<AuthenticationOptions> options, ILogge
         return Task.CompletedTask;
     }
 
-    // the store expires the session at the same moment; this is the check on the request path (defense in depth),
-    // and it rejects tickets without a sign-in time
-    public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
-    {
-        DateTimeOffset? signIn = InMemoryTicketStore.GetSignInTime(context.Properties);
-
-        if (signIn is not null && DateTimeOffset.UtcNow < signIn.Value.Add(absoluteTimeout))
-        {
-            return;
-        }
-
-        logger.LogInformation(
-            "Audit: session expired (absolute timeout) - {AuthenticatedUser}",
-            AuthenticatedUserDescriber.Describe(context.Principal));
-
-        context.HttpContext.Items[SessionExpiredItemKey] = true;
-        context.RejectPrincipal();
-        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    }
-
     public override Task SigningOut(CookieSigningOutContext context)
     {
-        if (!context.HttpContext.Items.ContainsKey(SessionExpiredItemKey))
-        {
-            logger.LogInformation(
-                "Audit: signed out - {AuthenticatedUser}",
-                AuthenticatedUserDescriber.Describe(context.HttpContext.User));
-        }
+        logger.LogInformation(
+            "Audit: signed out - {AuthenticatedUser}",
+            AuthenticatedUserDescriber.Describe(context.HttpContext.User));
 
         return Task.CompletedTask;
     }

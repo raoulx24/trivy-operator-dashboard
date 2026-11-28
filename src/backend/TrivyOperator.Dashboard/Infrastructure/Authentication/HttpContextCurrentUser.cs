@@ -15,7 +15,7 @@ public class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor, Oi
 
     public bool IsAuthenticated => Principal is not null;
 
-    public string? Id => Principal?.FindFirst("oid")?.Value ?? Principal?.FindFirst("sub")?.Value;
+    public string? Id => Principal is { } principal ? AuthenticatedUserDescriber.GetUserId(principal) : null;
 
     public string? Name => Principal?.Identity?.Name;
 

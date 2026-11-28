@@ -21,12 +21,12 @@ What needs no sign-in:
 An unauthenticated call to `/api/*` or a SignalR hub gets a **401** (not a redirect: a redirect inside an XHR would fail); a page is redirected to the provider.
 
 > **Note: off by default, fail closed**  
-> With `Authentication:Enabled` = false (the default), everything is anonymous, as before. Enabled but misconfigured (no authority, client id or secret, unknown preset, bad timeouts or `PublicBaseUrl`) stops the dashboard at startup; it never falls back to running unauthenticated. The Helm chart refuses to install in the same cases.
+> With `Authentication:Enabled` = false (the default), everything is anonymous, as before. Enabled but misconfigured (no authority, client id or secret, unknown preset, bad timeouts or `PublicBaseUrl`) stops the dashboard at startup; it never falls back to running unauthenticated. The Helm chart refuses to install without an authority, a client id or a client secret (`clientSecret` or `existingSecret`); the other checks happen at startup.
 
 ### Sessions
 
 - Kept **in memory** (the dashboard is single instance). The cookie carries only a random session key; logout deletes the session, so a copied cookie is dead afterwards.
-- **Idle timeout** (sliding, renewed by activity) and **absolute timeout** (from sign-in, activity does not extend it).
+- **Idle timeout** (sliding, renewed by activity) and **absolute timeout** (from sign-in, activity does not extend it). The idle deadline is renewed only once more than half of it has passed (the ASP.NET cookie behaviour), so an idle session ends between half and all of `IdleTimeoutMinutes` after the last activity.
 - A restart (new pod) drops all sessions: the next call is challenged again, and while the provider's own session is alive, the user comes back without typing anything (the page goes through the sign-in once).
 - The SignalR connections close when the session expires and reconnect with the renewed cookie. SignalR only knows the expiry at connect time, so an active user's connection also blips once at the original idle deadline.
 - Only the id token is kept (as `id_token_hint` for the provider's logout); no access or refresh tokens, the dashboard calls no other API. A user disabled at the provider keeps access until a timeout.
@@ -448,8 +448,8 @@ authentication:
 ## Using it
 
 - **Sign-in** happens by itself on the first visit, and again whenever the session ended.
-- **Sign-out**: open `<public base url>/auth/logout`. It ends the session, then signs out at the provider (when it offers an end-session endpoint) and comes back to the dashboard, which starts a new sign-in. There is no logout button yet.
-- **Who am I**: `GET /api/auth/me` returns `{ isAuthenticationEnabled, isAuthenticated, name, roles }` (no sign-in needed to call it). Not shown in the UI yet.
+- **Sign-out**: the user button in the toolbar > log out (or open `<public base url>/auth/logout`). It ends the session, then signs out at the provider (when it offers an end-session endpoint) and comes back to the dashboard, which starts a new sign-in. Without an end-session endpoint the provider's session stays alive, so that new sign-in goes through without typing anything.
+- **Who am I**: `GET /api/auth/me` returns `{ isAuthenticationEnabled, isAuthenticated, name, roles }` (no sign-in needed to call it). The user button in the toolbar shows the name and roles; it is there only with authentication on.
 - **Audit**: `Audit: signed in`, `Audit: signed out` and `Audit: session expired (idle|absolute timeout)` log lines, with the user (name claim, and `oid` for Entra or `sub`). Every log line written during a request, and the request line itself, carry an `AuthenticatedUser` property.
 - A sign-in that fails at the provider (cancelled, provider error, an old tab) ends on a plain "Sign-in failed" page; the reason is in the dashboard's log.
 - If signing in again does not help (every call still 401, e.g. a misconfiguration), the page stops after one attempt and shows an error instead of looping.
@@ -459,7 +459,7 @@ authentication:
 These come with the feature and apply **with authentication on or off**: the state-changing endpoints (scans, rebuilds, watcher recreate, ...) must not be callable, and the API not readable, from another site a user happens to open.
 
 - **CORS**: no cross-origin calls in production (unless `Cors:AllowedOrigins`).
-- **Same-origin check**: POST/PUT/PATCH/DELETE and WebSocket upgrades from another origin get a 403. Calls without browser headers (curl, scripts) pass; with authentication on they need the session cookie anyway.
+- **Same-origin check**: POST/PUT/PATCH/DELETE and WebSocket upgrades from another origin get a 403. Calls without browser headers (curl, scripts) pass; with authentication on they need the session cookie anyway. The one exception is the POST to `/signin-oidc` (exact path, POST only, authentication on): in production the provider posts the authorization code back from its own site (`form_post`, so the code stays out of the ingress logs). That endpoint is protected by the OIDC handler itself (state, the encrypted correlation cookie, the nonce and PKCE).
 - **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` + `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: no-referrer`.
 - **Cookies**: `HttpOnly`, `SameSite=Lax`, `Secure` with the `__Host-` prefix in production. The authorization code comes back as a form post in production, so it stays out of the ingress access logs.
 
@@ -468,10 +468,9 @@ These come with the feature and apply **with authentication on or off**: the sta
 - **Authentication only**: every signed-in user sees and can do everything. `ICurrentUser` (id, name, roles, groups) is in place for the authorization to come.
 - **One provider** at a time; no provider picker.
 - **Single instance**: sessions and keys are per pod; a restart signs everybody out (usually silently through the provider's session).
-- **No logout button** and no user name in the UI yet (`/auth/logout`, `/api/auth/me`).
 - **Revocation**: a user disabled or removed at the provider keeps access until the idle or absolute timeout.
 - **New tabs**: a link opened in a new tab (some exports, the history pages) shows a bare 401 if the session expired exactly then; it works again after the next sign-in.
-- **Expiry audit lines can come late**: the in-memory sessions are cleaned up lazily (at most about a minute after the next activity).
+- **Expiry audit lines can come late**: when the user comes back after the deadline, the line is written at that request. When nobody comes back, the session is cleaned up lazily and the line comes with that (at most about a minute after the next activity on the session store, i.e. any signed-in request).
 - `requestedBy` (scan on demand) is still empty.
 - Considered and set aside:
   - OpenIddict instead of the ASP.NET Core OIDC handler: the dashboard is only a client, with one provider and no downstream API calls; its extras would only add a dependency.
