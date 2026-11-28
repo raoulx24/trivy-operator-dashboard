@@ -1,5 +1,5 @@
 import { Signal, signal } from '@angular/core';
-import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { HttpError, HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 
 import { BoundLogger } from '../logging/log.service';
 import { RetryPolicy } from '@shared/utils/retry-policy.utils';
@@ -16,13 +16,17 @@ export interface ResilientHubConnectionOptions {
   onReconnecting?: () => void;
   // after the first start and after every reconnect: events sent meanwhile are lost, so reload what the hub tracks
   onConnected?: () => void;
+  // the backend answered 401 (the session is gone): the connection stops for good (no retries, no toasts) and this
+  // is called, e.g. to sign in again
+  onUnauthorized?: () => void;
 }
 
 /**
  * A SignalR connection that keeps itself up:
  * - the first start() is retried (withAutomaticReconnect does not cover a failed first start);
  * - a dropped connection reconnects automatically, with the same retry policy;
- * - when automatic reconnect gives up (close with an error), it starts over.
+ * - when automatic reconnect gives up (close with an error), it starts over;
+ * - a 401 (start or reconnect) stops it and calls onUnauthorized.
  * The owner registers its handlers with on() before start().
  */
 export class ResilientHubConnection {
@@ -42,7 +46,14 @@ export class ResilientHubConnection {
       .withUrl(options.url)
       .configureLogging(LogLevel.Information)
       .withAutomaticReconnect({
-        nextRetryDelayInMilliseconds: (ctx) => this.retryPolicy.delayFor(ctx.previousRetryCount),
+        nextRetryDelayInMilliseconds: (ctx) => {
+          // null ends the automatic reconnect; onclose then sees isStopped and does not start over
+          if (ResilientHubConnection.isUnauthorized(ctx.retryReason)) {
+            this.handleUnauthorized();
+            return null;
+          }
+          return this.retryPolicy.delayFor(ctx.previousRetryCount);
+        },
       })
       .build();
 
@@ -59,7 +70,8 @@ export class ResilientHubConnection {
 
     this.connection.onclose((error) => {
       this._isConnected.set(false);
-      if (error) this.report('error', 'Connection closed.', { error });
+      // stopped (stop() or a 401): no error toast, the owner knows why
+      if (error && !this.isStopped) this.report('error', 'Connection closed.', { error });
       else options.log.info('Connection closed.');
       // closed with an error: automatic reconnect gave up; a plain stop() passes no error
       if (error && !this.isStopped) this.startWithRetry();
@@ -90,6 +102,11 @@ export class ResilientHubConnection {
       this._isConnected.set(true);
       this.options.onConnected?.();
     } catch (err) {
+      if (ResilientHubConnection.isUnauthorized(err)) {
+        this.handleUnauthorized();
+        return;
+      }
+
       const delay = this.retryPolicy.delayFor(attempt);
       if (delay === null) {
         this.report('error', 'Giving up connecting.', { error: err });
@@ -98,6 +115,24 @@ export class ResilientHubConnection {
       this.report('error', 'Connection error, retrying.', { error: err, data: { delayMs: Math.round(delay) } });
       setTimeout(() => this.startWithRetry(attempt + 1), delay);
     }
+  }
+
+  private handleUnauthorized(): void {
+    if (this.isStopped) {
+      return;
+    }
+    this.isStopped = true;
+    this.options.log.info('Not signed in (401); connection stopped.');
+    this.options.onUnauthorized?.();
+  }
+
+  // a failed negotiate is wrapped in a FailedToNegotiateWithServerError that keeps only the message of the HttpError
+  // ("...Unauthorized: Status code '401'"), hence the message check
+  private static isUnauthorized(error: unknown): boolean {
+    if (error instanceof HttpError) {
+      return error.statusCode === 401;
+    }
+    return error instanceof Error && error.message.includes("Status code '401'");
   }
 
   // a connection problem: at its level with the default toast, or quietly at debug

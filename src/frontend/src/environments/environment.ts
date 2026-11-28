@@ -4,7 +4,9 @@
 
 export const environment = {
   production: false,
-  baseUrl: 'http://localhost:5032/',
+  // same origin as ng serve: the backend is reached through the dev proxy (proxy.conf.js), so the auth cookie, the
+  // OIDC redirects and the same-origin check behave as in production
+  baseUrl: './',
 };
 
 /*

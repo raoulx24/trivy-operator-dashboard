@@ -120,6 +120,64 @@ spec:
           value: {{ .Values.gitHub.serverCheckForUpdates | quote }}
         - name: GITHUB__CHECKFORUPDATESINTERVALINMINUTES
           value: {{ .Values.gitHub.checkForUpdatesIntervalInMinutes | quote }}
+        - name: PUBLICBASEURL
+          value: {{ .Values.publicBaseUrl | quote }}
+        - name: CORS__ALLOWEDORIGINS
+          value: {{ .Values.cors.allowedOrigins | quote }}
+        - name: FORWARDEDHEADERS__KNOWNNETWORKS
+          value: {{ .Values.forwardedHeaders.knownNetworks | quote }}
+        - name: FORWARDEDHEADERS__KNOWNPROXIES
+          value: {{ .Values.forwardedHeaders.knownProxies | quote }}
+        - name: AUTHENTICATION__ENABLED
+          value: {{ .Values.authentication.enabled | quote }}
+        {{- if .Values.authentication.enabled }}
+        {{- with .Values.authentication.oidc }}
+        {{- if or (not .authority) (not .clientId) }}
+        {{- fail "authentication.enabled: authentication.oidc.authority and authentication.oidc.clientId are required" }}
+        {{- end }}
+        {{- if and (not .clientSecret) (not .existingSecret) }}
+        {{- fail "authentication.enabled: set authentication.oidc.existingSecret (recommended) or authentication.oidc.clientSecret" }}
+        {{- end }}
+        - name: AUTHENTICATION__OIDC__PRESET
+          value: {{ .preset | quote }}
+        - name: AUTHENTICATION__OIDC__AUTHORITY
+          value: {{ .authority | quote }}
+        - name: AUTHENTICATION__OIDC__CLIENTID
+          value: {{ .clientId | quote }}
+        - name: AUTHENTICATION__OIDC__CLIENTSECRET
+          valueFrom:
+            secretKeyRef:
+              name: {{ .existingSecret | default (include "trivy-operator-dashboard.fullname" $) }}
+              key: {{ ternary .existingSecretKey "OIDC_CLIENT_SECRET" (not (empty .existingSecret)) }}
+        - name: AUTHENTICATION__OIDC__SCOPES
+          value: {{ .scopes | quote }}
+        {{- if .nameClaimType }}
+        - name: AUTHENTICATION__OIDC__NAMECLAIMTYPE
+          value: {{ .nameClaimType | quote }}
+        {{- end }}
+        {{- if .roleClaimType }}
+        - name: AUTHENTICATION__OIDC__ROLECLAIMTYPE
+          value: {{ .roleClaimType | quote }}
+        {{- end }}
+        {{- if .groupsClaimType }}
+        - name: AUTHENTICATION__OIDC__GROUPSCLAIMTYPE
+          value: {{ .groupsClaimType | quote }}
+        {{- end }}
+        {{- if ne (toString .getClaimsFromUserInfoEndpoint) "" }}
+        - name: AUTHENTICATION__OIDC__GETCLAIMSFROMUSERINFOENDPOINT
+          value: {{ .getClaimsFromUserInfoEndpoint | quote }}
+        {{- end }}
+        - name: AUTHENTICATION__OIDC__REQUIREHTTPSMETADATA
+          value: {{ .requireHttpsMetadata | quote }}
+        {{- end }}
+        - name: AUTHENTICATION__SESSION__IDLETIMEOUTMINUTES
+          value: {{ .Values.authentication.session.idleTimeoutMinutes | quote }}
+        - name: AUTHENTICATION__SESSION__ABSOLUTETIMEOUTHOURS
+          value: {{ .Values.authentication.session.absoluteTimeoutHours | quote }}
+        # the emptyDir mounted below
+        - name: AUTHENTICATION__DATAPROTECTION__KEYSPATH
+          value: "/data-protection-keys"
+        {{- end }}
         - name: OPENTELEMETRY__ENABLED
           value: {{ .Values.openTelemetry.enabled | quote }}
         - name: OPENTELEMETRY__OTELENDPOINT
@@ -152,6 +210,9 @@ spec:
         volumeMounts:
         - mountPath: /tmp
           name: tmp-volume
+        # ASP.NET Data Protection key ring (encrypts the auth cookie). See the volume below.
+        - mountPath: /data-protection-keys
+          name: data-protection-keys
         {{- if include "trivy-operator-dashboard.kubeConfigAllValuesSet" . }}
         - name: kubeconfig
           mountPath: {{ .Values.kubernetes.kubeConfigPath }}
@@ -192,6 +253,12 @@ spec:
       - name: tmp-volume
         emptyDir:
           sizeLimit: 1024Mi
+      # Data Protection key ring. emptyDir on purpose: the app runs as a single instance, so the keys only have to
+      # outlive a container restart, not the pod. A new pod gets new keys and users sign in again (usually silently,
+      # through the identity provider's own session). Multi-instance would need a shared store (e.g. Redis) instead.
+      - name: data-protection-keys
+        emptyDir:
+          sizeLimit: 10Mi
       {{- if include "trivy-operator-dashboard.kubeConfigAllValuesSet" . }}
       - name: kubeconfig
         secret:

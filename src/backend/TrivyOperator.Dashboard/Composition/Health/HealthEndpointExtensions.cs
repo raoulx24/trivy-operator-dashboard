@@ -12,13 +12,15 @@ public static class HealthEndpointExtensions
             new HealthCheckOptions
             {
                 Predicate = check => check.Name == "watchers-liveness",
-            });
+            })
+            .AllowAnonymous();
 
         app.MapHealthChecks(
             "/healthz/ready",
             new HealthCheckOptions
             {
                 Predicate = check => check.Name == "watchers-readiness",
-            });
+            })
+            .AllowAnonymous();
     }
 }

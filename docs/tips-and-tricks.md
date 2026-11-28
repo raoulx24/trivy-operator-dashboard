@@ -87,6 +87,14 @@ https://my-host/my-path/
 
 Other ingress controllers also support URL rewrite functionality. Traefik, HAProxy, Istio, and several others provide mechanisms for path rewriting, though each uses its own syntax and configuration model. Because implementations differ, checking the documentation for your specific ingress controller is the most reliable approach.
 
+### With authentication (OIDC)
+
+The backend builds the sign-in redirect URIs and the return URLs itself, so it must know the path. Use one of:
+- the ingress sends `X-Forwarded-Prefix`; for NGINX, add the annotation `nginx.ingress.kubernetes.io/x-forwarded-prefix: /my-path`
+- the `PublicBaseUrl` setting with the path, e.g. `https://my-host/my-path` (it wins over the header)
+
+Register `https://my-host/my-path/signin-oidc` (and `/signout-callback-oidc`) at the identity provider.
+
 ## Alerts on Vulnerability Reports History
 
 Alerts can be triggered when new CVEs are detected in Vulnerability Reports History. Below is a sample Prometheus alert that fires when a high or critical CVE is added:

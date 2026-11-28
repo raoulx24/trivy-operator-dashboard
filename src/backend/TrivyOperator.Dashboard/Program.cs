@@ -1,5 +1,6 @@
 ﻿using Serilog;
 using TrivyOperator.Dashboard.Composition.Api;
+using TrivyOperator.Dashboard.Composition.Authentication;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.DistributedCache;
 using TrivyOperator.Dashboard.Composition.Health;
@@ -46,6 +47,9 @@ await DistributedCacheStartupChecks.CheckDistributedCacheConnectivity(configurat
 // api configurations (JSON options, swagger, headers, cors etc.)
 builder.Services.AddApiServices(configuration, builder.Environment);
 
+// authentication (OIDC, cookie based; off by default)
+builder.Services.AddAuthenticationServices(configuration, builder.Environment);
+
 // open telemetry
 builder.Services.AddObservabilityServices(configuration, applicationName);
 
@@ -72,6 +76,8 @@ await app.RunHistoryMigrationsAsync();
 app.UseApiPipeline();
 // open telemetry endpoints
 app.MapObservabilityEndpoints(configuration);
+// authentication and authorization - after the swagger/metrics middleware, so those stay open
+app.UseAuthenticationPipeline();
 // api endpoints
 app.MapApiEndpoints();
 // health check endpoints

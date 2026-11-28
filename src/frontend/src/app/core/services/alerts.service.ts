@@ -5,6 +5,7 @@ import { AlertDto } from '@api/models/alert-dto';
 import { RetryPolicy } from '@shared/utils/retry-policy.utils';
 import { injectLogger } from '../logging/inject-logger';
 import { ResilientHubConnection } from '../signalr/resilient-hub-connection';
+import { SessionRedirectService } from './session-redirect.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,12 +21,14 @@ export class AlertsService {
   private readonly hubConnection: ResilientHubConnection;
 
   constructor() {
+    const sessionRedirect = inject(SessionRedirectService);
     this.hubConnection = new ResilientHubConnection({
       url: `${inject(ApiConfiguration).rootUrl}${this.hubPath}`,
       log: injectLogger('Alerts'),
       retryPolicy: new RetryPolicy({ initialDelayMs: 1_000, maxDelayMs: 30_000 }),
       // the hub sends every current alert again on (re)connect (AlertsHub.OnConnectedAsync)
       onReconnecting: () => this._alerts.set([]),
+      onUnauthorized: () => sessionRedirect.redirectToLogin(),
     });
     this.addEventListeners();
     this.hubConnection.start();

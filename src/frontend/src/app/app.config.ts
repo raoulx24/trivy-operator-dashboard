@@ -16,6 +16,7 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { kubernetesContextInterceptor } from '@core/interceptors/kubernetes-context.interceptor';
+import { sessionExpiredInterceptor } from '@core/interceptors/session-expired.interceptor';
 import { DarkModeService } from '@core/services/dark-mode.service';
 import { provideLogging } from '@core/logging/provide-logging';
 import { MainAppInitService, initializeAppFactory } from '@core/services/main-app-init.service';
@@ -25,7 +26,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withInterceptors([httpErrorLoggingInterceptor, kubernetesContextInterceptor])),
+    provideHttpClient(
+      withInterceptors([httpErrorLoggingInterceptor, kubernetesContextInterceptor, sessionExpiredInterceptor]),
+    ),
     provideRouter(routes),
     provideApiConfiguration(environment.baseUrl),
     MainAppInitService,

@@ -4,6 +4,7 @@ import { ApiConfiguration } from '@api/api-configuration';
 import { injectLogger } from '../logging/inject-logger';
 import { ResilientHubConnection } from '../signalr/resilient-hub-connection';
 import { MainAppInitService } from './main-app-init.service';
+import { SessionRedirectService } from './session-redirect.service';
 
 // the scans list changed on the server (ScanOnDemandHub "ScansChanged"): the page reads it again
 // connects only when scan on demand is enabled; created by the first one that injects it, then lives with the app
@@ -26,12 +27,14 @@ export class ScanOnDemandHubService {
       return;
     }
 
+    const sessionRedirect = inject(SessionRedirectService);
     this.hubConnection = new ResilientHubConnection({
       url: `${inject(ApiConfiguration).rootUrl}${this.hubPath}`,
       log: injectLogger('Scan on demand hub'),
       // the alerts hub already reports when the server is unreachable; here only debug
       isQuiet: true,
       onConnected: () => this.bump(),
+      onUnauthorized: () => sessionRedirect.redirectToLogin(),
     });
     this.isConnected = this.hubConnection.isConnected;
     this.hubConnection.on('ScansChanged', () => this.bump());

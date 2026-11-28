@@ -75,6 +75,41 @@ gitHub:
   serverCheckForUpdates: true
   checkForUpdatesIntervalInMinutes: 360
 
+# the address the browser uses, e.g. https://trivy.example.com or, under an ingress path, https://example.com/my-path
+# empty: taken from the forwarded headers set by the ingress (X-Forwarded-Proto/-Host/-Prefix). Recommended with authentication
+publicBaseUrl: ""
+
+# origins allowed to call the API from another origin, comma delimited; empty: same origin only (the usual case)
+cors:
+  allowedOrigins: ""
+
+# who may set the X-Forwarded-* headers (the ingress controller); both empty: anybody
+# recommended with authentication, e.g. the ingress controller pod CIDR: knownNetworks: "10.244.0.0/16"
+forwardedHeaders:
+  knownNetworks: ""                                       # comma delimited CIDRs
+  knownProxies: ""                                        # comma delimited IPs
+
+# sign-in with an OIDC identity provider (Entra ID, ADFS, Keycloak, ...); see docs/work/oidc-authentication.md
+# register <public base url>/signin-oidc and <public base url>/signout-callback-oidc at the provider
+authentication:
+  enabled: false
+  oidc:
+    preset: Generic                                       # Generic, Entra, Adfs, Keycloak - the claim defaults
+    authority: ""                                         # required when enabled, e.g. https://login.microsoftonline.com/<tenant>/v2.0
+    clientId: ""                                          # required when enabled
+    clientSecret: ""                                      # stored in the chart's secret; ignored when existingSecret is set
+    existingSecret: ""                                    # recommended: an existing secret with the client secret
+    existingSecretKey: client-secret                      # the key of the client secret in existingSecret
+    scopes: "openid profile email"                        # space delimited
+    nameClaimType: ""                                     # empty: from the preset
+    roleClaimType: ""                                     # empty: from the preset
+    groupsClaimType: ""                                   # empty: from the preset
+    getClaimsFromUserInfoEndpoint: ""                     # "", "true", "false"; empty: from the preset
+    requireHttpsMetadata: true
+  session:
+    idleTimeoutMinutes: 60                                # sliding
+    absoluteTimeoutHours: 12                              # from sign-in
+
 openTelemetry:
   enabled: false
   otelEndpoint:

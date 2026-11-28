@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
+using System.Net;
 using System.Text.Json;
 using TrivyOperator.Dashboard.Api.Alerts.Serializations;
 using TrivyOperator.Dashboard.Api.AppVersions.Serializations;
+using TrivyOperator.Dashboard.Api.Authentication.Serializations;
 using TrivyOperator.Dashboard.Api.BackendSettings.Serializations;
 using TrivyOperator.Dashboard.Api.CveEnrichment.Serializations;
 using TrivyOperator.Dashboard.Api.EndOfLife.Serializations;
@@ -13,8 +15,13 @@ using TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
 using TrivyOperator.Dashboard.Api.CveDetails.Serializations;
 using TrivyOperator.Dashboard.Api.Serialization;
 using TrivyOperator.Dashboard.Api.Trivy.Serializations;
+using TrivyOperator.Dashboard.Application.Hosting.Options;
+using TrivyOperator.Dashboard.Composition.Configuration;
+using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Infrastructure.Shared.JsonConverters;
+using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 using JsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
+using IPNetwork = System.Net.IPNetwork;
 using KubernetesApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.KubernetesApiJsonContext;
 using KubernetesNamespacesApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.KubernetesNamespacesApiJsonContext;
 using WatcherStatusApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.WatcherStatusApiJsonContext;
@@ -31,28 +38,25 @@ public static class ApiServiceRegistrationExtensions
     {
         services.Configure<JsonOptions>(options => ConfigureJson(options.SerializerOptions));
 
-        services.Configure<ForwardedHeadersOptions>(options =>
-        {
-            options.ForwardedHeaders =
-                ForwardedHeaders.XForwardedFor |
-                ForwardedHeaders.XForwardedProto |
-                ForwardedHeaders.XForwardedHost;
+        // the public address (PublicBaseUrl): redirect URIs, own origin, path base; invalid stops the app here
+        services.AddOptions<PublicAddressOptions>().Bind(configuration);
+        PublicAddress publicAddress = configuration.LoadPublicAddress(environment);
+        services.AddSingleton(publicAddress);
 
-            options.KnownIPNetworks.Clear();
-            options.KnownProxies.Clear();
-        });
+        if (publicAddress.BaseUrl is not null)
+        {
+            CompositionLogger.Logger?.LogInformation("Public base URL: {PublicBaseUrl}", publicAddress.BaseUrl);
+        }
+
+        services.AddTrustedProxies(configuration);
 
         services.AddHttpClient();
         services.AddHttpContextAccessor();
         services.AddProblemDetails();
 
-        services.AddCors(options =>
-            options.AddDefaultPolicy(configurePolicy =>
-                configurePolicy
-                    .SetIsOriginAllowed(_ => true)
-                    .AllowAnyHeader()
-                    .AllowAnyMethod()
-                    .AllowCredentials()));
+        services.AddCrossOriginProtection(configuration, environment);
+
+        services.AddSingleton<SecurityHeadersMiddleware>();
 
         if (!environment.IsProduction())
         {
@@ -70,12 +74,100 @@ public static class ApiServiceRegistrationExtensions
                 ConfigureJson(options.JsonSerializerOptions));
     }
 
+    // who may set X-Forwarded-*; both lists empty: everybody (the middleware's rule when both are empty)
+    private static void AddTrustedProxies(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<TrustedProxyOptions>().Bind(configuration.GetSection("ForwardedHeaders"));
+        TrustedProxyOptions trustedProxyOptions =
+            configuration.GetSection("ForwardedHeaders").Get<TrustedProxyOptions>() ?? new TrustedProxyOptions();
+
+        List<IPNetwork> knownNetworks = SplitList(trustedProxyOptions.KnownNetworks)
+            .Select(value => IPNetwork.TryParse(value, out IPNetwork network)
+                ? network
+                : throw new InvalidOperationException(
+                    $"ForwardedHeaders:KnownNetworks: '{value}' is not a CIDR (e.g. 10.244.0.0/16)"))
+            .ToList();
+        List<IPAddress> knownProxies = SplitList(trustedProxyOptions.KnownProxies)
+            .Select(value => IPAddress.TryParse(value, out IPAddress? address)
+                ? address
+                : throw new InvalidOperationException($"ForwardedHeaders:KnownProxies: '{value}' is not an IP address"))
+            .ToList();
+
+        if (knownNetworks.Count == 0 && knownProxies.Count == 0 && configuration.LoadUseAuthentication())
+        {
+            CompositionLogger.Logger?.LogWarning(
+                "ForwardedHeaders:KnownNetworks and KnownProxies are empty - X-Forwarded-* headers are trusted from " +
+                "anybody reaching the pod (client IP in the logs, scheme and host can be faked); set the ingress networks");
+        }
+
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            // X-Forwarded-Prefix: the ingress path (e.g. NGINX: nginx.ingress.kubernetes.io/x-forwarded-prefix), set as
+            // the request path base; PublicBaseUrl with a path wins over it (UseApiPipeline)
+            options.ForwardedHeaders =
+                ForwardedHeaders.XForwardedFor |
+                ForwardedHeaders.XForwardedProto |
+                ForwardedHeaders.XForwardedHost |
+                ForwardedHeaders.XForwardedPrefix;
+
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+
+            foreach (IPNetwork network in knownNetworks)
+            {
+                options.KnownIPNetworks.Add(network);
+            }
+
+            foreach (IPAddress proxy in knownProxies)
+            {
+                options.KnownProxies.Add(proxy);
+            }
+        });
+    }
+
+    // CORS and the same-origin check share one origin rule; with authentication on or off
+    private static void AddCrossOriginProtection(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
+    {
+        services.AddOptions<CrossOriginOptions>().Bind(configuration.GetSection("Cors"));
+        CrossOriginOptions crossOriginOptions =
+            configuration.GetSection("Cors").Get<CrossOriginOptions>() ?? new CrossOriginOptions();
+
+        List<string> configuredOrigins = SplitList(crossOriginOptions.AllowedOrigins).ToList();
+        // dev (ng serve on another port calls the backend directly): any loopback origin, only when none configured
+        bool allowLocalhost = !environment.IsProduction() && configuredOrigins.Count == 0;
+        AllowedOriginsPolicy allowedOriginsPolicy = new(configuredOrigins, allowLocalhost);
+
+        CompositionLogger.Logger?.LogInformation(
+            "Cross-origin requests allowed from: {AllowedOrigins}",
+            configuredOrigins.Count > 0
+                ? string.Join(", ", configuredOrigins)
+                : allowLocalhost ? "localhost origins (not production)" : "none");
+
+        services.AddSingleton(allowedOriginsPolicy);
+        services.AddSingleton<SameOriginRequestMiddleware>();
+
+        services.AddCors(options =>
+            options.AddDefaultPolicy(configurePolicy =>
+                configurePolicy
+                    .SetIsOriginAllowed(allowedOriginsPolicy.IsAllowed)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials()));
+    }
+
+    private static IEnumerable<string> SplitList(string? value) =>
+        (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
     private static void ConfigureJson(JsonSerializerOptions options)
     {
         options.TypeInfoResolverChain.Add(ControllersApiJsonContext.Default);
 
         options.TypeInfoResolverChain.Add(AlertsApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(AppVersionsApiJsonContext.Default);
+        options.TypeInfoResolverChain.Add(AuthenticationApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(BackendSettingsApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(CveEnrichmentApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(EndOfLifeApiJsonContext.Default);

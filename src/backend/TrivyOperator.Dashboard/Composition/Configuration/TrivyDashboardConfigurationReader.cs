@@ -2,7 +2,9 @@
 using Serilog.Extensions.Logging;
 using System.Runtime.InteropServices;
 using TrivyOperator.Dashboard.Application.CveDetails.Options;
+using TrivyOperator.Dashboard.Application.Hosting.Options;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
+using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace TrivyOperator.Dashboard.Composition.Configuration;
@@ -107,6 +109,13 @@ public static class TrivyDashboardConfigurationReader
     
     internal static bool LoadUseScanOnDemand(this IConfiguration config)
         => config.GetValue("ScanOnDemand:Enabled", false);
+
+    internal static bool LoadUseAuthentication(this IConfiguration config)
+        => config.GetValue("Authentication:Enabled", false);
+
+    // the top-level PublicBaseUrl, parsed; throws for an invalid value (startup failure); https only in production
+    internal static PublicAddress LoadPublicAddress(this IConfiguration config, IHostEnvironment environment)
+        => PublicAddress.Parse(config.Get<PublicAddressOptions>()?.PublicBaseUrl, environment.IsProduction());
 
     internal static bool LoadUseGithub(this IConfiguration config)
         => config.GetValue<bool>("GitHub:ServerCheckForUpdates");

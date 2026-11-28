@@ -664,6 +664,24 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /api/auth/me:
+    get:
+      tags:
+        - CurrentUser
+      operationId: GetCurrentUser
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   '/api/cve-details/{cveId}':
     get:
       tags:
@@ -4251,6 +4269,21 @@ components:
           items:
             $ref: '#/components/schemas/SecurityAssessmentReportDetailDto'
       additionalProperties: false
+    CurrentUserDto:
+      type: object
+      properties:
+        isAuthenticationEnabled:
+          type: boolean
+        isAuthenticated:
+          type: boolean
+        name:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
     CveDetailsCvssDto:
       type: object
       properties:
@@ -4410,6 +4443,9 @@ components:
       properties:
         license:
           $ref: '#/components/schemas/CycloneDxLicense'
+        expression:
+          type: string
+          nullable: true
       additionalProperties: false
     CycloneDxMetadata:
       type: object
@@ -8246,6 +8282,7 @@ tags:
   - name: ClusterSbomReport
   - name: ClusterVulnerabilityReport
   - name: ConfigAuditReport
+  - name: CurrentUser
   - name: CveDetails
   - name: CveEnrichment
   - name: EndOfLife
