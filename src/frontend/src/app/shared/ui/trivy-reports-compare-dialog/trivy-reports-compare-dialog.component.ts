@@ -19,8 +19,9 @@ export class TrivyReportsCompareDialogComponent {
 
   readonly comparedTableColumns = input<TrivyTableColumn[]>([]);
   readonly reportsName = input<string>('');
-  readonly namespacePlaceholder = input<string>('');
-  readonly imagePlaceholder = input<string>('');
+  // the captions of the two selectors (were fixed in the template; the defaults are those)
+  readonly namespacePlaceholder = input<string>('Select namespace');
+  readonly imagePlaceholder = input<string>('Select image');
   readonly dataDtos = input<TrivyReportComparable<TrivyReportComparableDetail>[]>([]);
   readonly firstSelectedTrivyReportId = input<string | undefined>();
   readonly secondSelectedTrivyReportId = input<string | undefined>();

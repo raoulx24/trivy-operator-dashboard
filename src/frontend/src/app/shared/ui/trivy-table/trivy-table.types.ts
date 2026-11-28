@@ -76,7 +76,9 @@ export interface TrivyTableColumn extends Column {
     | 'array'
     | 'arrayTags'
     | 'vulnerabilityId'
-    | 'tagList';
+    | 'tagList'
+    // the field's text, after the tags of the row field named by extraFields[0] (a TagListItem[])
+    | 'tagsAndText';
     extraFields?: string[];
 }
 
@@ -85,6 +87,8 @@ export interface TagListItem {
   label: string;
   isPrimary: boolean;
   tooltip?: string;
+  // a PrimeNG tag severity; wins over isPrimary (e.g. 'warn' for a tag that flags something)
+  severity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
 }
 
 // 'vulnerabilityId' render type - the tags under the id; a click emits rowActionRequested with the source as action

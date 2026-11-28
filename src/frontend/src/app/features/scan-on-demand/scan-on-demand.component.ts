@@ -33,6 +33,7 @@ import {
   isFinalScanState,
   onDemandScanColumns,
   OnDemandScanRow,
+  previousDigests,
   RESCAN_FIELD,
   SCAN_POLL_INTERVAL_MS,
   toScanRow,
@@ -68,7 +69,11 @@ export class ScanOnDemandComponent {
   readonly allowedTypes = computed(() => this.settings().scanOnDemandAllowedReportTypes ?? []);
 
   readonly scans = signal<OnDemandScanDto[]>([]);
-  readonly rows = computed<OnDemandScanRow[]>(() => this.scans().map(toScanRow));
+  readonly rows = computed<OnDemandScanRow[]>(() => {
+    const scans = this.scans();
+    const previous = previousDigests(scans);
+    return scans.map((x) => toScanRow(x, previous.get(x.id)));
+  });
   readonly isScansLoading = signal<boolean>(false);
   readonly columns: TrivyTableColumn[] = [...onDemandScanColumns];
 

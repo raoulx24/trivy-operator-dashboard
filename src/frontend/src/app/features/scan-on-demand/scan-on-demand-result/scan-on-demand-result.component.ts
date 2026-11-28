@@ -13,7 +13,7 @@ import {
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -49,7 +49,14 @@ import { GenericSbomReportDto } from '@shared/ui/generic-sbom/generic-sbom.types
 import { MultiHeaderAction, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
-import { reportTypeLabel, scanReports, scanStateColor, shortImageName } from '../scan-on-demand.constants';
+import {
+  previousDigests,
+  reportTypeLabel,
+  scanReports,
+  scanStateColor,
+  shortDigest,
+  shortImageName,
+} from '../scan-on-demand.constants';
 
 interface ResultTab {
   type: string;
@@ -63,8 +70,27 @@ const TAB_ORDER = ['VulnerabilityReport', 'ExposedSecretReport', 'SbomReport'];
 type CompareType = 'VulnerabilityReport' | 'ExposedSecretReport' | 'SbomReport';
 type ComparableReport = TrivyReportComparable<TrivyReportComparableDetail>;
 
-// the fields the three grouped-by-image/minimal dtos have in common
+// where the right side of the compare comes from
+type CompareSource = 'running' | 'scanned';
+
+// one right-side option, whatever its source
 interface CompareCandidate {
+  // the option's id: the minimal dto's uid (running) or the digest (scanned)
+  uid: string;
+  // what to fetch
+  digest: string;
+  // running: namespace; scanned: image reference (e.g. docker.io/library/nginx:latest)
+  firstOption: string;
+  // running: image:tag; scanned: when it was scanned
+  secondOption: string;
+  // scanned: the short digest (in the list only)
+  secondOptionDetail?: string;
+  // for messages
+  label: string;
+}
+
+// the fields the three grouped-by-image/minimal dtos have in common
+interface RunningImageMinimalDto {
   uid: string;
   digest: string;
   resourceNamespace: string;
@@ -73,7 +99,12 @@ interface CompareCandidate {
 }
 
 // not 'Compare with...': generic-sbom handles that one itself (its own compare, among the cluster images)
-const COMPARE_ACTION_LABEL = 'Compare with running...';
+const COMPARE_RUNNING_ACTION_LABEL = 'Compare with running...';
+const COMPARE_SCANNED_ACTION_LABEL = 'Compare with scanned...';
+const COMPARE_SOURCES: Record<string, CompareSource> = {
+  [COMPARE_RUNNING_ACTION_LABEL]: 'running',
+  [COMPARE_SCANNED_ACTION_LABEL]: 'scanned',
+};
 
 // the sbom exports, by action label: as on the SBOM page, but from the scan result (the image is not in the cluster)
 const SBOM_EXPORTS: Record<string, { format: 'cyclonedx' | 'spdx'; contentType: 'json' | 'xml' }> = {
@@ -133,15 +164,14 @@ export class ScanOnDemandResultComponent {
 
   readonly vulnerabilityColumns: TrivyTableColumn[] = [...vulnerabilityReportDetailColumns];
   readonly exposedSecretColumns: TrivyTableColumn[] = [...exposedSecretReportDetailColumns];
-  private readonly compareAction: MultiHeaderAction = {
-    label: COMPARE_ACTION_LABEL,
-    icon: 'pi pi-copy',
-    enabledIfDataLoaded: true,
-  };
-  readonly tableActions: MultiHeaderAction[] = [this.compareAction];
+  private readonly compareActions: MultiHeaderAction[] = [
+    { label: COMPARE_RUNNING_ACTION_LABEL, icon: 'pi pi-copy', enabledIfDataLoaded: true },
+    { label: COMPARE_SCANNED_ACTION_LABEL, icon: 'pi pi-history', enabledIfDataLoaded: true },
+  ];
+  readonly tableActions: MultiHeaderAction[] = [...this.compareActions];
   readonly sbomActions: MultiHeaderAction[] = [
     { label: 'Dive In', icon: 'pi pi-arrow-down-right', enabledIfRowSelected: true },
-    this.compareAction,
+    ...this.compareActions,
     ...Object.keys(SBOM_EXPORTS).map((label) => ({ label, icon: 'pi pi-file-export', enabledIfDataLoaded: true })),
     { label: '', specialAction: 'Clear Selection' },
     { label: '', specialAction: 'Clear Sort/Filters' },
@@ -182,12 +212,25 @@ export class ScanOnDemandResultComponent {
       })),
   );
 
+  // the previous scan of the same image reference resolved another digest (a mutable tag): that digest
+  readonly previousDigest = computed(() => previousDigests(this.scans()).get(this.result().lastScanId));
+
   // the tab shown; a model, so the page keeps it while this component is made again for another image
   readonly activeTab = model<string>(TAB_ORDER[0]);
 
-  // #region compare: this result's report (fixed, left) with a cluster image's one (right), fetched when selected
+  // #region compare: this result's report (fixed, left) with a running image's or another scan result's one (right),
+  // fetched when selected
   readonly isCompareVisible = signal<boolean>(false);
   readonly compareType = signal<CompareType | undefined>(undefined);
+  readonly compareSource = signal<CompareSource>('running');
+  // scanned: the image first (wider: full references), then when / which digest
+  readonly isCompareFirstSelectorLonger = computed(() => this.compareSource() === 'scanned');
+  readonly compareFirstPlaceholder = computed(() =>
+    this.compareSource() === 'scanned' ? 'Select image' : 'Select namespace',
+  );
+  readonly compareSecondPlaceholder = computed(() =>
+    this.compareSource() === 'scanned' ? 'Select moment/digest' : 'Select image',
+  );
   readonly compareOptions = signal<PairedOptionsDto[] | undefined>(undefined);
   readonly compareSecondId = signal<string | undefined>(undefined);
   readonly compareSecondDto = signal<ComparableReport | undefined>(undefined);
@@ -255,8 +298,8 @@ export class ScanOnDemandResultComponent {
 
   // #region compare
   onTableAction(type: CompareType, action: string) {
-    if (action === COMPARE_ACTION_LABEL) {
-      this.openCompare(type);
+    if (COMPARE_SOURCES[action]) {
+      this.openCompare(type, COMPARE_SOURCES[action]);
     } else if (type === 'SbomReport' && SBOM_EXPORTS[action]) {
       this.exportSbom(SBOM_EXPORTS[action].format, SBOM_EXPORTS[action].contentType);
     }
@@ -297,7 +340,7 @@ export class ScanOnDemandResultComponent {
     }
 
     this.requestedSecondUid = uid;
-    this.loadCompareReport(type, candidate.digest).subscribe({
+    this.loadCompareReport(type, this.compareSource(), candidate.digest).subscribe({
       next: (dto) => {
         if (this.requestedSecondUid === uid) {
           this.compareSecondDto.set(dto);
@@ -305,53 +348,118 @@ export class ScanOnDemandResultComponent {
       },
       error: (error: unknown) => {
         this.requestedSecondUid = undefined;
-        this.log.error(`The ${reportTypeLabel(type)} of ${candidate.imageName}:${candidate.imageTag} could not be loaded.`, {
-          error,
-        });
+        this.log.error(`The ${reportTypeLabel(type)} of ${candidate.label} could not be loaded.`, { error });
       },
     });
   }
 
-  private openCompare(type: CompareType) {
+  private openCompare(type: CompareType, source: CompareSource) {
     this.compareType.set(type);
+    this.compareSource.set(source);
     this.compareOptions.set(undefined);
     this.compareSecondId.set(undefined);
     this.compareSecondDto.set(undefined);
     this.compareCandidates = [];
     this.requestedSecondUid = undefined;
 
-    this.loadCompareCandidates(type).subscribe({
-      next: (candidates) => {
-        if (this.compareType() !== type) {
-          return;
-        }
-        if (candidates.length === 0) {
-          this.log.info(`No cluster image has ${reportTypeLabel(type)} to compare with.`, { toast: true });
+    if (source === 'scanned') {
+      this.showCompare(type, this.scannedCandidates(type), this.scannedPreselection(type));
+      return;
+    }
+
+    this.loadRunningCandidates(type).subscribe({
+      next: (running) => {
+        if (this.compareType() !== type || this.compareSource() !== 'running') {
           return;
         }
 
-        this.compareCandidates = candidates;
-        this.compareOptions.set(
-          candidates.map((x) => ({
-            uid: x.uid,
-            firstOption: x.resourceNamespace,
-            secondOption: `${x.imageName}:${x.imageTag}`,
-          })),
-        );
-        // best effort: the only cluster image of the same repository (e.g. nginx:1.29 scanned, nginx:1.27 running)
+        const candidates = running.map((x) => ({
+          uid: x.uid,
+          digest: x.digest,
+          firstOption: x.resourceNamespace,
+          secondOption: `${x.imageName}:${x.imageTag}`,
+          label: `${x.imageName}:${x.imageTag}`,
+        }));
+        // best effort: the only running image of the same repository (e.g. nginx:1.29 scanned, nginx:1.27 running)
         const repository = repositoryName(this.result().image ?? '');
-        const sameRepository = candidates.filter((x) => repositoryName(x.imageName) === repository);
-        if (repository && sameRepository.length === 1) {
-          this.compareSecondId.set(sameRepository[0].uid);
-        }
-        this.isCompareVisible.set(true);
+        const sameRepository = running.filter((x) => repositoryName(x.imageName) === repository);
+
+        this.showCompare(type, candidates, repository && sameRepository.length === 1 ? sameRepository[0].uid : undefined);
       },
       error: (error: unknown) =>
-        this.log.error(`The cluster images with ${reportTypeLabel(type)} could not be loaded.`, { error }),
+        this.log.error(`The running images with ${reportTypeLabel(type)} could not be loaded.`, { error }),
     });
   }
 
-  private loadCompareCandidates(type: CompareType): Observable<CompareCandidate[]> {
+  private showCompare(type: CompareType, candidates: CompareCandidate[], preselectedUid: string | undefined) {
+    if (candidates.length === 0) {
+      const what = this.compareSource() === 'running' ? 'running image' : 'other scan result';
+      this.log.info(`No ${what} has ${reportTypeLabel(type)} to compare with.`, { toast: true });
+      return;
+    }
+
+    this.compareCandidates = candidates;
+    this.compareOptions.set(
+      candidates.map((x) => ({
+        uid: x.uid,
+        firstOption: x.firstOption,
+        secondOption: x.secondOption,
+        secondOptionDetail: x.secondOptionDetail,
+      })),
+    );
+    this.compareSecondId.set(preselectedUid);
+    this.isCompareVisible.set(true);
+  }
+
+  // the other completed scans that produced the type, one per digest (its latest scan: the result holds its reports);
+  // not the digest shown
+  private scannedCandidates(type: CompareType): CompareCandidate[] {
+    const latestByDigest = new Map<string, OnDemandScanDto>();
+
+    for (const scan of this.scans()) {
+      const digest = scan.imageDigest;
+      if (
+        scan.state !== 'Completed' ||
+        !digest ||
+        digest === this.result().digest ||
+        !scan.producedReportTypes.includes(type)
+      ) {
+        continue;
+      }
+      const latest = latestByDigest.get(digest);
+      if (!latest || Date.parse(scan.createdAt) > Date.parse(latest.createdAt)) {
+        latestByDigest.set(digest, scan);
+      }
+    }
+
+    return [...latestByDigest.values()].map((x) => {
+      const digest = x.imageDigest as string;
+      return {
+        uid: digest,
+        digest,
+        firstOption: x.image,
+        secondOption: new Date(x.finishedAt ?? x.createdAt).toLocaleString(),
+        secondOptionDetail: shortDigest(digest),
+        label: `${shortImageName(x.image)} @ ${shortDigest(digest)}`,
+      };
+    });
+  }
+
+  // the newest other digest of the same image reference (a mutable tag scanned again)
+  private scannedPreselection(type: CompareType): string | undefined {
+    const image = this.result().image;
+    if (!image) {
+      return undefined;
+    }
+
+    const digests = new Set(this.scannedCandidates(type).filter((x) => x.firstOption === image).map((x) => x.digest));
+
+    return this.scans()
+      .filter((x) => x.image === image && !!x.imageDigest && digests.has(x.imageDigest))
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]?.imageDigest ?? undefined;
+  }
+
+  private loadRunningCandidates(type: CompareType): Observable<RunningImageMinimalDto[]> {
     switch (type) {
       case 'VulnerabilityReport':
         return this.vulnerabilityReportsService.getVulnerabilityReportImageMinimalDtos();
@@ -362,7 +470,24 @@ export class ScanOnDemandResultComponent {
     }
   }
 
-  private loadCompareReport(type: CompareType, digest: string): Observable<ComparableReport> {
+  private loadCompareReport(type: CompareType, source: CompareSource, digest: string): Observable<ComparableReport> {
+    if (source === 'scanned') {
+      return this.scanOnDemandService.getOnDemandScanResult({ digest }).pipe(
+        map((result) => {
+          const report =
+            type === 'VulnerabilityReport'
+              ? result.vulnerabilityReport
+              : type === 'ExposedSecretReport'
+                ? result.exposedSecretReport
+                : result.sbomReport;
+          if (!report) {
+            throw new Error(`The scan result of ${digest} has no ${reportTypeLabel(type)}.`);
+          }
+          return report as ComparableReport;
+        }),
+      );
+    }
+
     switch (type) {
       case 'VulnerabilityReport':
         return this.vulnerabilityReportsService.getVulnerabilityReportImageDtoByDigest({ digest });

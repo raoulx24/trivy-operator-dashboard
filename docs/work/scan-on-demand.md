@@ -320,11 +320,17 @@ spec:
 - **Re-scan** submits the same image and report types again. Submitting an image that is already pending or running returns that scan.
 - **Cancel** a pending or running scan: its Pod is deleted and nothing is stored.
 - **Delete** a finished scan removes it from the list (its result stays). **Delete** in the result removes the result and all its scans.
+- **Compare with running...** (each tab of a result) compares the report with the same report of an image running in the cluster, picked by namespace and image. **Compare with scanned...** compares it with another scan result's, picked by image and moment / digest; a re-scan of a mutable tag that resolved another digest is preselected.
+- **Export** the SBOM of a result as CycloneDX (JSON, XML) or SPDX, from the SBOM tab.
+- A scan whose image reference resolved another digest than its previous scan (a mutable tag, e.g. `latest`, now points to another image) says so in its message and in the result header ("digest changed").
 - The inspected result is remembered across a reload (no query parameters).
 
 ## Limits
 
-- One result per digest: scanning the same image again replaces its result.
+- One result per digest: scanning the same image again replaces its result, and when that scan completes, the older completed scans of the same digest are deleted from the list (they would open the new result). Failed, timed out and cancelled scans stay.
+  - So the findings of an earlier scan of the same digest are lost. They can differ even though the image did not change: the vulnerability database moves on, so a later scan can find new vulnerabilities (the SBOM and the exposed secrets depend on the image only, except across a Trivy upgrade). To keep a before / after, scan a different digest, or export first.
+  - Considered and set aside: keeping the vulnerability report per scan (the SBOM and exposed secrets staying per digest), which would allow comparing the same digest at two moments.
+  - Scans of a different digest of the same reference (a mutable tag) are kept, and can be compared (Compare with scanned...).
 - A cancel request is kept in memory until the dashboard acts on it (milliseconds); it is lost if the dashboard restarts in between.
 - `requestedBy` is empty until authentication is in place; everyone sees every scan.
-- The SBOM of a scan cannot be exported yet (CycloneDX / SPDX).
+- "Compare with scanned..." and "digest changed" only know the scans still in the list: a deleted or expired scan is not offered, and no change is detected against it.

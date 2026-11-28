@@ -46,7 +46,16 @@
               <p-tag [rounded]="true" [style]="4 | severityCssStyleById: vr.unknownCount" [value]="vr.unknownCount | vulnerabilityCount" />
             }
           </div>
-          <div class="mt-1.5 text-xs tod-text-muted-color font-mono">{{ r.digest }}</div>
+          <div class="mt-1.5 flex items-center gap-2 text-xs">
+            <span class="tod-text-muted-color font-mono">{{ r.digest }}</span>
+            @if (previousDigest(); as previous) {
+              <p-tag
+                severity="warn"
+                value="digest changed"
+                [title]="'The previous scan of this image resolved ' + previous"
+              />
+            }
+          </div>
         </div>
         <div class="shrink-0 ml-auto grid grid-cols-[auto_auto] gap-x-2 text-xs whitespace-nowrap">
           <span class="tod-text-muted-color">collected</span>
@@ -145,7 +154,10 @@
     [comparedTableColumns]="compareColumns()"
     [firstSelectedDto]="compareFirstDto()"
     [firstSelectedTrivyReportId]="compareFirstDto()?.uid"
+    [firstSelectorLonger]="isCompareFirstSelectorLonger()"
     [fixedFirstLabel]="compareFirstLabel()"
+    [imagePlaceholder]="compareSecondPlaceholder()"
+    [namespacePlaceholder]="compareFirstPlaceholder()"
     [isDependantOnExternalData]="true"
     [namespacedImageDtos]="compareOptions()"
     [reportsName]="compareReportsName()"

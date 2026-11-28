@@ -15,6 +15,7 @@
   <div class="flex items-center gap-2 justify-center" [ngClass]="firstOptionWider() ? 'col-span-4' : 'col-span-8'">
     <p-select appendTo="body"
               optionLabel="secondOption"
+              filterBy="secondOption,secondOptionDetail"
               class="text-sm w-full"
               [disabled]="disabled() || firstUniqueOptions().length === 0"
               [filter]="true"
@@ -29,6 +30,12 @@
             <p-tag rounded [value]="pairedOptionsDto.group" />
           }
           <div class="truncate whitespace-nowrap ">{{ pairedOptionsDto.secondOption }}</div>
+          @if (pairedOptionsDto.secondOptionDetail) {
+            <!-- opacity, not a muted color: it keeps the option's own color, also on the selected option's background -->
+            <div class="truncate whitespace-nowrap font-mono text-xs opacity-70">
+              {{ pairedOptionsDto.secondOptionDetail }}
+            </div>
+          }
           @if (pairedOptionsDto.icon) {
             <div class="ml-auto">
               <p-tag rounded class="flex items-center text-xs">

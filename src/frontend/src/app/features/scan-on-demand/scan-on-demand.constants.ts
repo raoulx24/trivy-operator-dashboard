@@ -24,6 +24,12 @@ export const SUBMIT_FORM_STORAGE_KEY = 'scanOnDemand.submitForm';
 
 // a scan as a row of the scans table: the dto plus the derived columns and the fields of the action buttons
 export interface OnDemandScanRow extends OnDemandScanDto {
+  // the previous scan of the same image reference resolved another digest (see previousDigests)
+  previousDigest?: string;
+  // the tags before the message ('digest changed')
+  messageTags: TagListItem[];
+  // "image|digest" for the image column (the digest line is empty until the scan resolved one)
+  imageAndDigest: string;
   duration: string;
   reports: TagListItem[];
   inspect: string;
@@ -97,22 +103,71 @@ export const scanReportTags = (scan: OnDemandScanDto): TagListItem[] => {
   }));
 };
 
-// the message of the row: the failure, or what a completed scan did not produce
-export const scanMessage = (scan: OnDemandScanDto): string | null | undefined => {
-  const missing = missingReportTypes(scan);
-
-  return scan.failureMessage ?? (missing.length > 0
-    ? `${missing.map(reportTypeLabel).join(', ')} requested but not produced (not ready in time, or the report failed)`
-    : undefined);
+// e.g. sha256:1a2b3c4d5e6f... -> sha256:1a2b3c4
+export const shortDigest = (digest: string): string => {
+  const [algorithm, hex] = digest.includes(':') ? digest.split(':', 2) : ['', digest];
+  return algorithm ? `${algorithm}:${hex.slice(0, 7)}` : hex.slice(0, 7);
 };
 
-export const toScanRow = (scan: OnDemandScanDto): OnDemandScanRow => {
+// scan id -> the digest of the previous completed scan of the same image reference, only where it differs (a mutable tag
+// that now points to another image); a reference by digest never changes; "previous" is among the scans still listed
+export const previousDigests = (scans: OnDemandScanDto[]): Map<string, string> => {
+  const result = new Map<string, string>();
+  const lastDigestByImage = new Map<string, string>();
+
+  const completed = scans
+    .filter((x) => x.state === 'Completed' && !!x.imageDigest)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+
+  for (const scan of completed) {
+    const digest = scan.imageDigest as string;
+    const previous = lastDigestByImage.get(scan.image);
+    if (previous && previous !== digest) {
+      result.set(scan.id, previous);
+    }
+    lastDigestByImage.set(scan.image, digest);
+  }
+
+  return result;
+};
+
+// the message of the row: the failure, or what a completed scan did not produce, and whether its digest changed
+export const scanMessage = (scan: OnDemandScanDto, previousDigest?: string): string | null | undefined => {
+  if (scan.failureMessage) {
+    return scan.failureMessage;
+  }
+
+  const missing = missingReportTypes(scan);
+  const messages = [
+    // the tag says it ('digest changed'); the text says from what
+    previousDigest ? `was ${shortDigest(previousDigest)}...` : undefined,
+    missing.length > 0
+      ? `${missing.map(reportTypeLabel).join(', ')} requested but not produced (not ready in time, or the report failed)`
+      : undefined,
+  ].filter((x): x is string => !!x);
+
+  return messages.length > 0 ? messages.join('; ') : undefined;
+};
+
+export const toScanRow = (scan: OnDemandScanDto, previousDigest?: string): OnDemandScanRow => {
   const isFinal = isFinalScanState(scan.state);
   return {
     ...scan,
+    imageAndDigest: `${scan.image}|${scan.imageDigest ?? ''}`,
+    previousDigest,
     duration: scanDuration(scan),
     reports: scanReportTags(scan),
-    failureMessage: scanMessage(scan),
+    failureMessage: scanMessage(scan, previousDigest),
+    messageTags: previousDigest
+      ? [
+          {
+            label: 'digest changed',
+            isPrimary: false,
+            severity: 'warn',
+            tooltip: `The previous scan of this image resolved ${previousDigest}`,
+          },
+        ]
+      : [],
     inspect: '',
     rescan: '',
     cancel: '',
@@ -137,12 +192,12 @@ export const onDemandScanColumns: readonly TrivyTableColumn[] = [
     renderType: 'action',
   },
   {
-    field: 'image',
+    field: 'imageAndDigest',
     header: 'Image',
     isFilterable: true,
     isSortable: true,
     style: 'white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 16rem;',
-    renderType: 'standard',
+    renderType: 'imageFullAndDigest',
   },
   {
     field: 'state',
@@ -183,7 +238,8 @@ export const onDemandScanColumns: readonly TrivyTableColumn[] = [
     isFilterable: true,
     isSortable: false,
     style: 'white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 12rem;',
-    renderType: 'standard',
+    renderType: 'tagsAndText',
+    extraFields: ['messageTags'],
   },
   {
     field: RESCAN_FIELD,

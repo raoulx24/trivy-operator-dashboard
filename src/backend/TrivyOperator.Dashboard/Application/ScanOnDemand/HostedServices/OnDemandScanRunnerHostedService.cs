@@ -308,7 +308,33 @@ public sealed class OnDemandScanRunnerHostedService(
             reports.SbomReport);
 
         await store.SaveResultAsync(result, ctx);
+        await DeleteSupersededScansAsync(scan.Id, reports.Digest, ctx);
         await FinishAsync(scan.MarkCompleted(reports.Digest, reports.Present, now), deletePod: true, ctx);
+    }
+
+    // the result of a digest is the one of its last completed scan (it is replaced), so the other completed scans of the
+    // digest would open this one's reports: they are deleted; the failed / timed out / cancelled ones have no digest and
+    // stay; the hub is notified by the FinishAsync that follows
+    private async Task DeleteSupersededScansAsync(ScanId scanId, Digest digest, CancellationToken ctx)
+    {
+        try
+        {
+            foreach (OnDemandScan superseded in (await store.GetScansAsync(ctx))
+                         .Where(x => x.Id != scanId && x.State == ScanState.Completed && x.ImageDigest == digest))
+            {
+                await store.DeleteScanAsync(superseded, ctx);
+                logger.LogInformation(
+                    "Scan {scanId} of {image} deleted: superseded by scan {newScanId} of the same digest",
+                    superseded.Id,
+                    superseded.Image.FullName,
+                    scanId);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // not worth failing the scan for: the old records expire with their TTL
+            logger.LogWarning(ex, "The scans superseded by scan {scanId} could not be deleted", scanId);
+        }
     }
 
     // the scan is saved first: a pod that is not deleted here is removed by the cleanup
