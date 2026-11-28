@@ -7,10 +7,8 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using TrivyOperator.Dashboard.Application.Authentication.Abstractions;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services.Abstractions;
-using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Infrastructure.Authentication;
-using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 using AuthenticationOptions = TrivyOperator.Dashboard.Application.Authentication.Options.AuthenticationOptions;
 using DataProtectionOptions = TrivyOperator.Dashboard.Application.Authentication.Options.DataProtectionOptions;
 using SessionOptions = TrivyOperator.Dashboard.Application.Authentication.Options.SessionOptions;
@@ -44,7 +42,6 @@ public static class AuthenticationServiceRegistrationExtensions
         AuthenticationOptions options = configuration.GetSection("Authentication").Get<AuthenticationOptions>()!;
         OidcClaimSettings claimSettings = OidcPresetResolver.Resolve(options.Oidc);
         bool isProduction = environment.IsProduction();
-        PublicAddress publicAddress = configuration.LoadPublicAddress(environment);
 
         CompositionLogger.Logger?.LogInformation(
             "Adding OIDC authentication - authority {Authority}, preset {Preset}",
@@ -60,6 +57,8 @@ public static class AuthenticationServiceRegistrationExtensions
         // server-side sessions, in memory (single instance)
         services.AddSingleton<ITicketStore, InMemoryTicketStore>();
         services.AddSingleton<SessionCookieEvents>();
+        // uses PublicAddress, registered with the API services
+        services.AddSingleton<OidcEvents>();
 
         services
             .AddAuthentication(authenticationOptions =>
@@ -68,8 +67,7 @@ public static class AuthenticationServiceRegistrationExtensions
                 authenticationOptions.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
             })
             .AddCookie(cookieOptions => ConfigureCookie(cookieOptions, isProduction, options.Session))
-            .AddOpenIdConnect(oidcOptions =>
-                ConfigureOidc(oidcOptions, options, claimSettings, publicAddress, isProduction));
+            .AddOpenIdConnect(oidcOptions => ConfigureOidc(oidcOptions, options, claimSettings, isProduction));
 
         services
             .AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -127,12 +125,8 @@ public static class AuthenticationServiceRegistrationExtensions
         OpenIdConnectOptions options,
         AuthenticationOptions authenticationOptions,
         OidcClaimSettings claimSettings,
-        PublicAddress publicAddress,
         bool isProduction)
     {
-        // null: the redirect URIs are built from the request (scheme, host and path base, after the forwarded headers)
-        string? publicBaseUrl = publicAddress.BaseUrl;
-
         options.Authority = authenticationOptions.Oidc.Authority.Trim();
         options.ClientId = authenticationOptions.Oidc.ClientId.Trim();
         options.ClientSecret = authenticationOptions.Oidc.ClientSecret;
@@ -186,77 +180,7 @@ public static class AuthenticationServiceRegistrationExtensions
             options.NonceCookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         }
 
-        options.Events = new OpenIdConnectEvents
-        {
-            OnRedirectToIdentityProvider = context =>
-            {
-                if (AuthenticationRequestClassifier.IsNonInteractive(context.HttpContext))
-                {
-                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                    context.HandleResponse();
-                    return Task.CompletedTask;
-                }
-
-                if (publicBaseUrl is not null)
-                {
-                    context.ProtocolMessage.RedirectUri = publicBaseUrl + context.Options.CallbackPath;
-                }
-
-                return Task.CompletedTask;
-            },
-            OnTokenValidated = context =>
-            {
-                // the handler sends it as id_token_hint on sign-out, so the provider ends the session without asking
-                // (e.g. Keycloak's "log out?" page)
-                string? idToken = context.TokenEndpointResponse?.IdToken ?? context.ProtocolMessage?.IdToken;
-
-                if (!string.IsNullOrEmpty(idToken) && context.Properties is not null)
-                {
-                    context.Properties.StoreTokens(
-                    [
-                        new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = idToken },
-                    ]);
-                }
-
-                return Task.CompletedTask;
-            },
-            OnRedirectToIdentityProviderForSignOut = context =>
-            {
-                // no end_session_endpoint in the discovery document: the local sign-out is all there is
-                if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
-                {
-                    context.Response.Redirect(
-                        context.Properties?.RedirectUri ?? context.Request.PathBase.Add(new PathString("/")));
-                    context.HandleResponse();
-                    return Task.CompletedTask;
-                }
-
-                // for when there is no id_token_hint (no session, e.g. after a restart): client_id lets the provider
-                // (e.g. Keycloak) accept the post_logout_redirect_uri
-                context.ProtocolMessage.ClientId = context.Options.ClientId;
-
-                if (publicBaseUrl is not null)
-                {
-                    context.ProtocolMessage.PostLogoutRedirectUri =
-                        publicBaseUrl + context.Options.SignedOutCallbackPath;
-                }
-
-                return Task.CompletedTask;
-            },
-            OnRemoteFailure = async context =>
-            {
-                // e.g. the user cancelled at the provider, a stale tab (correlation failed), a provider error.
-                // Logged, never shown: the details can carry provider internals
-                ILogger logger = context.HttpContext.RequestServices
-                    .GetRequiredService<ILoggerFactory>()
-                    .CreateLogger("TrivyOperator.Dashboard.Authentication");
-                logger.LogWarning(context.Failure, "OIDC sign-in failed");
-
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                context.Response.ContentType = "text/plain; charset=utf-8";
-                await context.Response.WriteAsync("Sign-in failed. Open the dashboard again to retry.");
-                context.HandleResponse();
-            },
-        };
+        // redirect URIs (PublicBaseUrl), 401 for API calls, id token for the logout, sign-in failures
+        options.EventsType = typeof(OidcEvents);
     }
 }

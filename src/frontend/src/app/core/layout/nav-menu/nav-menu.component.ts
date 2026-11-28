@@ -7,6 +7,7 @@ import { AlertsService } from '../../services/alerts.service';
 import { KubernetesContextStateService } from '../../state/kubernetes-context-state.service';
 import { MainAppInitService } from '../../services/main-app-init.service';
 import { CurrentPageService } from '../../services/current-page.service';
+import { CurrentUserStateService } from '../../services/current-user.service';
 import { ToolbarService } from '../toolbar/toolbar.service';
 
 import { MenuItem } from 'primeng/api';
@@ -21,6 +22,7 @@ import { TagModule } from 'primeng/tag';
 
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { ThemeSwitcherComponent } from '@shared/ui/theme-switcher/theme-switcher.component';
+import { UserSwitcherComponent } from '@shared/ui/user-switcher/user-switcher.component';
 import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from './nav-menu.items';
 
 @Component({
@@ -38,6 +40,7 @@ import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from 
     SelectModule,
     IconComponent,
     ThemeSwitcherComponent,
+    UserSwitcherComponent,
     Ripple,
   ],
   templateUrl: './nav-menu.component.html',
@@ -49,6 +52,8 @@ export class NavMenuComponent {
   private alertsService = inject(AlertsService);
   private mainAppInitService = inject(MainAppInitService);
   private currentPageService = inject(CurrentPageService);
+  // only true when authentication is enabled and somebody is signed in
+  isUserSignedIn = inject(CurrentUserStateService).isSignedIn;
   protected k8sContextState = inject(KubernetesContextStateService);
 
   isDrawerVisible = signal(false);

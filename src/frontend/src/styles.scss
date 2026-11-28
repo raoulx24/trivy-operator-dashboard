@@ -342,6 +342,36 @@ div.p-panelmenu-header-content p-button.tod-text-primary-color button.p-button-t
   }
 }
 
+// Put on a hoverable element (button, menu item): the <app-icon> inside makes one brief, smooth jump when the
+// hover starts.
+@keyframes tod-icon-jump {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  40% {
+    transform: translateY(-4px);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.tod-hover-jump-icon app-icon {
+  display: inline-flex;
+}
+
+.tod-hover-jump-icon:hover app-icon {
+  animation: tod-icon-jump 350ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tod-hover-jump-icon:hover app-icon {
+    animation: none;
+  }
+}
+
 // Table border color utility
 .tod-datatable-border-color {
   color: var(--p-datatable-border-color);

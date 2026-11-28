@@ -1,0 +1,15 @@
+<div class="tod-user-popover" [class.tod-user-popover-closing]="closing()">
+  <div class="tod-user-popover-info">
+    <app-icon name="person" class="tod-user-popover-icon" />
+    <div class="tod-user-popover-text">
+      <span class="tod-user-popover-name">{{ user()?.name || 'Signed in' }}</span>
+      @if (user()?.roles?.length) {
+        <span class="tod-user-popover-roles">{{ user()?.roles?.join(', ') }}</span>
+      }
+    </div>
+  </div>
+  <button type="button" class="tod-user-popover-item" (click)="logout()">
+    <app-icon name="logout" />
+    <span>Log out</span>
+  </button>
+</div>

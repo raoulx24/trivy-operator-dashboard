@@ -5,6 +5,7 @@ import { AppVersion } from '@api/models';
 import { BackendSettingsDto } from '@api/models/backend-settings-dto';
 import { BackendSettingsService } from '@api/services/backend-settings.service';
 import { trivyMigrations } from '../migration/migration.constants';
+import { CurrentUserStateService } from './current-user.service';
 import { DarkModeService } from './dark-mode.service';
 import { injectLogger } from '../logging/inject-logger';
 import { MigrationService } from '../migration/migration.service';
@@ -44,6 +45,7 @@ export class MainAppInitService {
   private readonly backendSettingsService = inject(BackendSettingsService);
   private readonly settingsService = inject(SettingsService);
   private readonly darkModeService = inject(DarkModeService);
+  private readonly currentUserState = inject(CurrentUserStateService);
   private readonly migrationService = inject(MigrationService);
 
   async initializeApp(): Promise<void> {
@@ -70,6 +72,8 @@ export class MainAppInitService {
         forkJoin({
           backendSettings: withResilience(this.backendSettingsService.getBackendSettings()),
           appVersion: withResilience(this.settingsService.getAppVersion()),
+          // loaded here so the user button does not flash in after the first render
+          currentUser: withResilience(this.currentUserState.load()),
         }),
       );
 

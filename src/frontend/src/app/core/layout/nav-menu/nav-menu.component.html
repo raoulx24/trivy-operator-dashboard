@@ -33,6 +33,9 @@
         </p-tag>
       }
 
+      @if (isUserSignedIn()) {
+        <app-user-switcher />
+      }
       <app-theme-switcher />
     </div>
   </ng-template>
