@@ -6,7 +6,8 @@ namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 
 public static class SpdxBomMappings
 {
-    public static SpdxBom ToSpdx(this SbomReport report)
+    // name: the document name when the report has no occurrence to take it from (e.g. a scan on demand result)
+    public static SpdxBom ToSpdx(this SbomReport report, string? name = null)
     {
         ReportImageOccurrence occurrence = report.Occurrences.Count == 0
             ? new ReportImageOccurrence()
@@ -14,7 +15,7 @@ public static class SpdxBomMappings
 
         return new SpdxBom
         {
-            Name = occurrence.ImageMeta.Repo.Value,
+            Name = name ?? occurrence.ImageMeta.Repo.Value,
 
             DocumentNamespace = $"http://spdx.org/spdxdocs/{Guid.NewGuid()}",
 

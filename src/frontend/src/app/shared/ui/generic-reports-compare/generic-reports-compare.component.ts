@@ -56,6 +56,10 @@ export class GenericReportsCompareComponent<
 
   firstSelectorLonger = input<boolean>(false);
 
+  // set: the first side is fixed (e.g. a report from outside the list, like a scan on demand result) and shown as this
+  // label instead of a selector; give it with firstSelectedDto and firstSelectedTrivyReportId = its uid
+  fixedFirstLabel = input<string | undefined>(undefined);
+
   firstDtoRequested = output<string>();
   secondDtoRequested = output<string>();
 

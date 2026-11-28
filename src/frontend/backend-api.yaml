@@ -980,6 +980,56 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /api/exposed-secret-reports/grouped-by-image/minimal:
+    get:
+      tags:
+        - ExposedSecretReports
+      operationId: GetExposedSecretReportImageMinimalDtos
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExposedSecretReportImageMinimalDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/api/exposed-secret-reports/grouped-by-image/{digest}':
+    get:
+      tags:
+        - ExposedSecretReports
+      operationId: GetExposedSecretReportImageDtoByDigest
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExposedSecretReportImageDto'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/exposed-secret-reports/active-namespaces:
     get:
       tags:
@@ -2570,14 +2620,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  /api/sbom-reports/digest:
+  '/api/sbom-reports/grouped-by-image/{digest}':
     get:
       tags:
         - SbomReport
       operationId: GetSbomReportImageDtoByDigest
       parameters:
         - name: digest
-          in: query
+          in: path
+          required: true
           schema:
             type: string
       responses:
@@ -2605,14 +2656,15 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  /api/sbom-reports/cyclonedx:
+  '/api/sbom-reports/grouped-by-image/{digest}/cyclonedx':
     get:
       tags:
         - SbomReport
       operationId: GetCycloneDxDtoByDigest
       parameters:
         - name: digest
-          in: query
+          in: path
+          required: true
           schema:
             type: string
       responses:
@@ -2652,14 +2704,15 @@ paths:
             application/xml:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-  /api/sbom-reports/spdx:
+  '/api/sbom-reports/grouped-by-image/{digest}/spdx':
     get:
       tags:
         - SbomReport
       operationId: GetSpdxDtoByDigest
       parameters:
         - name: digest
-          in: query
+          in: path
+          required: true
           schema:
             type: string
       responses:
@@ -2969,6 +3022,75 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  '/api/scan-on-demand/results/{digest}/sbom/cyclonedx':
+    get:
+      tags:
+        - ScanOnDemand
+      operationId: GetOnDemandScanResultCycloneDx
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CycloneDxBom'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CycloneDxBom'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/api/scan-on-demand/results/{digest}/sbom/spdx':
+    get:
+      tags:
+        - ScanOnDemand
+      operationId: GetOnDemandScanResultSpdx
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpdxBom'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/severities:
     get:
       tags:
@@ -3165,6 +3287,56 @@ paths:
                   $ref: '#/components/schemas/VulnerabilityReportImageDto'
         '400':
           description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/vulnerability-reports/grouped-by-image/minimal:
+    get:
+      tags:
+        - VulnerabilityReports
+      operationId: GetVulnerabilityReportImageMinimalDtos
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VulnerabilityReportImageMinimalDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/api/vulnerability-reports/grouped-by-image/{digest}':
+    get:
+      tags:
+        - VulnerabilityReports
+      operationId: GetVulnerabilityReportImageDtoByDigest
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VulnerabilityReportImageDto'
+        '404':
+          description: Not Found
           content:
             application/problem+json:
               schema:
@@ -4652,6 +4824,37 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExposedSecretReportDetailDto'
+      additionalProperties: false
+    ExposedSecretReportImageMinimalDto:
+      type: object
+      properties:
+        uid:
+          type: string
+        resourceNamespace:
+          type: string
+        digest:
+          type: string
+        imageName:
+          type: string
+        imageTag:
+          type: string
+        imageRegistry:
+          type: string
+        criticalCount:
+          type: integer
+          format: int32
+        highCount:
+          type: integer
+          format: int32
+        mediumCount:
+          type: integer
+          format: int32
+        lowCount:
+          type: integer
+          format: int32
+        unknownCount:
+          type: integer
+          format: int32
       additionalProperties: false
     HomeActiveVulnerabilityDto:
       type: object
@@ -7732,6 +7935,37 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VulnerabilityReportDetailDto'
+      additionalProperties: false
+    VulnerabilityReportImageMinimalDto:
+      type: object
+      properties:
+        uid:
+          type: string
+        resourceNamespace:
+          type: string
+        digest:
+          type: string
+        imageName:
+          type: string
+        imageTag:
+          type: string
+        imageRegistry:
+          type: string
+        criticalCount:
+          type: integer
+          format: int32
+        highCount:
+          type: integer
+          format: int32
+        mediumCount:
+          type: integer
+          format: int32
+        lowCount:
+          type: integer
+          format: int32
+        unknownCount:
+          type: integer
+          format: int32
       additionalProperties: false
     VulnerabilityReportsHistoryCveDeltaDto:
       type: object

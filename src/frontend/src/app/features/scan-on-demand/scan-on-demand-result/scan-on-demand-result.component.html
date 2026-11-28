@@ -77,6 +77,7 @@
           class="tod-neutral-button"
           icon="pi pi-arrow-down-left-and-arrow-up-right-to-center"
           raised
+          rounded
           text
           size="small"
           title="All scans"
@@ -96,8 +97,10 @@
               [dataDtos]="vr.details"
               [extraClasses]="'trivy-fill'"
               [isResetFiltersVisible]="true"
+              [multiHeaderActions]="tableActions"
               [stateKey]="'Scan On Demand - Vulnerabilities'"
               [trivyTableColumns]="vulnerabilityColumns"
+              (multiHeaderActionRequested)="onTableAction('VulnerabilityReport', $event)"
             />
           </div>
         }
@@ -110,8 +113,10 @@
               [dataDtos]="es.details"
               [extraClasses]="'trivy-fill'"
               [isResetFiltersVisible]="true"
+              [multiHeaderActions]="tableActions"
               [stateKey]="'Scan On Demand - Exposed Secrets'"
               [trivyTableColumns]="exposedSecretColumns"
+              (multiHeaderActionRequested)="onTableAction('ExposedSecretReport', $event)"
             />
           </div>
         }
@@ -126,6 +131,7 @@
               [isViewModePersisted]="false"
               [multiHeaderActions]="sbomActions"
               [stateKey]="'Scan On Demand - SBOM'"
+              (multiActionEventChange)="onTableAction('SbomReport', $event)"
             />
           </div>
         }
@@ -133,3 +139,19 @@
     }
   </div>
 </div>
+
+@if (compareType()) {
+  <app-trivy-reports-compare-dialog
+    [comparedTableColumns]="compareColumns()"
+    [firstSelectedDto]="compareFirstDto()"
+    [firstSelectedTrivyReportId]="compareFirstDto()?.uid"
+    [fixedFirstLabel]="compareFirstLabel()"
+    [isDependantOnExternalData]="true"
+    [namespacedImageDtos]="compareOptions()"
+    [reportsName]="compareReportsName()"
+    [secondSelectedDto]="compareSecondDto()"
+    [secondSelectedTrivyReportId]="compareSecondId()"
+    [(isVisible)]="isCompareVisible"
+    (secondDtoRequested)="onCompareSecondRequested($event)"
+  />
+}

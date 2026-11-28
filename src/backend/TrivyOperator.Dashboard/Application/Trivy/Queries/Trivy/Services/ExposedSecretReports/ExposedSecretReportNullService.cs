@@ -29,6 +29,15 @@ public class ExposedSecretReportNullService : QueryNullService, IExposedSecretRe
             string? excludedSeverities = null,
             CancellationToken ctx = default)
         => Task.FromResult(new QueryResponse<IEnumerable<ExposedSecretReportImageDto>>([], null));
-    
+
+    public Task<IEnumerable<ExposedSecretReportImageMinimalDto>> GetExposedSecretReportImageMinimalDtos(
+        CancellationToken ctx = default)
+        => Task.FromResult<IEnumerable<ExposedSecretReportImageMinimalDto>>([]);
+
+    public Task<ExposedSecretReportImageDto?> GetExposedSecretReportImageDtoByDigest(
+        string digest,
+        CancellationToken ctx = default)
+        => Task.FromResult<ExposedSecretReportImageDto?>(null);
+
     public Task<string[]> GetActiveNamespaces(CancellationToken ctx = default) => Task.FromResult<string[]>([]);
 }

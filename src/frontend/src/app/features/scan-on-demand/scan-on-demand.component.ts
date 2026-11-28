@@ -79,6 +79,9 @@ export class ScanOnDemandComponent {
 
   readonly inspectedDigest = signal<string | undefined>(undefined);
   readonly result = signal<OnDemandScanResultDto | undefined>(undefined);
+  // the tab of the result view: kept here, as the result view is made again for every image (it shows the same tab
+  // when the new result has that report)
+  readonly resultTab = signal<string>('VulnerabilityReport');
   readonly isCollapsed = computed(() => !!this.inspectedDigest());
   // the scan the inspected result came from (its requested types)
   readonly resultScan = computed(() => {

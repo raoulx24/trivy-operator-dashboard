@@ -45,6 +45,27 @@ public static class ExposedSecretReportMappings
         );
     }
 
+    // the uid is the one of the image dto (the digest), so a selected minimal dto and its fetched image dto match
+    public static ExposedSecretReportImageMinimalDto ToMinimalDto(this ExposedSecretReport report)
+    {
+        ReportImageOccurrence? latestOccurrence =
+            report.Occurrences.MaxBy(static x => x.Metadata.CreationTimestamp.Value);
+
+        return new ExposedSecretReportImageMinimalDto(
+            Uid: DeterministicId.Create(report.ImageDigest.Value).ToString(),
+            ResourceNamespace: latestOccurrence?.Metadata.NamespaceName.Value ?? "N/A",
+            Digest: report.ImageDigest.Value,
+            ImageName: latestOccurrence?.ImageMeta.Repo.Value ?? "N/A",
+            ImageTag: latestOccurrence?.ImageMeta.Tag.Value ?? "N/A",
+            ImageRegistry: latestOccurrence?.ImageMeta.Registry.Value ?? "N/A",
+            CriticalCount: report.SeverityCounters.CriticalCount,
+            HighCount: report.SeverityCounters.HighCount,
+            MediumCount: report.SeverityCounters.MediumCount,
+            LowCount: report.SeverityCounters.LowCount,
+            UnknownCount: report.SeverityCounters.UnknownCount
+        );
+    }
+
     public static IReadOnlyList<ExposedSecretReportDto> ToDtos(
         this ExposedSecretReport report)
     {

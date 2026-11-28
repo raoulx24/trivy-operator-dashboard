@@ -72,6 +72,26 @@ public class ExposedSecretReportsController(
             : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: result.Error);
     }
 
+    [HttpGet("grouped-by-image/minimal", Name = "GetExposedSecretReportImageMinimalDtos")]
+    [ProducesResponseType(typeof(IEnumerable<ExposedSecretReportImageMinimalDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<IActionResult> GetGroupedByImageMinimal(CancellationToken ctx) =>
+        Ok(await exposedSecretReportService.GetExposedSecretReportImageMinimalDtos(ctx));
+
+    [HttpGet("grouped-by-image/{digest}", Name = "GetExposedSecretReportImageDtoByDigest")]
+    [ProducesResponseType(typeof(ExposedSecretReportImageDto), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<IActionResult> GetGroupedByImageByDigest(string digest, CancellationToken ctx)
+    {
+        ExposedSecretReportImageDto? dto =
+            await exposedSecretReportService.GetExposedSecretReportImageDtoByDigest(digest, ctx);
+
+        return dto is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Exposed secret report not found")
+            : Ok(dto);
+    }
+
     [HttpGet("active-namespaces", Name = "GetExposedSecretReportActiveNamespaces")]
     [ProducesResponseType(typeof(string[]), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]

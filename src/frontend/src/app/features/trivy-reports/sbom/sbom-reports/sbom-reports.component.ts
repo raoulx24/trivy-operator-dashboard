@@ -211,7 +211,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   exportSbom(fileFormat: 'cyclonedx' | 'spdx', contentType: 'json' | 'xml') {
     const apiRoot = this.service.rootUrl;
     const digest = encodeURIComponent(this.selectedSbomReportImageMinimalDto?.digest ?? '');
-    const fileUrl = `${apiRoot}api/sbom-reports/${fileFormat}?digest=${digest}`;
+    const fileUrl = `${apiRoot}api/sbom-reports/grouped-by-image/${digest}/${fileFormat}`;
 
     const headers = new HttpHeaders({
       Accept: contentType === 'json' || fileFormat === 'spdx' ? 'application/json' : 'application/xml',

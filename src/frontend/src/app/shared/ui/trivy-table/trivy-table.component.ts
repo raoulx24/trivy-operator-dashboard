@@ -171,18 +171,8 @@ export class TrivyTableComponent<TData> implements OnInit {
     const actions = this.multiHeaderActions();
     if (!actions || actions.length <= 1) return [];
 
-    const dataLoaded = (this.dataDtos().length ?? 0) > 0;
-    const rowSelected = this.isTableRowsSelected();
-    const filteredOrSorted = this.isTableFilteredSorted();
-    const anyExpanded = this.anyRowExpanded();
-
     return actions.slice(1).map(actionItem => {
-      const disabled =
-        (actionItem.enabledIfDataLoaded && !dataLoaded) ||
-        (actionItem.enabledIfRowSelected && !rowSelected) ||
-        (actionItem.specialAction === 'Clear Selection' && !rowSelected) ||
-        (actionItem.specialAction === 'Clear Sort/Filters' && !filteredOrSorted) ||
-        (actionItem.specialAction === 'Collapse All' && !anyExpanded);
+      const disabled = this.isHeaderActionDisabled(actionItem);
 
       return {
         label: actionItem.specialAction ?? actionItem.label,
@@ -193,6 +183,26 @@ export class TrivyTableComponent<TData> implements OnInit {
       };
     });
   });
+
+  // the only header action, a plain button: the same rules as the split button's items
+  protected isSingleHeaderActionDisabled = computed(() => {
+    const actions = this.multiHeaderActions();
+    return actions?.length === 1 ? this.isHeaderActionDisabled(actions[0]) : false;
+  });
+
+  // reads signals: call it inside a computed
+  private isHeaderActionDisabled(actionItem: MultiHeaderAction): boolean {
+    const dataLoaded = (this.dataDtos().length ?? 0) > 0;
+    const rowSelected = this.isTableRowsSelected();
+
+    return !!(
+      (actionItem.enabledIfDataLoaded && !dataLoaded) ||
+      (actionItem.enabledIfRowSelected && !rowSelected) ||
+      (actionItem.specialAction === 'Clear Selection' && !rowSelected) ||
+      (actionItem.specialAction === 'Clear Sort/Filters' && !this.isTableFilteredSorted()) ||
+      (actionItem.specialAction === 'Collapse All' && !this.anyRowExpanded())
+    );
+  }
 
   protected isTableFilteredSorted = signal<boolean>(this.checkIfTableIsFilteredOrSorted());
   protected isTableRowsSelected = computed(() => this.selectedData().selectedDtos.length > 0);

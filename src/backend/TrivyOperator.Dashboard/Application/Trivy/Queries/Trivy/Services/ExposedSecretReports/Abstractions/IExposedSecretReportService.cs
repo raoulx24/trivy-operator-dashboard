@@ -24,6 +24,13 @@ public interface IExposedSecretReportService : IQueryService
             string? namespaceName = null,
             string? excludedSeverities = null,
             CancellationToken ctx = default);
-    
+
+    Task<IEnumerable<ExposedSecretReportImageMinimalDto>> GetExposedSecretReportImageMinimalDtos(
+        CancellationToken ctx = default);
+
+    Task<ExposedSecretReportImageDto?> GetExposedSecretReportImageDtoByDigest(
+        string digest,
+        CancellationToken ctx = default);
+
     Task<string[]> GetActiveNamespaces(CancellationToken ctx = default);
 }

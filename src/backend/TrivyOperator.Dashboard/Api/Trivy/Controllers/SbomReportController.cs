@@ -14,12 +14,12 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
     public async Task<IActionResult> GetGroupedByImageMinimal(CancellationToken ctx) =>
         Ok(await sbomReportService.GetSbomReportImageMinimalDtos(ctx));
 
-    [HttpGet("digest", Name = "GetSbomReportImageDtoByDigest")]
+    [HttpGet("grouped-by-image/{digest}", Name = "GetSbomReportImageDtoByDigest")]
     [ProducesResponseType(typeof(SbomReportImageDto), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetByDigest([FromQuery] string digest)
+    public async Task<IActionResult> GetByDigest(string digest)
     {
         SbomReportImageDto? sbomReportDto =
             await sbomReportService.GetFullSbomReportImageDtoByDigest(digest);
@@ -29,14 +29,14 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
             : Ok(sbomReportDto);
     }
 
-    [HttpGet("cyclonedx", Name = "GetCycloneDxDtoByDigest")]
+    [HttpGet("grouped-by-image/{digest}/cyclonedx", Name = "GetCycloneDxDtoByDigest")]
     [Produces("application/json", "application/xml")]
     [ProducesResponseType(typeof(CycloneDxBom), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetCycloneDxByDigestNamespace(
-        [FromQuery] string digest,
+        string digest,
         CancellationToken ctx
     )
     {
@@ -47,13 +47,13 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
             : Ok(cycloneDxBom);
     }
 
-    [HttpGet("spdx", Name = "GetSpdxDtoByDigest")]
+    [HttpGet("grouped-by-image/{digest}/spdx", Name = "GetSpdxDtoByDigest")]
     [ProducesResponseType(typeof(SpdxBom), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetSpdxBomByDigestNamespace(
-        [FromQuery] string digest,
+        string digest,
         CancellationToken ctx
     )
     {

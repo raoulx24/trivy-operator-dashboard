@@ -21,6 +21,12 @@
                                  [secondSelectedTrivyReportId]="secondSelectedTrivyReportId()"
                                  [namespacedImageDtos]="namespacedImageDtos()"
                                  [firstSelectorLonger]="firstSelectorLonger()"
-                                 [walkingIsEnabled]="walkingIsEnabled()"/>
+                                 [walkingIsEnabled]="walkingIsEnabled()"
+                                 [isDependantOnExternalData]="isDependantOnExternalData()"
+                                 [firstSelectedDto]="firstSelectedDto()"
+                                 [secondSelectedDto]="secondSelectedDto()"
+                                 [fixedFirstLabel]="fixedFirstLabel()"
+                                 (firstDtoRequested)="firstDtoRequested.emit($event)"
+                                 (secondDtoRequested)="secondDtoRequested.emit($event)"/>
   }
 </p-dialog>

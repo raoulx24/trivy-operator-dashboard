@@ -58,7 +58,24 @@ public class ExposedSecretReportService(
             result.Payload.Select(static x => x.ToDto()),
             result.Error);
     }
-    
+
+    public async Task<IEnumerable<ExposedSecretReportImageMinimalDto>> GetExposedSecretReportImageMinimalDtos(
+        CancellationToken ctx = default)
+    {
+        IReadOnlyList<ExposedSecretReport> summaries = await resourceProvider.GetResourceSummaries(ctx);
+
+        return summaries.Select(static x => x.ToMinimalDto());
+    }
+
+    public async Task<ExposedSecretReportImageDto?> GetExposedSecretReportImageDtoByDigest(
+        string digest,
+        CancellationToken ctx = default)
+    {
+        ExposedSecretReport? report = await resourceProvider.GetResource(new Digest(digest), ctx);
+
+        return report?.ToDto();
+    }
+
     public async Task<string[]> GetActiveNamespaces(CancellationToken ctx = default)
     {
         IReadOnlySet<string> result = await TrivyQuerySupport.GetActiveNamespaces(resourceProvider, ctx);

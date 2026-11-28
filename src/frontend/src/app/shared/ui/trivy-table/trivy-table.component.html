@@ -82,7 +82,7 @@
             raised
             size="small"
             text
-            [disabled]="'false'"
+            [disabled]="isSingleHeaderActionDisabled()"
             [label]="multiHeaderActions()[0].specialAction ?? multiHeaderActions()[0].label"
             (onClick)="multiHeaderActionGetCommand(multiHeaderActions()[0])()"
           />
@@ -420,6 +420,7 @@
                   text
                   class="tod-text-primary-color"
                   [ariaLabel]="col.extraFields?.[0] ?? col.header"
+                  [rounded]="!!col.isActionRounded"
                   [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
                   [icon]="actionIcon"
                   [label]="col.extraFields?.[0] ?? (actionIcon ? undefined : 'Change label!')"

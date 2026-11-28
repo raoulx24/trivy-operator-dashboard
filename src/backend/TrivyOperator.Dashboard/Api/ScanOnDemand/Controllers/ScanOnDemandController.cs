@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 
 namespace TrivyOperator.Dashboard.Api.ScanOnDemand.Controllers;
 
@@ -139,6 +140,44 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
         return result is null
             ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No scan result for '{digest}'.")
             : Ok(result);
+    }
+
+    // the result's SBOM as CycloneDX (json or xml, by the Accept header), like sbom-reports/grouped-by-image/{digest}/cyclonedx
+    [HttpGet("results/{digest}/sbom/cyclonedx", Name = "GetOnDemandScanResultCycloneDx")]
+    [Produces("application/json", "application/xml")]
+    [ProducesResponseType(typeof(CycloneDxBom), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<IActionResult> GetResultCycloneDx(string digest, CancellationToken ct)
+    {
+        if (!scanOnDemandQueryService.IsEnabled)
+        {
+            return NotEnabled();
+        }
+
+        CycloneDxBom? bom = await scanOnDemandQueryService.GetResultCycloneDxAsync(digest, ct);
+
+        return bom is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No SBOM in the scan result for '{digest}'.")
+            : Ok(bom);
+    }
+
+    [HttpGet("results/{digest}/sbom/spdx", Name = "GetOnDemandScanResultSpdx")]
+    [ProducesResponseType(typeof(SpdxBom), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<IActionResult> GetResultSpdx(string digest, CancellationToken ct)
+    {
+        if (!scanOnDemandQueryService.IsEnabled)
+        {
+            return NotEnabled();
+        }
+
+        SpdxBom? bom = await scanOnDemandQueryService.GetResultSpdxAsync(digest, ct);
+
+        return bom is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No SBOM in the scan result for '{digest}'.")
+            : Ok(bom);
     }
 
     [HttpDelete("results/{digest}", Name = "DeleteOnDemandScanResult")]

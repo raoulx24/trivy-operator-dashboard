@@ -23,6 +23,22 @@ public sealed record ExposedSecretReportDto(
     IReadOnlyList<ExposedSecretReportDetailDto> Details
 );
 
+// one image (by digest), for the selectors: what to fetch with grouped-by-image/{digest}; namespace and image name from
+// its latest occurrence
+public sealed record ExposedSecretReportImageMinimalDto(
+    string Uid,
+    string ResourceNamespace,
+    string Digest,
+    string ImageName,
+    string ImageTag,
+    string ImageRegistry,
+    int CriticalCount,
+    int HighCount,
+    int MediumCount,
+    int LowCount,
+    int UnknownCount
+);
+
 public sealed record ExposedSecretReportImageDto(
     string Uid,
     IReadOnlyList<string> NamespaceNames,

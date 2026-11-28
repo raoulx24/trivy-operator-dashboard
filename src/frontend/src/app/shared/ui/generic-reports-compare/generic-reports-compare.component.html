@@ -1,13 +1,20 @@
 <div class="grid grid-cols-12 gap-2 pb-2">
-  <app-paired-options-selector
-    class="col-span-12 xl:col-span-4 lg:col-span-6"
-    [dataDtos]="namespacedImageDtos()"
-    [secondOptionPlaceholder]="imagePlaceholder()"
-    [firstOptionPlaceholder]="namespacePlaceholder()"
-    [firstOptionWider]="firstSelectorLonger()"
-    [disabled]="isWalkingEnabledInternal()"
-    [(selectedUid)]="firstSelectedTrivyReportId"
-  />
+  @if (fixedFirstLabel(); as label) {
+    <div class="col-span-12 xl:col-span-4 lg:col-span-6 flex items-center gap-2 min-w-0 text-sm" [title]="label">
+      <i class="pi pi-lock tod-text-muted-color"></i>
+      <span class="truncate">{{ label }}</span>
+    </div>
+  } @else {
+    <app-paired-options-selector
+      class="col-span-12 xl:col-span-4 lg:col-span-6"
+      [dataDtos]="namespacedImageDtos()"
+      [secondOptionPlaceholder]="imagePlaceholder()"
+      [firstOptionPlaceholder]="namespacePlaceholder()"
+      [firstOptionWider]="firstSelectorLonger()"
+      [disabled]="isWalkingEnabledInternal()"
+      [(selectedUid)]="firstSelectedTrivyReportId"
+    />
+  }
   <app-paired-options-selector
     class="col-span-12 xl:col-span-4 lg:col-span-6"
     [dataDtos]="namespacedImageDtos()"
@@ -18,7 +25,9 @@
     [(selectedUid)]="secondSelectedTrivyReportId"
   />
   <div class="col-span-12 xl:col-span-4 lg:col-span-6 flex items-center text-sm gap-4">
-    @if (!isWalkingEnabledInternal()) {
+    @if (fixedFirstLabel()) {
+      <!-- a fixed first side: nothing to swap or walk -->
+    } @else if (!isWalkingEnabledInternal()) {
       <p-button icon="pi pi-arrow-right-arrow-left"
                 raised
                 size="small"

@@ -3,6 +3,8 @@ using TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Mappers;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.ScanOnDemand.Entities;
 using TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
@@ -90,6 +92,35 @@ public sealed class ScanOnDemandQueryService(
         OnDemandScan? lastScan = result.LastScanId.IsValid ? await service.GetScanAsync(result.LastScanId, ctx) : null;
 
         return result.ToDto(lastScan?.Image.FullName);
+    }
+
+    public async Task<CycloneDxBom?> GetResultCycloneDxAsync(string digest, CancellationToken ctx = default)
+    {
+        Digest key = new(digest);
+
+        return key.IsValid ? (await service.GetResultAsync(key, ctx))?.SbomReport?.ToCycloneDx() : null;
+    }
+
+    // the document name from the result's last scan (the report itself has no occurrence)
+    public async Task<SpdxBom?> GetResultSpdxAsync(string digest, CancellationToken ctx = default)
+    {
+        Digest key = new(digest);
+
+        if (!key.IsValid)
+        {
+            return null;
+        }
+
+        OnDemandScanResult? result = await service.GetResultAsync(key, ctx);
+
+        if (result?.SbomReport is null)
+        {
+            return null;
+        }
+
+        OnDemandScan? lastScan = result.LastScanId.IsValid ? await service.GetScanAsync(result.LastScanId, ctx) : null;
+
+        return result.SbomReport.ToSpdx(lastScan?.Image.Repo.Value);
     }
 
     public Task DeleteResultAsync(string digest, CancellationToken ctx = default)

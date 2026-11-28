@@ -1,5 +1,6 @@
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 
 namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Services.Abstractions;
 
@@ -25,5 +26,8 @@ public interface IScanOnDemandQueryService
     Task<ScanDeleteResult> DeleteScanAsync(string id, CancellationToken ctx = default);
     // null for an unknown or malformed digest
     Task<OnDemandScanResultDto?> GetResultAsync(string digest, CancellationToken ctx = default);
+    // the result's SBOM as a file to export; null for an unknown or malformed digest, or a result without an SBOM
+    Task<CycloneDxBom?> GetResultCycloneDxAsync(string digest, CancellationToken ctx = default);
+    Task<SpdxBom?> GetResultSpdxAsync(string digest, CancellationToken ctx = default);
     Task DeleteResultAsync(string digest, CancellationToken ctx = default);
 }

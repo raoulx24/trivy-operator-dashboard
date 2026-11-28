@@ -37,6 +37,8 @@ export interface TrivyTableColumn extends Column {
   autoFilter?: boolean;
   // 'action' only: an icon on the button; without a label (extraFields[0]) it is an icon-only button
   actionIcon?: string;
+  // 'action' only: a round button (for an icon-only one)
+  isActionRounded?: boolean;
   // 'action' only: the row field that holds the icon of that row's button; takes precedence over actionIcon
   actionIconField?: string;
   // 'action' only: the boolean row field that disables that row's button

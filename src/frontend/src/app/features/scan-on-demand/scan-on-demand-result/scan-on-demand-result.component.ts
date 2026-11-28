@@ -1,6 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
 
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
@@ -9,8 +22,23 @@ import { TagModule } from 'primeng/tag';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';
-import { exposedSecretReportDetailColumns } from '@features/trivy-reports/exposed-secrets/exposed-secret-reports.constants';
-import { vulnerabilityReportDetailColumns } from '@features/trivy-reports/vulnerability/vulnerability-reports.constants';
+import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
+import { SbomReportService } from '@api/services/sbom-report.service';
+import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
+import { VulnerabilityReportsService } from '@api/services/vulnerability-reports.service';
+import { injectLogger } from '@core/logging/inject-logger';
+import {
+  exposedSecretReportComparedTableColumns,
+  exposedSecretReportDetailColumns,
+} from '@features/trivy-reports/exposed-secrets/exposed-secret-reports.constants';
+import {
+  vulnerabilityReportComparedTableColumns,
+  vulnerabilityReportDetailColumns,
+} from '@features/trivy-reports/vulnerability/vulnerability-reports.constants';
+import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
+import { genericSbomReportComparedColumns } from '@shared/ui/generic-sbom/generic-sbom.constants';
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
@@ -32,6 +60,32 @@ interface ResultTab {
 
 const TAB_ORDER = ['VulnerabilityReport', 'ExposedSecretReport', 'SbomReport'];
 
+type CompareType = 'VulnerabilityReport' | 'ExposedSecretReport' | 'SbomReport';
+type ComparableReport = TrivyReportComparable<TrivyReportComparableDetail>;
+
+// the fields the three grouped-by-image/minimal dtos have in common
+interface CompareCandidate {
+  uid: string;
+  digest: string;
+  resourceNamespace: string;
+  imageName: string;
+  imageTag: string;
+}
+
+// not 'Compare with...': generic-sbom handles that one itself (its own compare, among the cluster images)
+const COMPARE_ACTION_LABEL = 'Compare with running...';
+
+// the sbom exports, by action label: as on the SBOM page, but from the scan result (the image is not in the cluster)
+const SBOM_EXPORTS: Record<string, { format: 'cyclonedx' | 'spdx'; contentType: 'json' | 'xml' }> = {
+  'Export CycloneDX JSON': { format: 'cyclonedx', contentType: 'json' },
+  'Export CycloneDX XML': { format: 'cyclonedx', contentType: 'xml' },
+  'Export SPDX': { format: 'spdx', contentType: 'json' },
+};
+
+// e.g. docker.io/library/nginx:1.29, library/nginx -> nginx
+const repositoryName = (image: string): string =>
+  (image.split('/').pop() ?? image).split('@')[0].split(':')[0].toLowerCase();
+
 // one scan result: a two-line header strip and one select button option per requested report type
 // the content of a report exists only while it is selected: the graph needs a visible container to lay out
 @Component({
@@ -49,6 +103,7 @@ const TAB_ORDER = ['VulnerabilityReport', 'ExposedSecretReport', 'SbomReport'];
     SeverityCssStyleByIdPipe,
     VulnerabilityCountPipe,
     GenericSbomComponent,
+    TrivyReportsCompareDialogComponent,
     TrivyTableComponent,
   ],
   templateUrl: './scan-on-demand-result.component.html',
@@ -69,10 +124,25 @@ export class ScanOnDemandResultComponent {
   rescanRequested = output<void>();
   deleteRequested = output<void>();
 
+  private readonly vulnerabilityReportsService = inject(VulnerabilityReportsService);
+  private readonly exposedSecretReportsService = inject(ExposedSecretReportsService);
+  private readonly sbomReportService = inject(SbomReportService);
+  private readonly scanOnDemandService = inject(ScanOnDemandService);
+  private readonly http = inject(HttpClient);
+  private readonly log = injectLogger('Scan on demand');
+
   readonly vulnerabilityColumns: TrivyTableColumn[] = [...vulnerabilityReportDetailColumns];
   readonly exposedSecretColumns: TrivyTableColumn[] = [...exposedSecretReportDetailColumns];
+  private readonly compareAction: MultiHeaderAction = {
+    label: COMPARE_ACTION_LABEL,
+    icon: 'pi pi-copy',
+    enabledIfDataLoaded: true,
+  };
+  readonly tableActions: MultiHeaderAction[] = [this.compareAction];
   readonly sbomActions: MultiHeaderAction[] = [
     { label: 'Dive In', icon: 'pi pi-arrow-down-right', enabledIfRowSelected: true },
+    this.compareAction,
+    ...Object.keys(SBOM_EXPORTS).map((label) => ({ label, icon: 'pi pi-file-export', enabledIfDataLoaded: true })),
     { label: '', specialAction: 'Clear Selection' },
     { label: '', specialAction: 'Clear Sort/Filters' },
     { label: '', specialAction: 'Collapse All' },
@@ -112,13 +182,61 @@ export class ScanOnDemandResultComponent {
       })),
   );
 
-  readonly activeTab = signal<string>(TAB_ORDER[0]);
+  // the tab shown; a model, so the page keeps it while this component is made again for another image
+  readonly activeTab = model<string>(TAB_ORDER[0]);
+
+  // #region compare: this result's report (fixed, left) with a cluster image's one (right), fetched when selected
+  readonly isCompareVisible = signal<boolean>(false);
+  readonly compareType = signal<CompareType | undefined>(undefined);
+  readonly compareOptions = signal<PairedOptionsDto[] | undefined>(undefined);
+  readonly compareSecondId = signal<string | undefined>(undefined);
+  readonly compareSecondDto = signal<ComparableReport | undefined>(undefined);
+  private compareCandidates: CompareCandidate[] = [];
+  private requestedSecondUid?: string;
+
+  readonly compareFirstDto = computed<ComparableReport | undefined>(() => {
+    switch (this.compareType()) {
+      case 'VulnerabilityReport':
+        return this.vulnerabilityReport();
+      case 'ExposedSecretReport':
+        return this.exposedSecretReport();
+      case 'SbomReport':
+        return this.sbomReport();
+      default:
+        return undefined;
+    }
+  });
+  readonly compareFirstLabel = computed(() => `${this.result().image ?? this.result().digest} (scan on demand)`);
+  readonly compareColumns = computed<TrivyTableColumn[]>(() => {
+    switch (this.compareType()) {
+      case 'VulnerabilityReport':
+        return [...vulnerabilityReportComparedTableColumns];
+      case 'ExposedSecretReport':
+        return [...exposedSecretReportComparedTableColumns];
+      case 'SbomReport':
+        return [...genericSbomReportComparedColumns];
+      default:
+        return [];
+    }
+  });
+  // also the prefix of the compared table's state key, so not the one of the reports pages
+  readonly compareReportsName = computed(() => {
+    const type = this.compareType();
+    return type ? `Scan On Demand - ${reportTypeLabel(type)}` : '';
+  });
+  // #endregion
 
   constructor() {
-    // a new result: the first tab that has a report
+    // the tabs changed (another result, or the same one with a reloaded scan record): the tab shown stays when the result
+    // has that report, otherwise the first tab that has one; the tab shown is read untracked, so a tab switch does not
+    // run this
     effect(() => {
-      const first = this.tabs().find((x) => !x.isDisabled)?.type ?? TAB_ORDER[0];
-      this.activeTab.set(first);
+      const tabs = this.tabs();
+      const current = untracked(() => this.activeTab());
+      if (tabs.some((x) => x.type === current && !x.isDisabled)) {
+        return;
+      }
+      this.activeTab.set(tabs.find((x) => !x.isDisabled)?.type ?? TAB_ORDER[0]);
     });
   }
 
@@ -134,6 +252,127 @@ export class ScanOnDemandResultComponent {
       this.activeTab.set(value);
     }
   }
+
+  // #region compare
+  onTableAction(type: CompareType, action: string) {
+    if (action === COMPARE_ACTION_LABEL) {
+      this.openCompare(type);
+    } else if (type === 'SbomReport' && SBOM_EXPORTS[action]) {
+      this.exportSbom(SBOM_EXPORTS[action].format, SBOM_EXPORTS[action].contentType);
+    }
+  }
+
+  // as text, so the file is what the backend wrote (json or xml)
+  private exportSbom(format: 'cyclonedx' | 'spdx', contentType: 'json' | 'xml') {
+    const result = this.result();
+    const path =
+      format === 'cyclonedx'
+        ? ScanOnDemandService.GetOnDemandScanResultCycloneDxPath
+        : ScanOnDemandService.GetOnDemandScanResultSpdxPath;
+    const url = `${this.scanOnDemandService.rootUrl}${path.replace('{digest}', encodeURIComponent(result.digest))}`;
+    const mimeType = contentType === 'xml' ? 'application/xml' : 'application/json';
+
+    this.http.get(url, { headers: new HttpHeaders({ Accept: mimeType }), responseType: 'text' }).subscribe({
+      next: (body) => {
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(new Blob([body], { type: mimeType }));
+        link.download = `sbom_${format}_${shortImageName(result.image ?? result.digest)}.${contentType}`;
+        link.click();
+        window.URL.revokeObjectURL(link.href);
+      },
+      error: (error: unknown) => this.log.error('The SBOM could not be exported.', { error }),
+    });
+  }
+
+  onCompareSecondRequested(uid: string) {
+    // the compare asks again on every change while the ids differ (the sbom minimal uid is not the image dto's)
+    if (uid === this.requestedSecondUid) {
+      return;
+    }
+
+    const type = this.compareType();
+    const candidate = this.compareCandidates.find((x) => x.uid === uid);
+    if (!type || !candidate) {
+      return;
+    }
+
+    this.requestedSecondUid = uid;
+    this.loadCompareReport(type, candidate.digest).subscribe({
+      next: (dto) => {
+        if (this.requestedSecondUid === uid) {
+          this.compareSecondDto.set(dto);
+        }
+      },
+      error: (error: unknown) => {
+        this.requestedSecondUid = undefined;
+        this.log.error(`The ${reportTypeLabel(type)} of ${candidate.imageName}:${candidate.imageTag} could not be loaded.`, {
+          error,
+        });
+      },
+    });
+  }
+
+  private openCompare(type: CompareType) {
+    this.compareType.set(type);
+    this.compareOptions.set(undefined);
+    this.compareSecondId.set(undefined);
+    this.compareSecondDto.set(undefined);
+    this.compareCandidates = [];
+    this.requestedSecondUid = undefined;
+
+    this.loadCompareCandidates(type).subscribe({
+      next: (candidates) => {
+        if (this.compareType() !== type) {
+          return;
+        }
+        if (candidates.length === 0) {
+          this.log.info(`No cluster image has ${reportTypeLabel(type)} to compare with.`, { toast: true });
+          return;
+        }
+
+        this.compareCandidates = candidates;
+        this.compareOptions.set(
+          candidates.map((x) => ({
+            uid: x.uid,
+            firstOption: x.resourceNamespace,
+            secondOption: `${x.imageName}:${x.imageTag}`,
+          })),
+        );
+        // best effort: the only cluster image of the same repository (e.g. nginx:1.29 scanned, nginx:1.27 running)
+        const repository = repositoryName(this.result().image ?? '');
+        const sameRepository = candidates.filter((x) => repositoryName(x.imageName) === repository);
+        if (repository && sameRepository.length === 1) {
+          this.compareSecondId.set(sameRepository[0].uid);
+        }
+        this.isCompareVisible.set(true);
+      },
+      error: (error: unknown) =>
+        this.log.error(`The cluster images with ${reportTypeLabel(type)} could not be loaded.`, { error }),
+    });
+  }
+
+  private loadCompareCandidates(type: CompareType): Observable<CompareCandidate[]> {
+    switch (type) {
+      case 'VulnerabilityReport':
+        return this.vulnerabilityReportsService.getVulnerabilityReportImageMinimalDtos();
+      case 'ExposedSecretReport':
+        return this.exposedSecretReportsService.getExposedSecretReportImageMinimalDtos();
+      case 'SbomReport':
+        return this.sbomReportService.getSbomReportImageMinimalDtos();
+    }
+  }
+
+  private loadCompareReport(type: CompareType, digest: string): Observable<ComparableReport> {
+    switch (type) {
+      case 'VulnerabilityReport':
+        return this.vulnerabilityReportsService.getVulnerabilityReportImageDtoByDigest({ digest });
+      case 'ExposedSecretReport':
+        return this.exposedSecretReportsService.getExposedSecretReportImageDtoByDigest({ digest });
+      case 'SbomReport':
+        return this.sbomReportService.getSbomReportImageDtoByDigest({ digest });
+    }
+  }
+  // #endregion
 
   private tabLabel(type: string): string {
     const count =
