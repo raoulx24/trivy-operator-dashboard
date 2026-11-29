@@ -125,6 +125,29 @@
         [nodeGap]="6"
       />
     </div>
+    <div class="variant">
+      <span class="variant-title">
+        sbom navigator: rows of 3, fills a 260 px box (fillHeight), count pills, severity badge, double click:
+        {{ starActivated() || 'none' }}
+      </span>
+      <div style="height: 260px">
+        <app-layered-graph
+          class="block h-full"
+          orientation="rows"
+          scroll="vertical"
+          [centerSelection]="false"
+          [columns]="starColumns"
+          [nodes]="starNodes"
+          [edges]="starEdges"
+          [fillHeight]="true"
+          [maxNodeWidth]="280"
+          [optimizeOrder]="false"
+          [selectable]="true"
+          [(selectedNode)]="starSelected"
+          (nodeActivated)="starActivated.set($event.label)"
+        />
+      </div>
+    </div>
     <app-network-fill class="fill" [seed]="fillSeed('layered-graph')" />
   </fieldset>
 

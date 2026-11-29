@@ -33,7 +33,7 @@ module.exports = [
       '@angular-eslint/directive-selector': [
         'error',
         {
-          prefix: 'app',
+          prefix: ['app', 'tod'],
           style: 'camelCase',
           type: 'attribute',
         },

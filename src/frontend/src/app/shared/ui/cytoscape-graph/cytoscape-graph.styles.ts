@@ -9,24 +9,14 @@ const TRANSITION_NODE = 'width height background-color font-size border-color bo
  * Builds the cytoscape stylesheet. The per-instance color classes come first,
  * so the base styles take precedence over them.
  */
-export function buildStyles(
-  extraColorClasses: { name: string; code: string }[],
-  theme: GraphTheme,
-  isLabelHiddenWhenZoomedOut: boolean = false,
-): StylesheetJson {
+export function buildStyles(extraColorClasses: { name: string; code: string }[], theme: GraphTheme): StylesheetJson {
   const extraStyles: StylesheetJsonBlock[] = extraColorClasses.map((c) => ({
     selector: `.${c.name}`,
     style: {
       'background-color': c.code,
     },
   }));
-  // a label smaller than this on screen is not drawn: many nodes zoomed out stay readable as shapes and edges; the
-  // hover still names them
-  const zoomedOutStyles: StylesheetJsonBlock[] = isLabelHiddenWhenZoomedOut
-    ? [{ selector: 'node', style: { 'min-zoomed-font-size': 9 } }]
-    : [];
-
-  return [...extraStyles, ...buildBaseStyles(theme), ...zoomedOutStyles];
+  return [...extraStyles, ...buildBaseStyles(theme)];
 }
 
 function buildBaseStyles(theme: GraphTheme): StylesheetJson {

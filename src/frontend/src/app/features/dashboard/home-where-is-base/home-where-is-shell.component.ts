@@ -50,7 +50,6 @@ import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 })
 export class HomeWhereIsShellComponent {
   // the widget that owns this layout (its state, its selection, its filters)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   widget = input.required<HomeWhereIsBase<any, any, any, any>>();
 
   heading = input.required<string>();

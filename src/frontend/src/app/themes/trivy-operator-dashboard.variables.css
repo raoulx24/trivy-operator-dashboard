@@ -145,6 +145,14 @@
   --tod-layered-graph-pivot-image-text: var(--p-surface-900);
   --tod-layered-graph-pivot-namespace: var(--p-emerald-400);
   --tod-layered-graph-pivot-namespace-text: var(--p-surface-900);
+  /* layered graph of the sbom navigator: one hue (not a severity one, the vulnerability badges have those), a shade per
+     layer, 200 apart: the parents darker, the package shown, the children lighter */
+  --tod-layered-graph-sbom-parent: var(--p-indigo-500);
+  --tod-layered-graph-sbom-parent-text: var(--p-surface-0);
+  --tod-layered-graph-sbom-current: var(--p-indigo-300);
+  --tod-layered-graph-sbom-current-text: var(--p-surface-900);
+  --tod-layered-graph-sbom-child: var(--p-indigo-100);
+  --tod-layered-graph-sbom-child-text: var(--p-surface-900);
 
   /* lane strip: the background of the cells without a value */
   --tod-lane-strip-empty: color-mix(in srgb, var(--p-text-color) 7%, transparent);
@@ -337,6 +345,12 @@
   --tod-layered-graph-pivot-image-text: var(--p-surface-0);
   --tod-layered-graph-pivot-namespace: var(--p-emerald-700);
   --tod-layered-graph-pivot-namespace-text: var(--p-surface-0);
+  --tod-layered-graph-sbom-parent: var(--p-indigo-900);
+  --tod-layered-graph-sbom-parent-text: var(--p-surface-0);
+  --tod-layered-graph-sbom-current: var(--p-indigo-700);
+  --tod-layered-graph-sbom-current-text: var(--p-surface-0);
+  --tod-layered-graph-sbom-child: var(--p-indigo-500);
+  --tod-layered-graph-sbom-child-text: var(--p-surface-0);
 
   --tod-network-line-color: color-mix(in srgb, var(--p-primary-color) 18%, transparent);
   --tod-network-node-color: color-mix(in srgb, var(--p-primary-color) 30%, transparent);

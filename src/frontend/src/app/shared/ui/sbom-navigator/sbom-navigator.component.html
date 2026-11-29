@@ -19,15 +19,25 @@
 
 <app-sbom-quick-info [dto]="hoveredDto()" [index]="index()" />
 
-<app-cytoscape-graph
+<!-- top to bottom, scrolling inside its half; the nodes stay where they are on a selection (centerSelection off) and keep
+     the report order (optimizeOrder off: with one node in the middle there are no crossings to reduce) -->
+<!-- tipShow / tipHide are the hover of a node (no popover here): they feed the quick info -->
+<app-layered-graph
+  orientation="rows"
+  scroll="vertical"
   class="block flex-1 basis-0 min-h-0"
-  [isBreadcrumbVisible]="false"
-  [isDeleteEnabled]="false"
-  [isFillHeight]="true"
-  [layout]="'layered'"
-  [nodeDataDtos]="nodeDataDtos()"
-  [selectedNodeId]="selectedNodeId()"
-  (activeNodeIdChange)="onActiveNodeIdChange($event)"
-  (hoveredNodeIdChange)="onHoveredNodeIdChange($event)"
-  (selectedNodeIdChange)="onGraphSelectedNodeIdChange($event)"
+  [centerSelection]="false"
+  [columns]="graphColumns"
+  [edges]="graph().edges"
+  [fillHeight]="true"
+  [maxNodeWidth]="280"
+  [nodes]="graph().nodes"
+  [optimizeOrder]="false"
+  [selectable]="true"
+  [selectedNode]="graphSelection()"
+  [showColumnLabels]="false"
+  (nodeActivated)="onGraphNodeActivated($event.id)"
+  (selectedNodeChange)="onGraphSelectedNodeIdChange($event)"
+  (tipHide)="onHoveredNodeIdChange(undefined)"
+  (tipShow)="onHoveredNodeIdChange($event.context.id)"
 />

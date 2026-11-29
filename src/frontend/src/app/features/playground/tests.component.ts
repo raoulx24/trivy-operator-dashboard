@@ -183,6 +183,44 @@ export class TestsComponent {
     { from: 'i6', to: 'n4' },
     { from: 'i6', to: 'n5' },
   ];
+  // the sbom navigator's star: 4 parents, the package, 200 children (a root package); count pills, a severity badge on
+  // some (critical, high, medium), rows of 3, filling a 260 px box and scrolling in it
+  protected readonly starColumns: LayeredGraphColumn[] = [
+    { label: 'Used by', maxPerRow: 3 },
+    {
+      label: 'Package',
+      color: 'var(--tod-layered-graph-sbom-current)',
+      textColor: 'var(--tod-layered-graph-sbom-current-text)',
+      maxPerRow: 3,
+    },
+    { label: 'Depends on', maxPerRow: 3 },
+  ];
+  protected readonly starNodes: LayeredGraphNode[] = [
+    ...Array.from({ length: 4 }, (_, i) => ({ id: `sp${i}`, column: 0, label: `parent-package-${i}`, tag: ['▲ 1', '▼ 12'] })),
+    { id: 'sm', column: 1, label: 'the-shown-package', tag: ['▲ 4', '▼ 200'], badge: this.starBadge(0) },
+    ...Array.from({ length: 200 }, (_, i) => ({
+      id: `sc${i}`,
+      column: 2,
+      label: i % 7 === 0 ? `a-child-package-with-a-long-name-${i}` : `child-${i}`,
+      tag: [`▲ ${1 + (i % 3)}`, `▼ ${i % 5}`],
+      badge: i % 4 === 0 ? this.starBadge(i % 3) : null,
+    })),
+  ];
+  protected readonly starEdges: LayeredGraphEdge[] = [
+    ...Array.from({ length: 4 }, (_, i) => ({ from: `sp${i}`, to: 'sm' })),
+    ...Array.from({ length: 200 }, (_, i) => ({ from: 'sm', to: `sc${i}` })),
+  ];
+  protected readonly starSelected = signal<string | null>('sm');
+  protected readonly starActivated = signal<string>('');
+
+  private starBadge(severity: number) {
+    return {
+      text: '!',
+      color: `var(--tod-layered-graph-severity-${severity})`,
+      textColor: `var(--tod-layered-graph-severity-${severity}-text)`,
+    };
+  }
+
   protected readonly graphSelected = signal<string | null>('i3');
   protected readonly graphMultiSelected = signal<string[]>([]);
 

@@ -52,6 +52,8 @@ const TAG_CHAR_WIDTH = 5.8;
 const TAG_PADDING = 5;
 const TAG_GAP = 10;
 const MIN_LABEL_WITH_TAG = 3;
+// px between the badge of a node and its tag
+const BADGE_GAP = 4;
 
 // a color a step (100) darker: var(--p-red-500) is var(--p-red-600); any other color is mixed with black
 function darker(color: string): string {
@@ -146,6 +148,9 @@ export class LayeredGraphComponent {
   scroll = input<'vertical' | 'horizontal' | null>(null);
   maxHeight = input<number | null>(null);
   minNodeWidth = input<number>(100);
+  // vertical: the box is as high as the host (the owner gives the host its height) and the graph scrolls inside it;
+  // maxHeight is then not used
+  fillHeight = input<boolean>(false);
 
   showColumnLabels = input<boolean>(true);
   // the text of the node that stands for the nodes over the cap: "+3 more"
@@ -175,6 +180,9 @@ export class LayeredGraphComponent {
   selectedNodes = model<string[]>([]);
 
   nodeSelected = output<LayeredGraphClick>();
+  // a double click on a node (not on a "+n more" one); selectable or not. The two clicks before it still select the node
+  // and unselect it
+  nodeActivated = output<LayeredGraphClick>();
 
   // the popover of an item is up to the owner (see ChartTipDirective)
   readonly tipShow = output<ChartTip<LayeredGraphTipContext>>();
@@ -209,7 +217,7 @@ export class LayeredGraphComponent {
 
   protected readonly viewportHeight = computed<number | null>(() => {
     const max = this.maxHeight();
-    if (this.direction() !== 'vertical' || max === null) return null;
+    if (this.direction() !== 'vertical' || max === null || this.fillHeight()) return null;
 
     return Math.min(max, (this.captionsOnTop() ? LABEL_HEIGHT : 0) + this.height() + SCROLL_PADDING);
   });
@@ -708,20 +716,28 @@ export class LayeredGraphComponent {
       const texts = (Array.isArray(node?.tag) ? node.tag : [node?.tag ?? ''])
         .map((x) => x.trim())
         .filter((x) => x !== '');
+      // the badge goes first (it is kept before the tag), with a small gap before the tag
+      const badgeText = node?.badge?.text.trim() ?? '';
+      const badgeWidth = badgeText ? Math.ceil(badgeText.length * TAG_CHAR_WIDTH) + 2 * TAG_PADDING : 0;
+      const hasBadge = badgeWidth > 0 && room - badgeWidth - TAG_GAP >= MIN_LABEL_WITH_TAG * CHAR_WIDTH;
+      const badgeRoom = hasBadge ? badgeWidth + BADGE_GAP : 0;
       const drawn: { text: string; width: number; offset: number }[] = [];
       let tagWidth = 0;
       for (const part of texts) {
         const width = Math.ceil(part.length * TAG_CHAR_WIDTH) + 2 * TAG_PADDING;
-        if (room - tagWidth - width - TAG_GAP < MIN_LABEL_WITH_TAG * CHAR_WIDTH) break;
+        if (room - badgeRoom - tagWidth - width - TAG_GAP < MIN_LABEL_WITH_TAG * CHAR_WIDTH) break;
 
         drawn.push({ text: part, width, offset: tagWidth });
         tagWidth += width;
       }
-      const fits = Math.max(1, Math.floor((tagWidth > 0 ? room - tagWidth - TAG_GAP : room) / CHAR_WIDTH));
+      const pills = badgeRoom + tagWidth;
+      const fits = Math.max(1, Math.floor((pills > 0 ? room - pills - TAG_GAP : room) / CHAR_WIDTH));
       const text = label.length > fits ? `${label.substring(0, Math.max(1, fits - 1))}…` : label;
       // the tag is at the end of the node, just before the value: its place does not depend on the width of the label
       const tagX = item.width - NODE_PADDING - (valueText ? valueText.length * CHAR_WIDTH + NODE_PADDING : 0) - tagWidth;
       const color = node?.color ?? column.color ?? null;
+      const tagFill = color === null ? null : darker(color);
+      const textColor = node?.textColor ?? column.textColor ?? null;
 
       return {
         id: item.id,
@@ -740,10 +756,20 @@ export class LayeredGraphComponent {
         })),
         tagWidth,
         tagX,
-        tagFill: color === null ? null : darker(color),
+        tagFill,
+        badge: hasBadge
+          ? {
+              text: badgeText,
+              // the tag (when there is one) is after it, with the gap between them
+              x: tagX - (tagWidth > 0 ? BADGE_GAP : 0) - badgeWidth,
+              width: badgeWidth,
+              fill: node?.badge?.color ?? tagFill,
+              textColor: node?.badge?.textColor ?? textColor,
+            }
+          : null,
         valueText,
         color,
-        textColor: node?.textColor ?? column.textColor ?? null,
+        textColor,
         selectable:
           selectable &&
           !item.more &&
@@ -795,6 +821,18 @@ export class LayeredGraphComponent {
       .map((column, i) => ({ text: column.label, y: columns[i].start + columns[i].span / 2 }))
       .filter((_, i) => counts[i] > 0);
   });
+
+  protected onNodeDoubleClick(node: LayeredGraphNodeView): void {
+    if (node.more) return;
+
+    this.nodeActivated.emit({
+      id: node.id,
+      label: node.label,
+      column: node.column,
+      columnLabel: node.columnLabel,
+      value: node.value,
+    });
+  }
 
   protected onNodeClick(node: LayeredGraphNodeView): void {
     if (!node.selectable) return;

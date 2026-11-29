@@ -26,10 +26,20 @@ export interface LayeredGraphNode {
   // left out when the node is too narrow for it. With an array it is one tag split by dividers, one part for each text:
   // the parts that do not fit are left out from the last one, and the popover lists them all
   tag?: string | string[] | null;
+  // a small pill of its own before the tag (a mark: 1-2 characters), in its own colors; it is kept before the tag when
+  // the node is narrow, and left out when even it does not fit
+  badge?: LayeredGraphBadge | null;
   // shown at the right of the node (a count, ...); also in the popover
   value?: number | string | null;
   // decides which nodes survive the cap (the heaviest stay); without it, the order of the input
   weight?: number;
+  color?: string | null;
+  textColor?: string | null;
+}
+
+// the badge of a node: its text and colors (any css color; null or undefined = the colors of the tag)
+export interface LayeredGraphBadge {
+  text: string;
   color?: string | null;
   textColor?: string | null;
 }
@@ -64,6 +74,9 @@ export interface LayeredGraphNodeView extends LayeredGraphClick {
   tagWidth: number;
   tagX: number;
   tagFill: string | null;
+  // the badge as it is drawn (null: none, or it does not fit): its text, where it starts (px in the node), its width and
+  // its colors (null: the ones of the tag)
+  badge: LayeredGraphBadgeView | null;
   valueText: string;
   color: string | null;
   textColor: string | null;
@@ -83,6 +96,14 @@ export interface LayeredGraphTagPart {
   text: string;
   x: number;
   divider: number | null;
+}
+
+export interface LayeredGraphBadgeView {
+  text: string;
+  x: number;
+  width: number;
+  fill: string | null;
+  textColor: string | null;
 }
 
 export interface LayeredGraphEdgeView {

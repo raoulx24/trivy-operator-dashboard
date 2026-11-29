@@ -265,8 +265,6 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
       const usedBy = item.name ?? 'unknown';
 
       (item.properties ?? []).forEach(({ name: propName, value: propValue }) => {
-        if (propName === 'tod.group') return;
-
         if (!dataMap.has(propName)) {
           dataMap.set(propName, []);
         }

@@ -1,26 +1,52 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 
-import { CytoscapeGraphComponent } from '../cytoscape-graph/cytoscape-graph.component';
-import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import {
   sbomNavigatorColumns,
   sbomNavigatorDiveField,
   sbomNavigatorSelectField,
 } from '../generic-sbom/generic-sbom.constants';
 import { GenericSbomReportDetailDto, SbomIndex } from '../generic-sbom/generic-sbom.types';
+import { LayeredGraphComponent } from '../layered-graph/layered-graph.component';
+import {
+  LayeredGraphBadge,
+  LayeredGraphColumn,
+  LayeredGraphEdge,
+  LayeredGraphNode,
+} from '../layered-graph/layered-graph.types';
 import { SbomQuickInfoComponent } from '../sbom-quick-info/sbom-quick-info.component';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import { SelectedDtosEvent, TrivyTableColumn, TrivyTableExpandRowData } from '../trivy-table/trivy-table.types';
 import { SbomNeighbourLevel, SbomNeighbourRow } from './sbom-navigator.types';
 
+// the nodes of a layer of the graph: up to this many are one row, up to twice as many two rows, ... (spread evenly)
+const GRAPH_NODES_PER_ROW = 3;
+// the text of the vulnerabilities badge of a node (its color says the worst severity)
+const VULNERABILITIES_BADGE_TEXT = '!';
+
+// the badge of a package with vulnerabilities: in the color of the worst severity (critical first); none without any
+// (no counts, or all of them 0)
+function vulnerabilityBadge(dto: GenericSbomReportDetailDto): LayeredGraphBadge | null {
+  const counts = [dto.criticalCount, dto.highCount, dto.mediumCount, dto.lowCount, dto.unknownCount];
+  const worst = counts.findIndex((x) => (x ?? 0) > 0);
+  if (worst === -1) {
+    return null;
+  }
+
+  return {
+    text: VULNERABILITIES_BADGE_TEXT,
+    color: `var(--tod-layered-graph-severity-${worst})`,
+    textColor: `var(--tod-layered-graph-severity-${worst}-text)`,
+  };
+}
+
 // the direct neighbours of one SBOM package (an SBOM is a graph, so a package can be used by several others): one
 // table (used by, then depends on), the quick info of the node hovered in the graph, and a small layered graph
 // the table's actions are the dive and the select buttons of each row; a click selects a package in the table and in
-// the graph together (not in generic-sbom's list), and a double click in the graph dives
+// the graph together (not in generic-sbom's list), and a double click in the graph selects the package in generic-sbom's list (as the Select button)
 @Component({
   selector: 'app-sbom-navigator',
   standalone: true,
-  imports: [CytoscapeGraphComponent, SbomQuickInfoComponent, TrivyTableComponent],
+  imports: [LayeredGraphComponent, SbomQuickInfoComponent, TrivyTableComponent],
   templateUrl: './sbom-navigator.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // a flex column of the height of the host's cell: the table and the graph share what the quick info leaves
@@ -62,28 +88,61 @@ export class SbomNavigatorComponent {
     ];
   });
 
-  // the small graph: the shown package (the main node), its parents (edges to it) and its children (edges from it)
-  // only; whether a node has children of its own comes from the report, so they stay divable
-  readonly nodeDataDtos = computed<NodeDataDto[]>(() => {
+  // the small graph, in three layers (top to bottom): the parents (Used by), the shown package, its children (Depends on)
+  readonly graphColumns: LayeredGraphColumn[] = [
+    {
+      label: 'Used by',
+      color: 'var(--tod-layered-graph-sbom-parent)',
+      textColor: 'var(--tod-layered-graph-sbom-parent-text)',
+      maxPerRow: GRAPH_NODES_PER_ROW,
+    },
+    {
+      label: 'Package',
+      color: 'var(--tod-layered-graph-sbom-current)',
+      textColor: 'var(--tod-layered-graph-sbom-current-text)',
+      maxPerRow: GRAPH_NODES_PER_ROW,
+    },
+    {
+      label: 'Depends on',
+      color: 'var(--tod-layered-graph-sbom-child)',
+      textColor: 'var(--tod-layered-graph-sbom-child-text)',
+      maxPerRow: GRAPH_NODES_PER_ROW,
+    },
+  ];
+
+  // each node: its name, a pill with how many parents and children it has in the whole report (not only the ones drawn),
+  // and a badge in the color of its worst severity when it has vulnerabilities (the counts are in the quick info, on
+  // hover)
+  readonly graph = computed<{ nodes: LayeredGraphNode[]; edges: LayeredGraphEdge[] }>(() => {
     const bomRef = this.bomRef();
     const index = this.index();
     const dto = bomRef ? index.byBomRef.get(bomRef) : undefined;
     if (!bomRef || !dto) {
-      return [];
+      return { nodes: [], edges: [] };
     }
-    const hasChildren = (x: GenericSbomReportDetailDto) => (x.dependsOn?.length ?? 0) > 0;
-    const children = this.dependsOn(bomRef, index);
+    const children = this.dependsOn(bomRef, index).filter((x) => x.bomRef !== bomRef);
     const childIds = new Set(children.map((x) => x.bomRef));
     // a parent that is also a child (a cycle) is drawn once, with the children
     const parents = this.usedBy(bomRef, index).filter((x) => !childIds.has(x.bomRef) && x.bomRef !== bomRef);
+    const toNode = (x: GenericSbomReportDetailDto, column: number): LayeredGraphNode => ({
+      id: x.bomRef,
+      column,
+      label: x.name,
+      // filled triangles and a narrow no-break space (U+202F): a thin arrow next to a digit reads as a "1"
+      tag: [
+        `▲ ${index.parentsByBomRef.get(x.bomRef)?.length ?? 0}`,
+        `▼ ${this.dependsOnCount(x, index)}`,
+      ],
+      badge: vulnerabilityBadge(x),
+    });
 
-    return [
-      { id: bomRef, name: dto.name, isMain: true, dependsOn: children.map((x) => x.bomRef), isLeaf: !hasChildren(dto) },
-      ...parents.map((x) => ({ id: x.bomRef, name: x.name, dependsOn: [bomRef], isLeaf: !hasChildren(x) })),
-      ...children
-        .filter((x) => x.bomRef !== bomRef)
-        .map((x) => ({ id: x.bomRef, name: x.name, dependsOn: [], isLeaf: !hasChildren(x) })),
-    ];
+    return {
+      nodes: [...parents.map((x) => toNode(x, 0)), toNode(dto, 1), ...children.map((x) => toNode(x, 2))],
+      edges: [
+        ...parents.map((x) => ({ from: x.bomRef, to: bomRef })),
+        ...children.map((x) => ({ from: bomRef, to: x.bomRef })),
+      ],
+    };
   });
 
   // the quick info: the node hovered in the graph only (the table does not feed it)
@@ -110,8 +169,12 @@ export class SbomNavigatorComponent {
     this.selectedNodeId.set(event.selectedDtos[0]?.bomRef ?? undefined);
   }
 
-  onGraphSelectedNodeIdChange(nodeId: string | undefined) {
-    this.selectedNodeId.set(nodeId);
+  // the graph's side: the selected package, or the shown one when none is (it starts with it, as there is no row for it)
+  readonly graphSelection = computed<string>(() => this.selectedNodeId() ?? this.bomRef() ?? '');
+
+  // a click on the selected node unselects it (null): the graph goes back to the shown package
+  onGraphSelectedNodeIdChange(nodeId: string | null) {
+    this.selectedNodeId.set(nodeId ?? undefined);
   }
 
   // the expanded row shows the package's properties, as in generic-sbom's package list
@@ -143,10 +206,17 @@ export class SbomNavigatorComponent {
     this.hoveredDto.set(nodeId ? this.index().byBomRef.get(nodeId) : undefined);
   }
 
-  // a double click on a node of the small graph: a full dive; also on the main node (the shown package), which is
-  // usually not the dive root (generic-sbom ignores a dive into the current root)
-  onActiveNodeIdChange(nodeId: string) {
-    this.diveRequested.emit(nodeId);
+  // a double click on a node of the small graph: the same as the Select button of its row, it selects the package in
+  // generic-sbom's list (the navigator then shows it); not for a package outside the dive set (its Select is disabled)
+  onGraphNodeActivated(nodeId: string) {
+    if (this.levelByBomRef().has(nodeId)) {
+      this.selectRequested.emit(nodeId);
+    }
+  }
+
+  // how many children a package has (the ones the table and the graph would show)
+  private dependsOnCount(dto: GenericSbomReportDetailDto, index: SbomIndex): number {
+    return new Set(dto.dependsOn?.filter((id) => index.byBomRef.has(id)) ?? []).size;
   }
 
   private usedBy(bomRef: string, index: SbomIndex): GenericSbomReportDetailDto[] {

@@ -15,6 +15,7 @@ import {
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import { GraphNavigation } from '../cytoscape-graph/cytoscape-graph.navigation';
 import { genericSbomReportComparedColumns, genericSbomReportSlimDetailColumns } from './generic-sbom.constants';
+import { getSbomGroupName } from './generic-sbom.grouping';
 import {
   GenericSbomReportDetailDto,
   GenericSbomReportDto,
@@ -375,7 +376,7 @@ export class GenericSbomComponent implements OnInit {
       const rootSbomExtended: GenericSbomReportDetailDto = {
         ...rootSbomDetailDto,
         level: 'Base',
-        group: this.getGroupFromSbomReportDetail(rootSbomDetailDto),
+        group: getSbomGroupName(rootSbomDetailDto),
       };
       sbomDetailDtos.push(rootSbomExtended);
       this.getDirectParentsSbomDtos(rootSbomExtended, sbomDetailDtos, index);
@@ -403,7 +404,7 @@ export class GenericSbomComponent implements OnInit {
       const parentSbom: GenericSbomReportDetailDto = {
         ...y,
         level: 'Ancestor',
-        group: this.getGroupFromSbomReportDetail(y),
+        group: getSbomGroupName(y),
         dependsOn: [sded.bomRef ?? ''],
       };
       return parentSbom;
@@ -431,7 +432,7 @@ export class GenericSbomComponent implements OnInit {
         const childSbom: GenericSbomReportDetailDto = {
           ...y,
           level: sded.bomRef == baseBomRef ? 'Child' : 'Descendant',
-          group: this.getGroupFromSbomReportDetail(y),
+          group: getSbomGroupName(y),
         };
         return childSbom;
       });
@@ -451,32 +452,6 @@ export class GenericSbomComponent implements OnInit {
     if (this.sbomIndex().byBomRef.has(event)) {
       this.showNode(event);
     }
-  }
-
-  private getGroupFromSbomReportDetail(
-    dto: GenericSbomReportDetailDto,
-  ): string {
-    const properties = dto.properties ?? [];
-    const values = properties.map((p) => p.value);
-
-    if (values.includes('nuget')) {
-      return `${dto.name?.split('.')[0] ?? ''} (nuget)`;
-    }
-
-    if (values.includes('dotnet-core')) {
-      return `${dto.name?.split('.')[0] ?? ''} (dotnet-core)`;
-    }
-
-    if (values.includes('gobinary')) {
-      return `${dto.name?.split('/')[0] ?? ''} (gobinary)`;
-    }
-
-    const todGroup = properties.find((p) => p.name === 'tod.group')?.value;
-    if (todGroup) {
-      return todGroup;
-    }
-
-    return '';
   }
 
   onTableSelectedRowChange(event: SelectedDtosEvent<GenericSbomReportDetailDto>) {

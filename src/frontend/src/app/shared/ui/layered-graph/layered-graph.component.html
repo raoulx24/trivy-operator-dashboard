@@ -1,5 +1,6 @@
 <!-- a vertical scroller fills its parent, so the box has the height (none: it follows the drawing) -->
-<div [style.height.px]="viewportHeight()">
+<!-- fillHeight: the box is as high as the host -->
+<div [class.fill-height]="fillHeight() && direction() === 'vertical'" [style.height.px]="viewportHeight()">
 <app-scroller class="scroller-host" [class.vertical]="direction() === 'vertical'" [direction]="direction()">
 <div #content class="content">
 @if (width() > 0 && hasNodes()) {
@@ -41,6 +42,7 @@
           [class.selected]="node.selected"
           [class.faded]="!node.active"
           (click)="onNodeClick(node)"
+          (dblclick)="onNodeDoubleClick(node)"
           (mouseenter)="tipShow.emit({ context: node, event: $event })"
           (mousemove)="tipMove.emit($event)"
           (mouseleave)="tipHide.emit()"
@@ -63,6 +65,29 @@
           >
             {{ node.text }}
           </text>
+          @if (node.badge; as badge) {
+            <!-- the badge: a pill of its own, before the tag, in its own colors -->
+            <rect
+              class="node-tag"
+              [style.fill]="badge.fill"
+              [style.stroke]="badge.textColor"
+              [attr.x]="badge.x"
+              [attr.y]="(nodeHeight() - tagHeight()) / 2"
+              [attr.width]="badge.width"
+              [attr.height]="tagHeight()"
+              [attr.rx]="tagHeight() / 2"
+            />
+            <text
+              class="node-tag-text node-badge-text tod-chart-label"
+              text-anchor="middle"
+              dominant-baseline="central"
+              [style.fill]="badge.textColor"
+              [attr.x]="badge.x + badge.width / 2"
+              [attr.y]="nodeHeight() / 2"
+            >
+              {{ badge.text }}
+            </text>
+          }
           @if (node.tagParts.length > 0) {
             <!-- one pill; with several parts, a thin line divides each from the one before it -->
             <rect

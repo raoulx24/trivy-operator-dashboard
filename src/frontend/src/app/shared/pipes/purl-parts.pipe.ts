@@ -7,6 +7,8 @@ export interface PurlParts {
   // module path) it is included
   name: string;
   version?: string;
+  // the purl namespace on its own (npm @scope, maven group id, golang module path without the name); undefined when there is none
+  namespace?: string;
   // the distro qualifier (e.g. ubuntu-24.04)
   distro?: string;
 }
@@ -62,6 +64,7 @@ export class PurlPartsPipe implements PipeTransform {
       type,
       name: namespace && !vendorNamespaceTypes.has(type) ? `${namespace}/${name}` : name,
       version: version || undefined,
+      namespace: namespace || undefined,
       distro: new URLSearchParams(query).get('distro') || undefined,
     };
   }

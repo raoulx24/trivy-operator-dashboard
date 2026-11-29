@@ -3,6 +3,11 @@
   min-width: 0;
 }
 
+// fillHeight: the box is as high as the host, the vertical scroller fills it
+.fill-height {
+  height: 100%;
+}
+
 // the colors are the --tod-layered-graph-* variables of the theme file (light and dark); the ring is the one of the
 // heatmaps (--tod-heatmap-ring, --tod-heatmap-ring-inner)
 
@@ -31,7 +36,7 @@
 
 .layered-graph {
   display: block;
-  // the plain pointer everywhere, also over the texts (no text caret); they stay selectable
+  // the plain pointer everywhere, also over the texts (no text caret); the captions stay selectable, the nodes do not
   cursor: default;
   // a node grows on hover: without this the svg clips it at its edge
   overflow: visible;
@@ -77,6 +82,9 @@
     transform 180ms ease-in-out,
     filter 180ms ease-in-out,
     opacity 180ms ease-in-out;
+
+  // the texts of a node cannot be selected: a double click (nodeActivated) would select a word
+  user-select: none;
 
   &.selectable {
     cursor: pointer;
@@ -146,6 +154,11 @@
   font-size: 10px;
   fill: var(--tod-layered-graph-node-text);
   pointer-events: none;
+}
+
+// the badge is a mark (1-2 characters): bold, so it reads in its small pill
+.node-badge-text {
+  font-weight: 700;
 }
 
 // two-tone: the ring on the node edge, with a thin opposite line just inside it
