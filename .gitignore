@@ -1,6 +1,7 @@
 .idea
 .vscode
 
+.claude
 CLAUDE.md
 
 # local developer overrides, not committed
