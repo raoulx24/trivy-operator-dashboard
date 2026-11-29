@@ -34,7 +34,7 @@ import { GraphHighlighter } from './cytoscape-graph.highlighter';
 import { buildLayoutOptions } from './cytoscape-graph.layout';
 import { DEFAULT_ROOT_NODE_ID, GraphNavigation } from './cytoscape-graph.navigation';
 import { buildStyles } from './cytoscape-graph.styles';
-import { DarkLightMode, GRAPH_THEMES } from './cytoscape-graph.theme';
+import { DarkLightMode, GRAPH_THEMES, readSeverityBadgeColors } from './cytoscape-graph.theme';
 import { DeletedNodes, NodeDataDto } from './cytoscape-graph.types';
 
 import { DarkModeService } from '@core/services/dark-mode.service';
@@ -205,6 +205,7 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   ngAfterViewInit() {
     this.setupCy();
     this.setupCyEvents();
+    this.setupThemeClassObserver();
     this.setupResizeObserver();
     this.redrawGraph();
   }
@@ -263,7 +264,26 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   }
 
   private getStyles() {
-    return buildStyles(this.extraColorClasses(), GRAPH_THEMES[this.darkLightMode]);
+    return buildStyles(this.extraColorClasses(), GRAPH_THEMES[this.darkLightMode], readSeverityBadgeColors());
+  }
+
+  /**
+   * The severity badges read their colors from the theme variables of the document, which change when the dark mode
+   * class of the document does; that can be later than isDarkMode (the theme switch can be animated), so the styles are
+   * applied again when the class changes.
+   */
+  private setupThemeClassObserver() {
+    const root = document.documentElement;
+    let isDark = root.classList.contains(DarkModeService.DARK_MODE_SELECTOR);
+    const observer = new MutationObserver(() => {
+      const nowDark = root.classList.contains(DarkModeService.DARK_MODE_SELECTOR);
+      if (nowDark !== isDark) {
+        isDark = nowDark;
+        this.applyStyles();
+      }
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 
   private getLayoutOptions(): LayoutOptions {

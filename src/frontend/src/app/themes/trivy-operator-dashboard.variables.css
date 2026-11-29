@@ -153,6 +153,10 @@
   --tod-layered-graph-sbom-current-text: var(--p-surface-900);
   --tod-layered-graph-sbom-child: var(--p-indigo-100);
   --tod-layered-graph-sbom-child-text: var(--p-surface-900);
+  /* the severity badge of a node ("!" on the color of the severity pills): its mark and the ring around it; the same in
+     both modes (the severity colors are) */
+  --tod-severity-badge-text: var(--p-surface-900);
+  --tod-severity-badge-ring: var(--p-surface-0);
 
   /* lane strip: the background of the cells without a value */
   --tod-lane-strip-empty: color-mix(in srgb, var(--p-text-color) 7%, transparent);

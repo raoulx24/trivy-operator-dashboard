@@ -1,4 +1,35 @@
+import { SeverityUtils } from '@shared/utils/severity.utils';
+
 export type DarkLightMode = 'Dark' | 'Light';
+
+// the fill, the mark ("!") and the ring around the severity badge of a node
+export interface SeverityBadgeColors {
+  fill: string;
+  text: string;
+  ring: string;
+}
+
+// the severities of the badges: 0 critical ... 4 unknown
+const SEVERITY_COUNT = 5;
+
+/**
+ * The colors of the severity badges, one per severity id: the fill is the color of the severity pills of the app
+ * (SeverityUtils.getCssColor), the mark and the ring are --tod-severity-badge-text and --tod-severity-badge-ring of the
+ * theme file; all read from the document as they are now (light or dark). The badges are images, which cannot use css
+ * variables, so they are read when the stylesheet is built.
+ */
+export function readSeverityBadgeColors(): SeverityBadgeColors[] {
+  const style = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
+  const text = read('--tod-severity-badge-text', '#0f172a');
+  const ring = read('--tod-severity-badge-ring', '#ffffff');
+
+  return Array.from({ length: SEVERITY_COUNT }, (_, i) => ({
+    fill: SeverityUtils.getCssColor(i).trim() || '#888888',
+    text,
+    ring,
+  }));
+}
 
 /**
  * Colors used by the graph stylesheet. Node text is dark in both modes on purpose:

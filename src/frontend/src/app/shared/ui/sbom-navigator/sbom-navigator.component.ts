@@ -5,6 +5,7 @@ import {
   sbomNavigatorDiveField,
   sbomNavigatorSelectField,
 } from '../generic-sbom/generic-sbom.constants';
+import { sbomWorstSeverity } from '../generic-sbom/generic-sbom.severity';
 import { GenericSbomReportDetailDto, SbomIndex } from '../generic-sbom/generic-sbom.types';
 import { LayeredGraphComponent } from '../layered-graph/layered-graph.component';
 import {
@@ -18,24 +19,25 @@ import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import { SelectedDtosEvent, TrivyTableColumn, TrivyTableExpandRowData } from '../trivy-table/trivy-table.types';
 import { SbomNeighbourLevel, SbomNeighbourRow } from './sbom-navigator.types';
 
+import { SeverityUtils } from '@shared/utils/severity.utils';
+
 // the nodes of a layer of the graph: up to this many are one row, up to twice as many two rows, ... (spread evenly)
 const GRAPH_NODES_PER_ROW = 3;
 // the text of the vulnerabilities badge of a node (its color says the worst severity)
 const VULNERABILITIES_BADGE_TEXT = '!';
 
-// the badge of a package with vulnerabilities: in the color of the worst severity (critical first); none without any
-// (no counts, or all of them 0)
+// the badge of a package with vulnerabilities: in the color of the worst severity (critical first), the one of the
+// severity pills of the app (the same in both modes); none without any (no counts, or all of them 0)
 function vulnerabilityBadge(dto: GenericSbomReportDetailDto): LayeredGraphBadge | null {
-  const counts = [dto.criticalCount, dto.highCount, dto.mediumCount, dto.lowCount, dto.unknownCount];
-  const worst = counts.findIndex((x) => (x ?? 0) > 0);
-  if (worst === -1) {
+  const worst = sbomWorstSeverity(dto);
+  if (worst === null) {
     return null;
   }
 
   return {
     text: VULNERABILITIES_BADGE_TEXT,
-    color: `var(--tod-layered-graph-severity-${worst})`,
-    textColor: `var(--tod-layered-graph-severity-${worst}-text)`,
+    color: SeverityUtils.getCssColor(worst),
+    textColor: 'var(--tod-severity-badge-text)',
   };
 }
 

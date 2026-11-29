@@ -48,6 +48,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { FormsModule } from '@angular/forms';
 import { Splitter, SplitterModule } from 'primeng/splitter';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
+import { sbomWorstSeverity } from './generic-sbom.severity';
 
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
@@ -392,6 +393,7 @@ export class GenericSbomComponent implements OnInit {
       name: x.name,
       groupName: x.group,
       isMain: x.bomRef == nodeId,
+      severity: sbomWorstSeverity(x),
     }));
   }
 
