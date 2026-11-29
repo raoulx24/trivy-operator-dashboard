@@ -1,5 +1,6 @@
 using TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.Models;
+using TrivyOperator.Dashboard.Application.Shared.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Models;
 using TrivyOperator.Dashboard.Domain.Shared.Abstractions;
 
@@ -9,12 +10,15 @@ namespace TrivyOperator.Dashboard.Application.Shared.Details.KubernetesEventProc
 // - every detail of an added or modified report is touched, even when unchanged, so the housekeeping can
 //   tell the details in use from the orphaned ones (see DetailsOptions)
 // - nothing is removed here; the housekeeping hosted service removes the orphaned details
-// - register it before the processor that stores the slim report, so the details are there before the report
+// - the in-memory ones are registered with EventProcessorPriorities.Details, so the details are there before the report
 public abstract class DetailsCollector<TReport, TKey>(
-    ILogger<DetailsCollector<TReport, TKey>> logger
+    ILogger<DetailsCollector<TReport, TKey>> logger,
+    int priority = EventProcessorPriorities.Store
 ) : IKubernetesEventProcessor<TReport, TKey>
     where TReport : class, IEntity<TKey>
 {
+    public int Priority { get; } = priority;
+
     public async Task ProcessEvent(KubernetesEvent<TReport, TKey> kubernetesEvent, CancellationToken ctx = default)
     {
         switch (kubernetesEvent.PipelineEventType)

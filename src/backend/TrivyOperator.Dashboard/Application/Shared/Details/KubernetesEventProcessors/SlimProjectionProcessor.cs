@@ -13,6 +13,9 @@ public sealed class SlimProjectionProcessor<TReport, TSlim, TKey>(
     where TReport : class, ISlimmable<TSlim>, IEntity<TKey>
     where TSlim : class, IEntity<TKey>
 {
+    // the stage is the one of the processor that stores the slim report
+    public int Priority => inner.Priority;
+
     public Task ProcessEvent(KubernetesEvent<TReport, TKey> kubernetesEvent, CancellationToken ctx = default)
     {
         KubernetesEvent<TSlim, TKey> projected = new(

@@ -9,6 +9,7 @@ using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.WatcherRegistries.Abstractions;
 using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.EventPipeline.EventPipelineStarters.Abstractions;
+using TrivyOperator.Dashboard.Application.Shared.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.KubernetesEventProcessors;
 using TrivyOperator.Dashboard.Application.Shared.Details.Options;
@@ -453,11 +454,12 @@ public static class TrivyReportServiceRegistrationExtensions
                 sp.GetRequiredService<IResourceDictionaryCache<Uid, CacheEntry<TSlim, Uid>>>()));
 
         // kubernetes event processors
-        // -- the checks go first, so they are in their store before the report is in its own
+        // -- the checks, in the Details stage, so they are in their store before the report is in its own
         services.AddSingleton<IKubernetesEventProcessor<TReport, Uid>>(sp =>
             new SecurityAssessmentDetailsCollector<TReport, Uid>(
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<Check, CheckId>>(family),
-                sp.GetRequiredService<ILogger<SecurityAssessmentDetailsCollector<TReport, Uid>>>()));
+                sp.GetRequiredService<ILogger<SecurityAssessmentDetailsCollector<TReport, Uid>>>(),
+                EventProcessorPriorities.Details));
         // -- slim report store
         services.AddSingleton<ResourceStoreUpdater<TSlim, Uid>>();
         services.AddSingleton<IKubernetesEventProcessor<TReport, Uid>>(sp =>
@@ -596,12 +598,13 @@ public static class TrivyReportServiceRegistrationExtensions
                 sp.GetRequiredService<IResourceDictionaryCache<TId, CacheEntry<TSlim, TId>>>()));
 
         // kubernetes event processors
-        // -- the details go first, so they are in their stores before the report is in its own
+        // -- the details, in the Details stage, so they are in their stores before the report is in its own
         services.AddSingleton<IKubernetesEventProcessor<TReport, TId>>(sp =>
             new VulnerabilityDetailsCollector<TReport, TId>(
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<VulnerabilityDefinition, VulnerabilityId>>(family),
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<PackageVulnerability, PackageVulnerabilityKey>>(family),
-                sp.GetRequiredService<ILogger<VulnerabilityDetailsCollector<TReport, TId>>>()));
+                sp.GetRequiredService<ILogger<VulnerabilityDetailsCollector<TReport, TId>>>(),
+                EventProcessorPriorities.Details));
         // -- slim report store
         services.AddSingleton<ResourceStoreUpdater<TSlim, TId>>();
         services.AddSingleton<IKubernetesEventProcessor<TReport, TId>>(sp =>
@@ -633,12 +636,13 @@ public static class TrivyReportServiceRegistrationExtensions
             new InMemoryPurlDetailReferenceProvider(
                 sp.GetRequiredKeyedService<IResourceDictionaryCache<Digest, DetailEntry<ImagePurls>>>(family)));
 
-        // kubernetes event processor, before the sbom report store (registered by the caller)
+        // kubernetes event processor, in the Details stage, so the purls are there before the sbom report store
         services.AddSingleton<IKubernetesEventProcessor<SbomReport, Digest>>(sp =>
             new PurlDetailsCollector<SbomReport>(
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<PurlDetail, Purl>>(family),
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<ImagePurls, Digest>>(family),
-                sp.GetRequiredService<ILogger<PurlDetailsCollector<SbomReport>>>()));
+                sp.GetRequiredService<ILogger<PurlDetailsCollector<SbomReport>>>(),
+                EventProcessorPriorities.Details));
     }
 
     // one checks store and one housekeeping per family, added once

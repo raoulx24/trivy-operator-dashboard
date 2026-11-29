@@ -1,4 +1,5 @@
 using TrivyOperator.Dashboard.Application.Shared.Details.KubernetesEventProcessors;
+using TrivyOperator.Dashboard.Application.Shared.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Domain.Shared.Details.Abstractions;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities.Abstracts;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
@@ -14,8 +15,9 @@ namespace TrivyOperator.Dashboard.Application.Trivy.SbomDetails.KubernetesEventP
 public sealed class PurlDetailsCollector<TReport>(
     IDetailRepository<PurlDetail, Purl> purlDetails,
     IDetailStore<ImagePurls, Digest> imagePurls,
-    ILogger<PurlDetailsCollector<TReport>> logger
-) : DetailsCollector<TReport, Digest>(logger)
+    ILogger<PurlDetailsCollector<TReport>> logger,
+    int priority = EventProcessorPriorities.Store
+) : DetailsCollector<TReport, Digest>(logger, priority)
     where TReport : class, ISbomReport<TReport, Digest>
 {
     protected override async Task Collect(TReport report, CancellationToken ctx)
