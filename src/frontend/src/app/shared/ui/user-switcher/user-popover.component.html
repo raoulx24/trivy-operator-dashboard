@@ -1,4 +1,4 @@
-<div class="tod-user-popover" [class.tod-user-popover-closing]="closing()">
+<div class="tod-header-popover tod-user-popover" [class.tod-header-popover-closing]="closing()">
   <div class="tod-user-popover-info">
     <app-icon name="person" class="tod-user-popover-icon" />
     <div class="tod-user-popover-text">
@@ -8,7 +8,7 @@
       }
     </div>
   </div>
-  <button type="button" class="tod-user-popover-item" (click)="logout()">
+  <button type="button" class="tod-header-popover-item tod-user-popover-item" (click)="logout()">
     <app-icon name="logout" />
     <span>Log out</span>
   </button>

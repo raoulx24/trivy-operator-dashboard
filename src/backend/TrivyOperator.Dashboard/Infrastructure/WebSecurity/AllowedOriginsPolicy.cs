@@ -1,17 +1,15 @@
 namespace TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 
 // the one origin rule used by CORS and by SameOriginRequestMiddleware. Origins are compared normalized:
-// scheme://host:port, lower case, explicit port
+// scheme://host:port, lower case, explicit port. Only the configured origins, in every environment (dev goes through
+// the ng serve proxy, so it is same-origin too)
 public class AllowedOriginsPolicy
 {
     private readonly HashSet<string> origins = new(StringComparer.Ordinal);
-    private readonly bool allowLocalhost;
 
     // a configured entry that is not an http(s) origin (path, query, ...) stops the app at startup
-    public AllowedOriginsPolicy(IEnumerable<string> configuredOrigins, bool allowLocalhost)
+    public AllowedOriginsPolicy(IEnumerable<string> configuredOrigins)
     {
-        this.allowLocalhost = allowLocalhost;
-
         foreach (string configuredOrigin in configuredOrigins)
         {
             string normalized = Normalize(configuredOrigin) ??
@@ -26,13 +24,7 @@ public class AllowedOriginsPolicy
     {
         string? normalized = Normalize(origin);
 
-        if (normalized is null)
-        {
-            return false;
-        }
-
-        return origins.Contains(normalized) ||
-               (allowLocalhost && new Uri(normalized).IsLoopback);
+        return normalized is not null && origins.Contains(normalized);
     }
 
     // null for anything that is not an http(s) origin, e.g. the "null" origin of sandboxed frames and file://

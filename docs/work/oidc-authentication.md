@@ -28,7 +28,7 @@ An unauthenticated call to `/api/*` or a SignalR hub gets a **401** (not a redir
 - Kept **in memory** (the dashboard is single instance). The cookie carries only a random session key; logout deletes the session, so a copied cookie is dead afterwards.
 - **Idle timeout** (sliding, renewed by activity) and **absolute timeout** (from sign-in, activity does not extend it). The idle deadline is renewed only once more than half of it has passed (the ASP.NET cookie behaviour), so an idle session ends between half and all of `IdleTimeoutMinutes` after the last activity.
 - A restart (new pod) drops all sessions: the next call is challenged again, and while the provider's own session is alive, the user comes back without typing anything (the page goes through the sign-in once).
-- The SignalR connections close when the session expires and reconnect with the renewed cookie. SignalR only knows the expiry at connect time, so an active user's connection also blips once at the original idle deadline.
+- The SignalR connections close when the session expires and reconnect with the renewed cookie. SignalR only knows the expiry at connect time, so an active user's connection also blips once at the original idle deadline. The expiry it knows is the session's real deadline (the earlier of the idle and the absolute one), so a live connection also closes at the absolute timeout.
 - Only the id token is kept (as `id_token_hint` for the provider's logout); no access or refresh tokens, the dashboard calls no other API. A user disabled at the provider keeps access until a timeout.
 
 ### Cookie encryption keys
@@ -76,7 +76,7 @@ Related top-level settings (they apply with authentication on or off):
 | `PublicBaseUrl` | `PUBLICBASEURL` | empty | the address the browser uses, e.g. `https://trivy.example.com` or `https://example.com/my-path`. Used for the redirect URIs, the dashboard's own origin and the path base. Empty: from the forwarded headers. https only in production |
 | `ForwardedHeaders:KnownNetworks` | `FORWARDEDHEADERS__KNOWNNETWORKS` | empty | who may set `X-Forwarded-*`: comma delimited CIDRs, e.g. the ingress controller pods `10.244.0.0/16` |
 | `ForwardedHeaders:KnownProxies` | `FORWARDEDHEADERS__KNOWNPROXIES` | empty | the same, as comma delimited IPs. Both empty: anybody (a warning is logged when authentication is on) |
-| `Cors:AllowedOrigins` | `CORS__ALLOWEDORIGINS` | empty | origins allowed to call the API from another origin, comma delimited. Empty: none in production (the UI is same-origin), loopback origins otherwise (`ng serve`) |
+| `Cors:AllowedOrigins` | `CORS__ALLOWEDORIGINS` | empty | origins allowed to call the API from another origin, comma delimited. Empty: none, in every environment (the UI is same-origin; in dev through the `ng serve` proxy) |
 
 > **Note: set the known networks**  
 > With both lists empty, anyone who reaches the pod directly (from inside the cluster, past the ingress) can fake the client IP, scheme, host and path prefix. The client IP ends up in the audit logs, so with authentication on, set `KnownNetworks` to the ingress controller's pod CIDR.
@@ -458,7 +458,7 @@ authentication:
 
 These come with the feature and apply **with authentication on or off**: the state-changing endpoints (scans, rebuilds, watcher recreate, ...) must not be callable, and the API not readable, from another site a user happens to open.
 
-- **CORS**: no cross-origin calls in production (unless `Cors:AllowedOrigins`).
+- **CORS**: no cross-origin calls (unless `Cors:AllowedOrigins`), in production and in dev.
 - **Same-origin check**: POST/PUT/PATCH/DELETE and WebSocket upgrades from another origin get a 403. Calls without browser headers (curl, scripts) pass; with authentication on they need the session cookie anyway. The one exception is the POST to `/signin-oidc` (exact path, POST only, authentication on): in production the provider posts the authorization code back from its own site (`form_post`, so the code stays out of the ingress logs). That endpoint is protected by the OIDC handler itself (state, the encrypted correlation cookie, the nonce and PKCE).
 - **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` + `Content-Security-Policy: frame-ancestors 'none'`, `Referrer-Policy: no-referrer`.
 - **Cookies**: `HttpOnly`, `SameSite=Lax`, `Secure` with the `__Host-` prefix in production. The authorization code comes back as a form post in production, so it stays out of the ingress access logs.

@@ -7,6 +7,8 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using TrivyOperator.Dashboard.Application.Authentication.Abstractions;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services.Abstractions;
+using Microsoft.Extensions.Options;
+using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Infrastructure.Authentication;
 using AuthenticationOptions = TrivyOperator.Dashboard.Application.Authentication.Options.AuthenticationOptions;
@@ -26,18 +28,19 @@ public static class AuthenticationServiceRegistrationExtensions
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        services.AddOptions<AuthenticationOptions>().Bind(configuration.GetSection("Authentication"));
+        OptionsBuilder<AuthenticationOptions> optionsBuilder =
+            services.AddOptions<AuthenticationOptions>().Bind(configuration.GetSection("Authentication"));
         // who am I (GET /api/auth/me), with authentication on or off
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-        AuthenticationCompositionMode mode = AuthenticationCompositionResolver.Resolve(configuration);
-
-        if (mode == AuthenticationCompositionMode.Disabled)
+        if (!configuration.LoadUseAuthentication())
         {
             CompositionLogger.Logger?.LogInformation("Authentication is disabled - all endpoints are anonymous");
             services.AddSingleton<ICurrentUser, AnonymousCurrentUser>();
             return;
         }
+
+        AddValidation(optionsBuilder);
 
         AuthenticationOptions options = configuration.GetSection("Authentication").Get<AuthenticationOptions>()!;
         OidcClaimSettings claimSettings = OidcPresetResolver.Resolve(options.Oidc);
@@ -80,6 +83,40 @@ public static class AuthenticationServiceRegistrationExtensions
                 .RequireAuthenticatedUser()
                 .Build());
     }
+
+    // fail closed: enabled but misconfigured stops the host before it serves anything (ValidateOnStart runs at the
+    // start of the host, before Kestrel); the app never falls back to running unauthenticated. All failures are
+    // reported together. An unknown preset already fails earlier, in OidcPresetResolver; PublicBaseUrl is validated
+    // with the API services (it is not only about authentication)
+    private static void AddValidation(OptionsBuilder<AuthenticationOptions> optionsBuilder)
+    {
+        const string prefix = "Authentication is enabled but misconfigured: ";
+
+        optionsBuilder
+            .Validate(
+                options => IsHttpUri(options.Oidc.Authority),
+                prefix + "Authentication:Oidc:Authority must be an absolute http(s) URL")
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.Oidc.ClientId),
+                prefix + "Authentication:Oidc:ClientId is empty")
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.Oidc.ClientSecret),
+                prefix + "Authentication:Oidc:ClientSecret is empty")
+            .Validate(
+                options => options.Session.IdleTimeoutMinutes > 0,
+                prefix + "Authentication:Session:IdleTimeoutMinutes must be positive")
+            .Validate(
+                options => options.Session.AbsoluteTimeoutHours > 0,
+                prefix + "Authentication:Session:AbsoluteTimeoutHours must be positive")
+            .Validate(
+                options => options.Session.IdleTimeoutMinutes <= options.Session.AbsoluteTimeoutHours * 60,
+                prefix + "Authentication:Session:IdleTimeoutMinutes must not exceed AbsoluteTimeoutHours")
+            .ValidateOnStart();
+    }
+
+    private static bool IsHttpUri(string? value) =>
+        Uri.TryCreate(value?.Trim(), UriKind.Absolute, out Uri? uri) &&
+        (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 
     private static void AddDataProtectionKeys(this IServiceCollection services, DataProtectionOptions options)
     {

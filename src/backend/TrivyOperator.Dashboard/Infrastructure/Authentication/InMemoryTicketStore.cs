@@ -13,7 +13,8 @@ namespace TrivyOperator.Dashboard.Infrastructure.Authentication;
 // Logout removes it, so a copied cookie is dead afterwards.
 // The one place where a session expires, and where that is audited:
 // - the deadline is the earlier of the ticket's ExpiresUtc (idle: set and slid by the cookie handler, which renews it
-//   once more than half of the idle timeout has passed) and sign-in time + absolute timeout
+//   once more than half of the idle timeout has passed) and sign-in time + absolute timeout; written back as the
+//   ticket's ExpiresUtc, so the cookie handler, SignalR and this store all use the same moment
 // - a request after the deadline: RetrieveAsync logs the expiry and returns nothing (the request is challenged). It
 //   decides before the cookie handler does: the handler would remove an expired ticket itself, silently
 // - nobody comes back: the cache entry expires at the same deadline and is evicted lazily (on a later cache access,
@@ -29,6 +30,7 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromSeconds(1);
 
     private readonly MemoryCache cache = new(new MemoryCacheOptions());
+    private readonly Lock expiryLock = new();
     private readonly TimeSpan absoluteTimeout;
     private readonly ILogger<InMemoryTicketStore> logger;
 
@@ -67,9 +69,16 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
             return Task.FromResult<AuthenticationTicket?>(ticket);
         }
 
-        // a Removed eviction, which OnEvicted does not log again
-        LogExpired(ticket, deadline);
-        cache.Remove(key);
+        // parallel requests (e.g. the calls at app start) can all read the same expired ticket: only the one that still
+        // finds it logs and removes it. A Removed eviction, which OnEvicted does not log again
+        lock (expiryLock)
+        {
+            if (cache.TryGetValue(key, out _))
+            {
+                LogExpired(ticket, deadline);
+                cache.Remove(key);
+            }
+        }
 
         return Task.FromResult<AuthenticationTicket?>(null);
     }
@@ -116,6 +125,12 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
             logger.LogWarning("Session not stored: the ticket has no sign-in time or expiry");
             return;
         }
+
+        // the ticket carries the real deadline: SignalR (CloseOnAuthenticationExpiration) reads ExpiresUtc at connect,
+        // so a hub connection closes at the absolute timeout too, not only at the idle one. Near the absolute deadline
+        // the cookie handler then renews on every request (the remaining time is shorter than the elapsed); each
+        // renewal is clamped here again
+        ticket.Properties.ExpiresUtc = deadline.Value.At;
 
         MemoryCacheEntryOptions entryOptions = new() { AbsoluteExpiration = deadline.Value.At };
         entryOptions.RegisterPostEvictionCallback(OnEvicted);

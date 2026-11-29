@@ -54,7 +54,7 @@ public static class ApiServiceRegistrationExtensions
         services.AddHttpContextAccessor();
         services.AddProblemDetails();
 
-        services.AddCrossOriginProtection(configuration, environment);
+        services.AddCrossOriginProtection(configuration);
 
         services.AddSingleton<SecurityHeadersMiddleware>();
 
@@ -126,25 +126,20 @@ public static class ApiServiceRegistrationExtensions
     }
 
     // CORS and the same-origin check share one origin rule; with authentication on or off
-    private static void AddCrossOriginProtection(
-        this IServiceCollection services,
-        IConfiguration configuration,
-        IHostEnvironment environment)
+    // only the configured origins, in every environment: the UI is same-origin in production and, through the ng serve
+    // proxy, in dev too
+    private static void AddCrossOriginProtection(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<CrossOriginOptions>().Bind(configuration.GetSection("Cors"));
         CrossOriginOptions crossOriginOptions =
             configuration.GetSection("Cors").Get<CrossOriginOptions>() ?? new CrossOriginOptions();
 
         List<string> configuredOrigins = SplitList(crossOriginOptions.AllowedOrigins).ToList();
-        // dev (ng serve on another port calls the backend directly): any loopback origin, only when none configured
-        bool allowLocalhost = !environment.IsProduction() && configuredOrigins.Count == 0;
-        AllowedOriginsPolicy allowedOriginsPolicy = new(configuredOrigins, allowLocalhost);
+        AllowedOriginsPolicy allowedOriginsPolicy = new(configuredOrigins);
 
         CompositionLogger.Logger?.LogInformation(
             "Cross-origin requests allowed from: {AllowedOrigins}",
-            configuredOrigins.Count > 0
-                ? string.Join(", ", configuredOrigins)
-                : allowLocalhost ? "localhost origins (not production)" : "none");
+            configuredOrigins.Count > 0 ? string.Join(", ", configuredOrigins) : "none");
 
         services.AddSingleton(allowedOriginsPolicy);
         services.AddSingleton<SameOriginRequestMiddleware>();
