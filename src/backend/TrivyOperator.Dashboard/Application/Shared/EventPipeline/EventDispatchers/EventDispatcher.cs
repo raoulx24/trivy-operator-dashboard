@@ -17,12 +17,24 @@ public class EventDispatcher<TResource, TEvent>(
         .Select(stage => stage.ToArray())
         .ToArray();
 
-    private Task? dispatcherQueueProcessor;
-    private bool IsQueueProcessingStarted => !dispatcherQueueProcessor?.IsCanceled ?? false;
+    private readonly Lock startLock = new();
+
+    // started once per process: the loop ends only on the host's stopping token, so no restart is needed
+    private bool isQueueProcessingStarted;
 
     public void StartEventsProcessing(CancellationToken ctx = default)
     {
-        if (IsQueueProcessingStarted)
+        // only the start is claimed under the lock: the loop itself starts outside it, as its synchronous part
+        // can already process the events waiting in the queue
+        // (the channel is SingleReader, so two concurrent starts must never both win)
+        bool alreadyStarted;
+        lock (startLock)
+        {
+            alreadyStarted = isQueueProcessingStarted;
+            isQueueProcessingStarted = true;
+        }
+
+        if (alreadyStarted)
         {
             logger.LogWarning(
                 "Event Dispatcher for {resourceType} already started. Ignoring start request...",
@@ -35,45 +47,46 @@ public class EventDispatcher<TResource, TEvent>(
             "Event Dispatcher for {resourceType} is starting.",
             typeof(TResource).Name
         );
-        dispatcherQueueProcessor = ProcessChannelMessages(ctx);
+        Task dispatcherQueueProcessor = ProcessChannelMessages(ctx);
+
+        // nobody awaits the loop: a fault would otherwise be silent, and the events of this type would stop flowing
+        dispatcherQueueProcessor.ContinueWith(
+            task => logger.LogCritical(
+                task.Exception,
+                "Event Dispatcher for {resourceType} stopped unexpectedly. Its events are no longer processed.",
+                typeof(TResource).Name
+            ),
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default
+        );
     }
 
     private async Task ProcessChannelMessages(CancellationToken ctx = default)
     {
         while (!ctx.IsCancellationRequested)
         {
-            try
+            // a dequeue failure (queue not started, channel closed) does not go away on retry: it is not caught here,
+            // so the loop faults once (logged by the continuation in StartEventsProcessing) instead of spinning
+            TEvent? pipeEvent = await backgroundQueue.DequeueAsync(ctx);
+
+            if (ctx.IsCancellationRequested)
             {
-                TEvent? pipeEvent = await backgroundQueue.DequeueAsync(ctx);
-
-                if (pipeEvent is null)
-                {
-                    if (!ctx.IsCancellationRequested)
-                    {
-                        logger.LogWarning("Received null event. Ignoring...");
-                    }
-
-                    continue;
-                }
-
-                if (ctx.IsCancellationRequested)
-                {
-                    break;
-                }
-
-                // stage after stage; a failing stage does not stop the next ones
-                foreach (IEventProcessor<TEvent>[] stage in stages)
-                {
-                    await ProcessStage(stage, pipeEvent, ctx);
-                }
+                break;
             }
-            catch (Exception ex)
+
+            // the queue returns null on cancellation (handled above) and on a failure it already logged
+            if (pipeEvent is null)
             {
-                logger.LogError(
-                    ex,
-                    "Error processing event for {resourceType}.",
-                    typeof(TResource).Name
+                throw new InvalidOperationException(
+                    $"The background queue for {typeof(TResource).Name} returned no event without a cancellation."
                 );
+            }
+
+            // stage after stage; a failing stage does not stop the next ones (ProcessStage logs its own errors)
+            foreach (IEventProcessor<TEvent>[] stage in stages)
+            {
+                await ProcessStage(stage, pipeEvent, ctx);
             }
         }
     }
