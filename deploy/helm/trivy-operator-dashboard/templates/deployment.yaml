@@ -196,6 +196,15 @@ spec:
           value: {{ .Values.openTelemetry.prometheusExporterPort | quote }}
         - name: SERILOG__MINIMUMLEVEL__DEFAULT
           value: {{ .Values.logging.level }}
+        - name: IMAGEUPDATES__MAPPINGSFILE
+          value: {{ .Values.imageUpdates.registriesPath }}/mappings.json
+        {{- if .Values.imageUpdates.credentialsSecretName }}
+        - name: IMAGEUPDATES__CREDENTIALSFOLDER
+          value: {{ .Values.imageUpdates.credentialsPath }}
+        {{- end }}
+        # mounted files are reloaded on change only with polling (the volumes are symlinks, no inotify)
+        - name: DOTNET_USE_POLLING_FILE_WATCHER
+          value: "true"
         {{- range .Values.extraEnvValues }}
         - name: {{ .name }}
           value: {{ .value | quote }}
@@ -215,6 +224,15 @@ spec:
         # ASP.NET Data Protection key ring (encrypts the auth cookie). See the volume below.
         - mountPath: /data-protection-keys
           name: data-protection-keys
+        # no subPath on the next two: a subPath mount is never updated
+        - name: registries
+          mountPath: {{ .Values.imageUpdates.registriesPath }}
+          readOnly: true
+        {{- if .Values.imageUpdates.credentialsSecretName }}
+        - name: creds
+          mountPath: {{ .Values.imageUpdates.credentialsPath }}
+          readOnly: true
+        {{- end }}
         {{- if include "trivy-operator-dashboard.kubeConfigAllValuesSet" . }}
         - name: kubeconfig
           mountPath: {{ .Values.kubernetes.kubeConfigPath }}
@@ -261,6 +279,15 @@ spec:
       - name: data-protection-keys
         emptyDir:
           sizeLimit: 10Mi
+      - name: registries
+        configMap:
+          name: {{ include "trivy-operator-dashboard.fullname" . }}-registries
+      {{- if .Values.imageUpdates.credentialsSecretName }}
+      - name: creds
+        secret:
+          secretName: {{ .Values.imageUpdates.credentialsSecretName }}
+          optional: true
+      {{- end }}
       {{- if include "trivy-operator-dashboard.kubeConfigAllValuesSet" . }}
       - name: kubeconfig
         secret:

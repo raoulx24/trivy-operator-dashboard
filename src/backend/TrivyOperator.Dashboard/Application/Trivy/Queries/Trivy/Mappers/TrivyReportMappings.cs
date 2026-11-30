@@ -30,6 +30,10 @@ public static class TrivyReportMappings
 
         Uid id = new(DeterministicId.Create(key.VulnerabilityId.Value, key.PackageKey.Value));
 
+        // the compare matches on the package without its distro: two scans of an image (or of two tags of it) can be
+        // on different point releases of the distro (debian-12.11 / debian-12.13), still the same finding
+        Uid matchKey = new(DeterministicId.Create(key.VulnerabilityId.Value, key.PackageKey.WithoutDistro().Value));
+
         // a package without a purl has no usable package key (name|target): show its own purl value
         string packageUrl = first.ScannedPackage.Purl.IsValid
             ? key.PackageKey.Value
@@ -37,7 +41,7 @@ public static class TrivyReportMappings
 
         return new VulnerabilityReportDetailDto(
             Id: id.Value,
-            MatchKey: id.Value,
+            MatchKey: matchKey.Value,
             FixedVersion: MergeValues(repeats.Select(static x => x.FixedVersion?.Value), split: true),
             InstalledVersion: MergeValues(repeats.Select(static x => x.ScannedPackage.InstalledVersion.Value), split: true),
             LastModifiedDate: first.Modified?.Value,

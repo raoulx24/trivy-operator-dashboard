@@ -120,6 +120,13 @@ openTelemetry:
   runtimeInstrumentationEnabled: true
   prometheusExporterPort:  # 8901
 
+imageUpdates:
+  registriesPath: /opt/tod/registries                     # the configmap with the mappings file (mappings.json) is mounted here
+  credentialsPath: /opt/tod/creds                         # the secret below is mounted here; every file in it is read as a .dockerconfigjson
+  credentialsSecretName: regcred                          # existing secret (kubernetes.io/dockerconfigjson); not mounted when empty; the pod starts without it
+  registryMappings: {}                                    # source registry -> target (host[/path prefix]), e.g. docker.io: harbor.local/v2/dockerhub-proxy
+  repositoryMappings: {}                                  # name -> { Source, Target }, added to / overriding the built-in ones
+
 # if needed extra environment values can be provided here
 extraEnvValues: []
 # - name: ENV1

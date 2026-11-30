@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "trivy-operator-dashboard.fullname" . }}-registries
+  labels:
+    {{- include "trivy-operator-dashboard.labels" . | nindent 4 }}
+data:
+  # read by the app as ImageUpdates:MappingsFile (registry / repository mappings), reloaded on change
+  mappings.json: |
+    {{- dict "ImageUpdates" (dict "RegistryMappings" .Values.imageUpdates.registryMappings "RepositoryMappings" .Values.imageUpdates.repositoryMappings) | toPrettyJson | nindent 4 }}
