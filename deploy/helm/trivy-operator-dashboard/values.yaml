@@ -48,6 +48,7 @@ history:
     runIntervalInMinutes: 360
     keepDays: 14
     keepLast: 2
+    deleteStaleImagesAfterDays: 3
   distributedCache:
     connectionString: "localhost:6379,ssl=False,abortConnect=False"
     retryOptions:

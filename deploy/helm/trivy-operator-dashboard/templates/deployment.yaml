@@ -104,6 +104,8 @@ spec:
           value: "{{ .Values.history.retention.keepDays }}"
         - name: HISTORY__RETENTION__KEEPLAST
           value: "{{ .Values.history.retention.keepLast }}"
+        - name: HISTORY__RETENTION__DELETESTALEIMAGESAFTERDAYS
+          value: "{{ .Values.history.retention.deleteStaleImagesAfterDays }}"
         - name: HISTORY__DISTRIBUTEDCACHE__CONNECTIONSTRING
           valueFrom:
             secretKeyRef:

@@ -67,7 +67,8 @@ In Helm values file, the following sections are app related
 | --------------------------------|-------------|
 | runIntervalInMinutes  | execution interval of the retention job, in minutes |
 | keepDays              | number of days to retain vulnerability history. minimum value: 1 |
-| keepLast              | minimum number of history entries to retain, regardless of age. minimum value: 2 |
+| keepLast              | minimum number of history entries to retain, regardless of age, for images that still have a vulnerability report. minimum value: 2 |
+| deleteStaleImagesAfterDays | the whole history of an image without a vulnerability report (stale) is deleted when it was last seen more than this many days ago. clamped to [0, keepDays]. 0 deletes it as soon as the report is gone, which can also hit an active image while trivy-operator rescans it |
 
 #### `distributedCache` subsection
 | key name                        | description |
