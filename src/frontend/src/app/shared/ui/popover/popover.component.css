@@ -8,6 +8,9 @@
   max-width: 24rem;
   padding: 6px 8px;
   font-size: 0.85rem;
-  background: var(--p-highlight-background);
+  background: var(--tod-popover-background);
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+  /* a thin edge, so the card shows over anything (the bars of a chart too) */
+  border-width: 1px;
+  border-color: color-mix(in srgb, var(--p-text-color) 40%, transparent);
 }

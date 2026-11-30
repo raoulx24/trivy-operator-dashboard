@@ -36,10 +36,10 @@
       @if (isExpanded()) {
         <!-- a box like the OS ones, only with a body -->
         <app-trivy-box>
-          <app-eol-runway [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
+          <app-eol-runway [todChartTip]="runwayTip" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
         </app-trivy-box>
       } @else {
-        <app-eol-runway [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
+        <app-eol-runway [todChartTip]="runwayTip" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
       }
     </div>
 
@@ -160,6 +160,23 @@
       </div>
     }
   </app-trivy-box>
+</ng-template>
+
+<!-- the popover of a bar of the runway: what the states say, as in the boxes -->
+<ng-template #runwayTip let-tip>
+  <div class="tod-text-contrast-color">
+    <div class="tod-tip-title">{{ tip.label }}</div>
+    <div>End of life: {{ tip.eol }}</div>
+    @if (tip.eoas) {
+      <div class="tod-text-inverted-muted-color">End of active support: {{ tip.eoas }}</div>
+    }
+    @if (tip.endsSoon) {
+      <div class="tod-text-inverted-muted-color">End of life is near</div>
+    }
+    @if (tip.securityFixesOnly) {
+      <div class="tod-text-inverted-muted-color">Security fixes only</div>
+    }
+  </div>
 </ng-template>
 
 <ng-template #namespacesTip let-tip>

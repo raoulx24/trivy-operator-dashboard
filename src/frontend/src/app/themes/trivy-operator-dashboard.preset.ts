@@ -33,6 +33,21 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
           950: '{sky.950}',
         },
         text: { color: '#000000' },
+        // selected = a faint tint of the primary color with the normal text (not Nora's solid fill with inverted text)
+        highlight: {
+          background: 'color-mix(in srgb, var(--p-primary-600) 30%, transparent)',
+          focusBackground: 'color-mix(in srgb, var(--p-primary-600) 38%, transparent)',
+          color: 'var(--p-text-color)',
+          focusColor: 'var(--p-text-color)',
+        },
+        // hover of menus and options: lighter than the selection, normal text (Nora: solid primary, inverted text)
+        navigation: {
+          item: {
+            focusBackground: 'color-mix(in srgb, var(--p-primary-600) 10%, transparent)',
+            focusColor: 'var(--p-text-color)',
+            icon: { focusColor: 'var(--p-text-color)' },
+          },
+        },
       },
       dark: {
         surface: {
@@ -50,6 +65,19 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
           950: '#171E27',
         },
         text: { color: '#ffffff' },
+        highlight: {
+          background: 'color-mix(in srgb, var(--p-primary-400) 34%, transparent)',
+          focusBackground: 'color-mix(in srgb, var(--p-primary-400) 42%, transparent)',
+          color: 'var(--p-text-color)',
+          focusColor: 'var(--p-text-color)',
+        },
+        navigation: {
+          item: {
+            focusBackground: 'color-mix(in srgb, var(--p-primary-400) 16%, transparent)',
+            focusColor: 'var(--p-text-color)',
+            icon: { focusColor: 'var(--p-text-color)' },
+          },
+        },
       },
     },
   },
@@ -72,6 +100,14 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
       },
     },
     datatable: {
+      colorScheme: {
+        // the hover of a row is lighter than the selection (in dark mode the theme's hover already is)
+        light: {
+          row: {
+            hoverBackground: 'color-mix(in srgb, var(--p-primary-600) 10%, transparent)',
+          },
+        },
+      },
       bodyCell: {
         padding: 'var(--tod-datatable-body-cell-padding)',
       },
@@ -137,8 +173,12 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
       },
     },
     togglebutton: {
+      icon: {
+        checkedColor: 'var(--p-text-color)',
+      },
       content: {
-        checkedBackground: 'var(--p-button-text-primary-color)',
+        // the checked toggle is a raised pill (a lighter surface and a shadow), not a solid color
+        checkedBackground: 'var(--tod-togglebutton-checked-background)',
         checkedShadow: '0px 1px 2px 0 rgba(0, 0, 0, 0.6)',
         borderRadius: '4px',
         padding: '0.25rem 0.25rem',
@@ -150,6 +190,7 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
       root: {
         background: 'var(--tod-togglebutton-background-border-color)',
         checkedBackground: 'var(--tod-togglebutton-background-border-color)',
+        checkedColor: 'var(--p-text-color)',
         borderColor: 'var(--tod-togglebutton-background-border-color)',
         checkedBorderColor: 'var(--tod-togglebutton-background-border-color)',
         transitionDuration: '.5s',

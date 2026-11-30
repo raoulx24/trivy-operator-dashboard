@@ -46,9 +46,15 @@
   --tod-text-revert-primary-color: var(--p-surface-100);
   --tod-text-revert-muted-color: var(--p-surface-300);
   /* the muted text on a selected item (a list row on the highlight background) */
-  --tod-text-selected-muted-color: color-mix(in srgb, var(--p-highlight-color) 78%, var(--p-highlight-background));
-  --tod-text-inverted-muted-color: var(--p-surface-300);
+  --tod-text-selected-muted-color: var(--p-text-muted-color);
+  --tod-text-inverted-muted-color: var(--p-text-muted-color);
   --tod-togglebutton-background-border-color: var(--p-surface-100);
+  /* the popovers / tooltips: an opaque card (the texts in it are the normal ones) */
+  --tod-popover-background: var(--p-surface-0);
+  /* the checked toggle of a select button: a raised pill on the track */
+  --tod-togglebutton-checked-background: var(--p-surface-0);
+  /* the bar at the start of a selected row / item */
+  --tod-selected-accent-color: var(--p-primary-600);
   --tod-blockquote-text-color: var(--p-surface-900);
 
   --tod-namespace-count-bg: #f3f4f6;
@@ -79,7 +85,7 @@
   --tod-toolbar-zone-border-color: color-mix(in srgb, var(--p-surface-900) 18%, transparent);
 
   /* nav menu: entry of the active page */
-  --tod-menu-item-active-bg: color-mix(in srgb, var(--p-primary-color) 40%, transparent);
+  --tod-menu-item-active-bg: var(--p-highlight-background);
   --tod-menu-item-active-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   --tod-menu-item-active-font-weight: 700;
 
@@ -260,9 +266,12 @@
   --tod-text-primary-color: var(--p-surface-100);
   --tod-text-revert-primary-color: var(--p-surface-900);
   --tod-text-revert-muted-color: var(--p-surface-700);
-  --tod-text-selected-muted-color: color-mix(in srgb, var(--p-surface-950) 70%, transparent);
-  --tod-text-inverted-muted-color: var(--p-surface-700);
+  --tod-text-selected-muted-color: var(--p-text-muted-color);
+  --tod-text-inverted-muted-color: var(--p-text-muted-color);
   --tod-togglebutton-background-border-color: var(--p-surface-950);
+  --tod-popover-background: var(--p-surface-800);
+  --tod-togglebutton-checked-background: var(--p-surface-700);
+  --tod-selected-accent-color: var(--p-primary-400);
   --tod-blockquote-text-color: var(--p-surface-200);
 
   --tod-namespace-count-bg: #374151;
@@ -364,7 +373,7 @@
   --tod-eol-state-risky: var(--p-orange-500);
   --tod-eol-state-eol: var(--p-red-500);
 
-  /* the fill follows --p-primary-color, which PrimeNG already switches per mode; only the shadow differs */
+  /* the fill is the selection tint (--p-highlight-background, set in the preset); only the shadow differs */
   --tod-menu-item-active-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.1),
     inset 0 1px 4px rgba(0, 0, 0, 0.6);

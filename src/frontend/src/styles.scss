@@ -242,9 +242,15 @@ span.p-sortable-column-badge {
 }
 
 // Selected rows
+// (the highlight is a faint tint with the normal text, so the texts keep their normal colors; the accent bar marks the start)
 tr.p-datatable-row-selected .tod-text-muted-color,
 tr.p-treetable-row-selected .tod-text-muted-color {
-  color: var(--tod-text-revert-muted-color);
+  color: var(--tod-text-selected-muted-color);
+}
+
+tr.p-datatable-row-selected > td:first-child,
+tr.p-treetable-row-selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--tod-selected-accent-color);
 }
 
 // a selected item of a list that is not a table (a row of a list in a widget): the highlight, and a muted text that can be
@@ -252,35 +258,23 @@ tr.p-treetable-row-selected .tod-text-muted-color {
 .tod-selected-item {
   background: var(--p-highlight-background);
   color: var(--p-highlight-color);
+  box-shadow: inset 3px 0 0 var(--tod-selected-accent-color);
 
   .tod-text-muted-color {
     color: var(--tod-text-selected-muted-color);
   }
 
-  // a text button in it (e.g. copy): the reverted color, as the buttons of a selected table row
-  p-button button.p-button-text {
-    color: var(--tod-text-revert-primary-color);
-
-    &:hover {
-      background: transparent;
-    }
+  // a text button in it (e.g. copy): hover shows its own background, as everywhere
+  p-button button.p-button-text:hover {
+    background: transparent;
   }
 }
 
+// (the hover of the menu is a tint, not a solid fill: the texts keep their normal colors there too)
 .tod-text-primary-color,
-tr:not(.p-datatable-row-selected):not(.p-treetable-row-selected) p-button.tod-text-primary-color button,
-.p-panelmenu-header-content:not(:hover) p-button.tod-text-primary-color button {
+tr p-button.tod-text-primary-color button,
+div.p-panelmenu-header-content p-button.tod-text-primary-color button {
   color: var(--tod-text-primary-color);
-}
-
-tr.p-datatable-row-selected p-button.tod-text-primary-color button,
-tr.p-treetable-row-selected p-button.tod-text-primary-color button,
-div.p-panelmenu-header-content p-button.tod-text-primary-color button,
-div.p-panelmenu-header-content:hover,
-div.p-panelmenu-header-content:hover span
-{
-  color: var(--tod-text-revert-primary-color);
-  //color: var(--tod-text-primary-color);
 }
 
 tr.p-datatable-row-selected p-button.tod-text-primary-color button.p-button-text:hover,
@@ -1184,11 +1178,12 @@ mat-icon.text-xs {
 }
 
 // Text colors
+// the text of a popover (a card, so the normal text color)
 .tod-text-contrast-color {
-  color: var(--p-primary-contrast-color);
+  color: var(--p-text-color);
 }
 
-// the muted text on a primary background (next to tod-text-contrast-color, e.g. in the popovers)
+// the muted text of a popover (next to tod-text-contrast-color)
 .tod-text-inverted-muted-color {
   color: var(--tod-text-inverted-muted-color);
 }
@@ -1196,10 +1191,10 @@ mat-icon.text-xs {
 // a highlighted line (same colours as the popovers): its muted texts switch to the inverted muted colour
 .tod-highlighted-row {
   background-color: var(--p-highlight-background);
-  color: var(--p-primary-contrast-color);
+  color: var(--p-highlight-color);
 
   .tod-text-muted-color {
-    color: var(--tod-text-inverted-muted-color);
+    color: var(--tod-text-selected-muted-color);
   }
 }
 
@@ -1429,6 +1424,7 @@ p-button.tod-neutral-button button.p-button-text {
 .tod-selected-row {
   background: var(--p-highlight-background);
   color: var(--p-highlight-color);
+  box-shadow: inset 3px 0 0 var(--tod-selected-accent-color);
 }
 
 // the popovers (PopoverService) are cdk overlays; the cdk container defaults to z-index 1000, below modal dialogs

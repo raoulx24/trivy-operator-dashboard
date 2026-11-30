@@ -1,7 +1,7 @@
 .tod-tooltip {
   pointer-events: none;
   color: var(--tod-text-primary-color);
-  background: var(--p-highlight-background);
+  background: var(--tod-popover-background);
   padding: 5px;
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
 }

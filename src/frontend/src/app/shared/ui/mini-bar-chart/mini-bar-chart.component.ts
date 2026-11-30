@@ -258,7 +258,7 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
 
       instance.data.set(row);
 
-      instance.background.set(this.containerStyles.getPropertyValue('--p-highlight-background')?.trim() || 'white');
+      instance.background.set(this.containerStyles.getPropertyValue('--tod-popover-background')?.trim() || 'white');
       instance.primaryColor.set(this.containerStyles.getPropertyValue('--tod-text-primary-color')?.trim() || 'black');
     }
   }

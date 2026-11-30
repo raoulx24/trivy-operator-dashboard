@@ -22,6 +22,7 @@ import {
 } from '@shared/ui/eol-runway/eol-runway.state';
 import { EolRunwayItem, EolRunwayState } from '@shared/ui/eol-runway/eol-runway.types';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { PopoverService } from '@shared/ui/popover/popover.service';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
@@ -59,6 +60,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
     HomeWidgetFrameComponent,
     HomeVtItemDirective,
     EolRunwayComponent,
+    ChartTipDirective,
     NetworkFillComponent,
     TrivyBoxComponent,
     NgTemplateOutlet,
