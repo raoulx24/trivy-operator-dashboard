@@ -16,6 +16,7 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWhereIsBase } from './home-where-is.base';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { HomeImageLinkKind, HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 
 // the layout of the "where is" widgets that search something and show where each result runs (package, license); the
 // logic is in HomeWhereIsBase (the widget), what a row, the head of the selected one and the rest of its detail look like
@@ -31,6 +32,7 @@ import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
   selector: 'app-home-where-is-shell',
   standalone: true,
   imports: [
+    HomeImageLinksComponent,
     ChartTipDirective,
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
@@ -86,6 +88,9 @@ export class HomeWhereIsShellComponent {
   graphColumns = input<LayeredGraphColumn[]>([]);
   graphData = input<{ nodes: LayeredGraphNode[]; edges: LayeredGraphEdge[] }>({ nodes: [], edges: [] });
   graphTitle = input<string>('Where it runs');
+  // the reports each line of the Images list links to (on the right of the line, one button per digest and kind); none
+  // by default
+  imageLinks = input<HomeImageLinkKind[]>([]);
   filterDetail = input<NodeFiltersDetail | undefined>(undefined);
   // the caption of the select of the first kind of nodes
   firstSelectText = input<string>('Select a package');

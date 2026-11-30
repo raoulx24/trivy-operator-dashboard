@@ -4,6 +4,8 @@ import { TagModule } from 'primeng/tag';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 
+import { HomeImageLinkKind, HomeImageLinksComponent } from './home-image-links.component';
+
 // the package, the image and the namespace selected in the graph of a "where it runs" widget
 export interface SelectedPackage {
   name: string;
@@ -16,6 +18,8 @@ export interface SelectedPackage {
 
 export interface SelectedImage {
   name: string;
+  // the digests behind the name (several when the tag was pulled at different times), for the links (imageLinks)
+  digests?: string[];
   packages: number;
   namespaces: number;
 }
@@ -31,7 +35,7 @@ export interface SelectedNamespace {
 @Component({
   selector: 'app-home-selected-nodes',
   standalone: true,
-  imports: [TagModule, SeverityCssStyleByIdPipe, SeverityNameByIdPipe],
+  imports: [TagModule, SeverityCssStyleByIdPipe, SeverityNameByIdPipe, HomeImageLinksComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -70,7 +74,12 @@ export interface SelectedNamespace {
 
       <div class="flex flex-col gap-0.5">
         <span class="text-xs tod-text-muted-color">Image</span>
-        <span class="break-all" [class.tod-text-muted-color]="!i">{{ i?.name ?? 'n/a' }}</span>
+        <span class="flex flex-wrap items-center gap-x-1">
+          <span class="break-all" [class.tod-text-muted-color]="!i">{{ i?.name ?? 'n/a' }}</span>
+          @if (i && imageLinks().length > 0) {
+            <app-home-image-links [digests]="i.digests ?? []" [kinds]="imageLinks()" />
+          }
+        </span>
       </div>
       <div class="flex flex-col gap-0.5">
         <span class="text-xs tod-text-muted-color">{{ imagePackagesLabel() }}</span>
@@ -104,4 +113,6 @@ export class HomeSelectedNodesComponent {
   installedLabel = input<string>('Installed');
   // what the image counts (its packages by default)
   imagePackagesLabel = input<string>('Packages');
+  // the reports the selected image links to (one button per digest and kind); none by default
+  imageLinks = input<HomeImageLinkKind[]>([]);
 }

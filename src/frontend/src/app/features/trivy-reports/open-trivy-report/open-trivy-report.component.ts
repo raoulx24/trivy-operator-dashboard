@@ -16,6 +16,8 @@ export class OpenTrivyReportComponent implements OnInit {
     const allowedTargets = new Set([
       'config-audit-reports',
       'exposed-secret-reports',
+      // not a Trivy report page: the image updates of a digest (the page filters on it)
+      'image-updates',
       'sbom-reports',
       'vulnerability-reports',
       'vulnerability-reports-history',

@@ -16,6 +16,8 @@ import { HomeWidgetGroupDirective } from '../home-widget-group/home-widget-group
     // styles.scss names the widgets (view-transition-name) with this while one expands or collapses
     class: 'tod-home-widget',
     '[class.home-widget-expanded]': 'isExpanded()',
+    // Esc collapses the expanded widget
+    '(document:keydown.escape)': 'onEscape($event)',
     // styles.scss gives the widget its view-transition-name from this, only while a transition runs
     '[style.--home-widget-vt-name]': 'transitionName',
   },
@@ -79,6 +81,16 @@ export abstract class HomeWidgetBase {
     } else {
       change();
     }
+  }
+
+  // Esc collapses the widget when it is expanded; not when the key was for something else: a dialog (the help, a table) or a
+  // popup is open, or another handler took it
+  protected onEscape(event: Event): void {
+    if (!this.isExpanded() || event.defaultPrevented || document.querySelector('.p-dialog-mask, .p-overlay, .p-select-overlay, [role="dialog"]')) {
+      return;
+    }
+
+    this.toggleExpand();
   }
 
   refreshWidget(): void {

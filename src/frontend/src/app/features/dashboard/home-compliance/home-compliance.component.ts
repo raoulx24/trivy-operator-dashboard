@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 
 import { HomeComplianceControlDto } from '@api/models/home-compliance-control-dto';
 import { HomeComplianceReportDto } from '@api/models/home-compliance-report-dto';
@@ -33,7 +34,7 @@ interface ShownControls {
 @Component({
   selector: 'app-home-compliance',
   standalone: true,
-  imports: [HomeWidgetFrameComponent, ButtonModule, NetworkFillComponent, RingGaugeComponent, TrivyBoxComponent, SeverityNameByIdPipe],
+  imports: [HomeWidgetFrameComponent, ButtonModule, IconComponent, NetworkFillComponent, RingGaugeComponent, TrivyBoxComponent, SeverityNameByIdPipe],
   templateUrl: './home-compliance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },

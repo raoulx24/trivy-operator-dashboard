@@ -914,6 +914,11 @@ p-splitter.tod-sbom-splitter .p-splitter-panel {
   height: calc(100vh - 90px);
 }
 
+/* image updates: the summary line and the table fill the page, like scan on demand */
+.tod-image-updates-page {
+  height: calc(100vh - 90px);
+}
+
 /* generic-sbom inside the scan on demand result: the header box sits above it (the splitter has no bottom margin here: the
    page height is already the available one) */
 .tod-sod-result-sbom {
@@ -1750,6 +1755,11 @@ ul.p-panelmenu-submenu {
 :root.tod-widget-vt .tod-sticky-nav,
 :root.tod-items-vt .tod-sticky-nav {
   view-transition-name: tod-sticky-nav;
+}
+
+// a group squeezing the widgets beside the expanded one (HomeWidgetGroupDirective, squeezeOthers): their content is cut
+.home-group-squeezed > :not(.home-widget-expanded) .tod-home-frame-body {
+  overflow: hidden;
 }
 
 :root.tod-widget-vt {

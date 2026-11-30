@@ -30,6 +30,7 @@ import { SeverityUtils } from '@shared/utils/severity.utils';
 import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
 import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { matchesFilter } from '../home-search-box/home-list-filter';
+import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
@@ -56,7 +57,8 @@ function jitter(id: string): number {
 // likely to be exploited and widespread.
 // - collapsed: the plot and what is selected
 // - expanded: the plot, and on the right the ids (the selected ones, else the top by EPSS x images)
-//   a click on an id (or on a point) shows its detail (title, KEV, EPSS, the packages with their fix) under the list
+//   a click on an id (or on a point) shows its detail (title, KEV, EPSS, the packages with their fix) under the plot, and
+//   its images beside it (a click on a package of the detail shows only its images); the list is as tall as the plot
 @Component({
   selector: 'app-home-reach-epss',
   standalone: true,
@@ -64,6 +66,7 @@ function jitter(id: string): number {
     ChartTipDirective,
     DecimalPipe,
     HomeExploitTagComponent,
+    HomeImageLinksComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
     PillButtonComponent,
@@ -384,6 +387,40 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
     const dto = this.detailData.hasValue() ? this.detailData.value() : undefined;
     return dto && dto.vulnerabilityId === this.active()?.vulnerabilityId ? dto.item : undefined;
   });
+  // the package clicked in the details: the Images box shows only its images; it applies only while it is a package of
+  // the current detail (another id shows all its images again)
+  private readonly selectedPackageKey = signal<string | null>(null);
+  protected readonly selectedPackage = computed(
+    () => this.detail()?.packages.find((p) => p.packageKey === this.selectedPackageKey()) ?? null,
+  );
+
+  protected togglePackage(packageKey: string): void {
+    this.selectedPackageKey.update((x) => (x === packageKey ? null : packageKey));
+  }
+
+  // the images of the active id, as the detail lists them (by name, with their digests); all of them are listed, and with
+  // a package selected the ones without it are muted (as the lists of the "where is" widgets do)
+  protected readonly images = computed(() => {
+    const d = this.detail();
+    if (!d) {
+      return [];
+    }
+
+    const ofPackage = this.selectedPackage() ? new Set(this.selectedPackage()!.imageIndexes) : null;
+    return d.imageNames.map((name, i) => ({
+      name,
+      digests: d.imageDigests[i] ?? [],
+      namespaces: d.imageNamespaceIndexes[i]?.length ?? 0,
+      isMuted: ofPackage !== null && !ofPackage.has(i),
+    }));
+  });
+
+  // "12", or "3 of 12" with a package selected
+  protected readonly imagesCountLabel = computed(() => {
+    const images = this.images();
+    return this.selectedPackage() ? `${images.filter((x) => !x.isMuted).length} of ${images.length}` : `${images.length}`;
+  });
+
   protected readonly detailLoading = computed(() => this.detailData.isLoading());
   protected readonly detailError = computed(() => (this.detailData.error() as Error | undefined)?.message);
 

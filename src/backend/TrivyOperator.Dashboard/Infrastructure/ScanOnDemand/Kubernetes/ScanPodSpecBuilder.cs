@@ -1,6 +1,7 @@
 using k8s.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Options;
 using TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 namespace TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Kubernetes;
 

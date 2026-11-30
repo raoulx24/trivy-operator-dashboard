@@ -18,9 +18,12 @@ import { TagModule } from 'primeng/tag';
 
 import { HomeOldestImageDto } from '@api/models/home-oldest-image-dto';
 import { HomeService } from '@api/services/home.service';
+import { MainAppInitService } from '@core/services/main-app-init.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
@@ -62,10 +65,12 @@ const LABEL_PADDING = 16;
   selector: 'app-home-oldest-images',
   standalone: true,
   imports: [
+    NetworkFillComponent,
     ButtonModule,
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
     NgTemplateOutlet,
+    IconComponent,
     PillButtonComponent,
     SpanTimelineComponent,
     TrivyBoxComponent,
@@ -105,12 +110,14 @@ export class HomeOldestImagesComponent extends HomeWidgetBase {
   // the expanded widget body is at least this tall, and grows with its row of the page; the timeline takes the rest of
   // the height (timelineHeight, measured) and its rows scroll in it
   protected readonly expandedMinHeight = 'min(30rem, 70vh)';
-  protected readonly expandedMaxHeight = '70vh';
   private readonly timelineHost = viewChild<ElementRef<HTMLElement>>('timelineHost');
   protected readonly timelineHeight = signal<number | null>(null);
 
   private readonly homeService = inject(HomeService);
   protected readonly imageHistory = inject(HomeImageHistoryService);
+  private readonly settings = inject(MainAppInitService).backendSettingsDto;
+  // the image updates button of the selected image, only when the feature is on
+  protected readonly isImageUpdatesEnabled = computed(() => this.settings().isImageUpdatesEnabled);
 
   hint = input<string>('');
   severities = input.required<number[]>();
@@ -224,7 +231,8 @@ export class HomeOldestImagesComponent extends HomeWidgetBase {
     const destroyRef = inject(DestroyRef);
     const observer = new ResizeObserver((entries) => {
       const height = Math.floor(entries[0]?.contentRect.height ?? 0);
-      this.timelineHeight.set(height > 0 ? height : null);
+      // the border and padding of the box around the timeline are not for the rows
+      this.timelineHeight.set(height > 18 ? height - 18 : null);
     });
     effect(() => {
       const element = this.timelineHost()?.nativeElement;

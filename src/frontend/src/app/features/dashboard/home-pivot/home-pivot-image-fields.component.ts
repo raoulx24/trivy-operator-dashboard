@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 
 import { HomeImageHistoryService } from './home-image-history.service';
 import { PivotImage } from './home-pivot.types';
@@ -10,7 +11,7 @@ import { PivotImage } from './home-pivot.types';
 @Component({
   selector: 'app-home-pivot-image-fields',
   standalone: true,
-  imports: [ButtonModule],
+  imports: [ButtonModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -21,11 +22,10 @@ import { PivotImage } from './home-pivot.types';
       <span class="flex flex-wrap items-center gap-x-1">
         @if (image) {
           <span class="break-all">{{ image.name }}</span>
-          <!-- the history: with both buttons it has its own icon, so the two can be told apart -->
+          <!-- each button has the menu icon of the page it opens (history, report), so the two can be told apart -->
           @if (target() !== 'report') {
             <p-button
               class="text-sm tod-button-compact inline-flex"
-              [icon]="target() === 'both' ? 'pi pi-history' : 'pi pi-external-link'"
               size="small"
               severity="secondary"
               [text]="true"
@@ -33,12 +33,15 @@ import { PivotImage } from './home-pivot.types';
               [ariaLabel]="'Open the vulnerability reports history of ' + image.name"
               [attr.title]="'Open the vulnerability reports history'"
               (onClick)="imageHistory.open(image.digest)"
-            />
+            >
+              <ng-template #icon>
+                <app-icon name="safety_check" />
+              </ng-template>
+            </p-button>
           }
           @if (target() !== 'history') {
             <p-button
               class="text-sm tod-button-compact inline-flex"
-              icon="pi pi-external-link"
               size="small"
               severity="secondary"
               [text]="true"
@@ -46,7 +49,11 @@ import { PivotImage } from './home-pivot.types';
               [ariaLabel]="'Open the vulnerability report of ' + image.name"
               [attr.title]="'Open the vulnerability report'"
               (onClick)="imageHistory.openReport(image.digest)"
-            />
+            >
+              <ng-template #icon>
+                <app-icon name="security" />
+              </ng-template>
+            </p-button>
           }
         } @else {
           <span class="tod-text-muted-color">n/a</span>

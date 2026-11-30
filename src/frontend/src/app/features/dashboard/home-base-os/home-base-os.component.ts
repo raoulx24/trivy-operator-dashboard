@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 
@@ -54,6 +55,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
   selector: 'app-home-base-os',
   standalone: true,
   imports: [
+    IconComponent,
     HomeWidgetFrameComponent,
     HomeVtItemDirective,
     EolRunwayComponent,
@@ -165,7 +167,7 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
     { field: 'imageRegistry', header: 'Registry', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 15%', renderType: 'standard' },
     { field: 'imageName', header: 'Image', isFilterable: true, isSortable: true, style: 'width: 20%', renderType: 'standard' },
     { field: 'imageTag', header: 'Tag', isFilterable: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
-    { field: 'openReport', header: 'Report', isFilterable: false, isSortable: false, actionIcon: 'pi pi-external-link', style: 'width: 5rem; text-align: center;', renderType: 'action' },
+    { field: 'openReport', header: 'Report', isFilterable: false, isSortable: false, actionSvgIcon: 'security', actionTitle: 'Open the vulnerability report', style: 'width: 5rem; text-align: center;', renderType: 'action' },
   ];
 
   // the button of the report column: the same report, in a new tab, as the boxes open (a cluster scoped image has no

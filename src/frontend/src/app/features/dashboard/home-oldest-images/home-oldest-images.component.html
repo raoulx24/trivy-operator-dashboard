@@ -44,12 +44,11 @@
       </div>
     }
   } @else {
-    <!-- expanded, between expandedMinHeight and expandedMaxHeight, else as tall as its row of the page: on the left the
+    <!-- expanded, as tall as its row of the page, expandedMinHeight at least: on the left the
          filter box and the timeline of all the images (it takes the rest of the height and scrolls in it), on the right the
          selected image and its namespaces -->
     <div
       class="grid grid-cols-[minmax(0,1fr)_20rem] gap-3 pt-2 flex-1"
-      [style.max-height]="expandedMaxHeight"
       [style.min-height]="expandedMinHeight"
     >
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
@@ -73,10 +72,11 @@
           <ng-container *ngTemplateOutlet="empty" />
         }
 
-        <!-- the rest of the height; the timeline is laid out absolutely, so its rows do not make the box taller -->
-        <div class="tod-content-border relative flex-1 min-h-0 overflow-hidden">
-          <div #timelineHost class="absolute inset-0 py-2">
-            <app-span-timeline
+        <!-- the rest of the height; the bordered timeline is as tall as its rows (they scroll when they do not fit), the space under it is a network fill; laid out absolutely, so the rows do not make the widget taller -->
+        <div #timelineHost class="relative flex-1 min-h-0">
+          <div class="absolute inset-0 flex flex-col gap-2">
+            <div class="tod-content-border min-h-0 shrink overflow-hidden py-2">
+              <app-span-timeline
               [labelWidth]="labelWidth"
               [max]="timelineMax()"
               [maxHeight]="timelineHeight()"
@@ -86,6 +86,8 @@
               [valueWidth]="56"
               [(selectedId)]="selectedKey"
             />
+            </div>
+            <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Oldest images timeline" />
           </div>
         </div>
       </div>
@@ -108,7 +110,6 @@
                 }
                 <p-button
                   class="text-sm tod-button-compact inline-flex"
-                  icon="pi pi-external-link"
                   size="small"
                   severity="secondary"
                   [text]="true"
@@ -116,7 +117,27 @@
                   [ariaLabel]="'Open the vulnerability report of ' + s.name"
                   [attr.title]="'Open the vulnerability report'"
                   (onClick)="imageHistory.openReport(s.item.digest)"
-                />
+                >
+                  <ng-template #icon>
+                    <app-icon name="security" />
+                  </ng-template>
+                </p-button>
+                @if (isImageUpdatesEnabled()) {
+                  <p-button
+                    class="text-sm tod-button-compact inline-flex"
+                    size="small"
+                    severity="secondary"
+                    [text]="true"
+                    [rounded]="true"
+                    [ariaLabel]="'Open the image updates of ' + s.name"
+                    [attr.title]="'Open the image updates of this image'"
+                    (onClick)="imageHistory.openImageUpdates(s.item.digest)"
+                  >
+                    <ng-template #icon>
+                      <app-icon name="deployed_code_update" />
+                    </ng-template>
+                  </p-button>
+                }
               </span>
               <span class="text-xs tod-text-muted-color break-all" [attr.title]="s.item.digest">
                 {{ s.item.registry }} · {{ shortDigest(s.item.digest) }}

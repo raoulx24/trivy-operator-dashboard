@@ -82,7 +82,7 @@ export class NavMenuComponent {
     const dto = this.backendSettings();
     if (!dto || !dto.trivyReportConfigDtos) {
       // Backend settings not loaded yet: assume all reports are enabled
-      return ['vr', 'vrh', 'sr', 'car', 'esr', 'rar', 'iar', 'cvr', 'csr', 'crar', 'ccr', 'ccar', 'ciar', 'sod'];
+      return ['vr', 'vrh', 'sr', 'car', 'esr', 'rar', 'iar', 'cvr', 'csr', 'crar', 'ccr', 'ccar', 'ciar', 'sod', 'iu'];
     }
 
     const enabledIds = dto.trivyReportConfigDtos
@@ -90,11 +90,12 @@ export class NavMenuComponent {
       .map((x) => x.id ?? '')
       .filter((id) => !!id);
 
-    // history and scan on demand are not Trivy reports; the backend reports them as separate flags
+    // history, scan on demand and image updates are not Trivy reports; the backend reports them as separate flags
     return [
       ...enabledIds,
       ...(dto.isVrHistoryEnabled ? ['vrh'] : []),
       ...(dto.isScanOnDemandEnabled ? ['sod'] : []),
+      ...(dto.isImageUpdatesEnabled ? ['iu'] : []),
     ];
   });
 

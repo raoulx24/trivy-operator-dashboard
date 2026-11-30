@@ -4,19 +4,17 @@ using TrivyOperator.Dashboard.Application.ScanOnDemand.Abstractions;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Options;
 using TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Services;
 
 // the option lists are parsed once
-// registry patterns: exact (myregistry.io, also with a port) or a leading wildcard (*.azurecr.io, matches subdomains only);
-// compared to the normalized registry of the image (docker.io for Docker Hub); the deny list wins over the allow list
+// registry patterns: see RegistryPatternList; the deny list wins over the allow list
 public sealed class ScanRequestValidator : IScanRequestValidator
 {
-    private const string DockerHubAlias = "index.docker.io";
-
     private readonly FrozenSet<ScanReportType> allowedReportTypes;
-    private readonly string[] allowList;
-    private readonly string[] denyList;
+    private readonly RegistryPatternList allowList;
+    private readonly RegistryPatternList denyList;
 
     public ScanRequestValidator(IOptions<ScanOnDemandOptions> options, ILogger<ScanRequestValidator> logger)
     {
@@ -35,8 +33,8 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         }
 
         allowedReportTypes = allowed.ToFrozenSet();
-        allowList = [.. Split(options.Value.RegistryAllowList).Select(NormalizePattern),];
-        denyList = [.. Split(options.Value.RegistryDenyList).Select(NormalizePattern),];
+        allowList = RegistryPatternList.Parse(options.Value.RegistryAllowList);
+        denyList = RegistryPatternList.Parse(options.Value.RegistryDenyList);
     }
 
     public IReadOnlySet<ScanReportType> AllowedReportTypes => allowedReportTypes;
@@ -53,11 +51,11 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         {
             string registry = image.Registry.Value;
 
-            if (denyList.Any(x => Matches(x, registry)))
+            if (denyList.Matches(image.Registry))
             {
                 errors.Add($"Registry '{registry}' is not allowed.");
             }
-            else if (allowList.Length > 0 && !allowList.Any(x => Matches(x, registry)))
+            else if (!allowList.IsEmpty && !allowList.Matches(image.Registry))
             {
                 errors.Add($"Registry '{registry}' is not in the allowed registries.");
             }
@@ -84,23 +82,6 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         }
 
         return new ScanRequestValidation(image, reportTypes, errors);
-    }
-
-    // exact patterns match the registry with or without its port; wildcards match the host only
-    private static bool Matches(string pattern, string registry)
-    {
-        string host = registry.Split(':', 2)[0];
-
-        return pattern.StartsWith("*.", StringComparison.Ordinal)
-            ? host.EndsWith(pattern[1..], StringComparison.Ordinal)
-            : pattern == registry || pattern == host;
-    }
-
-    private static string NormalizePattern(string pattern)
-    {
-        string normalized = pattern.ToLowerInvariant();
-
-        return normalized == DockerHubAlias ? ImageReference.DefaultRegistry : normalized;
     }
 
     private static string[] Split(string? value)

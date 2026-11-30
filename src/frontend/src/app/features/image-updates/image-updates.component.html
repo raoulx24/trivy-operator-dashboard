@@ -1,0 +1,72 @@
+@if (!isEnabled()) {
+  <div class="p-4 flex flex-col gap-1">
+    <span class="font-semibold">Image updates are not available</span>
+    <span class="tod-text-muted-color">
+      They are turned off in the settings, or the vulnerability reports are not watched (they need the default context,
+      without a file repository).
+    </span>
+  </div>
+} @else {
+  <div class="tod-image-updates-page flex flex-col gap-2">
+    <!-- the top, in a box like the scan on demand form -->
+    <app-trivy-box [hasBackground]="true">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="flex flex-wrap items-center gap-3">
+          <span class="text-sm">
+            @for (part of summary(); track part.label; let first = $first) {
+              @if (!first) {
+                <span class="tod-text-muted-color"> · </span>
+              }
+              {{ part.count }} <span class="tod-text-muted-color">{{ part.label }}</span>
+            }
+          </span>
+          <!-- opened for one image (another page gave its digest): the table shows only its tags -->
+          @if (digestFilter(); as digest) {
+            <span class="flex items-center gap-1">
+              <p-tag
+                severity="secondary"
+                [rounded]="true"
+                [value]="'Digest ' + shortDigestFilter() + ' · ' + visibleRows().length + (visibleRows().length === 1 ? ' image' : ' images')"
+                [attr.title]="digest"
+              />
+              <!-- not tod-button-compact: that one is for icon-only buttons (fixed 1.25rem, it clipped the label) -->
+              <p-button
+                class="tod-neutral-button"
+                icon="pi pi-times"
+                label="Show all"
+                raised
+                text
+                size="small"
+                (onClick)="clearDigestFilter()"
+              />
+            </span>
+          }
+        </span>
+        <p-button
+          class="tod-neutral-button"
+          icon="pi pi-refresh"
+          label="Check all again"
+          raised
+          text
+          size="small"
+          (onClick)="confirmRebuild()"
+        />
+      </div>
+    </app-trivy-box>
+    <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
+      <app-trivy-table
+        [dataDtos]="visibleRows()"
+        [extraClasses]="'trivy-fill'"
+        [isLoading]="isLoading()"
+        [isRefreshVisible]="true"
+        [isResetFiltersVisible]="true"
+        [stateKey]="'Image Updates'"
+        [trivyTableColumns]="columns()"
+        (refreshRequested)="load()"
+        (rowActionRequested)="onRowAction($event)"
+      />
+    </div>
+  </div>
+
+  <p-confirmdialog />
+}

@@ -1,0 +1,108 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
+
+// a tag split into an optional "v" prefix, a numeric core and a literal suffix:
+// "1.29-alpine3.22-perl" -> ("", [1, 29], "-alpine3.22-perl"), "v2.0.1" -> ("v", [2, 0, 1], "")
+// tags without a leading numeric core (latest, sha-abc, sha256-<hex>.sig) are not versions; neither are the ones
+// whose suffix contains "latest" (2019-latest): they move like latest does
+// two versions are comparable only when they have the same shape: same prefix, same number of components, same suffix
+public readonly partial record struct TagVersion
+{
+    private const int MaxComponents = 8;
+    private const string Latest = "latest";
+
+    public string Prefix { get; }
+    public IReadOnlyList<long> Components { get; }
+    public string Suffix { get; }
+    public string Tag { get; }
+
+    private TagVersion(string prefix, long[] components, string suffix, string tag)
+    {
+        Prefix = prefix;
+        Components = components;
+        Suffix = suffix;
+        Tag = tag;
+    }
+
+    public static bool TryParse(string? tag, out TagVersion version)
+    {
+        version = default;
+
+        if (string.IsNullOrWhiteSpace(tag))
+        {
+            return false;
+        }
+
+        Match match = TagVersionRegex().Match(tag);
+
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        string suffix = match.Groups["suffix"].Value;
+
+        if (suffix.Contains(Latest, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string[] parts = match.Groups["core"].Value.Split('.');
+
+        if (parts.Length > MaxComponents)
+        {
+            return false;
+        }
+
+        long[] components = new long[parts.Length];
+
+        for (int i = 0; i < parts.Length; i++)
+        {
+            // a component too long for a long (e.g. a timestamp with nanoseconds) is not a version
+            if (!long.TryParse(parts[i], NumberStyles.None, CultureInfo.InvariantCulture, out components[i]))
+            {
+                return false;
+            }
+        }
+
+        version = new TagVersion(match.Groups["prefix"].Value, components, suffix, tag);
+
+        return true;
+    }
+
+    public bool HasSameShape(TagVersion other) =>
+        Prefix == other.Prefix &&
+        Components.Count == other.Components.Count &&
+        Suffix == other.Suffix;
+
+    // by components, left to right; meaningful only for versions with the same shape
+    public int CompareTo(TagVersion other)
+    {
+        int count = Math.Min(Components.Count, other.Components.Count);
+
+        for (int i = 0; i < count; i++)
+        {
+            int result = Components[i].CompareTo(other.Components[i]);
+
+            if (result != 0)
+            {
+                return result;
+            }
+        }
+
+        return Components.Count.CompareTo(other.Components.Count);
+    }
+
+    // equality by the tag text (Components is a list, so the generated equality would compare references)
+    public bool Equals(TagVersion other) => string.Equals(Tag, other.Tag, StringComparison.Ordinal);
+
+    public override int GetHashCode() => Tag?.GetHashCode(StringComparison.Ordinal) ?? 0;
+
+    public override string ToString() => Tag;
+
+    // the core is greedy, so it takes all the leading numbers; the suffix never starts with a digit
+    [GeneratedRegex(@"^(?<prefix>v?)(?<core>[0-9]+(?:\.[0-9]+)*)(?<suffix>(?![0-9]).*)$")]
+    private static partial Regex TagVersionRegex();
+}

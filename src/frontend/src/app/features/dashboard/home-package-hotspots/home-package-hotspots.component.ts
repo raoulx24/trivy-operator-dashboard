@@ -2,6 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   Injector,
   afterNextRender,
   computed,
@@ -25,6 +27,7 @@ import { MainAppInitService } from '@core/services/main-app-init.service';
 import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
+import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
@@ -95,6 +98,7 @@ interface PackageDetail {
   selector: 'app-home-package-hotspots',
   standalone: true,
   imports: [
+    NetworkFillComponent,
     HomeExploitTagComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
@@ -188,10 +192,26 @@ export class HomePackageHotspotsComponent extends HomeWidgetBase {
   // the selected package (its key); set by a click on a row (of the collapsed widget too), by default the first
   protected readonly selectedKey = signal<string | null>(null);
 
+  // the height of the rows of the list (measured): the box of the list is as tall as they are, the room under it is for the network fill
+  private readonly rowsHost = viewChild<ElementRef<HTMLElement>>('rowsHost');
+  protected readonly rowsHeight = signal<number | null>(null);
+
   constructor() {
     super();
 
     this.cveEnrichmentState.ensureLoaded();
+
+    const rowsObserver = new ResizeObserver((entries) => this.rowsHeight.set(Math.ceil(entries[0]?.target.getBoundingClientRect().height ?? 0) || null));
+    effect(() => {
+      const element = this.rowsHost()?.nativeElement;
+      rowsObserver.disconnect();
+      if (element) {
+        rowsObserver.observe(element);
+      } else {
+        this.rowsHeight.set(null);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => rowsObserver.disconnect());
 
     // new data (a filter of the page, a refresh) plays the meters again
     effect(() => {

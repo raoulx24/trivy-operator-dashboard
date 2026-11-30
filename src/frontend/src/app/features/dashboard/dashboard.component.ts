@@ -29,6 +29,7 @@ import { HomeOldestImagesComponent } from './home-oldest-images/home-oldest-imag
 import { HomeNewFixesComponent } from './home-new-fixes/home-new-fixes.component';
 import { HomeNewVulnerabilitiesComponent } from './home-new-vulnerabilities/home-new-vulnerabilities.component';
 import { HomeReachEpssComponent } from './home-reach-epss/home-reach-epss.component';
+import { HomeImageUpdatesComponent } from './home-image-updates/home-image-updates.component';
 import { HomePackageHotspotsComponent } from './home-package-hotspots/home-package-hotspots.component';
 import { HomeSinceLastVisitComponent, SinceLastVisitClick } from './home-since-last-visit/home-since-last-visit.component';
 import { HomeWhereIsLicenseComponent } from './home-where-is-license/home-where-is-license.component';
@@ -56,6 +57,7 @@ import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholde
     HomeWidgetGroupDirective,
     HomePackageHotspotsComponent,
     HomeReachEpssComponent,
+    HomeImageUpdatesComponent,
     HomeDataHealthComponent,
     HomeBaseOsComponent,
     HomeExposedSecretsComponent,

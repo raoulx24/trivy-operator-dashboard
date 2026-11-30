@@ -21,6 +21,16 @@ export class HomeImageHistoryService {
     this.openPage('exposed-secret-reports', digest);
   }
 
+  // the SBOM report of the image
+  openSbom(digest: string): void {
+    this.openPage('sbom-reports', digest);
+  }
+
+  // the image updates of the image (the page filters on the digest)
+  openImageUpdates(digest: string): void {
+    this.openPage('image-updates', digest);
+  }
+
   private openPage(page: string, digest: string): void {
     const url = this.router.serializeUrl(this.router.createUrlTree(['/open-trivy-rep'], { queryParams: { page, digest } }));
     window.open(url, '_blank');

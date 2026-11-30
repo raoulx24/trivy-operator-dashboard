@@ -3,6 +3,7 @@ using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Models;
 using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.FileRepository.Options;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.Retention;
@@ -31,6 +32,7 @@ public class BackendSettingsService(
     ICveDetailsService cveDetailsService,
     ICveEnrichmentService cveEnrichmentService,
     IEndOfLifeService endOfLifeService,
+    IImageUpdatesService imageUpdatesService,
     IVulnerabilityReportsHistoryService vrHistoryService,
     IScanOnDemandQueryService scanOnDemandQueryService,
     IClusterComplianceReportService clusterComplianceReportService,
@@ -136,6 +138,7 @@ public class BackendSettingsService(
             IsCveEnrichmentEnabled = cveEnrichmentService.IsEnabled,
             IsVrHistoryEnabled = vrHistoryService.IsEnabled,
             IsEolEnabled = endOfLifeService.IsEnabled,
+            IsImageUpdatesEnabled = imageUpdatesService.IsEnabled,
             IsScanOnDemandEnabled = scanOnDemandQueryService.IsEnabled,
             ScanOnDemandAllowedReportTypes = [.. scanOnDemandQueryService.AllowedReportTypes,],
             ScanOnDemandUnavailableReason = scanOnDemandQueryService.UnavailableReason,

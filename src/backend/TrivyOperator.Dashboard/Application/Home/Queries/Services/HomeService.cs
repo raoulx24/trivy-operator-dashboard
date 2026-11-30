@@ -4,6 +4,8 @@ using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Models;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Models;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Queries.Models;
 using TrivyOperator.Dashboard.Application.Home.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Services;
@@ -15,6 +17,7 @@ using TrivyOperator.Dashboard.Application.Shared.Jobs.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Jobs.Models;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Domain.EndOfLife.ValueObjects;
+using TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
 using TrivyOperator.Dashboard.Domain.Shared.ValueObjects;
@@ -34,6 +37,7 @@ public class HomeService(
     IVulnerabilityReportsHistoryService vulnerabilityReportsHistoryService,
     ICveEnrichmentService cveEnrichmentService,
     IEndOfLifeService endOfLifeService,
+    IImageUpdatesService imageUpdatesService,
     IWatcherStatusService watcherStatusService,
     IJobStatusRegistry jobStatusRegistry
 ) : QueryService, IHomeService
@@ -42,6 +46,7 @@ public class HomeService(
     private const string NoHistory = "Vulnerability reports history is not enabled";
     private const string NoCveEnrichment = "CVE enrichment is not enabled";
     private const string NoEndOfLife = "End of life is not enabled";
+    private const string NoImageUpdates = "Image updates are not enabled";
     private const string NoCompliance = "Cluster compliance reports are not enabled";
     private const string NoExposedSecrets = "Exposed secret reports are not enabled";
     private const string NoSecurityAssessments = "No security assessment reports (config audit, RBAC, infra) are enabled";
@@ -1215,6 +1220,116 @@ public class HomeService(
         ];
 
         return new HomeOldestImagesDto(true, null, table.HistoryStartedAt?.Value, items);
+    }
+
+    // the image updates (an inner join of the current reports with their results, see IImageUpdatesService), joined with
+    // the table by digest: the scope and the reach are the digest's (as for the other image widgets), and the published
+    // fixes are the image's rows of the requested severities with a fixed version
+    public async Task<HomeImageUpdatesDto> GetImageUpdates(HomeFilter filter, CancellationToken ctx = default)
+    {
+        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
+            : !imageUpdatesService.IsEnabled ? NoImageUpdates
+            : null;
+
+        if (reason is not null)
+        {
+            return new HomeImageUpdatesDto(false, reason, 0, 0, 0, 0, 0, 0, 0, 0, 0, []);
+        }
+
+        ActiveVulnerabilityTable table = await GetTable(ctx);
+        HomeScope scope = new(table, filter.Namespaces);
+        HashSet<int> severities = ToSeverities(filter.SeverityIds);
+        int[] severityOrder = [.. severities.Order(),];
+        Dictionary<PackageVulnerabilityKey, ActiveVulnerability> rows = table.Rows.ToDictionary(x => x.Key);
+
+        List<(ImageUpdateInfoDto Info, ActiveImage Image)> scoped =
+        [
+            .. (await imageUpdatesService.GetAll(ctx))
+                .Select(info => (Info: info, Image: table.Images.GetValueOrDefault(info.Digest)))
+                .Where(x => x.Image is not null && scope.Contains(x.Image))
+                .Select(x => (x.Info, x.Image!)),
+        ];
+
+        List<(HomeImageUpdateItemDto Item, int[] Counts)> items =
+        [
+            .. scoped
+                .Where(x => x.Info.NewerPatch is not null ||
+                            x.Info.NewerMinor is not null ||
+                            x.Info.TagState == TagDigestState.Moved)
+                .Select(x =>
+                {
+                    Dictionary<int, int> fixPublished = x.Image.Keys
+                        .Select(key => rows.GetValueOrDefault(key))
+                        .OfType<ActiveVulnerability>()
+                        .Where(row => row.HasFix && severities.Contains(row.Severity.Rank))
+                        .GroupBy(row => row.Severity.Rank)
+                        .ToDictionary(g => g.Key, g => g.Select(row => row.Key.VulnerabilityId).Distinct().Count());
+                    int[] counts = [.. severityOrder.Select(id => fixPublished.GetValueOrDefault(id)),];
+                    HomeReach reach = scope.GetReach([x.Image.Key,]);
+
+                    HomeImageUpdateItemDto item = new(
+                        Registry: x.Info.Registry,
+                        Repository: x.Info.Repository,
+                        Tag: x.Info.Tag ?? string.Empty,
+                        Digest: x.Info.Digest,
+                        Status: x.Info.Status.ToString(),
+                        ExclusionReason: x.Info.ExclusionReason?.ToString(),
+                        TagState: x.Info.TagState.ToString(),
+                        UpstreamDigest: x.Info.UpstreamDigest,
+                        NewerTagState: x.Info.NewerTagState.ToString(),
+                        NewerPatch: x.Info.NewerPatch,
+                        NewerMinor: x.Info.NewerMinor,
+                        NewerMajor: x.Info.NewerMajor,
+                        CheckedAt: x.Info.CheckedAt,
+                        FixPublished:
+                        [
+                            .. severityOrder
+                                .Where(id => fixPublished.GetValueOrDefault(id) > 0)
+                                .Select(id => new HomeImageUpdateSeverityCountDto(id, fixPublished[id])),
+                        ],
+                        Workloads: reach.Workloads.Count,
+                        Namespaces: reach.Namespaces.Count,
+                        NamespaceNames: ToNamespaceNames(reach.Namespaces));
+
+                    return (item, counts);
+                }),
+        ];
+
+        // most published fixes first, severity by severity (most severe first), then most workloads, then by name
+        items.Sort((a, b) =>
+        {
+            for (int i = 0; i < a.Counts.Length; i++)
+            {
+                int bySeverity = b.Counts[i].CompareTo(a.Counts[i]);
+
+                if (bySeverity != 0)
+                {
+                    return bySeverity;
+                }
+            }
+
+            int byWorkloads = b.Item.Workloads.CompareTo(a.Item.Workloads);
+
+            return byWorkloads != 0
+                ? byWorkloads
+                : string.CompareOrdinal(
+                    $"{a.Item.Registry}/{a.Item.Repository}:{a.Item.Tag}",
+                    $"{b.Item.Registry}/{b.Item.Repository}:{b.Item.Tag}");
+        });
+
+        return new HomeImageUpdatesDto(
+            IsAvailable: true,
+            UnavailableReason: null,
+            WithNewerPatch: scoped.Count(x => x.Info.NewerPatch is not null),
+            WithNewerPatchAndFix: items.Count(x => x.Item.NewerPatch is not null && x.Counts.Any(c => c > 0)),
+            WithNewerMinor: scoped.Count(x => x.Info.NewerMinor is not null),
+            RebuiltUpstream: scoped.Count(x => x.Info.TagState == TagDigestState.Moved),
+            Total: scoped.Count,
+            Checked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Checked),
+            NotChecked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Excluded),
+            Failed: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Error),
+            Pending: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Pending),
+            Items: [.. items.Take(filter.Limit).Select(static x => x.Item),]);
     }
 
     // running images with exposed secrets (reports of the namespaces asked); the secret values are never read into the dto

@@ -9,6 +9,7 @@ using TrivyOperator.Dashboard.Api.Authentication.Serializations;
 using TrivyOperator.Dashboard.Api.BackendSettings.Serializations;
 using TrivyOperator.Dashboard.Api.CveEnrichment.Serializations;
 using TrivyOperator.Dashboard.Api.EndOfLife.Serializations;
+using TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 using TrivyOperator.Dashboard.Api.History.Serializations;
 using TrivyOperator.Dashboard.Api.Home.Serializations;
 using TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
@@ -166,6 +167,7 @@ public static class ApiServiceRegistrationExtensions
         options.TypeInfoResolverChain.Add(BackendSettingsApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(CveEnrichmentApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(EndOfLifeApiJsonContext.Default);
+        options.TypeInfoResolverChain.Add(ImageUpdatesApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(HomeApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(CveDetailsApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(VulnerabilityReportsHistoryApiJsonContext.Default);

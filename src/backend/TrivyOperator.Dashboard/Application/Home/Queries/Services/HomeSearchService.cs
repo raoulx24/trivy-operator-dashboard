@@ -164,7 +164,8 @@ public partial class HomeSearchService(
             Workloads: reach.Workloads.Count,
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes);
+            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests);
 
         return new HomeWhereIsVulnerabilityDetailDto(true, null, id, null, item);
     }
@@ -335,6 +336,7 @@ public partial class HomeSearchService(
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
             ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests,
             Vulnerabilities: vulnerabilities);
 
         return new HomeWhereIsPackageDetailDto(true, null, key, versionValue, note, item);
@@ -602,6 +604,7 @@ public partial class HomeSearchService(
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
             ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests,
             PackageVersions: versions);
 
         return new HomeWhereIsLicenseDetailDto(true, null, label, note, item);

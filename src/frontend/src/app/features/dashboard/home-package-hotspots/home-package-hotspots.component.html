@@ -46,7 +46,7 @@
          the rest of the height and scrolls in it), on the right the selected package; the sort is in the bottom row of the frame -->
     <div
       class="grid grid-cols-[minmax(0,1fr)_500px] gap-3 pt-2 flex-1"
-      style="max-height: 70vh; min-height: min(30rem, 70vh)"
+      style="min-height: min(30rem, 70vh)"
     >
       <!-- the packages -->
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
@@ -59,8 +59,11 @@
           }
         </div>
 
-        <div class="tod-content-border relative flex-1 min-h-0 overflow-hidden">
-          <div class="absolute inset-0 flex flex-col gap-1 p-2">
+        <!-- the rest of the height: the bordered box as tall as its rows (they scroll when they do not fit), the space under it
+             (few packages) is a network fill; laid out absolutely, so the rows do not make the widget taller -->
+        <div class="relative flex-1 min-h-0">
+          <div class="absolute inset-0 flex flex-col gap-2">
+          <div class="tod-content-border flex flex-col gap-1 p-2 min-h-0 shrink overflow-hidden">
             <div class="grid grid-cols-[20rem_minmax(0,1fr)_3rem_3rem] gap-x-3 px-3 text-xs tod-text-muted-color">
               <span>Package</span>
               <span>Vulnerability ids</span>
@@ -68,9 +71,9 @@
               <span class="text-right" title="Namespaces with this package">Ns</span>
             </div>
             <!-- the rows in the scroller; its box shrinks to its content, so the rows take the width of the room (container units) -->
-            <div class="flex-1 min-h-0" style="container-type: inline-size">
+            <div class="min-h-0 shrink" style="container-type: inline-size" [style.height.px]="rowsHeight()">
               <app-scroller direction="vertical" class="block h-full">
-                <div class="flex flex-col gap-1" style="width: calc(100cqw - 1rem)">
+                <div #rowsHost class="flex flex-col gap-1" style="width: calc(100cqw - 1rem)">
                       @for (row of filteredRows(); track row.item.packageKey) {
                         <button
                           type="button"
@@ -87,6 +90,8 @@
                 </div>
               </app-scroller>
             </div>
+          </div>
+          <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Package hotspots" />
           </div>
         </div>
       </div>

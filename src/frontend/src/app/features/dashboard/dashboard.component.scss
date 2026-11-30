@@ -19,3 +19,15 @@
     grid-row: auto;
   }
 }
+
+// squeezeOthers: the widgets beside the expanded one are shorter than they were (the row height, measured before the
+// expansion, less a share): the rows are that high at least; contain: size so their content does not make them taller (the
+// expanded widget can, and then the rows grow)
+.home-group.home-group-squeezed {
+  grid-template-rows: repeat(var(--home-group-rows), minmax(var(--home-group-row-height), auto));
+
+  > :not(.home-widget-expanded) {
+    contain: size;
+    overflow: hidden;
+  }
+}

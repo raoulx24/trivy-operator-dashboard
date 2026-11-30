@@ -5,6 +5,7 @@ using TrivyOperator.Dashboard.Composition.CveSubjects;
 using TrivyOperator.Dashboard.Composition.EndOfLife;
 using TrivyOperator.Dashboard.Composition.GitHub;
 using TrivyOperator.Dashboard.Composition.History;
+using TrivyOperator.Dashboard.Composition.ImageUpdates;
 using TrivyOperator.Dashboard.Composition.Home;
 using TrivyOperator.Dashboard.Composition.Kubernetes;
 using TrivyOperator.Dashboard.Composition.ScanOnDemand;
@@ -25,6 +26,7 @@ public static class TrivyOperatorDashboardServiceRegistrationExtensions
         services.AddBackendSettingsRelatedServices(configuration);
         services.AddGitHubRelatedServices(configuration);
         services.AddEndOfLifeRelatedServices(configuration);
+        services.AddImageUpdatesRelatedServices(configuration);
         services.AddCveSubjectsRelatedServices(configuration);
         services.AddCveEnrichmentRelatedServices(configuration);
         services.AddCveDetailsRelatedServices(configuration);

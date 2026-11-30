@@ -1,7 +1,14 @@
 import { SemaphoreStatusUtils } from '../../utils/semaphore-status.utils';
 import { EOL_STATE_COLORS, EOL_STATE_LABELS, EOL_STATE_ORDER } from '../eol-runway/eol-runway.state';
 
-export type TagSetName = 'semaphore' | 'boolean' | 'logLevel' | 'vrHistoryStatus' | 'eolState' | 'scanState';
+export type TagSetName =
+  | 'semaphore'
+  | 'boolean'
+  | 'logLevel'
+  | 'vrHistoryStatus'
+  | 'eolState'
+  | 'scanState'
+  | 'imageUpdateCheck';
 
 export interface TagOption {
   value: string | boolean | number;
@@ -65,6 +72,18 @@ const tagSetBuilders: Record<TagSetName, () => TagOption[]> = {
     semaphoreOption('Failed', 'Red'),
     semaphoreOption('TimedOut', 'Yellow', 'Timed out'),
     semaphoreOption('Cancelled', 'Unknown'),
+    semaphoreOption('Pending', 'Unknown'),
+  ],
+  // the check of an image against its registry (the image updates page): the tag state, or why it is not checked;
+  // colors reuse semaphore; Pending (last) is the fallback
+  imageUpdateCheck: () => [
+    semaphoreOption('Current', 'Green'),
+    semaphoreOption('Rebuilt upstream', 'Yellow'),
+    semaphoreOption('Error', 'Red'),
+    semaphoreOption('Floating tag', 'Neutral'),
+    semaphoreOption('Digest only', 'Neutral'),
+    semaphoreOption('Registry denied', 'Neutral'),
+    semaphoreOption('Registry not allowed', 'Neutral'),
     semaphoreOption('Pending', 'Unknown'),
   ],
 };

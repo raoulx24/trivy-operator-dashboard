@@ -31,6 +31,7 @@ export class MainAppInitService {
     // off until the backend says otherwise, so the history menu items do not flash before the settings arrive
     isVrHistoryEnabled: false,
     isEolEnabled: false,
+    isImageUpdatesEnabled: false,
     // off until the backend says otherwise
     isScanOnDemandEnabled: false,
     scanOnDemandAllowedReportTypes: [],
@@ -113,6 +114,7 @@ export class MainAppInitService {
         isCveEnrichmentEnabled: this.defaultBackendSettingsDto?.isCveEnrichmentEnabled ?? false,
         isVrHistoryEnabled: this.defaultBackendSettingsDto?.isVrHistoryEnabled ?? false,
         isEolEnabled: this.defaultBackendSettingsDto?.isEolEnabled ?? false,
+        isImageUpdatesEnabled: this.defaultBackendSettingsDto?.isImageUpdatesEnabled ?? false,
         isScanOnDemandEnabled: this.defaultBackendSettingsDto?.isScanOnDemandEnabled ?? false,
         scanOnDemandAllowedReportTypes: this.defaultBackendSettingsDto?.scanOnDemandAllowedReportTypes ?? [],
         scanOnDemandUnavailableReason: this.defaultBackendSettingsDto?.scanOnDemandUnavailableReason,

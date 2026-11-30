@@ -1,8 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
-using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
-namespace TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
+namespace TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 // a parsed, normalized image reference: [registry/]repository[:tag][@digest]
 // defaults as the container runtimes apply them: docker.io registry, library/ for docker.io single-name
@@ -10,7 +9,7 @@ namespace TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
 public sealed partial record ImageReference
 {
     public const string DefaultRegistry = "docker.io";
-    private const string DefaultRegistryAlias = "index.docker.io";
+    public const string DefaultRegistryAlias = "index.docker.io";
     private const string DefaultTag = "latest";
     private const string OfficialImagesPrefix = "library/";
     private const int MaxLength = 1024;
@@ -85,12 +84,6 @@ public sealed partial record ImageReference
         {
             digest = value[(at + 1)..];
             value = value[..at];
-
-            if (!DigestRegex().IsMatch(digest))
-            {
-                error = $"'{digest}' is not a valid digest.";
-                return false;
-            }
         }
 
         // a ':' after the last '/' starts the tag; one before it belongs to the registry port
@@ -101,12 +94,6 @@ public sealed partial record ImageReference
         {
             tag = value[(colon + 1)..];
             value = value[..colon];
-
-            if (!TagRegex().IsMatch(tag))
-            {
-                error = $"'{tag}' is not a valid tag.";
-                return false;
-            }
         }
 
         // the first component is a registry only when it looks like a host: a '.', a port or localhost
@@ -123,6 +110,71 @@ public sealed partial record ImageReference
                 registry = first.ToLowerInvariant();
                 repo = value[(firstSlash + 1)..];
             }
+        }
+
+        if (tag is null && digest is null)
+        {
+            tag = DefaultTag;
+        }
+
+        return TryCreate(registry, repo, tag, digest, out reference, out error);
+    }
+
+    // the image of a report occurrence (registry, repository and tag as Trivy splits them) and its digest; the
+    // registry is taken as is (no host heuristic), then normalized like a parsed reference
+    // false when the registry or the repository is missing, or when there is neither a tag nor a digest
+    public static bool TryFromImageMeta(
+        ImageMeta meta,
+        Digest digest,
+        [NotNullWhen(true)] out ImageReference? reference,
+        [NotNullWhen(false)] out string? error)
+    {
+        reference = null;
+
+        if (!meta.Registry.IsValid || !meta.Repo.IsValid)
+        {
+            error = "The image has no registry or no repository.";
+            return false;
+        }
+
+        if (!meta.Tag.IsValid && !digest.IsValid)
+        {
+            error = "The image has neither a tag nor a digest.";
+            return false;
+        }
+
+        return TryCreate(
+            meta.Registry.Value,
+            meta.Repo.Value,
+            meta.Tag.IsValid ? meta.Tag.Value : null,
+            digest.IsValid ? digest.Value : null,
+            out reference,
+            out error);
+    }
+
+    public override string ToString() => FullName;
+
+    // validates the parts and applies the Docker Hub normalization (index.docker.io -> docker.io, library/ prefix)
+    private static bool TryCreate(
+        string registry,
+        string repo,
+        string? tag,
+        string? digest,
+        [NotNullWhen(true)] out ImageReference? reference,
+        [NotNullWhen(false)] out string? error)
+    {
+        reference = null;
+
+        if (digest is not null && !DigestRegex().IsMatch(digest))
+        {
+            error = $"'{digest}' is not a valid digest.";
+            return false;
+        }
+
+        if (tag is not null && !TagRegex().IsMatch(tag))
+        {
+            error = $"'{tag}' is not a valid tag.";
+            return false;
         }
 
         if (!RegistryRegex().IsMatch(registry))
@@ -148,17 +200,10 @@ public sealed partial record ImageReference
             repo = OfficialImagesPrefix + repo;
         }
 
-        if (tag is null && digest is null)
-        {
-            tag = DefaultTag;
-        }
-
         reference = new ImageReference(new ImageRegistry(registry), new ImageRepository(repo), new ImageTag(tag), new Digest(digest));
         error = null;
         return true;
     }
-
-    public override string ToString() => FullName;
 
     // host or IP, optional port
     [GeneratedRegex(@"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::[0-9]{1,5})?$")]

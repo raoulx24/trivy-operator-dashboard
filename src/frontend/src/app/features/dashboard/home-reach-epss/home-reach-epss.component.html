@@ -54,11 +54,12 @@
       }
     </span>
   } @else {
-    <!-- expanded: on the left the plot in a box, and under it the details of the clicked id in the rest of the height; on the
-         right (fixed width) only the list of the ids -->
-    <div class="grid grid-cols-[minmax(0,1fr)_500px] gap-3 pt-1 min-h-[46rem]">
-      <div class="min-w-0 min-h-0 flex flex-col gap-3">
-        <app-trivy-box class="shrink-0">
+    <!-- expanded, two columns and two rows: the plot and, beside it (fixed width, as tall as the plot), the list of the ids;
+         under them, in the rest of the height, the details of the clicked id and the images it runs in (filtered by the
+         package clicked in the details) -->
+    <div class="grid grid-cols-[minmax(0,1fr)_500px] grid-rows-[auto_minmax(0,1fr)] gap-3 pt-1 min-h-[46rem]">
+      <div class="min-w-0 min-h-0">
+        <app-trivy-box>
           <span boxTitle>Reach vs EPSS</span>
           <app-scatter-select
             [animate]="true"
@@ -81,56 +82,10 @@
             Top right: likely to be exploited and widespread. Drag to select (shift adds a region, a click clears).
           </span>
         </app-trivy-box>
-
-        <!-- the detail of the clicked id: the rest of the height (laid out absolutely, it scrolls in it) -->
-        <div class="relative flex-1 min-h-0">
-          <div class="absolute inset-0">
-            <app-trivy-box class="h-full">
-              <span boxTitle>Details</span>
-              <div class="relative h-full">
-                <div class="absolute inset-0 overflow-auto flex flex-col gap-2 text-sm">
-                  @if (active(); as a) {
-                    <span class="font-semibold break-all">{{ a.vulnerabilityId }}</span>
-                    @if (detailError(); as error) {
-                      <span class="home-widget-error">Error: {{ error }}</span>
-                    } @else if (detail(); as d) {
-                      @if (d.title) {
-                        <span class="text-xs">{{ d.title }}</span>
-                      }
-                      <span class="text-xs tod-text-muted-color">
-                        {{ d.images }} images · {{ d.namespaces }} namespaces · {{ d.workloads }} workloads
-                        @if (d.epssPercentile != null) {
-                          · EPSS {{ d.epssPercentile * 100 | number: '1.0-0' }}%
-                        }
-                        @if (d.isKnownExploited) {
-                          · KEV{{ d.kevDateAdded ? ' since ' + d.kevDateAdded.substring(0, 10) : '' }}
-                        }
-                      </span>
-                      <div class="flex flex-col gap-0.5">
-                        @for (p of d.packages; track p.packageKey) {
-                          <div class="flex items-center gap-2 text-xs">
-                            <span class="min-w-0 truncate" [title]="p.packageKey">{{ p.packageName }}</span>
-                            <span class="flex-1 min-w-0 truncate text-right tod-text-muted-color" [title]="p.installedVersions.join(', ')">
-                              {{ p.installedVersions.join(', ') }} → {{ p.fixedVersion ?? 'no fix yet' }}
-                            </span>
-                            <span class="tabular-nums">{{ p.images }} img</span>
-                          </div>
-                        }
-                      </div>
-                    } @else if (detailLoading()) {
-                      <span class="text-xs tod-text-muted-color">Loading...</span>
-                    }
-                  } @else {
-                    <span class="text-xs tod-text-muted-color">No id.</span>
-                  }
-                </div>
-              </div>
-            </app-trivy-box>
-          </div>
-        </div>
       </div>
 
-      <!-- the list: the selection, else the top; the rows have all the same height, as the scroller needs -->
+      <!-- the list: the selection, else the top; as tall as the plot (laid out absolutely, so it does not make its row taller);
+           the rows have all the same height, as the scroller needs -->
       <div class="relative min-h-0 text-sm">
         <div class="absolute inset-0">
           <app-trivy-box class="h-full">
@@ -195,6 +150,89 @@
               @if (sortedList().length === 0) {
                 <span class="absolute inset-0 text-xs tod-text-muted-color">Nothing in the selection.</span>
               }
+            </div>
+          </app-trivy-box>
+        </div>
+      </div>
+
+      <!-- the detail of the clicked id: the rest of the height (laid out absolutely, it scrolls in it) -->
+      <div class="relative min-h-0 min-w-0">
+          <div class="absolute inset-0">
+            <app-trivy-box class="h-full">
+              <span boxTitle>Details</span>
+              <div class="relative h-full">
+                <div class="absolute inset-0 overflow-auto flex flex-col gap-2 text-sm">
+                  @if (active(); as a) {
+                    <span class="font-semibold break-all">{{ a.vulnerabilityId }}</span>
+                    @if (detailError(); as error) {
+                      <span class="home-widget-error">Error: {{ error }}</span>
+                    } @else if (detail(); as d) {
+                      @if (d.title) {
+                        <span class="text-xs">{{ d.title }}</span>
+                      }
+                      <span class="text-xs tod-text-muted-color">
+                        {{ d.images }} images · {{ d.namespaces }} namespaces · {{ d.workloads }} workloads
+                        @if (d.epssPercentile != null) {
+                          · EPSS {{ d.epssPercentile * 100 | number: '1.0-0' }}%
+                        }
+                        @if (d.isKnownExploited) {
+                          · KEV{{ d.kevDateAdded ? ' since ' + d.kevDateAdded.substring(0, 10) : '' }}
+                        }
+                      </span>
+                      <div class="flex flex-col gap-0.5">
+                        <!-- a click on a package shows only its images in the Images box (again: all of them) -->
+                        @for (p of d.packages; track p.packageKey) {
+                          <button
+                            type="button"
+                            class="flex items-center gap-2 text-xs text-left rounded px-1 cursor-pointer"
+                            [class.tod-selected-item]="p.packageKey === selectedPackage()?.packageKey"
+                            [attr.aria-pressed]="p.packageKey === selectedPackage()?.packageKey"
+                            [attr.title]="'Show the images of ' + p.packageKey"
+                            (click)="togglePackage(p.packageKey)"
+                          >
+                            <span class="min-w-0 truncate">{{ p.packageName }}</span>
+                            <span class="flex-1 min-w-0 truncate text-right tod-text-muted-color" [title]="p.installedVersions.join(', ')">
+                              {{ p.installedVersions.join(', ') }} → {{ p.fixedVersion ?? 'no fix yet' }}
+                            </span>
+                            <span class="tabular-nums">{{ p.images }} img</span>
+                          </button>
+                        }
+                      </div>
+                    } @else if (detailLoading()) {
+                      <span class="text-xs tod-text-muted-color">Loading...</span>
+                    }
+                  } @else {
+                    <span class="text-xs tod-text-muted-color">No id.</span>
+                  }
+                </div>
+              </div>
+            </app-trivy-box>
+          </div>
+      </div>
+
+      <!-- the images of the clicked id, beside the details (the same height): all of them; with a package clicked in the
+           details, the ones without it are muted; each with the links to its vulnerability report (one per digest) -->
+      <div class="relative min-h-0 min-w-0 text-sm">
+        <div class="absolute inset-0">
+          <app-trivy-box class="h-full">
+            <span boxTitle>Images ({{ imagesCountLabel() }})</span>
+            @if (selectedPackage(); as p) {
+              <span boxTitleEnd class="font-normal tod-text-muted-color truncate" [attr.title]="p.packageKey">
+                of {{ p.packageName }}
+              </span>
+            }
+            <div class="relative h-full">
+              <div class="absolute inset-0 overflow-auto flex flex-col gap-0.5">
+                @for (image of images(); track image.name) {
+                  <div class="flex items-center gap-2 px-1">
+                    <span class="flex-1 min-w-0 break-all" [class.tod-text-muted-color]="image.isMuted">{{ image.name }}</span>
+                    <span class="text-xs tod-text-muted-color tabular-nums whitespace-nowrap">{{ image.namespaces }} ns</span>
+                    <app-home-image-links [digests]="image.digests" [kinds]="['report']" />
+                  </div>
+                } @empty {
+                  <span class="text-xs tod-text-muted-color">{{ active() ? 'No image.' : 'No id.' }}</span>
+                }
+              </div>
             </div>
           </app-trivy-box>
         </div>

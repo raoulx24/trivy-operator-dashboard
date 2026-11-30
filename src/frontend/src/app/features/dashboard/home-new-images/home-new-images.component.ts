@@ -434,7 +434,7 @@ export class HomeNewImagesComponent extends HomePivotWidgetBase<ImageBox, PairBo
     { field: 'registry', header: 'Registry', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
     { field: 'workloads', header: 'Workloads', isFilterable: false, isSortable: true, style: 'width: 6rem', renderType: 'standard' },
     { field: 'namespaceNames', header: 'Namespaces', isFilterable: true, isSortable: true, multiSelectType: 'namespacesArrays', style: 'width: 12%', renderType: 'array' },
-    { field: 'openReport', header: 'Report', isFilterable: false, isSortable: false, actionIcon: 'pi pi-external-link', style: 'width: 5rem; text-align: center;', renderType: 'action' },
+    { field: 'openReport', header: 'Report', isFilterable: false, isSortable: false, actionSvgIcon: 'security', actionTitle: 'Open the vulnerability report', style: 'width: 5rem; text-align: center;', renderType: 'action' },
   ];
 
   // ---- the graph: vulnerabilities (id, severity) -> images -> namespaces, top to bottom, of the same rows as the boxes (so

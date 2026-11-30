@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { IconComponent } from '@shared/ui/icon/icon.component';
 import { injectLogger } from '@core/logging/inject-logger';
 import {
   ChangeDetectionStrategy,
@@ -89,6 +90,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
     TagOptionPipe,
     ImageExploitedTagComponent,
     VulnerabilityIdCellComponent,
+    IconComponent,
   ],
   templateUrl: './trivy-table.component.html',
   styleUrl: './trivy-table.component.scss',

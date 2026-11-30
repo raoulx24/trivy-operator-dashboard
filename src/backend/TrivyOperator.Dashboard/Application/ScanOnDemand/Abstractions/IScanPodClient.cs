@@ -1,6 +1,7 @@
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.ScanOnDemand.ValueObjects;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Abstractions;
 

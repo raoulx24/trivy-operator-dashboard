@@ -27,6 +27,8 @@ export interface WhereIsDetailItem {
   imageNames: string[];
   // per image, the namespaces it runs in (indexes in namespaceNames)
   imageNamespaceIndexes: number[][];
+  // per image, its digests (several when the tag was pulled at different times), for the links to its reports
+  imageDigests?: string[][];
 }
 
 // The logic of the "where is" widgets that search something and show where each result runs (package, license): the

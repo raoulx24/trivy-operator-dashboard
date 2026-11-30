@@ -414,18 +414,38 @@
               }
               @case ('action') {
                 @let actionIcon = col.actionIconField ? rowData[col.actionIconField] : col.actionIcon;
-                <p-button
-                  raised
-                  size="small"
-                  text
-                  class="tod-text-primary-color"
-                  [ariaLabel]="col.extraFields?.[0] ?? col.header"
-                  [rounded]="!!col.isActionRounded"
-                  [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
-                  [icon]="actionIcon"
-                  [label]="col.extraFields?.[0] ?? (actionIcon ? undefined : 'Change label!')"
-                  (onClick)="onRowAction(rowData, col.field)"
-                />
+                @if (col.actionSvgIcon) {
+                  <p-button
+                    raised
+                    size="small"
+                    text
+                    class="tod-text-primary-color"
+                    [ariaLabel]="col.extraFields?.[0] ?? col.header"
+                    [attr.title]="col.actionTitle"
+                    [rounded]="!!col.isActionRounded"
+                    [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
+                    [label]="col.extraFields?.[0]"
+                    (onClick)="onRowAction(rowData, col.field)"
+                  >
+                    <ng-template #icon>
+                      <app-icon [name]="col.actionSvgIcon" />
+                    </ng-template>
+                  </p-button>
+                } @else {
+                  <p-button
+                    raised
+                    size="small"
+                    text
+                    class="tod-text-primary-color"
+                    [ariaLabel]="col.extraFields?.[0] ?? col.header"
+                    [attr.title]="col.actionTitle"
+                    [rounded]="!!col.isActionRounded"
+                    [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
+                    [icon]="actionIcon"
+                    [label]="col.extraFields?.[0] ?? (actionIcon ? undefined : 'Change label!')"
+                    (onClick)="onRowAction(rowData, col.field)"
+                  />
+                }
               }
               @case ('boolean') {
                 @let value = rowData[col.field];

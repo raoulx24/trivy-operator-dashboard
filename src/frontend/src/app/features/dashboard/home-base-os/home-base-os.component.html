@@ -120,14 +120,18 @@
             @if (image.imageDigest) {
               <p-button
                 class="text-sm tod-button-compact inline-flex"
-                icon="pi pi-external-link"
                 size="small"
                 severity="secondary"
                 [text]="true"
                 [rounded]="true"
                 [ariaLabel]="'Open the vulnerability report of ' + image.imageNameAndTag"
+                [attr.title]="'Open the vulnerability report'"
                 (onClick)="openReport(image.imageDigest)"
-              />
+              >
+                <ng-template #icon>
+                  <app-icon name="security" />
+                </ng-template>
+              </p-button>
             }
           </div>
         }

@@ -195,6 +195,7 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
       ? {
           name,
           packages: d.vulnerabilities.filter((v) => v.imageIndexes.includes(index)).length,
+          digests: d.imageDigests[index] ?? [],
           namespaces: d.imageNamespaceIndexes[index]?.length ?? 0,
         }
       : null;

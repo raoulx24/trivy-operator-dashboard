@@ -191,16 +191,22 @@
                     <div class="relative h-full">
                       <div class="absolute inset-0 overflow-auto flex flex-col text-sm">
                         @for (name of d.imageNames; track name; let i = $index) {
-                          <button
-                            type="button"
-                            class="text-left break-all rounded px-1 cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                            [class.tod-selected-item]="w.selectedImage() === i"
-                            [disabled]="!w.allowedImages().has(i)"
-                            [attr.aria-pressed]="w.selectedImage() === i"
-                            (click)="w.toggleImage(i)"
-                          >
-                            {{ name }}
-                          </button>
+                          <!-- the line selects the image; the links to its reports (imageLinks) are on its right -->
+                          <span class="flex items-start justify-between gap-1">
+                            <button
+                              type="button"
+                              class="flex-1 min-w-0 text-left break-all rounded px-1 cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                              [class.tod-selected-item]="w.selectedImage() === i"
+                              [disabled]="!w.allowedImages().has(i)"
+                              [attr.aria-pressed]="w.selectedImage() === i"
+                              (click)="w.toggleImage(i)"
+                            >
+                              {{ name }}
+                            </button>
+                            @if (imageLinks().length > 0 && d.imageDigests?.[i]?.length) {
+                              <app-home-image-links [digests]="d.imageDigests[i]" [kinds]="imageLinks()" />
+                            }
+                          </span>
                         }
                       </div>
                     </div>

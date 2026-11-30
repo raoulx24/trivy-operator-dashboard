@@ -99,7 +99,19 @@
     />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
+  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-4 gap-2">
+    <app-home-image-updates
+      [hint]="stateHint()"
+      [severities]="severityIds()"
+      [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
+    />
+    <app-home-oldest-images
+      [hint]="oldestImagesHint()"
+      [severities]="severityIds()"
+      [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
+    />
     <app-home-fix-waiting
       [hint]="stateHint()"
       [severities]="severityIds()"
@@ -108,12 +120,6 @@
     />
     <app-home-package-hotspots
       [hint]="stateHint()"
-      [severities]="severityIds()"
-      [namespaces]="namespaces()"
-      [refresh]="refreshCounter()"
-    />
-    <app-home-oldest-images
-      [hint]="oldestImagesHint()"
       [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"

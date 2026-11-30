@@ -441,6 +441,54 @@ public sealed record HomeOldestImagesDto(
     DateTime? HistoryStartedAt,
     IReadOnlyList<HomeOldestImageDto> Items);
 
+// distinct vulnerability ids of one severity with a published fix (a fixed version is listed) in the whole image; it
+// does not say that the newer tag carries the fix
+public sealed record HomeImageUpdateSeverityCountDto(int SeverityId, int VulnerabilityIds);
+
+// one running image: one tag of one digest (the image updates subject), in the requested namespaces
+// Status / ExclusionReason / TagState / NewerTagState: the names of ImageUpdateStatus, ImageExclusionReason,
+// TagDigestState and NewerTagState; FixPublished: the requested severities only, most severe first, zeros left out
+// Workloads / Namespaces / NamespaceNames: the reach of the digest in the requested namespaces (as for the other image
+// widgets: two tags of one digest show the same reach)
+public sealed record HomeImageUpdateItemDto(
+    string Registry,
+    string Repository,
+    string Tag,
+    string Digest,
+    string Status,
+    string? ExclusionReason,
+    string TagState,
+    string? UpstreamDigest,
+    string NewerTagState,
+    string? NewerPatch,
+    string? NewerMinor,
+    string? NewerMajor,
+    DateTime? CheckedAt,
+    IReadOnlyList<HomeImageUpdateSeverityCountDto> FixPublished,
+    int Workloads,
+    int Namespaces,
+    IReadOnlyList<string> NamespaceNames);
+
+// the images (tags of digests) of the current context in the requested namespaces, with their image update results
+// the counts are over all of them; Items: the ones with a newer patch or minor tag or rebuilt upstream, most published
+// fixes first (by severity), then most workloads, then by name; capped by limit (the counts are not)
+// - WithNewerPatch: a newer patch tag; WithNewerPatchAndFix: of them, the ones with a published fix of the requested
+//   severities; WithNewerMinor: a newer minor tag; RebuiltUpstream: the tag points to another digest now
+// - Total = Checked + NotChecked (excluded: floating tag, digest only, registry lists) + Failed + Pending
+public sealed record HomeImageUpdatesDto(
+    bool IsAvailable,
+    string? UnavailableReason,
+    int WithNewerPatch,
+    int WithNewerPatchAndFix,
+    int WithNewerMinor,
+    int RebuiltUpstream,
+    int Total,
+    int Checked,
+    int NotChecked,
+    int Failed,
+    int Pending,
+    IReadOnlyList<HomeImageUpdateItemDto> Items);
+
 // secrets of one type (the title of the rule that matched, e.g. "AWS Access Key ID") with the severity of the rule
 public sealed record HomeExposedSecretTypeCountDto(string Type, int SeverityId, int Count);
 

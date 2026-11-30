@@ -521,7 +521,7 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
     { field: 'imageName', header: 'Image', isFilterable: true, isSortable: true, style: 'width: 18%', renderType: 'standard' },
     { field: 'registry', header: 'Registry', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
     { field: 'namespaceNames', header: 'Namespaces', isFilterable: true, isSortable: true, multiSelectType: 'namespacesArrays', style: 'width: 12%', renderType: 'array' },
-    { field: 'openHistory', header: 'History', isFilterable: false, isSortable: false, actionIcon: 'pi pi-external-link', style: 'width: 5rem; text-align: center;', renderType: 'action' },
+    { field: 'openHistory', header: 'History', isFilterable: false, isSortable: false, actionSvgIcon: 'safety_check', actionTitle: 'Open the vulnerability reports history', style: 'width: 5rem; text-align: center;', renderType: 'action' },
   ];
 
   constructor() {

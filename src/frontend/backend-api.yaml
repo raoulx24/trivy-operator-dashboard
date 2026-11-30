@@ -1933,6 +1933,43 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /api/home/image-updates:
+    get:
+      tags:
+        - Home
+      operationId: GetHomeImageUpdates
+      parameters:
+        - name: severities
+          in: query
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int32
+        - name: namespaces
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeImageUpdatesDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/home/exposed-secrets:
     get:
       tags:
@@ -2342,6 +2379,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HomeWhereIsCheckDetailDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/image-updates:
+    get:
+      tags:
+        - ImageUpdates
+      operationId: GetImageUpdates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImageUpdateInfoDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  '/api/image-updates/digest/{digest}':
+    get:
+      tags:
+        - ImageUpdates
+      operationId: GetImageUpdatesByDigest
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImageUpdateInfoDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/image-updates/rebuild:
+    post:
+      tags:
+        - ImageUpdates
+      operationId: RebuildImageUpdates
+      responses:
+        '202':
+          description: Accepted
         '500':
           description: Internal Server Error
           content:
@@ -3658,6 +3755,8 @@ components:
         isVrHistoryEnabled:
           type: boolean
         isEolEnabled:
+          type: boolean
+        isImageUpdatesEnabled:
           type: boolean
         isScanOnDemandEnabled:
           type: boolean
@@ -5589,6 +5688,107 @@ components:
         tag:
           type: string
       additionalProperties: false
+    HomeImageUpdateItemDto:
+      type: object
+      properties:
+        registry:
+          type: string
+        repository:
+          type: string
+        tag:
+          type: string
+        digest:
+          type: string
+        status:
+          type: string
+        exclusionReason:
+          type: string
+          nullable: true
+        tagState:
+          type: string
+        upstreamDigest:
+          type: string
+          nullable: true
+        newerTagState:
+          type: string
+        newerPatch:
+          type: string
+          nullable: true
+        newerMinor:
+          type: string
+          nullable: true
+        newerMajor:
+          type: string
+          nullable: true
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        fixPublished:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeImageUpdateSeverityCountDto'
+        workloads:
+          type: integer
+          format: int32
+        namespaces:
+          type: integer
+          format: int32
+        namespaceNames:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    HomeImageUpdateSeverityCountDto:
+      type: object
+      properties:
+        severityId:
+          type: integer
+          format: int32
+        vulnerabilityIds:
+          type: integer
+          format: int32
+      additionalProperties: false
+    HomeImageUpdatesDto:
+      type: object
+      properties:
+        isAvailable:
+          type: boolean
+        unavailableReason:
+          type: string
+          nullable: true
+        withNewerPatch:
+          type: integer
+          format: int32
+        withNewerPatchAndFix:
+          type: integer
+          format: int32
+        withNewerMinor:
+          type: integer
+          format: int32
+        rebuiltUpstream:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int32
+        checked:
+          type: integer
+          format: int32
+        notChecked:
+          type: integer
+          format: int32
+        failed:
+          type: integer
+          format: int32
+        pending:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeImageUpdateItemDto'
+      additionalProperties: false
     HomeJobStatusDto:
       type: object
       properties:
@@ -6667,6 +6867,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
         packageVersions:
           type: array
           items:
@@ -6798,6 +7004,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
         vulnerabilities:
           type: array
           items:
@@ -6944,6 +7156,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeWhereIsVulnerabilityDto:
       type: object
@@ -7035,6 +7253,69 @@ components:
           type: integer
           format: int32
       additionalProperties: false
+    ImageExclusionReason:
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+      type: integer
+      format: int32
+    ImageUpdateInfoDto:
+      type: object
+      properties:
+        registry:
+          type: string
+        repository:
+          type: string
+        tag:
+          type: string
+          nullable: true
+        digest:
+          type: string
+        status:
+          $ref: '#/components/schemas/ImageUpdateStatus'
+        exclusionReason:
+          $ref: '#/components/schemas/ImageExclusionReason'
+        tagState:
+          $ref: '#/components/schemas/TagDigestState'
+        upstreamDigest:
+          type: string
+          nullable: true
+        newerTagState:
+          $ref: '#/components/schemas/NewerTagState'
+        newerPatch:
+          type: string
+          nullable: true
+        newerMinor:
+          type: string
+          nullable: true
+        newerMajor:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        checkedAt:
+          type: string
+          format: date-time
+          nullable: true
+        namespaceNames:
+          type: array
+          items:
+            type: string
+        workloads:
+          type: integer
+          format: int32
+      additionalProperties: false
+    ImageUpdateStatus:
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+      type: integer
+      format: int32
     InfraAssessmentReportDenormalizedDto:
       type: object
       properties:
@@ -7134,6 +7415,16 @@ components:
         current:
           type: string
       additionalProperties: false
+    NewerTagState:
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+      type: integer
+      format: int32
     OnDemandScanDto:
       type: object
       properties:
@@ -7590,6 +7881,15 @@ components:
         relatedSpdxElement:
           type: string
       additionalProperties: false
+    TagDigestState:
+      enum:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+      type: integer
+      format: int32
     TrivyDependencyTreeDto:
       required:
         - digest
@@ -8288,6 +8588,7 @@ tags:
   - name: EndOfLife
   - name: ExposedSecretReports
   - name: Home
+  - name: ImageUpdates
   - name: InfraAssessmentReport
   - name: KubernetesContexts
   - name: KubernetesNamespaces

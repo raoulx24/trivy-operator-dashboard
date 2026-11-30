@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, computed, effect, inject, input, signal } from '@angular/core';
 
 import { HomeMotionService } from '../home-motion/home-motion.service';
 import { HomeWidgetExpansionService } from './home-widget-expansion.service';
@@ -17,7 +17,9 @@ import { HomeWidgetExpansionService } from './home-widget-expansion.service';
   host: {
     class: 'home-group',
     '[class.home-group-open]': 'isOpen()',
+    '[class.home-group-squeezed]': 'rowHeight() !== null',
     '[style.--home-group-rows]': 'stackedCount()',
+    '[style.--home-group-row-height]': 'rowHeight()',
   },
 })
 export class HomeWidgetGroupDirective {
@@ -28,6 +30,13 @@ export class HomeWidgetGroupDirective {
   private readonly destroyRef = inject(DestroyRef);
   private readonly expansion = inject(HomeWidgetExpansionService);
   private readonly motion = inject(HomeMotionService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  // the share (0 to 1) the widgets beside the expanded one are shorter by, compared to the row before the expansion (0 = as
+  // they are); e.g. 0.3: 30% shorter
+  readonly squeezeOthers = input<number>(0);
+  // px: the height of the row when no widget of the group is expanded (measured when one is about to be)
+  private readonly collapsedHeight = signal<number | null>(null);
 
   // the ids of the widgets of this group
   private readonly widgetIds = signal<ReadonlySet<number>>(new Set());
@@ -39,6 +48,13 @@ export class HomeWidgetGroupDirective {
   protected readonly isOpen = computed(() => {
     const id = this.expandedId();
     return id !== null && this.isWide() && this.widgetIds().has(id);
+  });
+  // the height of the stacked widgets (css value), null when they are not squeezed
+  protected readonly rowHeight = computed(() => {
+    const height = this.collapsedHeight();
+    const share = this.squeezeOthers();
+
+    return this.isOpen() && share > 0 && height !== null ? `${Math.round(height * (1 - share))}px` : null;
   });
   // how many widgets stack beside the expanded one (the rows the expanded one spans)
   protected readonly stackedCount = computed(() => Math.max(1, this.widgetIds().size - 1));
@@ -79,6 +95,10 @@ export class HomeWidgetGroupDirective {
   // expands the widget (the expanded one of any group collapses); when it is the expanded one already, collapses it
   toggle(id: number): void {
     const next = this.expandedId() === id ? null : id;
+    if (next !== null && !this.isOpen()) {
+      // the row as it is now (a widget of this group is not expanded yet)
+      this.collapsedHeight.set(this.host.offsetHeight);
+    }
     this.motion.run(() => this.expansion.expandedId.set(next), 'widget');
   }
 

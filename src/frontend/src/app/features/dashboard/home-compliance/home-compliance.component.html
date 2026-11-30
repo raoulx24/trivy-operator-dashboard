@@ -45,13 +45,16 @@
               class="tod-button-compact inline-flex shrink-0"
               size="small"
               severity="secondary"
-              icon="pi pi-external-link"
               [text]="true"
               [rounded]="true"
               ariaLabel="Open the compliance reports"
               [attr.title]="'Open the compliance reports'"
               (onClick)="openReports()"
-            />
+            >
+              <ng-template #icon>
+                <app-icon name="policy" />
+              </ng-template>
+            </p-button>
             <div class="flex flex-col gap-1 text-sm">
               @if (shown()!.controls.length === 0) {
                 <span class="text-xs tod-text-muted-color">No failing controls</span>

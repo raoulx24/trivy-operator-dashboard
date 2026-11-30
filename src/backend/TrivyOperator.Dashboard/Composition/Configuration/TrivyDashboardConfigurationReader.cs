@@ -40,6 +40,15 @@ public static class TrivyDashboardConfigurationReader
             configurationBuilder.AddJsonFile(endOfLifeConfigFile, optional: true, reloadOnChange: true);
         }
 
+        // image updates registry mappings: an optional file (e.g. mounted from a configmap) with an
+        // ImageUpdates:RegistryMappings section, reloaded on change (same k8s notes as above)
+        string? imageUpdatesMappingsFile = configuration.GetValue<string>("ImageUpdates:RegistryMappingsFile");
+
+        if (!string.IsNullOrWhiteSpace(imageUpdatesMappingsFile))
+        {
+            configurationBuilder.AddJsonFile(imageUpdatesMappingsFile, optional: true, reloadOnChange: true);
+        }
+
         configuration = configurationBuilder.Build();
 
         string? tempFolder = configuration.GetSection("FileExport")["TempFolder"];
@@ -122,6 +131,9 @@ public static class TrivyDashboardConfigurationReader
 
     internal static bool LoadUseEndOfLife(this IConfiguration config)
         => config.GetValue("EndOfLife:Enabled", true);
+
+    internal static bool LoadUseImageUpdates(this IConfiguration config)
+        => config.GetValue("ImageUpdates:Enabled", true);
 
     internal static bool LoadUseCveEnrichment(this IConfiguration config)
         => config.GetValue("CveEnrichment:Enabled", true);

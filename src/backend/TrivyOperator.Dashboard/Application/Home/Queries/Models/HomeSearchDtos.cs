@@ -57,7 +57,10 @@ public sealed record HomeWhereIsVulnerabilityDetailItemDto(
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames; with the ImageIndexes of the packages,
     // that is what a page needs to filter the three lists by each other
-    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes);
+    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image; the links to the reports of the image use them
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // Item is null when the id (exact, case-insensitive) does not run now
 public sealed record HomeWhereIsVulnerabilityDetailDto(
@@ -124,6 +127,9 @@ public sealed record HomeWhereIsPackageDetailItemDto(
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames; with the ImageIndexes of the
     // vulnerabilities, that is what a page needs to filter the three lists by each other
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image; the links to the reports of the image use them
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests,
     // the most severe first
     IReadOnlyList<HomeWhereIsPackageVulnerabilityDto> Vulnerabilities);
 
@@ -180,6 +186,9 @@ public sealed record HomeWhereIsLicenseDetailItemDto(
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames; with the ImageIndexes of the
     // packages, that is what a page needs to filter the three lists by each other
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image; the links to the reports of the image use them
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests,
     // the ones in most images first
     IReadOnlyList<HomeWhereIsLicensePackageDto> PackageVersions);
 

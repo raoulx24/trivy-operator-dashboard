@@ -41,6 +41,11 @@ export interface TrivyTableColumn extends Column {
   isActionRounded?: boolean;
   // 'action' only: the row field that holds the icon of that row's button; takes precedence over actionIcon
   actionIconField?: string;
+  // 'action' only: an svg icon of assets/icons (app-icon, e.g. the menu icon of the page the button opens) instead of a
+  // PrimeNG icon; takes precedence over actionIcon and actionIconField
+  actionSvgIcon?: string;
+  // 'action' only: the tooltip (title) of the button, e.g. "Open the vulnerability report"
+  actionTitle?: string;
   // 'action' only: the boolean row field that disables that row's button
   actionDisabledField?: string;
   // 'imageNameTag' only: the boolean field of the row that adds the EOSL tag

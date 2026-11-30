@@ -37,6 +37,11 @@ export const routes: Routes = [
     data: { title: 'Scan on Demand' },
   },
   {
+    path: 'image-updates',
+    loadComponent: () => import('@features/image-updates/image-updates.component').then((m) => m.ImageUpdatesComponent),
+    data: { title: 'Image Updates' },
+  },
+  {
     path: 'test1',
     loadComponent: () => import('@features/playground/tests.component').then((m) => m.TestsComponent),
     data: { title: 'Test1' },

@@ -84,6 +84,9 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeOldestImagesDto> GetOldestImages(HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomeOldestImagesDto(false, Reason, null, []));
 
+    public Task<HomeImageUpdatesDto> GetImageUpdates(HomeFilter filter, CancellationToken ctx = default) =>
+        Task.FromResult(new HomeImageUpdatesDto(false, Reason, 0, 0, 0, 0, 0, 0, 0, 0, 0, []));
+
     public Task<HomeExposedSecretsDto> GetExposedSecrets(HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomeExposedSecretsDto(false, Reason, 0, null, 0, 0, []));
 

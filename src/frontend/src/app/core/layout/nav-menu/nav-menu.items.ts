@@ -81,6 +81,8 @@ const NAV_SECTIONS: NavSection[] = [
     entries: [
       // 'sod' is not a Trivy report; the backend reports it as a separate flag (see the nav-menu component)
       { label: 'Scan on Demand', icon: 'radar', route: 'scan-on-demand', reportId: 'sod' },
+      // 'iu' (image updates) is not a Trivy report either; a separate flag of the backend
+      { label: 'Image Updates', icon: 'deployed_code_update', route: 'image-updates', reportId: 'iu' },
     ],
   },
   {
