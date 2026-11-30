@@ -190,6 +190,8 @@
 @if (showAllDialog()) {
   <app-trivy-table-dialog
     stateKey="Home History Drift All"
+    csvFileName="History drift"
+    [isExportCsvVisible]="true"
     title="History drift: all rows"
     width="90rem"
     [columns]="tableColumns"

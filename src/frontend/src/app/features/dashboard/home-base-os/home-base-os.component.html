@@ -88,6 +88,8 @@
 @if (showTheDialogMan()) {
   <app-trivy-table-dialog
     stateKey="Home Base OS Images"
+    csvFileName="All images by base OS"
+    [isExportCsvVisible]="true"
     title="All images by base OS"
     width="80rem"
     [columns]="imageColumns"
@@ -119,7 +121,7 @@
             <!-- a cluster scoped image has no digest, so no report to open -->
             @if (image.imageDigest) {
               <p-button
-                class="text-sm tod-button-compact inline-flex"
+                class="text-sm tod-button-compact tod-icon-button inline-flex"
                 size="small"
                 severity="secondary"
                 [text]="true"

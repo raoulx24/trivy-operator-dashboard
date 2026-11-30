@@ -74,11 +74,12 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
       `Newer tags have the <strong>same shape</strong> as the running one (1.29-alpine only compares with x.y-alpine).`,
       `<strong>Rebuilt upstream</strong>: the tag now points to another image; a redeploy picks it up.`,
       `Floating tags (latest, main, 2019-latest...) are <strong>not checked</strong>, only counted in the coverage line (see the tricky bits).`,
+      `<strong>Pre-releases</strong> (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT) are not checked either: no newer tag shares their suffix, so the answer would always be "none newer".`,
     ],
     trickyBits: [
       `<strong>The "latest" problem</strong>: when an image is not pinned by digest (nginx:latest, not nginx:latest@sha256:...), Trivy pulls the tag from the registry when it scans. If the tag moved since the pod started, the report describes the registry's newest image, <strong>not the digest the workload runs</strong>: its vulnerabilities and digest drift away from what is running.`,
       `That is why floating tags are not compared with the registry: the comparison would be with the report, not with the pod. The app cannot tell a pinned image from an unpinned one (the reports do not say), so none of them is checked.`,
-      `Version tags can move too (an image rebuilt for its base OS keeps its tag), only less often: "Current" means the tag still points to the scanned digest.`,
+      `Version tags can move too (an image rebuilt for its base OS keeps its tag), only less often: a tag digest <strong>"Unchanged"</strong> means the tag still points to the scanned digest (not that the version is the newest).`,
     ],
     expanded: [
       `A table of the images with a newer patch or minor tag, or rebuilt upstream, with the newer major tags too.`,
@@ -86,7 +87,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
     ],
     tips: [
       `The most published fixes first, severity by severity, then the most workloads.`,
-      `The coverage line says how many images could be checked; without it a zero could mean "not checked".`,
+      `The coverage line says how many images were checked, how many were skipped (floating tags, pre-releases, denied registries...) and how many failed; without it a zero could mean "not checked".`,
     ],
   };
 
@@ -132,7 +133,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
   });
   protected readonly noMatch = computed(() => (this.dto()?.items.length ?? 0) > 0 && this.expandedItems().length === 0);
 
-  // e.g. "Checked 29 of 132 · 103 not checked · 0 failed · 0 pending"
+  // e.g. "Checked 29 of 132 · 103 skipped · 0 failed · 0 pending" (skipped: not checked by design, see the page)
   protected readonly coverage = computed(() => {
     const dto = this.dto();
     if (!dto) {
@@ -141,7 +142,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
 
     const parts = [`Checked ${dto.checked} of ${dto.total}`];
     if (dto.notChecked > 0) {
-      parts.push(`${dto.notChecked} not checked`);
+      parts.push(`${dto.notChecked} skipped`);
     }
     if (dto.failed > 0) {
       parts.push(`${dto.failed} failed`);
@@ -178,9 +179,9 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
     return item.namespaces === 1 ? item.namespaceNames[0] : `${item.namespaces} ns`;
   }
 
-  // check A, as the expanded table says it
+  // check A, as the expanded table says it: "Unchanged", not "Current" (it is about the tag's digest, not the version)
   protected tagStateLabel(item: HomeImageUpdateItemDto): string {
-    return item.tagState === 'Moved' ? 'Rebuilt upstream' : item.tagState === 'Current' ? 'Current' : item.tagState;
+    return item.tagState === 'Moved' ? 'Rebuilt upstream' : item.tagState === 'Current' ? 'Unchanged' : item.tagState;
   }
 
   protected fixesText(item: HomeImageUpdateItemDto): string {

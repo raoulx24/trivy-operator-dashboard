@@ -103,14 +103,13 @@
 
 <ng-template #refreshButton>
   <p-button
-    class="tod-button-compact inline-flex"
+    class="tod-button-compact tod-icon-button inline-flex"
     icon="pi pi-refresh"
     size="small"
     severity="secondary"
     ariaLabel="Refresh"
     title="Refresh"
     [text]="true"
-    [raised]="true"
     [rounded]="true"
     (onClick)="refresh.emit()"
   />

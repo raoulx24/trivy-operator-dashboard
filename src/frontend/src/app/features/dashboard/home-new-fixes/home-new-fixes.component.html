@@ -165,6 +165,8 @@
 @if (showAllDialog()) {
   <app-trivy-table-dialog
     stateKey="Home New Fixes All"
+    csvFileName="Fixes now available"
+    [isExportCsvVisible]="true"
     title="Fixes now available: all rows"
     width="90rem"
     [columns]="allRowsColumns"

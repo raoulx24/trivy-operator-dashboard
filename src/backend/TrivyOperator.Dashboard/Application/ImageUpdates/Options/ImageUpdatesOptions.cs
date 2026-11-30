@@ -28,8 +28,9 @@ public class ImageUpdatesOptions
     public int SubjectGraceInMinutes { get; init; } = 120;
 
     // registry hosts, exact (myregistry.io) or with a leading wildcard (*.azurecr.io), applied to the SOURCE registry
-    // (the one in the reports, before RegistryMappings); empty allow list: every registry is allowed;
-    // the deny list wins over the allow list
+    // (the one in the reports, before RegistryMappings), except for a repository matched by RepositoryMappings: its
+    // TARGET registry (so a cached repository of a denied registry can still be checked upstream);
+    // empty allow list: every registry is allowed; the deny list wins over the allow list
     public string RegistryAllowList { get; init; } = string.Empty;
     public string RegistryDenyList { get; init; } = string.Empty;
 
@@ -37,9 +38,16 @@ public class ImageUpdatesOptions
     // (.dockerconfigjson) and the folder is watched for changes; empty: anonymous access only
     public string CredentialsFolder { get; init; } = string.Empty;
 
-    // optional json file with an ImageUpdates:RegistryMappings section, added to configuration with reload on change
-    public string? RegistryMappingsFile { get; init; }
+    // optional json file with ImageUpdates:RegistryMappings and / or ImageUpdates:RepositoryMappings sections, added
+    // to configuration with reload on change
+    public string? MappingsFile { get; init; }
 
     // source registry -> "host[/path prefix]" actually queried (e.g. docker.io -> harbor.local/dockerhub-proxy)
     public Dictionary<string, string> RegistryMappings { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // name -> repository mapping (see RepositoryMappingOptions); applied before RegistryMappings, and a matched
+    // repository is not mapped again; the entries are named (not a list) so that a file can override or add one entry
+    // (configuration merges lists by index), and the most specific Source wins when several match
+    public Dictionary<string, RepositoryMappingOptions> RepositoryMappings { get; init; } =
+        new(StringComparer.OrdinalIgnoreCase);
 }

@@ -25,7 +25,7 @@ import { PivotImage } from './home-pivot.types';
           <!-- each button has the menu icon of the page it opens (history, report), so the two can be told apart -->
           @if (target() !== 'report') {
             <p-button
-              class="text-sm tod-button-compact inline-flex"
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
               size="small"
               severity="secondary"
               [text]="true"
@@ -41,7 +41,7 @@ import { PivotImage } from './home-pivot.types';
           }
           @if (target() !== 'history') {
             <p-button
-              class="text-sm tod-button-compact inline-flex"
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
               size="small"
               severity="secondary"
               [text]="true"

@@ -12,6 +12,8 @@ import { ImageUpdatesService } from '@api/services/image-updates.service';
 import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
@@ -20,11 +22,18 @@ import {
   imageUpdateColumns,
   ImageUpdateRow,
   SCAN_NEWER_FIELD,
+  STATUS_EXCLUDED,
+  TAG_STATE_MOVED,
   toImageUpdateRow,
 } from './image-updates.constants';
 
 // the report type a "scan newer tag" asks for: the vulnerabilities, when scan on demand allows them
 const SCAN_NEWER_REPORT_TYPE = 'VulnerabilityReport';
+// the local storage keys of the toggles
+const HIDE_SKIPPED_KEY = 'imageUpdates.hideSkipped';
+const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
+
+const savedToggle = (key: string, defaultValue: boolean): boolean => LocalStorageUtils.getBoolKeyValue(key) ?? defaultValue;
 
 // one table: the running images (the tags of the running digests of the namespaced vulnerability reports) with what
 // their registry says: is the tag still on the running digest, and are there newer tags of the same shape
@@ -33,7 +42,7 @@ const SCAN_NEWER_REPORT_TYPE = 'VulnerabilityReport';
 @Component({
   selector: 'app-image-updates',
   standalone: true,
-  imports: [ButtonModule, ConfirmDialogModule, TagModule, TrivyBoxComponent, TrivyTableComponent],
+  imports: [ButtonModule, ConfirmDialogModule, PillButtonComponent, TagModule, TrivyBoxComponent, TrivyTableComponent],
   providers: [ConfirmationService],
   templateUrl: './image-updates.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,9 +69,28 @@ export class ImageUpdatesComponent {
   // a digest given by another page (/open-trivy-rep?page=image-updates&digest=...): the table shows only its images (its
   // tags) until "Show all"; the rows are filtered, not copied (the same row objects in a shorter array)
   readonly digestFilter = signal<string | undefined>((history.state as { digest?: string } | null)?.digest || undefined);
+  // the two toggles, kept in the local storage; both off when another page opened this one for a digest (its image may
+  // be one they hide, e.g. a floating tag from the Oldest running images widget, and the table would be empty), and
+  // that is not saved ("Show all" brings the saved values back)
+  // - hide skipped: hides the images skipped by design (the excluded ones: floating tags, pre-releases, digest only,
+  //   registry lists), which can show no update; keeps the checked, pending and failed ones; on by default
+  // - updates only: only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt
+  //   upstream (a redeploy picks it up); off by default
+  readonly hideSkipped = signal<boolean>(!this.digestFilter() && savedToggle(HIDE_SKIPPED_KEY, true));
+  readonly updatesOnly = signal<boolean>(!this.digestFilter() && savedToggle(UPDATES_ONLY_KEY, false));
   readonly visibleRows = computed(() => {
     const digest = this.digestFilter();
-    return digest ? this.rows().filter((x) => x.digest === digest) : this.rows();
+    const hideSkipped = this.hideSkipped();
+    const updatesOnly = this.updatesOnly();
+
+    return digest || hideSkipped || updatesOnly
+      ? this.rows().filter(
+          (x) =>
+            (!digest || x.digest === digest) &&
+            (!hideSkipped || Number(x.status) !== STATUS_EXCLUDED) &&
+            (!updatesOnly || !!x.newerPatch || !!x.newerMinor || !!x.newerMajor || Number(x.tagState) === TAG_STATE_MOVED),
+        )
+      : this.rows();
   });
   // e.g. sha256:4223122
   readonly shortDigestFilter = computed(() => {
@@ -71,18 +99,18 @@ export class ImageUpdatesComponent {
     return algorithm ? `${algorithm}:${hex.slice(0, 7)}` : hex.slice(0, 7);
   });
 
-  // e.g. 132 images · 29 checked · 103 not checked · 0 failed · 0 pending: the numbers in the text color, the words muted
+  // e.g. 132 images · 29 checked · 103 skipped · 0 failed · 0 pending: the numbers in the text color, the words muted
   readonly summary = computed<{ count: number; label: string }[]>(() => {
     const rows = this.rows();
     const count = (check: (row: ImageUpdateRow) => boolean) => rows.filter(check).length;
-    const notChecked = count((x) => Number(x.status) === 2);
+    const skipped = count((x) => Number(x.status) === STATUS_EXCLUDED);
     const failed = count((x) => Number(x.status) === 3);
     const pending = count((x) => Number(x.status) === 0);
 
     return [
       { count: rows.length, label: rows.length === 1 ? 'image' : 'images' },
-      { count: rows.length - notChecked - failed - pending, label: 'checked' },
-      { count: notChecked, label: 'not checked' },
+      { count: rows.length - skipped - failed - pending, label: 'checked' },
+      { count: skipped, label: 'skipped' },
       { count: failed, label: 'failed' },
       { count: pending, label: 'pending' },
     ];
@@ -96,8 +124,24 @@ export class ImageUpdatesComponent {
     });
   }
 
+  // the skipped images are dimmed (seen when "Hide skipped" is off): they can show no update
+  readonly isSkipped = (row: ImageUpdateRow): boolean => Number(row.status) === STATUS_EXCLUDED;
+
+  toggleHideSkipped() {
+    this.hideSkipped.set(!this.hideSkipped());
+    LocalStorageUtils.setItem(HIDE_SKIPPED_KEY, this.hideSkipped().toString());
+  }
+
+  toggleUpdatesOnly() {
+    this.updatesOnly.set(!this.updatesOnly());
+    LocalStorageUtils.setItem(UPDATES_ONLY_KEY, this.updatesOnly().toString());
+  }
+
+  // back to the whole table: the saved toggles apply again (they were off for the digest)
   clearDigestFilter() {
     this.digestFilter.set(undefined);
+    this.hideSkipped.set(savedToggle(HIDE_SKIPPED_KEY, true));
+    this.updatesOnly.set(savedToggle(UPDATES_ONLY_KEY, false));
   }
 
   load() {

@@ -35,6 +35,11 @@ export class TrivyTableDialogComponent<TData> {
   // pass-through to the table: set a unique key to persist sort/filters of this table separately
   readonly stateKey = input<string | undefined>(undefined);
 
+  // csv export: shows the "Export to CSV" button of the table; the file name is remembered per csvStorageKey (defaults to the stateKey)
+  readonly isExportCsvVisible = input<boolean>(false);
+  readonly csvFileName = input<string>('Export');
+  readonly csvStorageKey = input<string | undefined>(undefined);
+
   // options of the 'namespaces' / 'namespacesArrays' column filters; when not given, the distinct namespaces of the data
   readonly activeNamespaces = input<string[] | undefined>(undefined);
 

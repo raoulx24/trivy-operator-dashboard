@@ -556,6 +556,50 @@ p-button.tod-button-compact button.p-button {
   width: 1.25rem;
   height: 1.25rem;
   padding: 0;
+  font-size: 0.75rem;
+}
+
+/* an icon button with the look of the selects of the home filter bar (see p-select.tod-home-filter-select): the fill, the
+   border and the shadow, which grows with a lift of one pixel on hover; put it next to tod-button-compact on a p-button */
+p-button.tod-icon-button button.p-button {
+  border: 1px solid var(--tod-home-filter-select-border-color);
+  background: var(--tod-home-filter-select-background);
+  box-shadow: var(--tod-score-tag-shadow);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s,
+    border-color 0.15s;
+
+  &:not(:disabled):hover {
+    border-color: var(--tod-home-filter-select-hover-border-color);
+    background: var(--tod-home-filter-select-background);
+    box-shadow: var(--tod-score-tag-hover-shadow);
+    transform: translateY(-1px);
+  }
+
+  // no focus ring: the focused button shows the border of the hover instead
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tod-home-filter-select-hover-border-color);
+    box-shadow: var(--tod-score-tag-shadow);
+  }
+}
+
+/* the app-icon is 1.5em wide: at 0.75rem it is 18px, exactly the inside of the 1.25rem button (without its 1px border);
+   bigger, it is clipped (the button is overflow: hidden) */
+p-button.tod-button-compact .p-button-icon {
+  font-size: 0.75rem;
+}
+
+/* a compact icon button one step smaller (e.g. the help button of a widget), with a plain glyph icon */
+p-button.tod-button-compact.tod-button-small button.p-button {
+  width: 1rem;
+  height: 1rem;
+  font-size: 0.625rem;
+}
+
+p-button.tod-button-compact.tod-button-small .p-button-icon {
+  font-size: 0.625rem;
 }
 
 /* the state tag (e.g. EOL, Risky) in the title of a trivy box: its background is set per state, the text is inverted

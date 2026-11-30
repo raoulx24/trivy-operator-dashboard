@@ -159,6 +159,8 @@
 @if (showAllDialog()) {
   <app-trivy-table-dialog
     stateKey="Home New Vulnerabilities All"
+    csvFileName="New active vulnerabilities"
+    [isExportCsvVisible]="true"
     title="New active vulnerabilities: all rows"
     width="90rem"
     [columns]="allRowsColumns"

@@ -26,7 +26,7 @@ const LINKS: Record<HomeImageLinkKind, { icon: string; title: string }> = {
     @for (digest of digests(); track digest) {
       @for (kind of kinds(); track kind) {
         <p-button
-          class="text-sm tod-button-compact inline-flex"
+          class="text-sm tod-button-compact tod-icon-button inline-flex"
           size="small"
           severity="secondary"
           [text]="true"

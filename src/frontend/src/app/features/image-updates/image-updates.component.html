@@ -42,15 +42,34 @@
             </span>
           }
         </span>
-        <p-button
-          class="tod-neutral-button"
-          icon="pi pi-refresh"
-          label="Check all again"
-          raised
-          text
-          size="small"
-          (onClick)="confirmRebuild()"
-        />
+        <span class="flex flex-wrap items-center gap-3">
+          <!-- the toggles of the table, kept in the local storage -->
+          <span class="flex items-center gap-1.5" role="group" aria-label="The images shown">
+            <app-pill-button
+              label="Hide skipped"
+              title="Hide the images skipped by design (floating tags, pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
+              [toggle]="true"
+              [active]="hideSkipped()"
+              (pressed)="toggleHideSkipped()"
+            />
+            <app-pill-button
+              label="Updates only"
+              title="Only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt upstream"
+              [toggle]="true"
+              [active]="updatesOnly()"
+              (pressed)="toggleUpdatesOnly()"
+            />
+          </span>
+          <p-button
+            class="tod-neutral-button"
+            icon="pi pi-refresh"
+            label="Check all again"
+            raised
+            text
+            size="small"
+            (onClick)="confirmRebuild()"
+          />
+        </span>
       </div>
     </app-trivy-box>
     <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
@@ -60,6 +79,7 @@
         [isLoading]="isLoading()"
         [isRefreshVisible]="true"
         [isResetFiltersVisible]="true"
+        [rowDimmer]="isSkipped"
         [stateKey]="'Image Updates'"
         [trivyTableColumns]="columns()"
         (refreshRequested)="load()"

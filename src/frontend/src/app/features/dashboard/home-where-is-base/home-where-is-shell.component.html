@@ -275,6 +275,8 @@
 @if (showAllDialog() && allRowsColumns(); as columns) {
   <app-trivy-table-dialog
     [stateKey]="allRowsKey()"
+    [csvFileName]="allRowsTitle()"
+    [isExportCsvVisible]="true"
     [title]="allRowsTitle()"
     width="90rem"
     [columns]="columns"

@@ -25,6 +25,9 @@ public enum ImageExclusionReason
     FloatingTag,
     // referenced by digest only: there is no tag to compare with
     DigestOnly,
+    // a pre-release version (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT, see TagVersion.IsPreRelease): its suffix is
+    // never shared by a newer tag, so a comparison would always say "none newer"
+    PreRelease,
 }
 
 // check A: does the running digest still match what the tag points to

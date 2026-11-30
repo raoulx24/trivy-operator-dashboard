@@ -18,6 +18,15 @@ public readonly partial record struct TagVersion
     public string Suffix { get; }
     public string Tag { get; }
 
+    // the suffix has a pre-release segment: split on - . _ +, a segment that is one of the PreReleaseRegex words (any
+    // case), optionally followed by digits (rc1, beta2): 10.6.0-alpha.42, 10.5.0-beta.1-21, 8.0.0-e2ce6361-SNAPSHOT;
+    // a bare number (0.2.1-10, a build revision) is not one, nor is a distro (8.3.17-noble, 1.29-alpine)
+    public bool IsPreRelease =>
+        !string.IsNullOrEmpty(Suffix) &&
+        Suffix.Split(SuffixSeparators, StringSplitOptions.RemoveEmptyEntries).Any(static x => PreReleaseRegex().IsMatch(x));
+
+    private static readonly char[] SuffixSeparators = ['-', '.', '_', '+'];
+
     private TagVersion(string prefix, long[] components, string suffix, string tag)
     {
         Prefix = prefix;
@@ -105,4 +114,8 @@ public readonly partial record struct TagVersion
     // the core is greedy, so it takes all the leading numbers; the suffix never starts with a digit
     [GeneratedRegex(@"^(?<prefix>v?)(?<core>[0-9]+(?:\.[0-9]+)*)(?<suffix>(?![0-9]).*)$")]
     private static partial Regex TagVersionRegex();
+
+    // one suffix segment that marks a pre-release (a fixed list)
+    [GeneratedRegex(@"^(?:alpha|beta|rc|preview|pre|dev|snapshot|nightly|canary)[0-9]*$", RegexOptions.IgnoreCase)]
+    private static partial Regex PreReleaseRegex();
 }

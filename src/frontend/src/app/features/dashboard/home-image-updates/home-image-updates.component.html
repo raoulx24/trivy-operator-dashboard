@@ -101,18 +101,39 @@
               <div class="absolute inset-0 flex flex-col gap-2">
               <div class="tod-content-border min-h-0 shrink overflow-auto">
                 <table class="w-full text-sm border-collapse">
+                  <!-- two rows: the groups (versions, reach) over their columns; the other columns span both rows -->
                   <thead class="sticky top-0 z-10 bg-[var(--p-content-background)]">
                     <tr class="text-left text-xs tod-text-muted-color">
-                      <th class="font-medium px-2 py-1.5">Image</th>
-                      <th class="font-medium px-2 py-1.5 whitespace-nowrap">Tag</th>
-                      <th class="font-medium px-2 py-1.5">Patch</th>
-                      <th class="font-medium px-2 py-1.5">Minor</th>
-                      <th class="font-medium px-2 py-1.5">Major</th>
-                      <th class="font-medium px-2 py-1.5 whitespace-nowrap" title="Vulnerabilities with a published fix (selected severities)">
+                      <th class="font-medium px-2 py-1.5 align-bottom" rowspan="2">Image</th>
+                      <th
+                        class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
+                        rowspan="2"
+                        title="Does the tag still point to the running digest (unchanged), or to another one (rebuilt upstream)?"
+                      >
+                        Tag digest
+                      </th>
+                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="4">
+                        <span class="block border-b border-[var(--p-content-border-color)] pb-1">Versions</span>
+                      </th>
+                      <th
+                        class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
+                        rowspan="2"
+                        title="Vulnerabilities with a published fix (selected severities)"
+                      >
                         Published fixes
                       </th>
-                      <th class="font-medium px-2 py-1.5 whitespace-nowrap" title="Workloads / namespaces running the digest">Reach</th>
-                      <th class="px-2 py-1.5"></th>
+                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="2" title="The namespaces and workloads running the digest">
+                        <span class="block border-b border-[var(--p-content-border-color)] pb-1">Reach</span>
+                      </th>
+                      <th class="px-2 py-1.5" rowspan="2"></th>
+                    </tr>
+                    <tr class="text-left text-xs tod-text-muted-color">
+                      <th class="font-medium px-2 pb-1.5 w-28" title="The running tag">Current</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with the same major and minor">Patch</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with the same major">Minor</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with a greater major">Major</th>
+                      <th class="font-medium px-2 pb-1.5">Namespaces</th>
+                      <th class="font-medium px-2 pb-1.5 text-right">Workloads</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -126,9 +147,11 @@
                           <span class="text-xs tod-text-muted-color break-all">{{ item.registry }}</span>
                         </td>
                         <td class="px-2 py-1.5 whitespace-nowrap">{{ tagStateLabel(item) }}</td>
-                        <td class="px-2 py-1.5 whitespace-nowrap font-medium">{{ item.newerPatch ?? '–' }}</td>
-                        <td class="px-2 py-1.5 whitespace-nowrap tod-text-muted-color">{{ item.newerMinor ?? '–' }}</td>
-                        <td class="px-2 py-1.5 whitespace-nowrap tod-text-muted-color">{{ item.newerMajor ?? '–' }}</td>
+                        <!-- the four versions: the running one muted, the newer ones in the text color -->
+                        <td class="px-2 py-1.5 w-28 break-all tod-text-muted-color">{{ item.tag }}</td>
+                        <td class="px-2 py-1.5 w-28 break-all font-medium">{{ item.newerPatch ?? '–' }}</td>
+                        <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMinor ?? '–' }}</td>
+                        <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMajor ?? '–' }}</td>
                         <td class="px-2 py-1.5 whitespace-nowrap" [attr.title]="fixesText(item)">
                           @if (item.fixPublished.length > 0) {
                             <span class="inline-flex items-center gap-1">
@@ -138,9 +161,8 @@
                             <span class="tod-text-muted-color">–</span>
                           }
                         </td>
-                        <td class="px-2 py-1.5 whitespace-nowrap" [attr.title]="item.namespaceNames.join(', ')">
-                          {{ item.workloads }} / {{ item.namespaces }}
-                        </td>
+                        <td class="px-2 py-1.5 max-w-56 break-words">{{ item.namespaceNames.join(', ') }}</td>
+                        <td class="px-2 py-1.5 text-right tabular-nums">{{ item.workloads }}</td>
                         <td class="px-2 py-1 text-right">
                           <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
                         </td>
@@ -234,7 +256,7 @@
 
 <ng-template #openPageButton let-item>
   <p-button
-    class="tod-button-compact inline-flex shrink-0"
+    class="tod-button-compact tod-icon-button inline-flex shrink-0"
     size="small"
     severity="secondary"
     [text]="true"

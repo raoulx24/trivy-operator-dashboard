@@ -2,9 +2,9 @@ import { ImageUpdateInfoDto } from '@api/models/image-update-info-dto';
 import { TagListItem, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 // the backend enums arrive as numbers (ImageUpdateStatus, ImageExclusionReason, TagDigestState, NewerTagState)
-const STATUS_EXCLUDED = 2;
+export const STATUS_EXCLUDED = 2;
 const TAG_STATE_CURRENT = 1;
-const TAG_STATE_MOVED = 2;
+export const TAG_STATE_MOVED = 2;
 const TAG_STATE_ERROR = 4;
 const NEWER_STATE_PENDING = 0;
 const NEWER_STATE_ERROR = 4;
@@ -15,6 +15,7 @@ const EXCLUSION_LABELS: Record<number, string> = {
   1: 'Registry not allowed',
   2: 'Floating tag',
   3: 'Digest only',
+  4: 'Pre-release',
 };
 
 const EXCLUSION_TOOLTIPS: Record<number, string> = {
@@ -22,6 +23,7 @@ const EXCLUSION_TOOLTIPS: Record<number, string> = {
   1: 'The registry is not in the allow list of the image updates settings.',
   2: 'A tag that is not a version (latest, main, ...): Trivy pulls it again when it scans, so the report may describe the registry image, not the running one. It is not checked.',
   3: 'The image is referenced by digest only: there is no tag to compare with.',
+  4: 'A pre-release version (alpha, beta, rc, preview, pre, dev, snapshot, nightly, canary): no newer tag has the same suffix, so the comparison would always say "none newer". It is not checked.',
 };
 
 export const SCAN_NEWER_FIELD = 'scanNewer';
@@ -53,7 +55,7 @@ const checkLabel = (dto: ImageUpdateInfoDto): string => {
 
   switch (Number(dto.tagState)) {
     case TAG_STATE_CURRENT:
-      return 'Current';
+      return 'Unchanged';
     case TAG_STATE_MOVED:
       return 'Rebuilt upstream';
     case TAG_STATE_ERROR:
@@ -148,7 +150,7 @@ export const imageUpdateColumns = (isScanOnDemandEnabled: boolean): TrivyTableCo
   },
   {
     field: 'check',
-    header: 'Tag',
+    header: 'Tag digest',
     isFilterable: true,
     isSortable: true,
     tagSet: 'imageUpdateCheck',

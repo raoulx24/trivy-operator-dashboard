@@ -21,7 +21,10 @@
       <div class="absolute inset-0">
         <app-trivy-table extraClasses="tod-trivy-table-fill"
                          [activeNamespaces]="namespaceOptions()"
+                         [csvFileName]="csvFileName()"
+                         [csvStorageKey]="csvStorageKey() ?? stateKey() ?? csvFileName()"
                          [dataDtos]="dataDtos()"
+                         [isExportCsvVisible]="isExportCsvVisible()"
                          [stateKey]="stateKey()"
                          [multiHeaderActions]="multiHeaderActions()"
                          [trivyTableColumns]="columns()"

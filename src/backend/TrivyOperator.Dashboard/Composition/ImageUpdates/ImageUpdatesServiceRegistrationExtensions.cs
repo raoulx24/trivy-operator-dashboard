@@ -16,6 +16,7 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache;
 using TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.CacheEntries;
 using TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.Details.Vulnerabilities;
+using TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Configuration;
 using TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Credentials;
 using TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Services;
 
@@ -32,7 +33,7 @@ public static class ImageUpdatesServiceRegistrationExtensions
     {
         ImageUpdatesCompositionMode mode = ImageUpdatesCompositionResolver.Resolve(configuration);
 
-        // the registry mappings may also come from RegistryMappingsFile, see the configuration reader
+        // the mappings may also come from MappingsFile, see the configuration reader
         services.AddOptions<ImageUpdatesOptions>().Bind(configuration.GetSection("ImageUpdates"));
 
         switch (mode)
@@ -57,7 +58,7 @@ public static class ImageUpdatesServiceRegistrationExtensions
 
             case ImageUpdatesCompositionMode.Enabled:
                 CompositionLogger.Logger?.LogInformation("Adding Image updates related services");
-                services.AddImageUpdatesServices();
+                services.AddImageUpdatesServices(configuration);
                 break;
 
             default:
@@ -66,7 +67,7 @@ public static class ImageUpdatesServiceRegistrationExtensions
     }
 
     // 2nd level - services registration
-    private static void AddImageUpdatesServices(this IServiceCollection services)
+    private static void AddImageUpdatesServices(this IServiceCollection services, IConfiguration configuration)
     {
         // the subjects per context, with their last seen moment (grace period) - read by the query service
         services.AddSingleton<ICache<ContextName, ImageUpdateContextSubjects>, Cache<ContextName, ImageUpdateContextSubjects>>();
@@ -100,5 +101,9 @@ public static class ImageUpdatesServiceRegistrationExtensions
             });
 
         services.AddHostedService<ImageUpdatesTimedHostedService>();
+        // logs the loads and reloads of MappingsFile (the configuration root built by the configuration reader)
+        services.AddHostedService(sp => new ImageUpdatesMappingsFileWatcher(
+            configuration,
+            sp.GetRequiredService<ILogger<ImageUpdatesMappingsFileWatcher>>()));
     }
 }

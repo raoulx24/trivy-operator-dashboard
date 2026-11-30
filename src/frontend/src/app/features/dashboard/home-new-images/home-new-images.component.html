@@ -203,6 +203,8 @@
 @if (showAllDialog()) {
   <app-trivy-table-dialog
     stateKey="Home New Images All"
+    csvFileName="New images"
+    [isExportCsvVisible]="true"
     title="New images: all rows"
     width="90rem"
     [columns]="tableColumns"

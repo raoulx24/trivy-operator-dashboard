@@ -77,10 +77,11 @@ const tagSetBuilders: Record<TagSetName, () => TagOption[]> = {
   // the check of an image against its registry (the image updates page): the tag state, or why it is not checked;
   // colors reuse semaphore; Pending (last) is the fallback
   imageUpdateCheck: () => [
-    semaphoreOption('Current', 'Green'),
+    semaphoreOption('Unchanged', 'Green'),
     semaphoreOption('Rebuilt upstream', 'Yellow'),
     semaphoreOption('Error', 'Red'),
     semaphoreOption('Floating tag', 'Neutral'),
+    semaphoreOption('Pre-release', 'Neutral'),
     semaphoreOption('Digest only', 'Neutral'),
     semaphoreOption('Registry denied', 'Neutral'),
     semaphoreOption('Registry not allowed', 'Neutral'),

@@ -40,9 +40,9 @@ public static class TrivyDashboardConfigurationReader
             configurationBuilder.AddJsonFile(endOfLifeConfigFile, optional: true, reloadOnChange: true);
         }
 
-        // image updates registry mappings: an optional file (e.g. mounted from a configmap) with an
-        // ImageUpdates:RegistryMappings section, reloaded on change (same k8s notes as above)
-        string? imageUpdatesMappingsFile = configuration.GetValue<string>("ImageUpdates:RegistryMappingsFile");
+        // image updates mappings: an optional file (e.g. mounted from a configmap) with ImageUpdates:RegistryMappings
+        // and / or ImageUpdates:RepositoryMappings sections, reloaded on change (same k8s notes as above)
+        string? imageUpdatesMappingsFile = configuration.GetValue<string>("ImageUpdates:MappingsFile");
 
         if (!string.IsNullOrWhiteSpace(imageUpdatesMappingsFile))
         {

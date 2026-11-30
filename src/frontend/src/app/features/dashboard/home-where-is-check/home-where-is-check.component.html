@@ -143,6 +143,8 @@
 @if (showAllDialog()) {
   <app-trivy-table-dialog
     stateKey="Home Where Is Check All"
+    csvFileName="Where is check"
+    [isExportCsvVisible]="true"
     title="Where is… check: all rows"
     width="90rem"
     [columns]="allRowsColumns"

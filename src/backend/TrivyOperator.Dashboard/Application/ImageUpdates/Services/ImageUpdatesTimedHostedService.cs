@@ -19,8 +19,10 @@ namespace TrivyOperator.Dashboard.Application.ImageUpdates.Services;
 // each tick (or on a rebuild request, which makes every tag digest and tag list due):
 // 1. subjects: the subjects of every context's namespaced vulnerability reports; a subject no longer seen is kept for
 //    SubjectGraceInMinutes (ImageUpdateContextSubjects, read by the query service)
-// 2. exclusions: the allow / deny lists on the source registry, the images referenced by digest only and the tags
-//    that are not versions (latest, main, …: see ImageExclusionReason.FloatingTag); excluded subjects are shown,
+// 2. exclusions: the allow / deny lists on the source registry (on the target one for a repository mapped by
+//    RepositoryMappings), the images referenced by digest only and the tags
+//    that are not versions (latest, main, …: see ImageExclusionReason.FloatingTag) or are pre-releases
+//    (10.6.0-alpha.42: ImageExclusionReason.PreRelease); excluded subjects are shown,
 //    but cause no registry call
 // 3. check A: HEAD of the due tags; then the index of a tag whose digest is not the running one, once per index
 // 4. check B: the tag list of the due repositories (only those with a tag that is a version); the newer tags of each
@@ -57,6 +59,7 @@ public sealed class ImageUpdatesTimedHostedService(
     private string? denyListText;
     private RegistryPatternList allowList = RegistryPatternList.Parse(null);
     private RegistryPatternList denyList = RegistryPatternList.Parse(null);
+    private string? mappingsFingerprint;
 
     public override async Task StopAsync(CancellationToken ctx)
     {
@@ -115,6 +118,8 @@ public sealed class ImageUpdatesTimedHostedService(
             MarkAllStale();
         }
 
+        ClearRegistryDataOnMappingsChange();
+
         HashSet<ImageUpdateSubject> subjects = await UpdateContextSubjects(now, currentOptions, ctx);
 
         Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded = [];
@@ -166,6 +171,26 @@ public sealed class ImageUpdatesTimedHostedService(
                 tagLists[key] = fetch.MarkStale();
             }
         }
+    }
+
+    // the registry data fetched with other mappings came from other endpoints (another registry, another repository):
+    // it is dropped, not kept up to its TTL (a day for the tag lists); the images are checked again within the
+    // request budget. The first tick only records the mappings
+    private void ClearRegistryDataOnMappingsChange()
+    {
+        string fingerprint = endpointResolver.MappingsFingerprint;
+
+        if (mappingsFingerprint is not null && mappingsFingerprint != fingerprint)
+        {
+            logger.LogInformation("Image updates - the mappings changed; the registry data is dropped and fetched again.");
+
+            tagDigests.Clear();
+            indexChildren.Clear();
+            tagLists.Clear();
+            newerTags.Clear();
+        }
+
+        mappingsFingerprint = fingerprint;
     }
 
     // the current subjects of each context get now; the others keep their last seen moment within the grace period
@@ -231,9 +256,14 @@ public sealed class ImageUpdatesTimedHostedService(
         }
     }
 
+    // the lists apply to the registry in the reports, except for a repository mapped by RepositoryMappings: to the
+    // registry it is checked at (a cached repository of a denied registry is checked upstream)
     private ImageExclusionReason? GetExclusion(ImageUpdateSubject subject)
     {
-        ImageRegistry registry = subject.Repository.Registry;
+        RegistryEndpoint endpoint = endpointResolver.Resolve(subject.Repository);
+        ImageRegistry registry = endpoint.IsRepositoryMapped
+            ? new ImageRegistry(endpoint.Registry)
+            : subject.Repository.Registry;
 
         if (denyList.Matches(registry))
         {
@@ -250,7 +280,12 @@ public sealed class ImageUpdatesTimedHostedService(
             return ImageExclusionReason.DigestOnly;
         }
 
-        return TagVersion.TryParse(tag.Value, out _) ? null : ImageExclusionReason.FloatingTag;
+        if (!TagVersion.TryParse(tag.Value, out TagVersion version))
+        {
+            return ImageExclusionReason.FloatingTag;
+        }
+
+        return version.IsPreRelease ? ImageExclusionReason.PreRelease : null;
     }
 
     // check A

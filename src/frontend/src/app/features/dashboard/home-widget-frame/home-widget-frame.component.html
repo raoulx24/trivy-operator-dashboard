@@ -1,16 +1,15 @@
 <div class="tod-content-border tod-content-background flex flex-col gap-2 p-3 h-full">
-  <!-- collapsed: the heading at the left, the hint at the right; expanded: the status (muted) in the center -->
+  <!-- collapsed: the heading at the left (the hint is in the bottom row); expanded: the status (muted) in the center, the hint at the right -->
   <div class="flex items-baseline gap-2 pb-0.25">
     <span class="flex-1 min-w-0 flex items-baseline gap-1">
       <span class="font-semibold">{{ heading() }}</span>
       @if (help()) {
         <p-button
-          class="tod-button-compact inline-flex self-center"
+          class="tod-button-compact tod-button-small tod-icon-button inline-flex self-center"
           size="small"
           severity="secondary"
-          icon="pi pi-question-circle"
+          icon="pi pi-question"
           [text]="true"
-          [raised]="true"
           [rounded]="true"
           [ariaLabel]="'Help for ' + heading()"
           [attr.title]="'Help'"
@@ -23,17 +22,16 @@
         <ng-container *ngTemplateOutlet="status; context: { muted: true }" />
       </span>
     }
-    @if (hint() || expanded()) {
+    @if (expanded()) {
       <span class="text-xs tod-text-muted-color" [class.flex-1]="expanded()" [class.text-right]="expanded()">{{ hint() }}</span>
     }
     @if (refreshable()) {
       <p-button
-        class="tod-button-compact inline-flex self-center"
+        class="tod-button-compact tod-icon-button inline-flex self-center"
         size="small"
         severity="secondary"
         [icon]="isLoading() ? 'pi pi-spin pi-refresh' : 'pi pi-refresh'"
         [text]="true"
-        [raised]="true"
         [rounded]="true"
         [ariaLabel]="'Refresh ' + heading()"
         [attr.title]="'Refresh'"
@@ -59,19 +57,21 @@
     @if (expanded()) {
       <div><ng-content select="[frameActions]" /></div>
     } @else {
-      <div class="text-xs">
+      <div class="flex flex-col gap-0.5 text-xs min-w-0">
         <ng-container *ngTemplateOutlet="status; context: { muted: false }" />
+        @if (hint()) {
+          <span class="tod-text-muted-color">{{ hint() }}</span>
+        }
       </div>
     }
 
     @if (canExpand()) {
       <p-button
-        class="ml-auto inline-flex"
+        class="tod-icon-button ml-auto inline-flex"
         [icon]="expanded() ? 'pi pi-arrow-down-left-and-arrow-up-right-to-center' : 'pi pi-arrow-up-right-and-arrow-down-left-from-center'"
         size="small"
         severity="secondary"
         [text]="true"
-        [raised]="true"
         [rounded]="true"
         [ariaLabel]="expanded() ? 'Collapse ' + heading() : 'Expand ' + heading()"
         [attr.aria-expanded]="expanded()"
@@ -87,7 +87,6 @@
           size="small"
           severity="secondary"
           [text]="true"
-          [raised]="true"
           [rounded]="true"
           tabindex="-1"
         />
