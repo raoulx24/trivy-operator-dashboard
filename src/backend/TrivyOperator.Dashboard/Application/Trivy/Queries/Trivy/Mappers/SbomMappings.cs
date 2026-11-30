@@ -102,9 +102,15 @@ public static class SbomReportMappings
         ReportImageOccurrence? latestOccurrence =
             report.Occurrences.MaxBy(x => x.Metadata.CreationTimestamp.Value);
         
+        // the uid is the one of the image dto (the digest), so a selected minimal dto and its fetched image dto match
         return new SbomReportImageMinimalDto(
-            Uid: latestOccurrence?.Metadata.Uid.Value ?? "N/A",
-            ResourceNamespace: latestOccurrence?.Metadata.NamespaceName.Value ?? "N/A",
+            Uid: DeterministicId.Create(report.ImageDigest.Value).ToString(),
+            NamespaceNames:
+            [
+                .. report.Occurrences.Select(static x => x.Metadata.NamespaceName.Value)
+                    .Distinct()
+                    .OrderBy(static x => x),
+            ],
             HasVulnerabilityReport: severityCounters is not null,
             Digest: report.ImageDigest.Value,
             ImageName: latestOccurrence?.ImageMeta.Repo.Value ?? "N/A",

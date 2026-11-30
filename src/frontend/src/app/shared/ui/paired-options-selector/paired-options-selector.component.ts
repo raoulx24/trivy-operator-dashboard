@@ -107,11 +107,18 @@ export class PairedOptionsSelectorComponent {
       });
   });
 
+  // the same uid can be under several first options (an image in several namespaces): the row of the current first
+  // option, as the select matches the whole object against its (filtered) options
   selectedDto = computed(() => {
     const uid = this.selectedUid();
     if (!uid) return undefined;
 
-    return this.dataDtos()?.find((x) => x.uid === uid);
+    const dtos = this.dataDtos();
+    const selectedFirstOption = this.selectedFirstOption();
+
+    return (
+      dtos?.find((x) => x.uid === uid && x.firstOption === selectedFirstOption) ?? dtos?.find((x) => x.uid === uid)
+    );
   });
 
   setFirstOption(value: string | undefined) {

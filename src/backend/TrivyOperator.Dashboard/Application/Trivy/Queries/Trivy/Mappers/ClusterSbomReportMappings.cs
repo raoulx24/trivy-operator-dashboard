@@ -75,7 +75,8 @@ public static class ClusterSbomReportMappings
     {
         return new SbomReportImageMinimalDto(
             Uid: report.Occurrence.Metadata.Uid.Value,
-            ResourceNamespace: report.Occurrence.Metadata.NamespaceName.Value,
+            // cluster scoped: no namespace
+            NamespaceNames: ["N/A",],
             HasVulnerabilityReport: severityCounters is not null,
             Digest: new Digest().Value,
             ImageName: report.Occurrence.ImageMeta.Repo.Value,

@@ -93,7 +93,7 @@ interface CompareCandidate {
 interface RunningImageMinimalDto {
   uid: string;
   digest: string;
-  resourceNamespace: string;
+  namespaceNames: string[];
   imageName: string;
   imageTag: string;
 }
@@ -373,14 +373,18 @@ export class ScanOnDemandResultComponent {
           return;
         }
 
-        const candidates = running.map((x) => ({
-          uid: x.uid,
-          digest: x.digest,
-          firstOption: x.resourceNamespace,
-          secondOption: `${x.imageName}:${x.imageTag}`,
-          label: `${x.imageName}:${x.imageTag}`,
-        }));
-        // best effort: the only running image of the same repository (e.g. nginx:1.29 scanned, nginx:1.27 running)
+        // one row per namespace of an image (the same uid in each), as in the compare of the vulnerability reports
+        const candidates = running.flatMap((x) =>
+          x.namespaceNames.map((namespaceName) => ({
+            uid: x.uid,
+            digest: x.digest,
+            firstOption: namespaceName,
+            secondOption: `${x.imageName}:${x.imageTag}`,
+            label: `${x.imageName}:${x.imageTag}`,
+          })),
+        );
+        // best effort: the only running image of the same repository (e.g. nginx:1.29 scanned, nginx:1.27 running);
+        // counted on the images, not on the rows (one per namespace)
         const repository = repositoryName(this.result().image ?? '');
         const sameRepository = running.filter((x) => repositoryName(x.imageName) === repository);
 

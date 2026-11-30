@@ -4965,8 +4965,10 @@ components:
       properties:
         uid:
           type: string
-        resourceNamespace:
-          type: string
+        namespaceNames:
+          type: array
+          items:
+            type: string
         digest:
           type: string
         imageName:
@@ -7740,8 +7742,10 @@ components:
       properties:
         uid:
           type: string
-        resourceNamespace:
-          type: string
+        namespaceNames:
+          type: array
+          items:
+            type: string
         hasVulnerabilityReport:
           type: boolean
         digest:
@@ -8278,8 +8282,10 @@ components:
       properties:
         uid:
           type: string
-        resourceNamespace:
-          type: string
+        namespaceNames:
+          type: array
+          items:
+            type: string
         digest:
           type: string
         imageName:

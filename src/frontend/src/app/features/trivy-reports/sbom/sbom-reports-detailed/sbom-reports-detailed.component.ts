@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { map } from 'rxjs';
 
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { SbomReportService } from '@api/services/sbom-report.service';
@@ -7,8 +8,13 @@ import { sbomReportDenormalizedColumns } from '../sbom-reports.constants';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { SelectedDtosEvent, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { namespacedColumns } from '@shared/constants/generic.constants';
-import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
+import { namespacedArrayColumns } from '@shared/constants/generic.constants';
+import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
+
+// one row per image, in all its namespaces: the namespaces joined, for sorting and filtering in trivy table
+type SbomReportImageMinimalTableDto = SbomReportImageMinimalDto & {
+  __namespaceNamesSort: string;
+};
 
 @Component({
   selector: 'app-sbom-reports-detailed',
@@ -17,19 +23,35 @@ import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy
   templateUrl: './sbom-reports-detailed.component.html',
   styleUrl: './sbom-reports-detailed.component.scss',
 })
-export class SbomReportsDetailedComponent extends NamespacedDataPageBase<SbomReportImageMinimalDto> implements OnInit {
-  selectedDataDtos: SbomReportImageMinimalDto[] | null = null;
+export class SbomReportsDetailedComponent extends DataPageBase<SbomReportImageMinimalTableDto> implements OnInit {
+  selectedDataDtos: SbomReportImageMinimalTableDto[] | null = null;
 
-  trivyTableColumns: TrivyTableColumn[] = [...namespacedColumns, ...sbomReportDenormalizedColumns];
+  trivyTableColumns: TrivyTableColumn[] = [...namespacedArrayColumns, ...sbomReportDenormalizedColumns];
+
+  protected activeNamespaces: string[] = [];
 
   private readonly service = inject(SbomReportService);
-  protected override dataDtosLoader = () => this.service.getSbomReportImageMinimalDtos();
+  protected override dataDtosLoader = () =>
+    this.service.getSbomReportImageMinimalDtos().pipe(
+      map((dtos) =>
+        dtos.map((dto) => ({
+          ...dto,
+          __namespaceNamesSort: [...dto.namespaceNames].sort().join(', '),
+        })),
+      ),
+    );
 
   ngOnInit() {
     this.initialize();
   }
 
-  onTableSelectedRowChange(event: SelectedDtosEvent<SbomReportImageMinimalDto>) {
+  protected override onGetDataDtos(dtos: SbomReportImageMinimalTableDto[]): void {
+    this.activeNamespaces = Array.from(new Set(dtos.flatMap((dto) => dto.namespaceNames))).sort();
+
+    super.onGetDataDtos(dtos);
+  }
+
+  onTableSelectedRowChange(event: SelectedDtosEvent<SbomReportImageMinimalTableDto>) {
     this.selectedDataDtos = event.selectedDtos;
   }
 

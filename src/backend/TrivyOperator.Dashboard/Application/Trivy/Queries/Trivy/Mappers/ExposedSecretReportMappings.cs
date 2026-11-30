@@ -53,7 +53,12 @@ public static class ExposedSecretReportMappings
 
         return new ExposedSecretReportImageMinimalDto(
             Uid: DeterministicId.Create(report.ImageDigest.Value).ToString(),
-            ResourceNamespace: latestOccurrence?.Metadata.NamespaceName.Value ?? "N/A",
+            NamespaceNames:
+            [
+                .. report.Occurrences.Select(static occurrence => occurrence.Metadata.NamespaceName.Value)
+                    .Distinct()
+                    .OrderBy(static namespaceName => namespaceName),
+            ],
             Digest: report.ImageDigest.Value,
             ImageName: latestOccurrence?.ImageMeta.Repo.Value ?? "N/A",
             ImageTag: latestOccurrence?.ImageMeta.Tag.Value ?? "N/A",

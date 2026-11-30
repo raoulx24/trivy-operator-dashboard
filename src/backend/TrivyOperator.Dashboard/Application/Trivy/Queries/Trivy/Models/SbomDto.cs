@@ -46,9 +46,11 @@ public sealed record SbomReportImageDto(
     IReadOnlyList<SbomReportDetailDto> Details
 );
 
+// one image (by digest), for the selectors; the namespaces of all its occurrences, the image name from its latest one
+// (a cluster sbom has no namespace: "N/A")
 public sealed record SbomReportImageMinimalDto(
     string Uid,
-    string ResourceNamespace,
+    IReadOnlyList<string> NamespaceNames,
     bool HasVulnerabilityReport,
     string Digest,
     string ImageName,

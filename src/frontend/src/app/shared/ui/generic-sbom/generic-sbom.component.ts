@@ -56,6 +56,11 @@ import { GenericReportsCompareComponent } from '../generic-reports-compare/gener
 
 const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'navigator';
 
+// the namespaces of an image (a cluster sbom has "N/A" from the backend; an empty list is a guard only)
+function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
+  return dto.namespaceNames?.length ? dto.namespaceNames : [nonExistingNamespace];
+}
+
 @Component({
   selector: 'app-generic-sbom',
   imports: [
@@ -117,7 +122,7 @@ export class GenericSbomComponent implements OnInit {
     const images = this.dataDtos();
 
     return namespace
-      ? images.filter((x) => (x.resourceNamespace ?? nonExistingNamespace) === namespace)
+      ? images.filter((x) => namespacesOf(x).includes(namespace))
       : images;
   });
   readonly imagesFilterOptions = computed(() => {
@@ -327,16 +332,19 @@ export class GenericSbomComponent implements OnInit {
   }
 
   // #region Image selector data
+  // one row per namespace of an image (the same uid in each), as in the compare of the vulnerability reports
   getNamespacedImageDtos() {
     this.namespacedImageDtos =
-      this.dataDtos()?.map(
-        (x) =>
-          ({
-            uid: x.uid ?? '',
-            firstOption: x.resourceNamespace ?? nonExistingNamespace,
-            secondOption: `${x.imageName ?? ''}:${x.imageTag ?? ''}`,
-            icon: x.hasVulnerabilityReport ? 'security' : undefined,
-          }) as PairedOptionsDto,
+      this.dataDtos()?.flatMap((x) =>
+        namespacesOf(x).map(
+          (namespaceName) =>
+            ({
+              uid: x.uid ?? '',
+              firstOption: namespaceName,
+              secondOption: `${x.imageName ?? ''}:${x.imageTag ?? ''}`,
+              icon: x.hasVulnerabilityReport ? 'security' : undefined,
+            }) as PairedOptionsDto,
+        ),
       ) ?? [];
     this.updateSelectorImageDtos();
   }
