@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ConfigAuditReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Api.Trivy.Controllers;
@@ -16,19 +17,15 @@ public class ConfigAuditReportController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> Get(
-        [FromQuery] string? namespaceName,
+        [FromQuery] string[]? namespaceNames,
         [FromQuery] string? excludedSeverities,
         CancellationToken ctx = default)
     {
-        QueryResponse<IEnumerable<ConfigAuditReportDto>> result =
-            await configAuditReportService.GetConfigAuditReportDtos(
-                namespaceName,
-                excludedSeverities,
-                ctx);
+        QueryResponse<TrivyReportFilter> filter = TrivyReportFilter.Create(namespaceNames, excludedSeverities);
 
-        return result.Error is null
-            ? Ok(result.Payload)
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: result.Error);
+        return filter.Error is null
+            ? Ok(await configAuditReportService.GetConfigAuditReportDtos(filter.Payload, ctx))
+            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: filter.Error);
     }
 
     [HttpGet("{uid}", Name = "GetConfigAuditReportDtoByUid")]

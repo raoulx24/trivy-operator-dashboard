@@ -25,6 +25,10 @@ import { ExposedSecretReportDetailDto } from '@api/models/exposed-secret-report-
 import {
   TrivyReportsCompareDialogComponent
 } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
+import { ButtonModule } from 'primeng/button';
 
 // for sorting in trivy table
 type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
@@ -35,7 +39,10 @@ type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
   selector: 'app-exposed-secret-reports',
   standalone: true,
   imports: [
+    ButtonModule,
     GenericMasterDetailComponent,
+    PageToolbarComponent,
+    ToolbarDirective,
     TrivyImageUsageDialogComponent,
     TrivyDependencyDialogComponent,
     TrivyReportsCompareDialogComponent,
@@ -61,7 +68,18 @@ export class ExposedSecretReportsComponent
   private readonly dataDtoService = inject(ExposedSecretReportsService);
 
   protected override dataDtosLoader =
-    () => this.dataDtoService.getExposedSecretReportImageDtos();
+    () => this.dataDtoService.getExposedSecretReportImageDtos(this.toolbarQuery());
+
+  protected override activeNamespacesLoader = () => this.dataDtoService.getExposedSecretReportActiveNamespaces();
+
+  protected override readonly toolbarStateKey = 'Exposed Secret Reports';
+
+  // the search: the image and its workloads, the rules, the categories, the titles and the files (never the match: it is the secret)
+  protected override readonly searchSpec: ReportSearchSpec<ExposedSecretReportImageDto, ExposedSecretReportDetailDto> = {
+    reportTexts: (dto) => [dto.lastImageNameAndTag, ...(dto.resources ?? []).map((r) => r.name)],
+    details: (dto) => dto.details,
+    detailTexts: (detail) => [detail.ruleId, detail.category, detail.title, detail.target],
+  };
 
   ngOnInit() {
     this.initialize();

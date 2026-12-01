@@ -15,7 +15,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 
-import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
@@ -42,8 +41,10 @@ import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-com
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
-import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 import { GenericSbomReportDto } from '@shared/ui/generic-sbom/generic-sbom.types';
 import { MultiHeaderAction, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
@@ -117,19 +118,20 @@ const SBOM_EXPORTS: Record<string, { format: 'cyclonedx' | 'spdx'; contentType: 
 const repositoryName = (image: string): string =>
   (image.split('/').pop() ?? image).split('@')[0].split(':')[0].toLowerCase();
 
-// one scan result: a two-line header strip and one select button option per requested report type
+// one scan result: its toolbar (in the nav bar: the scan switcher, one select button option per requested report type,
+// the actions; the details of the scan in the panel of the toolbar) and the selected report
 // the content of a report exists only while it is selected: the graph needs a visible container to lay out
 @Component({
   selector: 'app-scan-on-demand-result',
   standalone: true,
   imports: [
     FormsModule,
-    ButtonModule,
     SelectButtonModule,
     SelectModule,
     TagModule,
-    ScrollerComponent,
-    TrivyBoxComponent,
+    PageToolbarComponent,
+    ToolbarDirective,
+    ToolbarPanelDirective,
     FriendlyTimePipe,
     SeverityCssStyleByIdPipe,
     VulnerabilityCountPipe,
@@ -154,6 +156,27 @@ export class ScanOnDemandResultComponent {
   allScansRequested = output<void>();
   rescanRequested = output<void>();
   deleteRequested = output<void>();
+
+  // the actions of the toolbar
+  protected readonly toolbarActions: PageToolbarAction[] = [
+    { id: 'rescan', label: 'Re-scan', icon: 'pi pi-refresh' },
+    { id: 'delete', label: 'Delete', icon: 'pi pi-trash' },
+    { id: 'allScans', label: 'All scans', icon: 'pi pi-list', title: 'Back to all the scans' },
+  ];
+
+  protected onToolbarAction(action: string) {
+    switch (action) {
+      case 'rescan':
+        this.rescanRequested.emit();
+        break;
+      case 'delete':
+        this.deleteRequested.emit();
+        break;
+      case 'allScans':
+        this.allScansRequested.emit();
+        break;
+    }
+  }
 
   private readonly vulnerabilityReportsService = inject(VulnerabilityReportsService);
   private readonly exposedSecretReportsService = inject(ExposedSecretReportsService);

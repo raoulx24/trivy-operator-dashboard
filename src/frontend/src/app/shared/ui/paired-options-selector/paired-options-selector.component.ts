@@ -32,6 +32,11 @@ export class PairedOptionsSelectorComponent {
   firstOptionPlaceholder = input<string>('Select namespace');
   secondOptionPlaceholder = input<string>('Select image');
   firstOptionWider = input<boolean>(false);
+  // extra classes of the two selects and of their overlay panels (e.g. the pills of a page toolbar), and where the overlay of
+  // the first one goes (the second one always goes to the body)
+  selectClass = input<string>('');
+  panelStyleClass = input<string>('');
+  firstOverlayAppendTo = input<'body' | undefined>(undefined);
 
   // private initialImageIdHandled = false;
   private internallySelectedUid?: string;

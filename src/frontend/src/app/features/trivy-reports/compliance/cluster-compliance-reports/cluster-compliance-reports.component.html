@@ -1,21 +1,105 @@
-<app-generic-master-detail
-  [dataDtos]="dataDtos"
-  [detailsExtraClasses]="'trivy-half'"
-  [detailsIsResetFiltersVisible]="true"
-  [detailsStateKey]="'Cluster Compliance Reports - Details'"
-  [detailsTableColumns]="detailsTableColumns"
-  [isMainTableLoading]="isMainTableLoading"
-  [mainTableColumns]="mainTableColumns"
-  [mainTableDataKey]="'uid'"
-  [mainTableExtraClasses]="'trivy-half'"
-  [mainTableIsRefreshVisible]="true"
-  [mainTableIsResetFiltersVisible]="true"
-  [mainTableRowExpandResponse]="rowExpandResponse"
-  [mainTableRowExpansionRender]="'table'"
-  [mainTableSelectionMode]="'single'"
-  [mainTableStateKey]="'Cluster Compliance Reports - Main'"
-  [mainTableStyle]="{ width: '595px' }"
-  [splitterStorageKey]="'Cluster Compliance Reports'"
-  (mainTableRowExpandChange)="onRowExpandChange($event)"
-  (refreshRequested)="onRefreshRequested()"
-/>
+<!-- the toolbar of the page, in the nav bar: the spec, the search, failed only and the severities, the refresh -->
+<ng-template appToolbar>
+  <app-page-toolbar
+    searchPlaceholder="Control id or name…"
+    searchTitle="Looks in the id and the name of the controls"
+    [extraChangedCount]="changedFilters()"
+    [extraFilters]="failedFilter"
+    [subject]="specSubject"
+    [(search)]="search"
+    [(severityIds)]="severityIds"
+    (refresh)="onRefreshRequested()"
+  />
+</ng-template>
+
+<ng-template #specSubject>
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">Spec</span>
+    <p-select
+      appendTo="body"
+      class="tod-home-filter-select min-w-72 max-w-[30rem]"
+      optionLabel="title"
+      optionValue="uid"
+      panelStyleClass="tod-home-filter-panel"
+      size="small"
+      ariaLabel="Compliance spec"
+      placeholder="No spec"
+      [ngModel]="selectedSpec()?.uid"
+      [options]="specOptions()"
+      (ngModelChange)="selectedSpecUid.set($event)"
+    >
+      <ng-template #selectedItem let-option>
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
+          <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
+        </span>
+      </ng-template>
+      <ng-template #item let-option>
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
+          <span class="flex flex-col min-w-0">
+            <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
+            <span class="text-xs tod-text-muted-color whitespace-nowrap">{{ option.name }} · {{ option.checks }}</span>
+          </span>
+        </span>
+      </ng-template>
+    </p-select>
+  </div>
+</ng-template>
+
+<ng-template #failedFilter>
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">Controls</span>
+    <app-pill-button
+      label="Failed only"
+      title="Only the controls with failed checks"
+      [ripple]="true"
+      [toggle]="true"
+      [active]="failedOnly()"
+      (pressed)="toggleFailedOnly()"
+    />
+  </div>
+</ng-template>
+
+<!-- the panel of the toolbar (the chevron): the spec -->
+<ng-template appToolbarPanel>
+  @if (selectedSpec(); as spec) {
+    <div class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm max-w-[60rem]">
+      <span class="tod-text-muted-color">Description</span>
+      <span class="whitespace-normal">{{ spec.description }}</span>
+      <span class="tod-text-muted-color">Platform</span>
+      <span>{{ spec.platform }}</span>
+      <span class="tod-text-muted-color">Type</span>
+      <span>{{ spec.type }}</span>
+      <span class="tod-text-muted-color">Version</span>
+      <span>{{ spec.version }}</span>
+      <span class="tod-text-muted-color">Report type</span>
+      <span>{{ spec.reportType }}</span>
+      <span class="tod-text-muted-color">Checks</span>
+      <span>{{ spec.totalFailCount }} failed vs {{ spec.totalPassCount }} passed</span>
+      <span class="tod-text-muted-color">Cron</span>
+      <span class="font-mono">{{ spec.cron }}</span>
+      <span class="tod-text-muted-color">Updated</span>
+      <span>{{ spec.updateTimestamp | friendlyTime: true }}</span>
+      @if (spec.relatedResources[0]; as link) {
+        <span class="tod-text-muted-color">Related resources</span>
+        <a target="_blank" rel="noopener noreferrer" [href]="link">{{ getHostname(link) ?? link }}</a>
+      }
+    </div>
+  } @else {
+    <span class="text-sm tod-text-muted-color">No compliance report.</span>
+  }
+</ng-template>
+
+<div class="tod-compliance-page">
+  <div class="tod-content-border tod-content-background overflow-hidden h-full">
+    <app-trivy-table
+      [dataDtos]="visibleDetails()"
+      [extraClasses]="'trivy-fill'"
+      [isLoading]="isMainTableLoading"
+      [isResetFiltersVisible]="true"
+      [stateKey]="'Cluster Compliance Reports - Details'"
+      [trivyTableColumns]="detailsTableColumns"
+    />
+  </div>
+</div>

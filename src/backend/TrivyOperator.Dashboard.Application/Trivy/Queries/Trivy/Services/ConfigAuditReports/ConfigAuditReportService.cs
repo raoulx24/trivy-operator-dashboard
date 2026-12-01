@@ -14,17 +14,13 @@ public class ConfigAuditReportService(
     IResourceProvider<ConfigAuditReport, Uid> resourceProvider
 ) : QueryService, IConfigAuditReportService
 {
-    public async Task<QueryResponse<IEnumerable<ConfigAuditReportDto>>> GetConfigAuditReportDtos(
-            string? namespaceName = null,
-            string? excludedSeverities = null,
-            CancellationToken ctx = default)
+    public async Task<IEnumerable<ConfigAuditReportDto>> GetConfigAuditReportDtos(
+        TrivyReportFilter filter,
+        CancellationToken ctx = default)
     {
-        QueryResponse<IReadOnlyList<ConfigAuditReport>> result =
-            await TrivyQuerySupport.GetResources(resourceProvider, namespaceName, excludedSeverities, ctx);
+        IReadOnlyList<ConfigAuditReport> reports = await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return new QueryResponse<IEnumerable<ConfigAuditReportDto>>(
-            result.Payload.Select(static x => x.ToDto()),
-            result.Error);
+        return reports.Select(x => x.ToDto(filter));
     }
 
     public async Task<ConfigAuditReportDto?> GetConfigAuditReportDtoByUid(

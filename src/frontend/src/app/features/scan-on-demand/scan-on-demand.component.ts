@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { ConfirmationService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
@@ -21,6 +22,7 @@ import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ScanOnDemandHubService } from '@core/services/scan-on-demand-hub.service';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
@@ -47,9 +49,11 @@ import {
   selector: 'app-scan-on-demand',
   standalone: true,
   imports: [
+    ButtonModule,
     ConfirmDialogModule,
     ScanOnDemandFormComponent,
     ScanOnDemandResultComponent,
+    ToolbarDirective,
     TrivyTableComponent,
   ],
   providers: [ConfirmationService],

@@ -51,7 +51,7 @@
             raised
             size="small"
             text
-            [disabled]="anyRowExpanded()"
+            [disabled]="!anyRowExpanded()"
             (onClick)="onTableCollapseAll()"
           />
         }
@@ -103,6 +103,16 @@
         <div class="ng-table-header">
           <ng-content select="[ng-table-header]"></ng-content>
         </div>
+        <!-- the column filters are on: not all the rows are shown -->
+        @if (isTableFiltered()) {
+          <p-tag
+            class="ml-auto shrink-0"
+            severity="warn"
+            [rounded]="true"
+            [value]="'Filtered: ' + trivyTableFilteredRecords() + ' of ' + trivyTableTotalRecords()"
+            [attr.title]="'The column filters show ' + trivyTableFilteredRecords() + ' of the ' + trivyTableTotalRecords() + ' rows'"
+          />
+        }
       </div>
     </ng-template>
     <ng-template let-columns pTemplate="header">
@@ -533,7 +543,7 @@
                     <p-tag class="mb-2 mt-1"
                            [rounded]="true"
                            [style]="severity | severityDifCssStyleById: rowData[col.field] ?? -1 : showBorder"
-                           [icon]="showArrow ? (rowData[col.field] | counterIcon) : ''"
+                           [icon]="showArrow && (rowData[col.field] ?? 0) >= 0 ? (rowData[col.field] | counterIcon) : ''"
                            [value]="rowData[col.field] | vulnerabilityCount : 'nonNegatives'" />
                   </div>
                   <hr class="tod-datatable-border-color" />
@@ -541,7 +551,7 @@
                     <p-tag class="mt-2 mb-1"
                            [rounded]="true"
                            [style]="severity | severityDifCssStyleById: (isRowDimmed ? droppedCount : droppedCountNegative) : false"
-                           [icon]="showArrow ? (droppedCountNegative | counterIcon) : ''"
+                           [icon]="showArrow && droppedCount >= 0 ? (droppedCountNegative | counterIcon) : ''"
                            [value]="droppedCount | vulnerabilityCount : 'nonNegatives'" />
                   </div>
                 </div>

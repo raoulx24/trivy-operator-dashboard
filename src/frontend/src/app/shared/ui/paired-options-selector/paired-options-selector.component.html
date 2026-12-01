@@ -2,6 +2,9 @@
   <!-- Namespace selector -->
   <div class="flex w-full" [ngClass]="firstOptionWider() ? 'col-span-8' : 'col-span-4'">
     <p-select class="text-sm w-full"
+              [appendTo]="firstOverlayAppendTo()"
+              [ngClass]="selectClass()"
+              [panelStyleClass]="panelStyleClass()"
               [disabled]="disabled() || firstUniqueOptions().length < 2"
               [filter]="true"
               [ngModel]="selectedFirstOption()"
@@ -17,6 +20,8 @@
               optionLabel="secondOption"
               filterBy="secondOption,secondOptionDetail"
               class="text-sm w-full"
+              [ngClass]="selectClass()"
+              [panelStyleClass]="panelStyleClass()"
               [disabled]="disabled() || firstUniqueOptions().length === 0"
               [filter]="true"
               [ngModel]="selectedDto()"

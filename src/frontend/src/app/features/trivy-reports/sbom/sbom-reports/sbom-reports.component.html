@@ -7,17 +7,26 @@
   [isStatic]="isPreselected"
   [isTableLoading]="false"
   [multiHeaderActions]="[
-    { label: '', icon: 'pi pi-align-justify', specialAction: 'Go to Detailed ⧉' },
-    { label: 'Info', icon: 'pi pi-info-circle', enabledIfDataLoaded: true },
-    { label: 'Dive In', icon: 'pi pi-arrow-down-right', enabledIfRowSelected: true },
-    { label: 'Export CycloneDX JSON', icon: 'pi pi-file-export', enabledIfDataLoaded: true },
-    { label: 'Export CycloneDX XML', icon: 'pi pi-file-export', enabledIfDataLoaded: true },
-    { label: 'Export SPDX', icon: 'pi pi-file-export', enabledIfDataLoaded: true },
-    { label: 'Compare with...', icon: 'pi pi-copy', enabledIfDataLoaded: true },
-    { label: 'Dependency tree', icon: 'pi pi-sitemap', enabledIfDataLoaded: true },
     { label: '', specialAction: 'Clear Selection' },
     { label: '', specialAction: 'Clear Sort/Filters' },
     { label: '', specialAction: 'Collapse All' },
+  ]"
+  [toolbarActions]="[
+    { id: 'goToDetailedPage', label: 'Detailed', icon: 'pi pi-external-link', title: 'Open the detailed view in a new tab' },
+    { id: 'Info', label: 'Info', icon: 'pi pi-info-circle' },
+    {
+      id: 'export',
+      label: 'Export',
+      icon: 'pi pi-file-export',
+      title: 'Export the SBOM',
+      items: [
+        { id: 'Export CycloneDX JSON', label: 'CycloneDX JSON' },
+        { id: 'Export CycloneDX XML', label: 'CycloneDX XML' },
+        { id: 'Export SPDX', label: 'SPDX' },
+      ],
+    },
+    { id: 'Compare with...', label: 'Compare with...', icon: 'pi pi-copy' },
+    { id: 'Dependency tree', label: 'Dependency tree', icon: 'pi pi-sitemap' },
   ]"
   [selectedImageId]="selectedImageId"
   [stateKey]="'SBOM Reports'"

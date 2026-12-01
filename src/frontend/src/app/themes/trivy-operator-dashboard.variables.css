@@ -83,6 +83,11 @@
   /* nav bar: the zone of the controls of the page on screen (.tod-toolbar-zone) */
   --tod-toolbar-zone-background: color-mix(in srgb, var(--p-surface-900) 6%, transparent);
   --tod-toolbar-zone-border-color: color-mix(in srgb, var(--p-surface-900) 18%, transparent);
+  /* nav bar: the panel of the page, opened over the page (.tod-toolbar-panel): opaque, lifted */
+  --tod-toolbar-panel-background: var(--p-content-background);
+  --tod-toolbar-panel-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.25);
+  /* nav bar: the error note under a field of a toolbar (.tod-toolbar-field-error) */
+  --tod-toolbar-field-error-color: var(--p-red-600);
 
   /* nav menu: entry of the active page */
   --tod-menu-item-active-bg: var(--p-highlight-background);
@@ -206,7 +211,7 @@
   /* generic-sbom: what sits above it besides the page header; its list, navigator and graph heights subtract it
      (0 on the SBOM pages; the scan on demand result sets its header box + the gap, see .tod-sod-result-sbom) */
   --tod-sbom-extra-offset: 0px;
-  --tod-sod-result-sbom-offset: 76px;
+  --tod-sod-result-sbom-offset: 0px; /* the header of the result is in the nav bar now */
 
   /* data health: the dots and the ring (fresh / getting old / stale or failing / not enabled) */
   --tod-data-health-ok: var(--tod-ok-color);
@@ -298,6 +303,9 @@
   --tod-home-filter-switch-on-handle-background: var(--p-surface-900);
   --tod-toolbar-zone-background: color-mix(in srgb, var(--p-surface-0) 6%, transparent);
   --tod-toolbar-zone-border-color: color-mix(in srgb, var(--p-surface-0) 18%, transparent);
+  --tod-toolbar-panel-background: var(--p-content-background);
+  --tod-toolbar-panel-shadow: 0 8px 24px -2px rgb(0 0 0 / 0.55);
+  --tod-toolbar-field-error-color: var(--p-red-400);
 
   --tod-radar-stroke-color: var(--p-red-400);
   --tod-radar-vertex-outline-color: var(--p-surface-950);

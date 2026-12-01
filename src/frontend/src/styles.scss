@@ -696,6 +696,14 @@ p-tag.border-primary-color {
   font-size: 0.8rem;
 }
 
+// the actions of a page toolbar (PageToolbarComponent): pills in a row, as tall as the selects beside them
+.tod-page-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+}
+
 // a pill that is news, not a control (e.g. a new version): the size of the filter bar pills, and bolder
 .tod-pill-button-large .tod-pill-button {
   height: 1.75rem;
@@ -722,6 +730,7 @@ p-menubar.tod-nav-toolbar-wide {
 // the contextual part of the nav bar (what the page on screen put there, see appToolbar): an inset, tinted zone, so it
 // is clear what belongs to the page and what is the generic frame of the app (menu, title, theme)
 .tod-toolbar-zone {
+  position: relative; // the panel of the page opens under it
   display: flex;
   align-items: center;
   min-width: 0;
@@ -729,6 +738,73 @@ p-menubar.tod-nav-toolbar-wide {
   border: 1px solid var(--tod-toolbar-zone-border-color);
   border-radius: 0.75rem;
   background: var(--tod-toolbar-zone-background);
+}
+
+// the chevron of the panel, last element of the zone, set apart from the controls by a thin rule
+.tod-toolbar-panel-toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  margin-left: 1rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--p-content-border-color);
+}
+
+// the panel of the page (ToolbarPanelDirective): under the toolbar zone, over the page (the bar keeps its height); as
+// wide as the zone at least
+.tod-toolbar-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  min-width: 100%;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tod-toolbar-zone-border-color);
+  border-radius: 0.75rem;
+  background: var(--tod-toolbar-panel-background);
+  box-shadow: var(--tod-toolbar-panel-shadow);
+  z-index: 1;
+}
+
+// opening / closing the panel is a view transition (ToolbarService): the panel is named only while it runs; it unfolds
+// from the bar down (and folds back up); the rest of the page does not move
+:root.tod-toolbar-panel-vt {
+  .tod-toolbar-panel {
+    view-transition-name: tod-toolbar-panel;
+  }
+
+  &::view-transition-group(tod-toolbar-panel) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+  }
+
+  &::view-transition-new(tod-toolbar-panel) {
+    animation: tod-toolbar-panel-unfold 220ms ease-out both;
+  }
+
+  &::view-transition-old(tod-toolbar-panel) {
+    animation: tod-toolbar-panel-unfold 180ms ease-in reverse both;
+  }
+
+  // the root image is not masked here (the masks above are for the light/dark reveal)
+  &::view-transition-new(root) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@keyframes tod-toolbar-panel-unfold {
+  from {
+    clip-path: inset(0 0 100% 0 round 0.75rem);
+    opacity: 0.4;
+    transform: translateY(-6px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0.75rem);
+    opacity: 1;
+    transform: none;
+  }
 }
 
 // the name of the page, first element of the zone, set apart from the controls by a thin rule
@@ -776,6 +852,148 @@ p-menubar.tod-nav-toolbar-wide {
 
 // a select / multiselect of the home filter bar as a pill: rounded, outlined, raised, lifted on hover; lightly filled, as
 // it always holds a value (colors: --tod-home-filter-select-* in the theme)
+// a toolbar group that follows a group of another component (the rule of .tod-home-filter-group + .tod-home-filter-group
+// does not reach across): the same thin rule before it
+.tod-toolbar-group-ruled {
+  padding-left: 1rem;
+  border-left: 1px solid var(--p-content-border-color);
+}
+
+// a field of a toolbar with its error note under it, over the page (the bar keeps its height), e.g. the image of the
+// scan on demand form
+.tod-toolbar-field {
+  position: relative;
+  display: block;
+}
+
+.tod-toolbar-field-error {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0.5rem;
+  z-index: 2;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--tod-toolbar-zone-border-color);
+  border-radius: 0.5rem;
+  background: var(--tod-toolbar-panel-background);
+  box-shadow: var(--tod-toolbar-panel-shadow);
+  color: var(--tod-toolbar-field-error-color);
+  white-space: nowrap;
+}
+
+// the image selector of the SBOM pages (namespace + image + its filter) as the subject of their toolbar
+.tod-sbom-toolbar-selector {
+  width: 34rem;
+}
+
+// the image of the scan on demand form: wider than a search box (registry/repository:tag or a digest); the input fills it
+.tod-sod-image-field {
+  width: 28rem;
+}
+
+// the search box of a page toolbar (PageToolbarComponent): a pill like the selects next to it; the placeholder is muted
+// (it is not a value, unlike "All namespaces")
+.tod-page-toolbar-search {
+  display: block;
+  width: 17rem;
+
+  .p-inputicon {
+    font-size: 0.75rem;
+  }
+}
+
+input.tod-page-toolbar-search-input {
+  width: 100%;
+  height: 1.75rem;
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 1px solid var(--tod-home-filter-select-border-color);
+  border-radius: 9999px;
+  background: var(--tod-home-filter-select-background);
+  box-shadow: var(--tod-score-tag-shadow);
+  font-size: 0.8rem;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+
+  &:enabled:hover,
+  &:enabled:focus {
+    border-color: var(--tod-home-filter-select-hover-border-color);
+  }
+
+  &:enabled:focus {
+    box-shadow:
+      0 0 0 1px var(--tod-home-filter-select-hover-border-color),
+      var(--tod-score-tag-shadow);
+  }
+}
+
+// a number of a page toolbar (e.g. the highlighted days of the VR history): a pill like the selects, [-] value [+] inside it
+p-inputnumber.tod-toolbar-number {
+  display: inline-flex;
+  align-items: stretch;
+  height: 1.75rem;
+  overflow: hidden;
+  border: 1px solid var(--tod-home-filter-select-border-color);
+  border-radius: 9999px;
+  background: var(--tod-home-filter-select-background);
+  box-shadow: var(--tod-score-tag-shadow);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s,
+    border-color 0.15s;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--tod-home-filter-select-hover-border-color);
+  }
+
+  &:hover {
+    box-shadow: var(--tod-score-tag-hover-shadow);
+    transform: translateY(-1px);
+  }
+
+  &:focus-within {
+    box-shadow:
+      0 0 0 1px var(--tod-home-filter-select-hover-border-color),
+      var(--tod-score-tag-shadow);
+  }
+
+  .p-inputnumber-input {
+    width: 3rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .p-inputnumber-button {
+    width: 1.75rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    .pi,
+    svg {
+      font-size: 0.65rem;
+      width: 0.65rem;
+      height: 0.65rem;
+    }
+  }
+}
+
 p-select.tod-home-filter-select,
 p-multiselect.tod-home-filter-select {
   align-items: center;
@@ -957,8 +1175,13 @@ p-splitter.tod-sbom-splitter .p-splitter-panel {
   height: calc(100vh - 90px);
 }
 
-/* generic-sbom inside the scan on demand result: the header box sits above it (the splitter has no bottom margin here: the
-   page height is already the available one) */
+/* cluster compliance: the controls of the selected spec fill the page (the spec is chosen in the toolbar) */
+.tod-compliance-page {
+  height: calc(100vh - 90px);
+}
+
+/* generic-sbom inside the scan on demand result (the splitter has no bottom margin here: the page height is already the
+   available one) */
 .tod-sod-result-sbom {
   --tod-sbom-extra-offset: var(--tod-sod-result-sbom-offset);
 }
@@ -1200,17 +1423,6 @@ mat-icon.text-xs {
 
 .tod-text-muted-color {
   color: var(--p-text-muted-color);
-}
-
-/* scan on demand: the end of the result header, after a thin rule (as the groups of the home filter bar) */
-.tod-sod-header-end {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  align-self: stretch;
-  margin-left: 1rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--p-content-border-color);
 }
 
 /* a raised text button without the color of a text button (the text and the icon in the text color) */

@@ -1,6 +1,7 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.RbacAssessmentReports.Abstractions;
 
@@ -11,9 +12,8 @@ public interface IRbacAssessmentReportService : IQueryService
         CancellationToken ctx = default
     );
 
-    Task<QueryResponse<IEnumerable<RbacAssessmentReportDto>>> GetRbacAssessmentReportDtos(
-        string? namespaceName = null,
-        string? excludedSeverities = null,
+    Task<IEnumerable<RbacAssessmentReportDto>> GetRbacAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default
     );
     

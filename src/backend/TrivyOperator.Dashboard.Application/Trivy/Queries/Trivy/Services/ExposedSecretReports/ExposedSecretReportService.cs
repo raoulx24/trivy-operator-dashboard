@@ -45,18 +45,15 @@ public class ExposedSecretReportService(
         return reports.SelectMany(static x => x.ToDenormalizedDtos());
     }
 
-    public async Task<QueryResponse<IEnumerable<ExposedSecretReportImageDto>>>
+    public async Task<IEnumerable<ExposedSecretReportImageDto>>
         GetExposedSecretReportImageDtos(
-            string? namespaceName = null,
-            string? excludedSeverities = null,
+            TrivyReportFilter filter,
             CancellationToken ctx = default)
     {
-        QueryResponse<IReadOnlyList<ExposedSecretReport>> result = 
-            await TrivyQuerySupport.GetResources(resourceProvider, namespaceName, excludedSeverities, ctx);
-        
-        return new QueryResponse<IEnumerable<ExposedSecretReportImageDto>>(
-            result.Payload.Select(static x => x.ToDto()),
-            result.Error);
+        IReadOnlyList<ExposedSecretReport> reports =
+            await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
+
+        return reports.Select(x => x.ToDto(filter));
     }
 
     public async Task<IEnumerable<ExposedSecretReportImageMinimalDto>> GetExposedSecretReportImageMinimalDtos(

@@ -1,6 +1,7 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.RbacAssessmentReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.RbacAssessmentReports;
@@ -12,11 +13,10 @@ public class RbacAssessmentReportNullService : QueryNullService, IRbacAssessment
         CancellationToken ctx = default)
         => Task.FromResult<IEnumerable<RbacAssessmentReportDenormalizedDto>>([]);
 
-    public Task<QueryResponse<IEnumerable<RbacAssessmentReportDto>>> GetRbacAssessmentReportDtos(
-        string? namespaceName = null,
-        string?  excludedSeverities = null,
+    public Task<IEnumerable<RbacAssessmentReportDto>> GetRbacAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default)
-        => Task.FromResult(new QueryResponse<IEnumerable<RbacAssessmentReportDto>>([], null));
+        => Task.FromResult<IEnumerable<RbacAssessmentReportDto>>([]);
     
     public Task<RbacAssessmentReportDto?> GetRbacAssessmentReportDtoByUid(
         string uid,

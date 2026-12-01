@@ -1,6 +1,7 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ExposedSecretReports.Abstractions;
 
@@ -19,10 +20,9 @@ public interface IExposedSecretReportService : IQueryService
             string? namespaceName = null,
             CancellationToken ctx = default);
 
-    Task<QueryResponse<IEnumerable<ExposedSecretReportImageDto>>>
+    Task<IEnumerable<ExposedSecretReportImageDto>>
         GetExposedSecretReportImageDtos(
-            string? namespaceName = null,
-            string? excludedSeverities = null,
+            TrivyReportFilter filter,
             CancellationToken ctx = default);
 
     Task<IEnumerable<ExposedSecretReportImageMinimalDto>> GetExposedSecretReportImageMinimalDtos(

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.InfraAssessmentReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Api.Trivy.Controllers;
@@ -16,16 +17,15 @@ public class InfraAssessmentReportController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> Get(
-        string? namespaceName,
-        string? excludedSeverities,
+        [FromQuery] string[]? namespaceNames,
+        [FromQuery] string? excludedSeverities,
         CancellationToken ctx = default)
     {
-        QueryResponse<IEnumerable<InfraAssessmentReportDto>> result =
-            await infraAssessmentReportService.GetInfraAssessmentReportDtos(namespaceName, excludedSeverities, ctx);
+        QueryResponse<TrivyReportFilter> filter = TrivyReportFilter.Create(namespaceNames, excludedSeverities);
 
-        return result.Error is null
-            ? Ok(result.Payload)
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: result.Error);
+        return filter.Error is null
+            ? Ok(await infraAssessmentReportService.GetInfraAssessmentReportDtos(filter.Payload, ctx))
+            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: filter.Error);
     }
 
     [HttpGet("{uid}", Name = "GetInfraAssessmentReportDtoByUid")]

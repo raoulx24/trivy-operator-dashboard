@@ -265,6 +265,11 @@ paths:
       tags:
         - ClusterInfraAssessmentReport
       operationId: GetClusterInfraAssessmentReportDtos
+      parameters:
+        - name: excludedSeverities
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -274,6 +279,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ClusterInfraAssessmentReportDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
           content:
@@ -341,6 +352,11 @@ paths:
       tags:
         - ClusterRbacAssessmentReport
       operationId: GetClusterRbacAssessmentReportDtos
+      parameters:
+        - name: excludedSeverities
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -350,6 +366,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ClusterRbacAssessmentReportDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
           content:
@@ -477,6 +499,11 @@ paths:
       tags:
         - ClusterVulnerabilityReport
       operationId: GetClusterVulnerabilityReportDtos
+      parameters:
+        - name: excludedSeverities
+          in: query
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -486,6 +513,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ClusterVulnerabilityReportDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
           content:
@@ -554,10 +587,12 @@ paths:
         - ConfigAuditReport
       operationId: GetConfigAuditReportDtos
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
           in: query
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: excludedSeverities
           in: query
           schema:
@@ -969,10 +1004,12 @@ paths:
         - ExposedSecretReports
       operationId: GetExposedSecretReportImageDtos
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
           in: query
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: excludedSeverities
           in: query
           schema:
@@ -2451,10 +2488,12 @@ paths:
         - InfraAssessmentReport
       operationId: GetInfraAssessmentReportDtos
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
           in: query
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: excludedSeverities
           in: query
           schema:
@@ -2605,10 +2644,12 @@ paths:
         - RbacAssessmentReport
       operationId: GetRbacAssessmentReportDtos
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
           in: query
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: excludedSeverities
           in: query
           schema:
@@ -3383,10 +3424,12 @@ paths:
         - VulnerabilityReports
       operationId: GetVulnerabilityReportImageDtos
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
           in: query
           schema:
-            type: string
+            type: array
+            items:
+              type: string
         - name: excludedSeverities
           in: query
           schema:
@@ -3488,7 +3531,13 @@ paths:
         - VulnerabilityReportsHistory
       operationId: GetVulnerabilityReportHistoryIndexEntries
       parameters:
-        - name: namespaceName
+        - name: namespaceNames
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+        - name: excludedSeverities
           in: query
           schema:
             type: string
@@ -3501,6 +3550,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/VulnerabilityReportsHistoryDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
           content:

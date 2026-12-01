@@ -8,76 +8,86 @@
   </div>
 } @else {
   <div class="tod-image-updates-page flex flex-col gap-2">
-    <!-- the top, in a box like the scan on demand form -->
-    <app-trivy-box [hasBackground]="true">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <span class="flex flex-wrap items-center gap-3">
-          <span class="text-sm">
-            @for (part of summary(); track part.label; let first = $first) {
-              @if (!first) {
-                <span class="tod-text-muted-color"> · </span>
-              }
-              {{ part.count }} <span class="tod-text-muted-color">{{ part.label }}</span>
-            }
-          </span>
-          <!-- opened for one image (another page gave its digest): the table shows only its tags -->
-          @if (digestFilter(); as digest) {
-            <span class="flex items-center gap-1">
-              <p-tag
-                severity="secondary"
-                [rounded]="true"
-                [value]="'Digest ' + shortDigestFilter() + ' · ' + visibleRows().length + (visibleRows().length === 1 ? ' image' : ' images')"
-                [attr.title]="digest"
-              />
-              <!-- not tod-button-compact: that one is for icon-only buttons (fixed 1.25rem, it clipped the label) -->
-              <p-button
-                class="tod-neutral-button"
-                icon="pi pi-times"
-                label="Show all"
-                raised
-                text
-                size="small"
-                (onClick)="clearDigestFilter()"
-              />
-            </span>
+    <!-- the toolbar of the page, in the nav bar: what the table shows, Check all again, refresh -->
+    <ng-template appToolbar>
+      <app-page-toolbar
+        [actions]="toolbarActions"
+        [extraChangedCount]="changedToggles()"
+        [extraFilters]="showFilter"
+        [isSearchVisible]="false"
+        [severityIdsAvailable]="null"
+        (actionRequested)="onToolbarAction($event)"
+        (refresh)="load()"
+      />
+    </ng-template>
+
+    <!-- the panel of the toolbar (the chevron): the counts of the images -->
+    <ng-template appToolbarPanel>
+      <span class="text-sm whitespace-nowrap">
+        @for (part of summary(); track part.label; let first = $first) {
+          @if (!first) {
+            <span class="tod-text-muted-color"> · </span>
           }
-        </span>
-        <span class="flex flex-wrap items-center gap-3">
-          <!-- the toggles of the table, kept in the local storage -->
-          <span class="flex items-center gap-1.5" role="group" aria-label="The images shown">
-            <app-pill-button
-              label="Hide skipped"
-              title="Hide the images skipped by design (floating tags, pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
-              [toggle]="true"
-              [active]="hideSkipped()"
-              (pressed)="toggleHideSkipped()"
-            />
-            <app-pill-button
-              label="Updates only"
-              title="Only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt upstream"
-              [toggle]="true"
-              [active]="updatesOnly()"
-              (pressed)="toggleUpdatesOnly()"
-            />
-          </span>
-          <p-button
-            class="tod-neutral-button"
-            icon="pi pi-refresh"
-            label="Check all again"
-            raised
-            text
-            size="small"
-            (onClick)="confirmRebuild()"
+          {{ part.count }} <span class="tod-text-muted-color">{{ part.label }}</span>
+        }
+      </span>
+    </ng-template>
+
+    <ng-template #showFilter>
+      <div class="tod-home-filter-group">
+        <span class="text-xs leading-none tod-text-muted-color">Filters</span>
+        <!-- the toggles of the table, kept in the local storage -->
+        <span class="flex items-center gap-1.5" role="group" aria-label="The images shown">
+          <app-pill-button
+            label="Hide skipped"
+            title="Hide the images skipped by design (floating tags, pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
+            [ripple]="true"
+            [toggle]="true"
+            [active]="hideSkipped()"
+            (pressed)="toggleHideSkipped()"
+          />
+          <app-pill-button
+            label="Updates only"
+            title="Only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt upstream"
+            [ripple]="true"
+            [toggle]="true"
+            [active]="updatesOnly()"
+            (pressed)="toggleUpdatesOnly()"
           />
         </span>
       </div>
-    </app-trivy-box>
+      <!-- opened for one image (another page gave its digest): the table shows only its tags -->
+      @if (digestFilter(); as digest) {
+        <div class="tod-home-filter-group">
+          <span class="text-xs leading-none tod-text-muted-color">Image</span>
+          <span class="flex items-center gap-1">
+            <p-tag
+              severity="secondary"
+              [rounded]="true"
+              [value]="'Digest ' + shortDigestFilter() + ' · ' + visibleRows().length + (visibleRows().length === 1 ? ' image' : ' images')"
+              [attr.title]="digest"
+            />
+            <p-button
+              class="tod-button-compact tod-icon-button inline-flex"
+              icon="pi pi-times"
+              size="small"
+              severity="secondary"
+              ariaLabel="Show all"
+              title="Show all"
+              [text]="true"
+              [rounded]="true"
+              (onClick)="clearDigestFilter()"
+            />
+          </span>
+        </div>
+      }
+    </ng-template>
+
     <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
       <app-trivy-table
         [dataDtos]="visibleRows()"
         [extraClasses]="'trivy-fill'"
         [isLoading]="isLoading()"
-        [isRefreshVisible]="true"
         [isResetFiltersVisible]="true"
         [rowDimmer]="isSkipped"
         [stateKey]="'Image Updates'"

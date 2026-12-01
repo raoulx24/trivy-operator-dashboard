@@ -30,65 +30,38 @@ public static class TrivyQuerySupport
         return await resourceProvider.GetResources(ids, ctx);
     }
     
-    public static async Task<QueryResponse<IReadOnlyList<TResource>>>
-        GetResources<TResource, TId>(
-            IResourceProvider<TResource, TId> resourceProvider,
-            string? namespaceName,
-            string? excludedSeverities,
-            CancellationToken ctx = default)
+    // the reports a page asked for (see TrivyReportFilter): in one of the namespaces and with one of the severities;
+    // the trimming of the details is done by the mappers
+    public static async Task<IReadOnlyList<TResource>> GetResources<TResource, TId>(
+        IResourceProvider<TResource, TId> resourceProvider,
+        TrivyReportFilter filter,
+        CancellationToken ctx = default)
         where TResource : IHasSeverityCounters, ITrivyReport<TResource, TId>
     {
-        IReadOnlySet<int>? includedSeverityIds = null;
-
-        if (excludedSeverities is not null)
+        // no filter: the reports can be fetched directly
+        if (!filter.HasNamespaceFilter && !filter.HasSeverityFilter)
         {
-            includedSeverityIds = GetSeverityIdsToInclude(excludedSeverities);
-
-            if (includedSeverityIds is null)
-            {
-                return new QueryResponse<IReadOnlyList<TResource>>(
-                    [],
-                    "At least one Severity must be selected");
-            }
-
-            // Aal severities included = no severity filter needed
-            if (includedSeverityIds.Count == GetAllSeverityIds().Count)
-            {
-                includedSeverityIds = null;
-            }
+            return await resourceProvider.GetResources(ctx);
         }
 
-        IReadOnlyList<TResource> reports;
+        IReadOnlyList<TResource> summaries = await resourceProvider.GetResourceSummaries(ctx);
 
-        // if no filters, it means we can fetch the reports directly
-        if (includedSeverityIds is null && namespaceName is null)
-        {
-            reports = await resourceProvider.GetResources(ctx);
-        }
-        else
-        {
-            IReadOnlyList<TResource> summaries =
-                await resourceProvider.GetResourceSummaries(ctx);
+        IReadOnlyList<NamespaceName>? namespaceNames = filter.NamespaceNames?.Select(static x => new NamespaceName(x)).ToList();
+        IReadOnlySet<int>? severityIds = filter.IncludedSeverityIds;
 
-            NamespaceName ns = new(namespaceName);
+        // filter summaries first to avoid fetching reports we don't need
+        IReadOnlyList<TId> ids =
+        [
+            .. summaries
+                .Where(x =>
+                    (namespaceNames is null || namespaceNames.Any(x.HasNamespaceName)) &&
+                    (severityIds is null || x.SeverityCounters.HasAnyOf(severityIds)))
+                .Select(x => x.Id),
+        ];
 
-            // filter summaries first to avoid fetching reports we don't need
-            IReadOnlyList<TId> ids =
-            [
-                .. summaries
-                    .Where(x =>
-                        (namespaceName is null || x.HasNamespaceName(ns)) &&
-                        (includedSeverityIds is null ||
-                         x.SeverityCounters.HasAnyOf(includedSeverityIds)))
-                    .Select(x => x.Id),
-            ];
-
-            reports = await resourceProvider.GetResources(ids, ctx);
-        }
-
-        return new QueryResponse<IReadOnlyList<TResource>>(reports, null);
+        return await resourceProvider.GetResources(ids, ctx);
     }
-    
+
     public static async Task<TResource?> GetImageDigestReportDtoByUid<TResource>(
         IResourceProvider<TResource, Digest> resourceProvider,
         string uid,
@@ -109,29 +82,6 @@ public static class TrivyQuerySupport
             return null;
 
         return await resourceProvider.GetResource(d, ctx); 
-    }
-
-    private static IReadOnlySet<int>? GetSeverityIdsToInclude(string? excludedSeverities)
-    {
-        HashSet<int> knownSeverityIds = [.. GetAllSeverityIds(),];
-
-        if (string.IsNullOrWhiteSpace(excludedSeverities))
-        {
-            return knownSeverityIds;
-        }
-
-        foreach (string value in excludedSeverities.Split(','))
-        {
-            if (!int.TryParse(value, out int severityId) ||
-                !knownSeverityIds.Contains(severityId))
-            {
-                return null;
-            }
-
-            knownSeverityIds.Remove(severityId);
-        }
-
-        return knownSeverityIds;
     }
 
     public static async Task<IReadOnlySet<string>> GetActiveNamespaces<TResource>(
@@ -162,6 +112,4 @@ public static class TrivyQuerySupport
     }
 
 
-    private static IReadOnlySet<int> GetAllSeverityIds() =>
-        Severity.RankedSeverities.Select(static x => x.Rank).ToHashSet();
 }

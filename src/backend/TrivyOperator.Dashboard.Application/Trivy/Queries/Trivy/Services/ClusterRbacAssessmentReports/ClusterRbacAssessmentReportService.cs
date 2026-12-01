@@ -1,5 +1,6 @@
 ﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterRbacAssessmentReports.Abstractions;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
@@ -23,12 +24,13 @@ public class ClusterRbacAssessmentReportService(
     }
 
     public async Task<IEnumerable<ClusterRbacAssessmentReportDto>> GetClusterRbacAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default)
     {
         IReadOnlyList<ClusterRbacAssessmentReport> reports =
-            await resourceProvider.GetResources(ctx);
+            await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return reports.Select(x => x.ToDto());
+        return reports.Select(x => x.ToDto(filter));
     }
 
     public async Task<IEnumerable<ClusterRbacAssessmentReportDenormalizedDto>>

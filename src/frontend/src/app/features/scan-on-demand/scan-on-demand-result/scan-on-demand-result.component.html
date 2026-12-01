@@ -2,100 +2,105 @@
 @let vr = vulnerabilityReport();
 
 <div class="flex flex-col gap-2 h-full">
-  <div class="flex items-stretch gap-2">
-    <app-trivy-box class="flex-1" [hasBackground]="true" [isCompact]="true">
-      <div class="flex items-center">
-      <app-scroller class="block flex-1 min-w-0 -my-2">
-        <div class="flex flex-1 items-center gap-4 min-w-max">
-        <div class="shrink-0 whitespace-nowrap">
-          <div class="flex items-center gap-2">
-            <p-select
-              appendTo="body"
-              class="tod-home-filter-select min-w-64 max-w-[28rem]"
-              optionLabel="label"
-              optionValue="id"
-              panelStyleClass="tod-home-filter-panel"
-              size="small"
-              [ariaLabel]="'Switch scan'"
-              [ngModel]="r.lastScanId"
-              [options]="scanOptions()"
-              [placeholder]="r.image ?? 'N/A'"
-              (ngModelChange)="onScanChange($event)"
-            >
-              <ng-template #selectedItem let-option>
-                <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
-              </ng-template>
-              <ng-template #item let-option>
-                <span class="flex items-center gap-2 min-w-0">
-                  <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
-                  <span class="flex flex-col min-w-0">
-                    <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
-                    <span class="text-xs tod-text-muted-color whitespace-nowrap">
-                      {{ option.createdAt | friendlyTime: true }} · {{ option.reports }}
-                    </span>
-                  </span>
-                </span>
-              </ng-template>
-            </p-select>
-            @if (vr) {
-              <span class="text-sm tod-text-muted-color">{{ vr.imageOsFamily }} {{ vr.imageOsName }}</span>
-              <p-tag [rounded]="true" [style]="0 | severityCssStyleById: vr.criticalCount" [value]="vr.criticalCount | vulnerabilityCount" />
-              <p-tag [rounded]="true" [style]="1 | severityCssStyleById: vr.highCount" [value]="vr.highCount | vulnerabilityCount" />
-              <p-tag [rounded]="true" [style]="2 | severityCssStyleById: vr.mediumCount" [value]="vr.mediumCount | vulnerabilityCount" />
-              <p-tag [rounded]="true" [style]="3 | severityCssStyleById: vr.lowCount" [value]="vr.lowCount | vulnerabilityCount" />
-              <p-tag [rounded]="true" [style]="4 | severityCssStyleById: vr.unknownCount" [value]="vr.unknownCount | vulnerabilityCount" />
-            }
-          </div>
-          <div class="mt-1.5 flex items-center gap-2 text-xs">
-            <span class="tod-text-muted-color font-mono">{{ r.digest }}</span>
-            @if (previousDigest(); as previous) {
-              <p-tag
-                severity="warn"
-                value="digest changed"
-                [title]="'The previous scan of this image resolved ' + previous"
-              />
-            }
-          </div>
+  <!-- the toolbar of the page, in the nav bar: the scan (a switcher to another completed scan), its report, Re-scan,
+       Delete, All scans; the rest about the scan is in the panel of the toolbar (the chevron) -->
+  <ng-template appToolbar>
+    <app-page-toolbar
+      [actions]="toolbarActions"
+      [extraFilters]="reportFilter"
+      [isRefreshVisible]="false"
+      [isSearchVisible]="false"
+      [severityIdsAvailable]="null"
+      [subject]="scanSubject"
+      (actionRequested)="onToolbarAction($event)"
+    />
+  </ng-template>
+
+  <ng-template #scanSubject>
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Scan</span>
+      <p-select
+        appendTo="body"
+        class="tod-home-filter-select min-w-64 max-w-[28rem]"
+        optionLabel="label"
+        optionValue="id"
+        panelStyleClass="tod-home-filter-panel"
+        size="small"
+        [ariaLabel]="'Switch scan'"
+        [ngModel]="r.lastScanId"
+        [options]="scanOptions()"
+        [placeholder]="r.image ?? 'N/A'"
+        (ngModelChange)="onScanChange($event)"
+      >
+        <ng-template #selectedItem let-option>
+          <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
+        </ng-template>
+        <ng-template #item let-option>
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
+            <span class="flex flex-col min-w-0">
+              <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
+              <span class="text-xs tod-text-muted-color whitespace-nowrap">
+                {{ option.createdAt | friendlyTime: true }} · {{ option.reports }}
+              </span>
+            </span>
+          </span>
+        </ng-template>
+      </p-select>
+    </div>
+  </ng-template>
+
+  <ng-template #reportFilter>
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Report</span>
+      <p-selectbutton
+        class="tod-select-button-xs inline-flex w-fit whitespace-nowrap"
+        optionDisabled="isDisabled"
+        optionLabel="label"
+        optionValue="type"
+        size="small"
+        [allowEmpty]="false"
+        [options]="tabs()"
+        [ngModel]="activeTab()"
+        (ngModelChange)="onTabChange($event)"
+      />
+    </div>
+  </ng-template>
+
+  <!-- the panel of the toolbar: the image, its counts, the digest and the times of the scan -->
+  <ng-template appToolbarPanel>
+    <div class="flex items-center gap-6 whitespace-nowrap">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm">{{ r.image ?? 'N/A' }}</span>
+          @if (vr) {
+            <span class="text-sm tod-text-muted-color">{{ vr.imageOsFamily }} {{ vr.imageOsName }}</span>
+            <p-tag [rounded]="true" [style]="0 | severityCssStyleById: vr.criticalCount" [value]="vr.criticalCount | vulnerabilityCount" />
+            <p-tag [rounded]="true" [style]="1 | severityCssStyleById: vr.highCount" [value]="vr.highCount | vulnerabilityCount" />
+            <p-tag [rounded]="true" [style]="2 | severityCssStyleById: vr.mediumCount" [value]="vr.mediumCount | vulnerabilityCount" />
+            <p-tag [rounded]="true" [style]="3 | severityCssStyleById: vr.lowCount" [value]="vr.lowCount | vulnerabilityCount" />
+            <p-tag [rounded]="true" [style]="4 | severityCssStyleById: vr.unknownCount" [value]="vr.unknownCount | vulnerabilityCount" />
+          }
         </div>
-        <div class="shrink-0 ml-auto grid grid-cols-[auto_auto] gap-x-2 text-xs whitespace-nowrap">
-          <span class="tod-text-muted-color">collected</span>
-          <span class="tod-text-color">{{ r.collectedAt | friendlyTime: true }}</span>
-          <span class="tod-text-muted-color">expires</span>
-          <span class="tod-text-color">{{ r.expiresAt | friendlyTime: true }}</span>
+        <div class="mt-1.5 flex items-center gap-2 text-xs">
+          <span class="tod-text-muted-color font-mono">{{ r.digest }}</span>
+          @if (previousDigest(); as previous) {
+            <p-tag
+              severity="warn"
+              value="digest changed"
+              [title]="'The previous scan of this image resolved ' + previous"
+            />
+          }
         </div>
-        <p-selectbutton
-          class="shrink-0 inline-flex w-fit whitespace-nowrap"
-          optionDisabled="isDisabled"
-          optionLabel="label"
-          optionValue="type"
-          size="small"
-          [allowEmpty]="false"
-          [options]="tabs()"
-          [ngModel]="activeTab()"
-          (ngModelChange)="onTabChange($event)"
-        />
-        <div class="shrink-0 flex items-center gap-2 whitespace-nowrap">
-          <p-button class="tod-neutral-button" icon="pi pi-refresh" label="Re-scan" raised text size="small" (onClick)="rescanRequested.emit()" />
-          <p-button class="tod-neutral-button" icon="pi pi-trash" label="Delete" raised text size="small" (onClick)="deleteRequested.emit()" />
-        </div>
-        </div>
-      </app-scroller>
-      <div class="tod-sod-header-end">
-        <p-button
-          ariaLabel="All scans"
-          class="tod-neutral-button"
-          icon="pi pi-arrow-down-left-and-arrow-up-right-to-center"
-          raised
-          rounded
-          text
-          size="small"
-          title="All scans"
-          (onClick)="allScansRequested.emit()"
-        />
       </div>
+      <div class="grid grid-cols-[auto_auto] gap-x-2 text-xs">
+        <span class="tod-text-muted-color">collected</span>
+        <span class="tod-text-color">{{ r.collectedAt | friendlyTime: true }}</span>
+        <span class="tod-text-muted-color">expires</span>
+        <span class="tod-text-color">{{ r.expiresAt | friendlyTime: true }}</span>
       </div>
-    </app-trivy-box>
-  </div>
+    </div>
+  </ng-template>
 
   <div class="flex-1 min-h-0">
     @switch (activeTab()) {

@@ -1,5 +1,6 @@
 ﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterInfraAssessmentReports.Abstractions;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
@@ -13,12 +14,15 @@ public sealed class ClusterInfraAssessmentReportService(
     IResourceProvider<ClusterInfraAssessmentReport, Uid> resourceProvider
 ) : QueryService, IClusterInfraAssessmentReportService
 {
+    // the full reports: the summaries have no checks
     public async Task<IEnumerable<ClusterInfraAssessmentReportDto>> GetClusterInfraAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default)
     {
-        IReadOnlyList<ClusterInfraAssessmentReport> reports = await resourceProvider.GetResourceSummaries(ctx);
+        IReadOnlyList<ClusterInfraAssessmentReport> reports =
+            await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return reports.Select(static x => x.ToDto());
+        return reports.Select(x => x.ToDto(filter));
     }
 
     public async Task<ClusterInfraAssessmentReportDto?> GetClusterInfraAssessmentReportDtoByUid(

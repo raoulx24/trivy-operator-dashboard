@@ -11,6 +11,11 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
+import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
 
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import { GraphNavigation } from '../cytoscape-graph/cytoscape-graph.navigation';
@@ -64,6 +69,9 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
 @Component({
   selector: 'app-generic-sbom',
   imports: [
+    NgTemplateOutlet,
+    PageToolbarComponent,
+    ToolbarDirective,
     BreadcrumbModule,
     ButtonModule,
     DialogModule,
@@ -94,6 +102,9 @@ export class GenericSbomComponent implements OnInit {
   fullSbomDataDto = input<GenericSbomReportDto | undefined>();
   isStatic = input<boolean>(false);
   multiHeaderActions = input<MultiHeaderAction[]>([]);
+  // a page with a toolbar (the SBOM pages): the image selector and these actions go to the toolbar in the nav bar (the
+  // ids are sent by multiActionEventChange, as the header actions were); null (e.g. a scan on demand result): no toolbar
+  toolbarActions = input<PageToolbarAction[] | null>(null);
   stateKey = input.required<string>();
   isCompareDependantOnExternalData = input<boolean>(false);
   compareFirstSelectedDto = input<GenericSbomReportDto | undefined>();
@@ -108,6 +119,17 @@ export class GenericSbomComponent implements OnInit {
 
   compareFirstDtoRequested = output<string>();
   compareSecondDtoRequested = output<string>();
+
+  // the selector above the package list (not when it is in the toolbar)
+  protected readonly isSelectorInPanel = computed(() => this.isImageSelectorVisible() && !this.toolbarActions());
+
+  // the actions of the toolbar work on the loaded SBOM of the selected image: disabled until there is one
+  protected readonly resolvedToolbarActions = computed<PageToolbarAction[]>(() => {
+    const hasData = !!this.fullSbomDataDto();
+    return (this.toolbarActions() ?? []).map((action) =>
+      action.id === 'goToDetailedPage' ? action : { ...action, disabled: !hasData },
+    );
+  });
 
   // all the images (the compare dialog gets them all)
   namespacedImageDtos?: PairedOptionsDto[];

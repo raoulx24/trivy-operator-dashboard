@@ -1,27 +1,35 @@
-<app-scroller class="block p-3 tod-content-border-top tod-content-background">
-  <div class="w-full flex items-center">
-    <p-button icon="pi pi-refresh" label="Refresh" raised size="small" text class="mr-2" (click)="loadData()" />
-    <div class="h-8 w-[2px] min-w-[2px] tod-separator mx-2"></div>
+<!-- the toolbar of the page, in the nav bar: how deep the tree is unfolded, and the refresh -->
+<ng-template appToolbar>
+  <app-page-toolbar
+    [extraFilters]="levelsFilter"
+    [isSearchVisible]="false"
+    [severityIdsAvailable]="null"
+    (refresh)="loadData()"
+  />
+</ng-template>
+
+<ng-template #levelsFilter>
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">Visible levels</span>
     @if (treeData().length > 0) {
-      <span class="px-2 text-sm whitespace-nowrap">Visible levels:</span>
       <p-selectButton
         size="small"
         optionLabel="label"
         optionValue="id"
         unselectable="true"
-        class="text-sm mr-2"
+        class="tod-select-button-xs inline-flex w-fit"
         [ngModel]="treeExpandLevelOptionValue()"
         [options]="treeExpandLevelOptions()"
         (ngModelChange)="treeExpandLevelOptionValue.set($event)"
         (onOptionClick)="onOptionClickTreeExpandLevel($event)"
       />
     } @else {
-      <span class="px-2 text-sm whitespace-nowrap">No data</span>
+      <span class="text-sm whitespace-nowrap">No data</span>
     }
   </div>
-</app-scroller>
+</ng-template>
 
-<div class="h-[85vh] flex flex-col tod-content-border-bottom overflow-hidden">
+<div class="h-[85vh] flex flex-col tod-content-border overflow-hidden">
   <div class="overflow-auto h-full tod-content-background">
     <p-treeTable
       columnResizeMode="expand"

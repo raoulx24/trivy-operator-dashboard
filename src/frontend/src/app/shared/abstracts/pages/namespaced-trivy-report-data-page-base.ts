@@ -87,6 +87,11 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
     this.dataDtos = [];
   }
 
+  // the search runs on the view dtos (the dtos are cleared once loaded)
+  protected override searchSource(): TTrivyReport[] {
+    return this.viewDataDtos;
+  }
+
   protected override onMainTableSelectedRowChanged(event: TTrivyReport | null) {
     super.onMainTableSelectedRowChanged(event);
 

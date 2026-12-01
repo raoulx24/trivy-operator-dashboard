@@ -1,17 +1,17 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.InfraAssessmentReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.InfraAssessmentReports;
 
 public class InfraAssessmentReportNullService : QueryNullService, IInfraAssessmentReportService
 {
-    public Task<QueryResponse<IEnumerable<InfraAssessmentReportDto>>> GetInfraAssessmentReportDtos(
-        string? namespaceName = null,
-        string? excludedSeverities = null,
+    public Task<IEnumerable<InfraAssessmentReportDto>> GetInfraAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default
-    ) => Task.FromResult(new QueryResponse<IEnumerable<InfraAssessmentReportDto>>([], null));
+    ) => Task.FromResult<IEnumerable<InfraAssessmentReportDto>>([]);
 
     public Task<InfraAssessmentReportDto?> GetInfraAssessmentReportDtoByUid(string uid, CancellationToken ctx = default) =>
         Task.FromResult<InfraAssessmentReportDto?>(null);

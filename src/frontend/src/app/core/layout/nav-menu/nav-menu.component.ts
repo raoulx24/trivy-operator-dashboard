@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -68,6 +77,11 @@ export class NavMenuComponent {
   toolbarTemplate = this.toolbar.template;
   // the toolbar is collapsed into a popover (below xl)
   toolbarCompact = this.toolbar.compact;
+  // the panel of the page (see ToolbarPanelDirective), opened over the page by the chevron
+  toolbarPanelTemplate = this.toolbar.panelTemplate;
+  isToolbarPanelOpen = this.toolbar.isPanelOpen;
+  private readonly panelHost = viewChild<ElementRef<HTMLElement>>('panelHost');
+  private readonly panelToggle = viewChild('panelToggle', { read: ElementRef<HTMLElement> });
   // matched against MenuItem.id (= NavEntry.route) in the template
   activeRoute = this.currentPageService.route;
 
@@ -179,6 +193,28 @@ export class NavMenuComponent {
   private releaseAutoExpanded(section: MenuItem) {
     if (section.id === this.autoExpandedSectionId) {
       this.autoExpandedSectionId = null;
+    }
+  }
+
+  toggleToolbarPanel() {
+    this.toolbar.togglePanel();
+  }
+
+  // the panel closes with Esc and with a click anywhere else (it only holds information, nothing in it opens an overlay)
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.toolbar.closePanel();
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: PointerEvent) {
+    if (!this.isToolbarPanelOpen()) return;
+
+    const target = event.target as Node | null;
+    const inPanel = !!target && !!this.panelHost()?.nativeElement.contains(target);
+    const onToggle = !!target && !!this.panelToggle()?.nativeElement.contains(target);
+    if (!inPanel && !onToggle) {
+      this.toolbar.closePanel();
     }
   }
 

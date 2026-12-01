@@ -6,11 +6,11 @@ import { GenericObjectArraySummaryPipe } from '@shared/pipes/generic-object-arra
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 import { AlertsService } from '@core/services/alerts.service';
-import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { NumberStringUtil } from '@shared/utils/number-string.utils';
 
 import { TreeNode } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule, SelectButtonOptionClickEvent } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 import { TreeTableModule, TreeTableNodeCollapseEvent, TreeTableNodeExpandEvent } from 'primeng/treetable';
@@ -41,13 +41,13 @@ interface TreeExpandLevelOption {
 @Component({
   selector: 'app-alerts',
   imports: [
-    ButtonModule,
     SelectButtonModule,
     TagModule,
     TreeTableModule,
     SeverityCssStyleByIdPipe,
     VulnerabilityCountPipe,
-    ScrollerComponent,
+    PageToolbarComponent,
+    ToolbarDirective,
     GenericObjectArraySummaryPipe,
     FormsModule,
   ],

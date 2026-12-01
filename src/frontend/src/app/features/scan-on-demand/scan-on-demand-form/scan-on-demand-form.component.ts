@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectButtonModule } from 'primeng/selectbutton';
 
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 
 import { reportTypeLabel, SUBMIT_FORM_STORAGE_KEY } from '../scan-on-demand.constants';
 
@@ -16,11 +14,12 @@ export interface ScanSubmitRequest {
   types: string[];
 }
 
-// the image and the report types to scan for; the server validates everything again (registries, allowed types)
+// the image and the report types to scan for, in the toolbar of the page (nav bar); the server validates everything again
+// (registries, allowed types)
 @Component({
   selector: 'app-scan-on-demand-form',
   standalone: true,
-  imports: [FormsModule, ButtonModule, InputTextModule, SelectButtonModule, TrivyBoxComponent],
+  imports: [FormsModule, InputTextModule, PillButtonComponent, SelectButtonModule],
   templateUrl: './scan-on-demand-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

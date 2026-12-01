@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 
 import { ConfigAuditReportDto } from '@api/models/config-audit-report-dto';
 import { ConfigAuditReportService } from '@api/services/config-audit-report.service';
@@ -18,11 +19,21 @@ import {
   TrivyReportsCompareDialogComponent
 } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-config-audit-reports',
   standalone: true,
-  imports: [GenericMasterDetailComponent, DialogModule, TrivyReportsCompareDialogComponent],
+  imports: [
+    ButtonModule,
+    GenericMasterDetailComponent,
+    DialogModule,
+    PageToolbarComponent,
+    ToolbarDirective,
+    TrivyReportsCompareDialogComponent,
+  ],
   templateUrl: './config-audit-reports.component.html',
   styleUrl: './config-audit-reports.component.scss',
 })
@@ -41,7 +52,21 @@ export class ConfigAuditReportsComponent
 
   private readonly dataDtoService = inject(ConfigAuditReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getConfigAuditReportDtos();
+  protected override dataDtosLoader = () => this.dataDtoService.getConfigAuditReportDtos(this.toolbarQuery());
+
+  protected override activeNamespacesLoader = () => this.dataDtoService.getConfigAuditReportActiveNamespaces();
+
+  protected override readonly toolbarStateKey = 'Config Audit Reports';
+
+  // the security assessments have no unknown counter
+  protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
+
+  // the search: the resource and its kind, the check ids and the check titles
+  protected override readonly searchSpec: ReportSearchSpec<ConfigAuditReportDto, SecurityAssessmentReportDetailDto> = {
+    reportTexts: (dto) => [dto.resourceName, dto.resourceKind],
+    details: (dto) => dto.details,
+    detailTexts: (detail) => [detail.checkId, detail.title],
+  };
 
   ngOnInit() {
     this.initialize();

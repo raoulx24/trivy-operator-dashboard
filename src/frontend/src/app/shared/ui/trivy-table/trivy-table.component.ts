@@ -209,6 +209,8 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   protected isTableFilteredSorted = signal<boolean>(this.checkIfTableIsFilteredOrSorted());
+  // the column filters hide rows (the label in the header)
+  protected isTableFiltered = signal<boolean>(false);
   protected isTableRowsSelected = computed(() => this.selectedData().selectedDtos.length > 0);
 
   // custom back overlay
@@ -493,6 +495,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     PrimengTableStateUtil.clearFilters(this.trivyTable.filters);
     this.trivyTable.clear();
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+    this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
     // this.updateMultiHeaderActionClearSortFilters();
     if (this.tableStateKey) {
       const tableStateJson = this.persistence.getObject(this.tableStateKey);
@@ -507,12 +510,14 @@ export class TrivyTableComponent<TData> implements OnInit {
 
   protected onSort() {
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+    this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
   }
 
   protected onFilter() {
     const table = this.trivyTable;
     this.trivyTableFilteredRecords.set(table?.filteredValue?.length ?? this.trivyTableTotalRecords());
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+    this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
     this.newData();
   }
 

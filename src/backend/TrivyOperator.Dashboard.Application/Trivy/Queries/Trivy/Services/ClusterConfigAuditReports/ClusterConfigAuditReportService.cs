@@ -14,16 +14,14 @@ public class ClusterConfigAuditReportService(
     IResourceProvider<ClusterConfigAuditReport, Uid> resourceProvider
 ) : QueryService, IClusterConfigAuditReportService
 {
-    public async Task<QueryResponse<IEnumerable<ClusterConfigAuditReportDto>>> GetClusterConfigAuditReportDtos(
-            string? excludedSeverities = null,
+    public async Task<IEnumerable<ClusterConfigAuditReportDto>> GetClusterConfigAuditReportDtos(
+            TrivyReportFilter filter,
             CancellationToken ctx = default)
     {
-        QueryResponse<IReadOnlyList<ClusterConfigAuditReport>> result =
-            await TrivyQuerySupport.GetResources(resourceProvider, null, excludedSeverities, ctx);
+        IReadOnlyList<ClusterConfigAuditReport> reports =
+            await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return new QueryResponse<IEnumerable<ClusterConfigAuditReportDto>>(
-            result.Payload.Select(static x => x.ToClusterDto()),
-            result.Error);
+        return reports.Select(x => x.ToClusterDto(filter));
     }
 
     public async Task<ClusterConfigAuditReportDto?> GetClusterConfigAuditReportDtoByUid(
@@ -40,7 +38,7 @@ public class ClusterConfigAuditReportService(
             CancellationToken ctx = default)
     {
         IReadOnlyList<ClusterConfigAuditReport> result =
-            await TrivyQuerySupport.GetResources(resourceProvider, null, ctx);
+            await TrivyQuerySupport.GetResources(resourceProvider, (string?)null, ctx);
 
         return result.SelectMany(static report => report.ToClusterDenormalizedDtos());
     }

@@ -7,12 +7,13 @@
   [isStatic]="false"
   [isTableLoading]="false"
   [multiHeaderActions]="[
-    { label: 'Info', icon: 'pi pi-info-circle', enabledIfDataLoaded: true },
-    { label: 'Dive In', icon: 'pi pi-arrow-down-right', enabledIfRowSelected: true },
-    { label: 'Compare with...', icon: 'pi pi-copy', enabledIfRowSelected: true },
     { label: '', specialAction: 'Clear Selection' },
     { label: '', specialAction: 'Clear Sort/Filters' },
     { label: '', specialAction: 'Collapse All' },
+  ]"
+  [toolbarActions]="[
+    { id: 'Info', label: 'Info', icon: 'pi pi-info-circle' },
+    { id: 'Compare with...', label: 'Compare with...', icon: 'pi pi-copy' },
   ]"
   [selectedImageId]="selectedImageId"
   [stateKey]="'Cluster SBOM Reports'"

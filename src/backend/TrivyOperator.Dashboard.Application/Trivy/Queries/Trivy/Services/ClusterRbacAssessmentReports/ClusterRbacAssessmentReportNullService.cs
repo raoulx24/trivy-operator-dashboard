@@ -1,4 +1,5 @@
 ﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterRbacAssessmentReports.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
@@ -13,7 +14,7 @@ public class ClusterRbacAssessmentReportNullService : QueryNullService, ICluster
         => Task.FromResult<ClusterRbacAssessmentReportDto?>(null);
 
     public Task<IEnumerable<ClusterRbacAssessmentReportDto>>
-        GetClusterRbacAssessmentReportDtos(CancellationToken ctx = default)
+        GetClusterRbacAssessmentReportDtos(TrivyReportFilter filter, CancellationToken ctx = default)
         => Task.FromResult<IEnumerable<ClusterRbacAssessmentReportDto>>([]);
 
     public Task<IEnumerable<ClusterRbacAssessmentReportDenormalizedDto>>

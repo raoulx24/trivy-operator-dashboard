@@ -14,17 +14,13 @@ public sealed class InfraAssessmentReportService(
     IResourceProvider<InfraAssessmentReport, Uid> resourceProvider
 ) : QueryService, IInfraAssessmentReportService
 {
-    public async Task<QueryResponse<IEnumerable<InfraAssessmentReportDto>>> GetInfraAssessmentReportDtos(
-        string? namespaceName = null,
-        string? excludedSeverities = null,
+    public async Task<IEnumerable<InfraAssessmentReportDto>> GetInfraAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default)
     {
-        QueryResponse<IReadOnlyList<InfraAssessmentReport>> result = 
-            await TrivyQuerySupport.GetResources(resourceProvider, namespaceName, excludedSeverities, ctx);
+        IReadOnlyList<InfraAssessmentReport> reports = await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return new QueryResponse<IEnumerable<InfraAssessmentReportDto>>(
-            result.Payload.Select(static x => x.ToDto()),
-            result.Error);
+        return reports.Select(x => x.ToDto(filter));
     }
 
     public async Task<InfraAssessmentReportDto?> GetInfraAssessmentReportDtoByUid(

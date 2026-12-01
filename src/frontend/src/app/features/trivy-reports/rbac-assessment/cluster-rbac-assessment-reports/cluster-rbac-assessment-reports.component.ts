@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 
 import { ClusterRbacAssessmentReportDto } from '@api/models/cluster-rbac-assessment-report-dto';
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
@@ -16,11 +17,20 @@ import {
 import {
   ClusteredScopedTrivyReportDataPageBase
 } from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-cluster-rbac-assessment-reports',
   standalone: true,
-  imports: [GenericMasterDetailComponent, TrivyReportsCompareDialogComponent],
+  imports: [
+    ButtonModule,
+    GenericMasterDetailComponent,
+    PageToolbarComponent,
+    ToolbarDirective,
+    TrivyReportsCompareDialogComponent,
+  ],
   templateUrl: './cluster-rbac-assessment-reports.component.html',
   styleUrl: './cluster-rbac-assessment-reports.component.scss',
 })
@@ -39,7 +49,19 @@ export class ClusterRbacAssessmentReportsComponent
 
   private readonly dataDtoService = inject(ClusterRbacAssessmentReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getClusterRbacAssessmentReportDtos();
+  protected override dataDtosLoader = () => this.dataDtoService.getClusterRbacAssessmentReportDtos({ excludedSeverities: this.toolbarQuery().excludedSeverities });
+
+  protected override readonly toolbarStateKey = 'Cluster RBAC Assessment Reports';
+
+  // the security assessments have no unknown counter
+  protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
+
+  // the search: the resource, the check ids and the check titles (the RBAC reports have no resource kind)
+  protected override readonly searchSpec: ReportSearchSpec<ClusterRbacAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+    reportTexts: (dto) => [dto.resourceName],
+    details: (dto) => dto.details,
+    detailTexts: (detail) => [detail.checkId, detail.title],
+  };
 
   ngOnInit() {
     this.initialize();

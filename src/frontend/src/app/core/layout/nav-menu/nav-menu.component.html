@@ -16,6 +16,29 @@
         <div class="tod-toolbar-zone">
           <h4 class="tod-toolbar-title no-margins font-semibold">{{ activePageTitle() }}</h4>
           <ng-container *ngTemplateOutlet="toolbar" />
+          <!-- the panel of the page (more about it): the chevron opens it under the bar, over the page -->
+          @if (toolbarPanelTemplate(); as panel) {
+            <div class="tod-toolbar-panel-toggle">
+              <p-button
+                #panelToggle
+                class="tod-button-compact tod-icon-button inline-flex"
+                size="small"
+                severity="secondary"
+                [icon]="isToolbarPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                [ariaLabel]="isToolbarPanelOpen() ? 'Less' : 'More'"
+                [attr.title]="isToolbarPanelOpen() ? 'Less' : 'More'"
+                [attr.aria-expanded]="isToolbarPanelOpen()"
+                [text]="true"
+                [rounded]="true"
+                (onClick)="toggleToolbarPanel()"
+              />
+            </div>
+            @if (isToolbarPanelOpen()) {
+              <div #panelHost class="tod-toolbar-panel" role="region" [attr.aria-label]="activePageTitle() + ' details'">
+                <ng-container *ngTemplateOutlet="panel" />
+              </div>
+            }
+          }
         </div>
       }
     </div>

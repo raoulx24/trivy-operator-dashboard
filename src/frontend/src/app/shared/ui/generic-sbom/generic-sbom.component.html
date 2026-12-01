@@ -1,3 +1,92 @@
+<!-- the image selector (namespace, image) with the filter of its images: above the package list, or, on a page with a
+     toolbar (toolbarActions), as the subject of the toolbar in the nav bar -->
+<ng-template #imageSelector>
+  <!-- the selector gets the images already filtered (it knows nothing of active images); the filter is in a
+       popover, its button shows whether it is on (a filled filter) -->
+  <!-- items-stretch + h-full: the button is as tall as the selects; size small keeps its own height below theirs,
+       otherwise it would set the height of the row -->
+  <div class="flex items-stretch gap-2" [class.pb-2]="isSelectorInPanel()">
+    <app-paired-options-selector
+      class="block flex-1 min-w-0"
+      [dataDtos]="selectorImageDtos"
+      [firstOverlayAppendTo]="isSelectorInPanel() ? undefined : 'body'"
+      [panelStyleClass]="isSelectorInPanel() ? '' : 'tod-home-filter-panel'"
+      [selectClass]="isSelectorInPanel() ? '' : 'tod-home-filter-select'"
+      [(selectedFirstOption)]="selectedNamespace"
+      [(selectedUid)]="selectedImageId"
+    />
+    <!-- the filter of the images: beside the selects in the panel; in the toolbar, a round icon button like the refresh -->
+    @if (isSelectorInPanel()) {
+      <p-button
+        class="flex tod-select-side-button"
+        styleClass="h-full"
+        size="small"
+        raised
+        rounded
+        text
+        [ariaLabel]="'Images filter'"
+        [icon]="isActiveOnly() ? 'pi pi-filter-fill' : 'pi pi-filter'"
+        (onClick)="imagesFilterPopover.toggle($event)"
+      />
+    } @else {
+      <p-button
+        class="tod-button-compact tod-icon-button inline-flex self-center"
+        size="small"
+        severity="secondary"
+        [ariaLabel]="'Images filter'"
+        [attr.title]="'Images filter'"
+        [icon]="isActiveOnly() ? 'pi pi-filter-fill' : 'pi pi-filter'"
+        [text]="true"
+        [rounded]="true"
+        (onClick)="imagesFilterPopover.toggle($event)"
+      />
+    }
+    <p-popover #imagesFilterPopover appendTo="body">
+      <div class="flex flex-col gap-2 text-sm">
+        <span class="font-semibold">Images in the selector</span>
+        <p-selectbutton
+          class="text-sm inline-flex w-fit"
+          optionLabel="label"
+          optionValue="value"
+          size="small"
+          [allowEmpty]="false"
+          [options]="imagesFilterOptions()"
+          [ngModel]="isActiveOnly()"
+          (ngModelChange)="setActiveOnly($event)"
+        />
+        <span class="text-xs tod-text-muted-color">
+          Active: the images with a vulnerability report.
+          @if (selectedNamespace(); as namespace) {
+            <br />Counted in {{ namespace }}.
+          }
+        </span>
+      </div>
+    </p-popover>
+  </div>
+</ng-template>
+
+@if (toolbarActions()) {
+  <!-- the toolbar of the page, in the nav bar: the image, the actions on it, the refresh -->
+  <ng-template appToolbar>
+    <app-page-toolbar
+      [actions]="resolvedToolbarActions()"
+      [isSearchVisible]="false"
+      [severityIdsAvailable]="null"
+      [subject]="imageSubject"
+      (actionRequested)="onMultiHeaderActionRequested($event)"
+      (refresh)="onRefreshRequested()"
+    />
+  </ng-template>
+  <ng-template #imageSubject>
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Image</span>
+      <div class="tod-sbom-toolbar-selector">
+        <ng-container *ngTemplateOutlet="imageSelector" />
+      </div>
+    </div>
+  </ng-template>
+}
+
 <p-splitter
   #splitter
   (dblclick)="onSplitterDoubleClick($event, splitter)"
@@ -9,59 +98,16 @@
 >
   <ng-template #panel>
     <div class="w-full h-full flex flex-col">
-      @if (isImageSelectorVisible()) {
-        <!-- the selector gets the images already filtered (it knows nothing of active images); the filter is in a
-             popover, its button shows whether it is on (a filled filter) -->
-        <!-- items-stretch + h-full: the button is as tall as the selects; size small keeps its own height below theirs,
-             otherwise it would set the height of the row -->
-        <div class="pb-2 flex items-stretch gap-2">
-          <app-paired-options-selector
-            class="block flex-1 min-w-0"
-            [dataDtos]="selectorImageDtos"
-            [(selectedFirstOption)]="selectedNamespace"
-            [(selectedUid)]="selectedImageId"
-          />
-          <p-button
-            class="flex tod-select-side-button"
-            styleClass="h-full"
-            size="small"
-            raised
-            rounded
-            text
-            [ariaLabel]="'Images filter'"
-            [icon]="isActiveOnly() ? 'pi pi-filter-fill' : 'pi pi-filter'"
-            (onClick)="imagesFilterPopover.toggle($event)"
-          />
-          <p-popover #imagesFilterPopover appendTo="body">
-            <div class="flex flex-col gap-2 text-sm">
-              <span class="font-semibold">Images in the selector</span>
-              <p-selectbutton
-                class="text-sm inline-flex w-fit"
-                optionLabel="label"
-                optionValue="value"
-                size="small"
-                [allowEmpty]="false"
-                [options]="imagesFilterOptions()"
-                [ngModel]="isActiveOnly()"
-                (ngModelChange)="setActiveOnly($event)"
-              />
-              <span class="text-xs tod-text-muted-color">
-                Active: the images with a vulnerability report.
-                @if (selectedNamespace(); as namespace) {
-                  <br />Counted in {{ namespace }}.
-                }
-              </span>
-            </div>
-          </p-popover>
-        </div>
+      @if (isSelectorInPanel()) {
+        <ng-container *ngTemplateOutlet="imageSelector" />
       }
       <div class="tod-content-border-left tod-content-background overflow-hidden flex-1 min-h-0">
         <app-trivy-table
           [dataDtos]="dependsOnBoms"
           [dataKey]="'bomRef'"
-          [extraClasses]="isImageSelectorVisible() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
+          [extraClasses]="isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
           [isLoading]="isTableLoading()"
-          [isRefreshVisible]="true"
+          [isRefreshVisible]="!toolbarActions()"
           [multiHeaderActions]="multiHeaderActions()"
           [rowExpandData]="rowExpandResponse"
           [rowExpansionRender]="'table'"

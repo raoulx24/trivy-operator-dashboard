@@ -1,16 +1,17 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterConfigAuditReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterConfigAuditReports;
 
 public class ClusterConfigAuditReportNullService : QueryNullService, IClusterConfigAuditReportService
 {
-    public Task<QueryResponse<IEnumerable<ClusterConfigAuditReportDto>>> GetClusterConfigAuditReportDtos(
-            string? excludedSeverities = null,
+    public Task<IEnumerable<ClusterConfigAuditReportDto>> GetClusterConfigAuditReportDtos(
+            TrivyReportFilter filter,
             CancellationToken ctx = default)
-        => Task.FromResult(new QueryResponse<IEnumerable<ClusterConfigAuditReportDto>>([], null));
+        => Task.FromResult<IEnumerable<ClusterConfigAuditReportDto>>([]);
 
     public Task<ClusterConfigAuditReportDto?> GetClusterConfigAuditReportDtoByUid(
             string uid,

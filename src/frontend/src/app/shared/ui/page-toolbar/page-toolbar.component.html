@@ -1,0 +1,161 @@
+<!-- see PageToolbarComponent: subject, search, filters (a popover when compact), actions, refresh -->
+<ng-template #filterGroups>
+  @if (namespaceOptions(); as options) {
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Namespaces</span>
+      <p-multiselect
+        class="tod-home-filter-select min-w-48"
+        size="small"
+        panelStyleClass="tod-home-filter-panel"
+        placeholder="All namespaces"
+        display="comma"
+        selectedItemsLabel="{0} namespaces"
+        ariaLabel="Namespaces"
+        appendTo="body"
+        [filter]="true"
+        [showClear]="true"
+        [maxSelectedLabels]="2"
+        [options]="options"
+        [ngModel]="namespaces()"
+        (ngModelChange)="namespaces.set($event ?? [])"
+      />
+    </div>
+  }
+
+  <!-- the severities: each with the color of its severity, as everywhere else in the app (at least one stays selected) -->
+  @if (severityOptions().length) {
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Severities</span>
+      <p-multiselect
+        class="tod-home-filter-select min-w-44"
+        size="small"
+        panelStyleClass="tod-home-filter-panel"
+        optionLabel="label"
+        optionValue="value"
+        ariaLabel="Severities"
+        appendTo="body"
+        [showToggleAll]="false"
+        [options]="severityOptions()"
+        [ngModel]="selectedSeverityIds()"
+        (ngModelChange)="onSeverityIdsChange($event)"
+      >
+        <ng-template #item let-option>
+          <span class="flex items-center gap-2">
+            <span class="tod-state-dot" [style.background-color]="option.color"></span>
+            {{ option.label }}
+          </span>
+        </ng-template>
+        <ng-template #selecteditems let-value>
+          <span class="flex items-center gap-1.5">
+            <span class="flex items-center">
+              @for (option of value ?? []; track option.value) {
+                <span class="tod-state-dot -ml-0.5 first:ml-0" [style.background-color]="option.color"></span>
+              }
+            </span>
+            {{ severitySummary(value) }}
+          </span>
+        </ng-template>
+      </p-multiselect>
+    </div>
+  }
+
+  @if (extraFilters(); as extra) {
+    <ng-container *ngTemplateOutlet="extra" />
+  }
+</ng-template>
+
+<div class="tod-home-filter-bar flex items-center gap-4">
+  @if (subject(); as subjectTemplate) {
+    <ng-container *ngTemplateOutlet="subjectTemplate" />
+  }
+
+  @if (isSearchVisible()) {
+    <div class="tod-home-filter-group">
+      <label class="text-xs leading-none tod-text-muted-color" for="tod-page-toolbar-search">Search</label>
+      <p-iconfield class="tod-page-toolbar-search" [attr.title]="searchTitle() || null">
+        <p-inputicon class="pi pi-search" />
+        <input
+          pInputText
+          id="tod-page-toolbar-search"
+          type="search"
+          autocomplete="off"
+          pSize="small"
+          class="tod-page-toolbar-search-input"
+          [placeholder]="searchPlaceholder()"
+          [ngModel]="searchText()"
+          (ngModelChange)="onSearchInput($event)"
+          (keydown.enter)="onSearchEnter()"
+          (keydown.escape)="clearSearch()"
+        />
+      </p-iconfield>
+    </div>
+  }
+
+  @if (hasFilters()) {
+    @if (compact()) {
+      <div class="tod-home-filter-group tod-home-filter-group-action">
+        <p-button
+          class="inline-flex shrink-0"
+          icon="pi pi-filter"
+          label="Filters"
+          size="small"
+          severity="secondary"
+          ariaLabel="Filters"
+          [attr.title]="changedFilters().length ? 'Changed: ' + changedFilters().join('; ') : 'Filters'"
+          [badge]="changedCount() ? changedCount().toString() : undefined"
+          [text]="true"
+          [raised]="true"
+          [rounded]="true"
+          (onClick)="filtersPopover.toggle($event)"
+        />
+      </div>
+      <p-popover #filtersPopover appendTo="body" [dismissable]="false">
+        <div class="tod-home-filter-popover">
+          <ng-container *ngTemplateOutlet="filterGroups" />
+        </div>
+      </p-popover>
+    } @else {
+      <ng-container *ngTemplateOutlet="filterGroups" />
+    }
+  }
+
+  <!-- the actions of the page: pills (the look of the filter toggles), a menu one with a chevron -->
+  @if (actions().length) {
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Actions</span>
+      <div class="tod-page-toolbar-actions">
+        @for (action of actions(); track action.id) {
+          <span #anchor class="inline-flex" [attr.aria-haspopup]="action.items?.length ? 'menu' : null">
+            <app-pill-button
+              [disabled]="!!action.disabled"
+              [icon]="action.items?.length ? 'pi-chevron-down' : undefined"
+              [label]="action.label"
+              [ripple]="true"
+              [title]="action.title ?? action.label"
+              (pressed)="onActionClick(action, anchor)"
+            />
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- the refresh: a group of its own, last (as in the home bar) -->
+  @if (isRefreshVisible()) {
+    <div class="tod-home-filter-group tod-home-filter-group-action">
+      <p-button
+        class="tod-button-compact tod-icon-button inline-flex"
+        icon="pi pi-refresh"
+        size="small"
+        severity="secondary"
+        ariaLabel="Refresh"
+        title="Refresh"
+        [text]="true"
+        [rounded]="true"
+        (onClick)="refresh.emit()"
+      />
+    </div>
+  }
+</div>
+
+<p-menu #actionMenu appendTo="body" styleClass="tod-home-filter-panel" [model]="actionMenuItems()" [popup]="true" />

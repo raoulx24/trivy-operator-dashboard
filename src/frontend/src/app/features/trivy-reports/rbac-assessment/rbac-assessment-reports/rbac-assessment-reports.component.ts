@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 
 import { RbacAssessmentReportDto } from '@api/models/rbac-assessment-report-dto';
 import { RbacAssessmentReportService } from '@api/services/rbac-assessment-report.service';
@@ -18,11 +19,21 @@ import {SecurityAssessmentReportDetailDto} from "@api/models/security-assessment
 import {
   TrivyReportsCompareDialogComponent
 } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-rbac-assessment-reports',
   standalone: true,
-  imports: [GenericMasterDetailComponent, DialogModule, TrivyReportsCompareDialogComponent],
+  imports: [
+    ButtonModule,
+    GenericMasterDetailComponent,
+    DialogModule,
+    PageToolbarComponent,
+    ToolbarDirective,
+    TrivyReportsCompareDialogComponent,
+  ],
   templateUrl: './rbac-assessment-reports.component.html',
   styleUrl: './rbac-assessment-reports.component.scss',
 })
@@ -40,7 +51,21 @@ export class RbacAssessmentReportsComponent
 
   private readonly dataDtoService = inject(RbacAssessmentReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getRbacAssessmentReportDtos();
+  protected override dataDtosLoader = () => this.dataDtoService.getRbacAssessmentReportDtos(this.toolbarQuery());
+
+  protected override activeNamespacesLoader = () => this.dataDtoService.getRbacAssessmentReportActiveNamespaces();
+
+  protected override readonly toolbarStateKey = 'RBAC Assessment Reports';
+
+  // the security assessments have no unknown counter
+  protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
+
+  // the search: the resource, the check ids and the check titles (the RBAC reports have no resource kind)
+  protected override readonly searchSpec: ReportSearchSpec<RbacAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+    reportTexts: (dto) => [dto.resourceName],
+    details: (dto) => dto.details,
+    detailTexts: (detail) => [detail.checkId, detail.title],
+  };
 
   ngOnInit() {
     this.initialize();

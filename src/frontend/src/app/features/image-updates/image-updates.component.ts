@@ -14,7 +14,10 @@ import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
 import {
@@ -40,7 +43,16 @@ const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
 @Component({
   selector: 'app-image-updates',
   standalone: true,
-  imports: [ButtonModule, ConfirmDialogModule, PillButtonComponent, TagModule, TrivyBoxComponent, TrivyTableComponent],
+  imports: [
+    ButtonModule,
+    ConfirmDialogModule,
+    PageToolbarComponent,
+    PillButtonComponent,
+    TagModule,
+    ToolbarDirective,
+    ToolbarPanelDirective,
+    TrivyTableComponent,
+  ],
   providers: [ConfirmationService],
   templateUrl: './image-updates.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -141,6 +153,22 @@ export class ImageUpdatesComponent {
   }
 
   // back to the whole table: the saved toggles apply again (they were off for the digest)
+  // the toolbar (in the nav bar): Check all again; the toggles and the digest are its filters
+  protected readonly toolbarActions: PageToolbarAction[] = [
+    { id: 'checkAllAgain', label: 'Check all again', icon: 'pi pi-replay', title: 'Check every image again (registry calls)' },
+  ];
+
+  // the filters that differ from their defaults (the badge of the compact Filters button)
+  protected readonly changedToggles = computed(
+    () => (this.hideSkipped() ? 0 : 1) + (this.updatesOnly() ? 1 : 0) + (this.digestFilter() ? 1 : 0),
+  );
+
+  protected onToolbarAction(action: string) {
+    if (action === 'checkAllAgain') {
+      this.confirmRebuild();
+    }
+  }
+
   clearDigestFilter() {
     this.digestFilter.set(undefined);
     this.hideSkipped.set(this.savedToggle(HIDE_SKIPPED_KEY, true));

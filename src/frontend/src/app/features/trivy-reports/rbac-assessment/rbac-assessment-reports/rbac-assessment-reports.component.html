@@ -1,27 +1,51 @@
+<!-- the toolbar of the page, in the nav bar: the search, the filters (sent to the backend), Detailed, refresh -->
+<ng-template appToolbar>
+  <app-page-toolbar
+    searchPlaceholder="Resource, check id or title…"
+    searchTitle="Looks in the resources, the check ids and the check titles"
+    [namespaceOptions]="toolbarNamespaceOptions()"
+    [severityIdsAvailable]="toolbarSeverityIdsAvailable"
+    [actions]="toolbarActions"
+    [(namespaces)]="toolbarNamespaces"
+    [(severityIds)]="toolbarSeverityIds"
+    [(search)]="toolbarSearch"
+    (actionRequested)="onToolbarActionRequested($event)"
+    (refresh)="onRefreshRequested()"
+  />
+</ng-template>
+
 <app-generic-master-detail
   [activeNamespaces]="activeNamespaces"
-  [dataDtos]="dataDtos"
+  [dataDtos]="visibleDataDtos"
   [detailsExtraClasses]="'trivy-half'"
   [detailsIsResetFiltersVisible]="true"
+  [detailsRowDimmer]="detailsRowDimmer"
   [detailsStateKey]="'RBAC Assessment Reports - Details'"
   [detailsTableColumns]="detailsTableColumns"
   [isMainTableLoading]="isMainTableLoading"
   [mainTableColumns]="mainTableColumns"
   [mainTableExtraClasses]="'trivy-half'"
-  [mainTableIsRefreshVisible]="true"
-  [mainTableMultiHeaderActions]="[
-    { label: '', icon: 'pi pi-align-justify', specialAction: 'Go to Detailed ⧉' },
-    { label: 'Compare with...', icon: 'pi pi-copy', enabledIfRowSelected: true },
-    { label: '', specialAction: 'Clear Sort/Filters' },
-  ]"
+  [mainTableIsResetFiltersVisible]="true"
   [mainTableSelectionMode]="'single'"
   [mainTableStateKey]="'RBAC Assessment Reports - Main'"
   [mainTableStyle]="{ width: '595px' }"
   [splitterStorageKey]="'RBAC Assessment Reports'"
-  (mainTableMultiHeaderActionRequested)="onMainTableMultiHeaderActionRequested($event)"
   (mainTableSelectedRowChanged)="onMainTableSelectedRowChanged($event)"
   (refreshRequested)="onRefreshRequested()"
-/>
+>
+  <!-- the actions on the selected report, next to its details -->
+  <div ng-details-header class="flex items-center gap-2">
+    <p-button
+      icon="pi pi-copy"
+      label="Compare with..."
+      raised
+      size="small"
+      text
+      [disabled]="!selectedTrivyReportDto"
+      (onClick)="onMainTableMultiHeaderActionRequested('Compare with...')"
+    />
+  </div>
+</app-generic-master-detail>
 
 <app-trivy-reports-compare-dialog
   [(isVisible)]="isTrivyReportsCompareVisible"

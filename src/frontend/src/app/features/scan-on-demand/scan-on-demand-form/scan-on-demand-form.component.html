@@ -1,46 +1,55 @@
-<app-trivy-box [hasBackground]="true">
-  <form class="flex flex-col gap-1" (ngSubmit)="onSubmit()">
-    <div class="flex flex-wrap items-end gap-3">
-      <div class="flex flex-col gap-1 flex-1 min-w-[16rem]">
-        <label class="text-xs tod-text-muted-color" for="sod-image">What to scan</label>
-        <input
-          pInputText
-          id="sod-image"
-          name="image"
-          placeholder="registry/repository:tag or @sha256:..."
-          [(ngModel)]="image"
-          (ngModelChange)="onInputChange()"
-          aria-label="Image to scan"
-        />
-      </div>
-      <div class="flex flex-col gap-1">
-        <span class="text-xs tod-text-muted-color">What to collect</span>
-        <p-selectbutton
-          class="inline-flex w-fit"
-          name="types"
-          optionLabel="label"
-          optionValue="value"
-          size="small"
-          [allowEmpty]="false"
-          [multiple]="true"
-          [options]="typeOptions()"
-          [(ngModel)]="selectedTypes"
-          (ngModelChange)="onInputChange()"
-        />
-      </div>
-      <p-button
-        class="tod-neutral-button"
-        icon="pi pi-play"
-        label="Scan"
-        raised
-        text
-        size="small"
-        type="submit"
-        [loading]="isSubmitting()"
+<!-- rendered in the nav bar (the toolbar of the scan on demand page): the groups of the toolbar, each a muted caption on top
+     and its control below; an error shows as a red edge on the image and a note under it, over the page (the bar keeps
+     its height) -->
+<form class="flex items-center gap-4" (ngSubmit)="onSubmit()">
+  <div class="tod-home-filter-group">
+    <label class="text-xs leading-none tod-text-muted-color" for="sod-image">What to scan</label>
+    <span class="tod-toolbar-field tod-sod-image-field">
+      <input
+        pInputText
+        id="sod-image"
+        name="image"
+        autocomplete="off"
+        pSize="small"
+        class="tod-page-toolbar-search-input"
+        placeholder="registry/repository:tag or @sha256:..."
+        aria-label="Image to scan"
+        [class.p-invalid]="!!(localError() ?? serverError())"
+        [attr.aria-invalid]="!!(localError() ?? serverError())"
+        [attr.aria-describedby]="(localError() ?? serverError()) ? 'sod-image-error' : null"
+        [(ngModel)]="image"
+        (ngModelChange)="onInputChange()"
+      />
+      @if (localError() ?? serverError(); as error) {
+        <small id="sod-image-error" class="tod-toolbar-field-error" role="alert">{{ error }}</small>
+      }
+    </span>
+  </div>
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">What to collect</span>
+    <p-selectbutton
+      class="tod-select-button-xs inline-flex w-fit"
+      name="types"
+      optionLabel="label"
+      optionValue="value"
+      size="small"
+      [allowEmpty]="false"
+      [multiple]="true"
+      [options]="typeOptions()"
+      [(ngModel)]="selectedTypes"
+      (ngModelChange)="onInputChange()"
+    />
+  </div>
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">Actions</span>
+    <div class="tod-page-toolbar-actions">
+      <app-pill-button
+        title="Scan the image for the report types selected"
+        [disabled]="isSubmitting()"
+        [label]="isSubmitting() ? 'Scanning…' : 'Scan'"
+        [ripple]="true"
+        (pressed)="onSubmit()"
       />
     </div>
-    @if (localError() ?? serverError(); as error) {
-      <small class="tod-text-danger-color">{{ error }}</small>
-    }
-  </form>
-</app-trivy-box>
+  </div>
+</form>

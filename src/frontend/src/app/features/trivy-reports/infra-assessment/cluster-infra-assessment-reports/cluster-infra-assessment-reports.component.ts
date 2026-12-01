@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 
 import { ClusterInfraAssessmentReportDto } from '@api/models/cluster-infra-assessment-report-dto';
 import { ClusterInfraAssessmentReportService } from '@api/services/cluster-infra-assessment-report.service';
@@ -17,11 +18,20 @@ import {
 import {
   ClusteredScopedTrivyReportDataPageBase
 } from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-cluster-infra-assessment-reports',
   standalone: true,
-  imports: [GenericMasterDetailComponent, TrivyReportsCompareDialogComponent],
+  imports: [
+    ButtonModule,
+    GenericMasterDetailComponent,
+    PageToolbarComponent,
+    ToolbarDirective,
+    TrivyReportsCompareDialogComponent,
+  ],
   templateUrl: './cluster-infra-assessment-reports.component.html',
   styleUrl: './cluster-infra-assessment-reports.component.scss',
 })
@@ -40,7 +50,19 @@ export class ClusterInfraAssessmentReportsComponent
 
   private readonly dataDtoService = inject(ClusterInfraAssessmentReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getClusterInfraAssessmentReportDtos();
+  protected override dataDtosLoader = () => this.dataDtoService.getClusterInfraAssessmentReportDtos({ excludedSeverities: this.toolbarQuery().excludedSeverities });
+
+  protected override readonly toolbarStateKey = 'Cluster Infra Assessment Reports';
+
+  // the security assessments have no unknown counter
+  protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
+
+  // the search: the resource and its kind, the check ids and the check titles
+  protected override readonly searchSpec: ReportSearchSpec<ClusterInfraAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+    reportTexts: (dto) => [dto.resourceName, dto.resourceKind],
+    details: (dto) => dto.details,
+    detailTexts: (detail) => [detail.checkId, detail.title],
+  };
 
   ngOnInit() {
     this.initialize();

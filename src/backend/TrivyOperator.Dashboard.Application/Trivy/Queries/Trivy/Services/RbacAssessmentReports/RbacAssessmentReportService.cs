@@ -14,16 +14,13 @@ public class RbacAssessmentReportService(
     IResourceProvider<RbacAssessmentReport, Uid> resourceProvider
 ) : QueryService, IRbacAssessmentReportService
 {
-    public async Task<QueryResponse<IEnumerable<RbacAssessmentReportDto>>> GetRbacAssessmentReportDtos(
-        string? namespaceName = null,
-        string?  excludedSeverities = null,
+    public async Task<IEnumerable<RbacAssessmentReportDto>> GetRbacAssessmentReportDtos(
+        TrivyReportFilter filter,
         CancellationToken ctx = default)
     {
-        QueryResponse<IReadOnlyList<RbacAssessmentReport>> result = await TrivyQuerySupport.GetResources(resourceProvider, namespaceName, excludedSeverities, ctx);
+        IReadOnlyList<RbacAssessmentReport> reports = await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
 
-        return new QueryResponse<IEnumerable<RbacAssessmentReportDto>>(
-            result.Payload.Select(static x => x.ToDto()),
-            result.Error);
+        return reports.Select(x => x.ToDto(filter));
     }
     
     public async Task<RbacAssessmentReportDto?> GetRbacAssessmentReportDtoByUid(

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ExposedSecretReports.Abstractions;
 
 namespace TrivyOperator.Dashboard.Api.Trivy.Controllers;
@@ -60,16 +61,15 @@ public class ExposedSecretReportsController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetGroupedByImage(
-        string? namespaceName,
-        string? excludedSeverities,
+        [FromQuery] string[]? namespaceNames,
+        [FromQuery] string? excludedSeverities,
         CancellationToken ctx)
     {
-        QueryResponse<IEnumerable<ExposedSecretReportImageDto>> result =
-            await exposedSecretReportService.GetExposedSecretReportImageDtos(namespaceName, excludedSeverities, ctx);
+        QueryResponse<TrivyReportFilter> filter = TrivyReportFilter.Create(namespaceNames, excludedSeverities);
 
-        return result.Error is null
-            ? Ok(result.Payload)
-            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: result.Error);
+        return filter.Error is null
+            ? Ok(await exposedSecretReportService.GetExposedSecretReportImageDtos(filter.Payload, ctx))
+            : Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid request", detail: filter.Error);
     }
 
     [HttpGet("grouped-by-image/minimal", Name = "GetExposedSecretReportImageMinimalDtos")]

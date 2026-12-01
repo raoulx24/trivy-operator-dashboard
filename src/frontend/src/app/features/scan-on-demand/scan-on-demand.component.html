@@ -6,19 +6,36 @@
 } @else {
   <div class="tod-sod-page">
     @if (!isCollapsed()) {
+      <!-- the toolbar of the page, in the nav bar: the submit form, then the refresh of the scans -->
+      <ng-template appToolbar>
+        <div class="tod-home-filter-bar flex items-center gap-4">
+          <app-scan-on-demand-form
+            [allowedTypes]="allowedTypes()"
+            [isSubmitting]="isSubmitting()"
+            [serverError]="submitError()"
+            (submitted)="submit($event, true)"
+          />
+          <div class="tod-home-filter-group tod-home-filter-group-action tod-toolbar-group-ruled">
+            <p-button
+              class="tod-button-compact tod-icon-button inline-flex"
+              icon="pi pi-refresh"
+              size="small"
+              severity="secondary"
+              ariaLabel="Refresh"
+              title="Refresh"
+              [text]="true"
+              [rounded]="true"
+              (onClick)="loadScans()"
+            />
+          </div>
+        </div>
+      </ng-template>
       <div class="flex flex-col gap-2 h-full">
-        <app-scan-on-demand-form
-          [allowedTypes]="allowedTypes()"
-          [isSubmitting]="isSubmitting()"
-          [serverError]="submitError()"
-          (submitted)="submit($event, true)"
-        />
         <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
           <app-trivy-table
             [dataDtos]="rows()"
             [extraClasses]="'trivy-fill'"
             [isLoading]="isScansLoading()"
-            [isRefreshVisible]="true"
             [isResetFiltersVisible]="true"
             [stateKey]="'Scan On Demand - Scans (inspect first)'"
             [trivyTableColumns]="columns"

@@ -1,5 +1,6 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Identity;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.ExposedSecrets;
@@ -10,38 +11,53 @@ namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 public static class ExposedSecretReportMappings
 {
     public static ExposedSecretReportImageDto ToDto(
-        this ExposedSecretReport report)
+        this ExposedSecretReport report) =>
+        report.ToDto(TrivyReportFilter.None);
+
+    // filter: only the occurrences in its namespaces and the details of its severities (see TrivyReportFilter)
+    public static ExposedSecretReportImageDto ToDto(
+        this ExposedSecretReport report,
+        TrivyReportFilter filter)
     {
+        IReadOnlyList<ReportImageOccurrence> occurrences = filter.HasNamespaceFilter
+            ? [.. report.Occurrences.Where(x => filter.IncludesNamespace(x.Metadata.NamespaceName.Value)),]
+            : report.Occurrences;
+
         TrivyReportImageInfoDto? lastImageInfoDto =
-            report.Occurrences.MaxBy(x => x.Metadata.CreationTimestamp)?.ToImageInfoDto();
-        
+            occurrences.MaxBy(x => x.Metadata.CreationTimestamp)?.ToImageInfoDto();
+
         return new ExposedSecretReportImageDto(
             Uid: DeterministicId.Create(report.ImageDigest.Value).ToString(),
 
             NamespaceNames:
             [
-                .. report.Occurrences
+                .. occurrences
                     .Select(static occurrence => occurrence.Metadata.NamespaceName.Value)
                     .Distinct()
                     .OrderBy(static namespaceName => namespaceName),
             ],
 
             Digest: report.ImageDigest.Value,
-            ImageInfos: [.. report.Occurrences.Select(static occurrence => occurrence.ToImageInfoDto()),],
+            ImageInfos: [.. occurrences.Select(static occurrence => occurrence.ToImageInfoDto()),],
             LastImageNameAndTag: lastImageInfoDto is null ? "N/A" : lastImageInfoDto.NameAndTag,
             LastImageRegistry: lastImageInfoDto is null ? "N/A" : lastImageInfoDto.Registry,
 
-            Resources: [.. report.Occurrences.Select(static occurrence => occurrence.ToResourceInfoDto()),],
+            Resources: [.. occurrences.Select(static occurrence => occurrence.ToResourceInfoDto()),],
 
-            CriticalCount: report.SeverityCounters.CriticalCount,
-            HighCount: report.SeverityCounters.HighCount,
-            MediumCount: report.SeverityCounters.MediumCount,
-            LowCount: report.SeverityCounters.LowCount,
-            UnknownCount: report.SeverityCounters.UnknownCount,
+            CriticalCount: filter.Count(0, report.SeverityCounters.CriticalCount),
+            HighCount: filter.Count(1, report.SeverityCounters.HighCount),
+            MediumCount: filter.Count(2, report.SeverityCounters.MediumCount),
+            LowCount: filter.Count(3, report.SeverityCounters.LowCount),
+            UnknownCount: filter.Count(4, report.SeverityCounters.UnknownCount),
 
             UpdateTimestamp: report.LastSeenAt.Value,
 
-            Details: [.. report.Secrets.Select(static secret => secret.ToDto()),]
+            Details:
+            [
+                .. report.Secrets
+                    .Select(static secret => secret.ToDto())
+                    .Where(x => filter.IncludesSeverity(x.SeverityId)),
+            ]
         );
     }
 

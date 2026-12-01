@@ -68,7 +68,12 @@
         [style]="detailsStyle()"
         [trivyTableColumns]="detailsTableColumns()"
         (multiHeaderActionRequested)="onDetailsTableMultiHeaderActionRequested($event)"
-      />
+      >
+        <!-- the actions on the selected report (e.g. Compare, Dependency tree), next to its details -->
+        <ng-container ngProjectAs="[ng-table-header]">
+          <ng-content select="[ng-details-header]"></ng-content>
+        </ng-container>
+      </app-trivy-table>
     </div>
   </ng-template>
 </p-splitter>
