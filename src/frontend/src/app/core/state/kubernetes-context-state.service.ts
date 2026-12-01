@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { KubernetesContextsDto } from '@api/models/kubernetes-contexts-dto';
 import { KubernetesContextsService } from '@api/services/kubernetes-contexts.service';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '../persistence/persistence.service';
 import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils';
 
 @Injectable({
@@ -12,6 +12,7 @@ import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils'
 export class KubernetesContextStateService {
   private readonly kubernetesContextKey = 'settings.selectedKubernetesContext';
   private readonly k8sService = inject(KubernetesContextsService);
+  private readonly persistence = inject(PersistenceService);
 
   // --- Backend DTO as a signal ---
   // This service is created by kubernetesContextInterceptor on the very first HTTP call, i.e. during app init, when
@@ -48,7 +49,7 @@ export class KubernetesContextStateService {
     const backendCurrent = dto.current ?? null;
 
     // Try localStorage
-    const stored = LocalStorageUtils.getItem(this.kubernetesContextKey);
+    const stored = this.persistence.getString(this.kubernetesContextKey);
 
     let chosen: string | null = null;
 
@@ -84,9 +85,9 @@ export class KubernetesContextStateService {
     this._selectedContext.set(value);
 
     if (value === null) {
-      LocalStorageUtils.removeItem(this.kubernetesContextKey);
+      this.persistence.remove(this.kubernetesContextKey);
     } else {
-      LocalStorageUtils.setItem(this.kubernetesContextKey, value);
+      this.persistence.setString(this.kubernetesContextKey, value);
     }
   }
 }

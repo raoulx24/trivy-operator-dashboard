@@ -11,7 +11,7 @@ import { injectLogger } from '../logging/inject-logger';
 import { MigrationService } from '../migration/migration.service';
 import { SettingsService } from './settings.service';
 import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '../persistence/persistence.service';
 
 @Injectable({
   providedIn: 'root',
@@ -48,8 +48,10 @@ export class MainAppInitService {
   private readonly darkModeService = inject(DarkModeService);
   private readonly currentUserState = inject(CurrentUserStateService);
   private readonly migrationService = inject(MigrationService);
+  private readonly persistence = inject(PersistenceService);
 
   async initializeApp(): Promise<void> {
+    await this.persistence.init(); // first: everything below, dark mode included, reads persisted data
     this.darkModeService.restoreMode(); // no network needed; running it first avoids a light-mode flash
 
     const withResilience = <T>(source$: Observable<T>) =>
@@ -122,8 +124,8 @@ export class MainAppInitService {
       return newItem;
     });
 
-    LocalStorageUtils.setItem('backendSettings.trivyReportConfig', newIds.join(','));
-    LocalStorageUtils.setItem(
+    this.persistence.setString('backendSettings.trivyReportConfig', newIds.join(','));
+    this.persistence.setString(
       'backendSettings.trivyReportConfig.defaultsPreviousSession',
       (this.defaultBackendSettingsDto?.trivyReportConfigDtos?.filter((x) => x.enabled).map((x) => x.id) ?? []).join(
         ',',
@@ -133,13 +135,13 @@ export class MainAppInitService {
 
   private mergeBackendSettingsDto(backendSettingsDto: BackendSettingsDto) {
     const previousItems = this.parseIds(
-      LocalStorageUtils.getItem('backendSettings.trivyReportConfig.defaultsPreviousSession'),
+      this.persistence.getString('backendSettings.trivyReportConfig.defaultsPreviousSession'),
     );
     const itemsToAdd = (
       backendSettingsDto.trivyReportConfigDtos?.filter((x) => x.enabled)?.map((x) => x.id ?? '') ?? []
     ).filter((x) => !previousItems.includes(x));
     // an empty saved value means "no reports enabled", not "no saved value"
-    const savedRaw = LocalStorageUtils.getItem('backendSettings.trivyReportConfig');
+    const savedRaw = this.persistence.getString('backendSettings.trivyReportConfig');
     const savedItems: string[] =
       savedRaw !== null
         ? this.parseIds(savedRaw)
@@ -160,12 +162,12 @@ export class MainAppInitService {
 
   private applyMigrations(appVersion: AppVersion) {
     const appVersionKeyName = 'settings.appVersion';
-    const savedAppVersion = LocalStorageUtils.getItem(appVersionKeyName) ?? '1.0';
+    const savedAppVersion = this.persistence.getString(appVersionKeyName) ?? '1.0';
 
     this.migrationService.applyTableMigrations(savedAppVersion, appVersion.fileVersion ?? '1.0', trivyMigrations);
     //this.migrationService.applyTableMigrations("1.6", "1.7", trivyMigrations);
 
-    LocalStorageUtils.setItem(appVersionKeyName, appVersion.fileVersion ?? '1.0');
+    this.persistence.setString(appVersionKeyName, appVersion.fileVersion ?? '1.0');
   }
 }
 

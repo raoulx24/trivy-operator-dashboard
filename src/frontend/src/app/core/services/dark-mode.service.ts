@@ -1,6 +1,5 @@
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
-
-import { Injectable, effect, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
+import { PersistenceService } from '../persistence/persistence.service';
 
 export type ThemeMode = 'light' | 'system' | 'dark';
 
@@ -15,6 +14,7 @@ export class DarkModeService {
   static readonly REVEAL_EASING = 'cubic-bezier(0.2, 0.8, 0.7, 0.3)';
   static readonly REVEAL_FEATHER_PX = 1200; // width of the zone where old and new theme blend
   private readonly localStorageKey = 'mainSettings.isDarkMode';
+  private readonly persistence = inject(PersistenceService);
   private revealOrigin?: { x: number; y: number };
 
   // The single source of truth
@@ -85,7 +85,7 @@ export class DarkModeService {
   }
 
   restoreMode() {
-    const saved = LocalStorageUtils.getBoolKeyValue(this.localStorageKey);
+    const saved = this.persistence.getBoolean(this.localStorageKey);
     const prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
     this.isDarkMode.set(saved ?? prefers);
     this.themeMode.set(saved === null ? 'system' : saved ? 'dark' : 'light');
@@ -95,10 +95,10 @@ export class DarkModeService {
   setThemeMode(mode: ThemeMode, origin?: { x: number; y: number }) {
     this.revealOrigin = origin;
     if (mode === 'system') {
-      LocalStorageUtils.removeItem(this.localStorageKey);
+      this.persistence.remove(this.localStorageKey);
       this.isDarkMode.set(window.matchMedia('(prefers-color-scheme: dark)').matches);
     } else {
-      LocalStorageUtils.setItem(this.localStorageKey, (mode === 'dark').toString());
+      this.persistence.setBoolean(this.localStorageKey, mode === 'dark');
       this.isDarkMode.set(mode === 'dark');
     }
     this.themeMode.set(mode);
@@ -108,7 +108,7 @@ export class DarkModeService {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
     mediaQuery.addEventListener('change', (event) => {
-      const saved = LocalStorageUtils.getBoolKeyValue(this.localStorageKey);
+      const saved = this.persistence.getBoolean(this.localStorageKey);
 
       // If user manually set a theme, ignore system changes
       if (saved !== null) return;

@@ -9,7 +9,7 @@ import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
-import { LocalStorageUtils } from '../../utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
 
 type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
@@ -80,6 +80,7 @@ export class GenericReportsCompareComponent<
   private _groupedFields: (keyof TTrivyReportDetailComparableDto)[] = [];
 
   private trivyReportCompareService = inject(TrivyReportCompareService);
+  private readonly persistence = inject(PersistenceService);
 
   constructor() {
     // grouped fields react to column changes
@@ -129,15 +130,15 @@ export class GenericReportsCompareComponent<
       if (!compareStateKey) return;
 
       const showOnlyModified = this.showOnlyModified();
-      const keyName = LocalStorageUtils.toCamelCase(`${compareStateKey}.Show Only Modified`);
-      LocalStorageUtils.setItem(keyName, showOnlyModified.toString());
+      const keyName = PersistenceService.toCamelCase(`${compareStateKey}.Show Only Modified`);
+      this.persistence.setBoolean(keyName, showOnlyModified);
     });
   }
 
   ngOnInit() {
     if (this.compareStateKey()) {
-      const keyName = LocalStorageUtils.toCamelCase(`${this.compareStateKey()}.Show Only Modified`);
-      this.showOnlyModified.set(LocalStorageUtils.getBoolKeyValue(keyName) ?? true);
+      const keyName = PersistenceService.toCamelCase(`${this.compareStateKey()}.Show Only Modified`);
+      this.showOnlyModified.set(this.persistence.getBoolean(keyName) ?? true);
     }
   }
 

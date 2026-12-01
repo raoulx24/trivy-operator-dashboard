@@ -51,7 +51,7 @@ import { resetSplitterSizes } from '../splitter/splitter.utils';
 import { sbomWorstSeverity } from './generic-sbom.severity';
 
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
 
 const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'navigator';
@@ -83,6 +83,7 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
 })
 export class GenericSbomComponent implements OnInit {
   private readonly kubernetesContextService = inject(KubernetesContextStateService);
+  private readonly persistence = inject(PersistenceService);
 
   // false where the report is not one of many (e.g. a scan on demand result)
   isImageSelectorVisible = input<boolean>(true);
@@ -251,11 +252,11 @@ export class GenericSbomComponent implements OnInit {
   }
 
   ngOnInit() {
-    const saved = this.isViewModePersisted() ? LocalStorageUtils.getItem(this.viewModeStorageKey()) : null;
+    const saved = this.isViewModePersisted() ? this.persistence.getString(this.viewModeStorageKey()) : null;
     if (saved === 'navigator' || saved === 'graph') {
       this.viewMode.set(saved);
     }
-    this.isActiveOnly.set(LocalStorageUtils.getItem(this.activeOnlyStorageKey()) !== 'false');
+    this.isActiveOnly.set(this.persistence.getString(this.activeOnlyStorageKey()) !== 'false');
   }
 
   setActiveOnly(isActiveOnly: boolean | null) {
@@ -264,7 +265,7 @@ export class GenericSbomComponent implements OnInit {
       return;
     }
     this.isActiveOnly.set(isActiveOnly);
-    LocalStorageUtils.setItem(this.activeOnlyStorageKey(), String(isActiveOnly));
+    this.persistence.setBoolean(this.activeOnlyStorageKey(), isActiveOnly);
   }
 
   private activeOnlyStorageKey(): string {
@@ -278,7 +279,7 @@ export class GenericSbomComponent implements OnInit {
     }
     this.viewMode.set(viewMode);
     if (this.isViewModePersisted()) {
-      LocalStorageUtils.setItem(this.viewModeStorageKey(), viewMode);
+      this.persistence.setString(this.viewModeStorageKey(), viewMode);
     }
   }
 

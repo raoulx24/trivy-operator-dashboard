@@ -5,7 +5,7 @@ import { HomeNewImagesDto } from '@api/models/home-new-images-dto';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { AccessTrackingService } from '@features/history-reports/access-tracking.service';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
 
 import { ToolbarDirective } from '../../core/layout/toolbar/toolbar.directive';
 import { HomeFilterBarComponent } from './home-filter-bar/home-filter-bar.component';
@@ -91,6 +91,7 @@ export class DashboardComponent {
   private readonly homeService = inject(HomeService);
   private readonly accessTrackingService = inject(AccessTrackingService);
   private readonly mainAppInitService = inject(MainAppInitService);
+  private readonly persistence = inject(PersistenceService);
 
   // read once, as reading also records this visit
   private readonly trackedDays = this.accessTrackingService.trackAccess('home');
@@ -104,7 +105,7 @@ export class DashboardComponent {
   protected namespaces = signal<string[]>(this.loadNamespaces());
   // the history widgets: only the images running now (default), or the stale ones too
   protected activeImagesOnly = signal<boolean>(
-    LocalStorageUtils.getItem(DashboardComponent.activeImagesOnlyKey) !== 'false',
+    this.persistence.getString(DashboardComponent.activeImagesOnlyKey) !== 'false',
   );
   // the namespaces with data, plus the selected ones that have none now (kept visible, so they can be removed;
   // they are not dropped silently, as right after a backend start the data may be partial)
@@ -206,10 +207,10 @@ export class DashboardComponent {
       const activeImagesOnly = this.activeImagesOnly();
       this.refreshCounter();
 
-      LocalStorageUtils.setItem(DashboardComponent.windowModeKey, windowMode);
-      LocalStorageUtils.setItem(DashboardComponent.severityIdsKey, JSON.stringify(severityIds));
-      LocalStorageUtils.setItem(DashboardComponent.namespacesKey, JSON.stringify(namespaces));
-      LocalStorageUtils.setItem(DashboardComponent.activeImagesOnlyKey, String(activeImagesOnly));
+      this.persistence.setString(DashboardComponent.windowModeKey, windowMode);
+      this.persistence.setObject(DashboardComponent.severityIdsKey, severityIds);
+      this.persistence.setObject(DashboardComponent.namespacesKey, namespaces);
+      this.persistence.setBoolean(DashboardComponent.activeImagesOnlyKey, activeImagesOnly);
     });
   }
 
@@ -255,7 +256,7 @@ export class DashboardComponent {
   }
 
   private loadWindowMode(): HomeWindowMode {
-    const stored = LocalStorageUtils.getItem(DashboardComponent.windowModeKey);
+    const stored = this.persistence.getString(DashboardComponent.windowModeKey);
     const mode: HomeWindowMode = homeWindowOptions.some((x) => x.value === stored)
       ? (stored as HomeWindowMode)
       : 'lastVisit';
@@ -264,13 +265,13 @@ export class DashboardComponent {
   }
 
   private loadSeverityIds(): number[] {
-    const stored = this.parseArray(LocalStorageUtils.getItem(DashboardComponent.severityIdsKey));
+    const stored = this.parseArray(this.persistence.getString(DashboardComponent.severityIdsKey));
     const valid = stored.filter((x): x is number => homeSeverityOptions.some((o) => o.value === x));
     return valid.length > 0 ? valid : [...homeDefaultSeverityIds];
   }
 
   private loadNamespaces(): string[] {
-    const stored = this.parseArray(LocalStorageUtils.getItem(DashboardComponent.namespacesKey));
+    const stored = this.parseArray(this.persistence.getString(DashboardComponent.namespacesKey));
     return stored.filter((x): x is string => typeof x === 'string');
   }
 

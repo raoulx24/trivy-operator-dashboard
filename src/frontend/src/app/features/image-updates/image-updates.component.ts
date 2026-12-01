@@ -13,7 +13,7 @@ import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
@@ -33,8 +33,6 @@ const SCAN_NEWER_REPORT_TYPE = 'VulnerabilityReport';
 const HIDE_SKIPPED_KEY = 'imageUpdates.hideSkipped';
 const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
 
-const savedToggle = (key: string, defaultValue: boolean): boolean => LocalStorageUtils.getBoolKeyValue(key) ?? defaultValue;
-
 // one table: the running images (the tags of the running digests of the namespaced vulnerability reports) with what
 // their registry says: is the tag still on the running digest, and are there newer tags of the same shape
 // "Check all again" asks the backend to check every image again (registry calls, so it is confirmed first); a row
@@ -52,6 +50,7 @@ export class ImageUpdatesComponent {
   private readonly scanOnDemandApi = inject(ScanOnDemandService);
   private readonly confirmation = inject(ConfirmationService);
   private readonly router = inject(Router);
+  private readonly persistence = inject(PersistenceService);
   private readonly log = injectLogger('Image updates');
 
   private readonly settings = inject(MainAppInitService).backendSettingsDto;
@@ -76,8 +75,8 @@ export class ImageUpdatesComponent {
   //   registry lists), which can show no update; keeps the checked, pending and failed ones; on by default
   // - updates only: only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt
   //   upstream (a redeploy picks it up); off by default
-  readonly hideSkipped = signal<boolean>(!this.digestFilter() && savedToggle(HIDE_SKIPPED_KEY, true));
-  readonly updatesOnly = signal<boolean>(!this.digestFilter() && savedToggle(UPDATES_ONLY_KEY, false));
+  readonly hideSkipped = signal<boolean>(!this.digestFilter() && this.savedToggle(HIDE_SKIPPED_KEY, true));
+  readonly updatesOnly = signal<boolean>(!this.digestFilter() && this.savedToggle(UPDATES_ONLY_KEY, false));
   readonly visibleRows = computed(() => {
     const digest = this.digestFilter();
     const hideSkipped = this.hideSkipped();
@@ -127,21 +126,25 @@ export class ImageUpdatesComponent {
   // the skipped images are dimmed (seen when "Hide skipped" is off): they can show no update
   readonly isSkipped = (row: ImageUpdateRow): boolean => Number(row.status) === STATUS_EXCLUDED;
 
+  private savedToggle(key: string, defaultValue: boolean): boolean {
+    return this.persistence.getBoolean(key) ?? defaultValue;
+  }
+
   toggleHideSkipped() {
     this.hideSkipped.set(!this.hideSkipped());
-    LocalStorageUtils.setItem(HIDE_SKIPPED_KEY, this.hideSkipped().toString());
+    this.persistence.setBoolean(HIDE_SKIPPED_KEY, this.hideSkipped());
   }
 
   toggleUpdatesOnly() {
     this.updatesOnly.set(!this.updatesOnly());
-    LocalStorageUtils.setItem(UPDATES_ONLY_KEY, this.updatesOnly().toString());
+    this.persistence.setBoolean(UPDATES_ONLY_KEY, this.updatesOnly());
   }
 
   // back to the whole table: the saved toggles apply again (they were off for the digest)
   clearDigestFilter() {
     this.digestFilter.set(undefined);
-    this.hideSkipped.set(savedToggle(HIDE_SKIPPED_KEY, true));
-    this.updatesOnly.set(savedToggle(UPDATES_ONLY_KEY, false));
+    this.hideSkipped.set(this.savedToggle(HIDE_SKIPPED_KEY, true));
+    this.updatesOnly.set(this.savedToggle(UPDATES_ONLY_KEY, false));
   }
 
   load() {

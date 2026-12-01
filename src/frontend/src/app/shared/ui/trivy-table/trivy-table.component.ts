@@ -28,7 +28,8 @@ import { TagModule } from 'primeng/tag';
 import { PopoverDirective } from '../popover/popover.directive';
 
 import { SeverityDto } from '@api/models/severity-dto';
-import { LocalStorageUtils } from '../../utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
+import { PersistedTableStateDirective } from './persisted-table-state.directive';
 import { PrimengTableStateUtil } from '../../utils/primeng-table-state.util';
 import { SeverityUtils } from '../../utils/severity.utils';
 import { TagOptionPipe } from './tag-option.pipe';
@@ -72,6 +73,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
     PopoverModule,
     SplitButtonModule,
     TableModule,
+    PersistedTableStateDirective,
     TagModule,
     PopoverDirective,
     VulnerabilityCountPipe,
@@ -256,6 +258,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected fullRowHeightPx = computed(() => { return `${this.rowHeight() + 8}px` });
 
   private readonly filterService = inject(FilterService);
+  private readonly persistence = inject(PersistenceService);
   private readonly tagOptionsByColumn = new WeakMap<TrivyTableColumn, TagOption[]>();
 
   constructor() {
@@ -310,7 +313,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   ngOnInit() {
-    this.tableStateKey = LocalStorageUtils.trivyTableKeyPrefix + this.stateKey();
+    this.tableStateKey = PersistenceService.trivyTableKeyPrefix + this.stateKey();
     this.filterSeverityOptions = this.severityDtos.map((x) => x.id);
   }
 
@@ -350,20 +353,15 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected onTableCollapseAll() {
     this.expandedRows.set({});
     // this.updateMultiHeaderActionCollapsed();
-    const stateKey = this.stateKey();
-    if (stateKey) {
-      const tableState = LocalStorageUtils.getItem(stateKey);
-      if (!tableState) {
-        return;
-      }
-      const tableStateJson = LocalStorageUtils.parseObject(tableState);
+    if (this.tableStateKey) {
+      const tableStateJson = this.persistence.getObject(this.tableStateKey);
       if (!tableStateJson) {
         return;
       }
       if (tableStateJson.hasOwnProperty('expandedRowKeys')) {
         delete tableStateJson.expandedRowKeys;
       }
-      LocalStorageUtils.setItem(stateKey, JSON.stringify(tableStateJson));
+      this.persistence.setObject(this.tableStateKey, tableStateJson);
     }
   }
 
@@ -403,7 +401,7 @@ export class TrivyTableComponent<TData> implements OnInit {
 
   // csv export
   protected onExportToCsv(exportType: string) {
-    LocalStorageUtils.setItem(LocalStorageUtils.csvFileNameKeyPrefix + this.csvStorageKey(), this.internalCsvFileName());
+    this.persistence.setString(PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey(), this.internalCsvFileName());
     switch (exportType) {
       case 'all':
         this.trivyTable.exportCSV({ allValues: true });
@@ -418,7 +416,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
   private initCsvFileName() {
     const savedCsvFileName =
-      LocalStorageUtils.getItem(LocalStorageUtils.csvFileNameKeyPrefix + this.csvStorageKey()) || this.csvFileName();
+      this.persistence.getString(PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey()) || this.csvFileName();
     this.internalCsvFileName.set(savedCsvFileName);
   }
 
@@ -429,17 +427,13 @@ export class TrivyTableComponent<TData> implements OnInit {
     if (!this.tableStateKey) {
       return;
     }
-    const tableStateJson = LocalStorageUtils.getItem(this.tableStateKey);
-    if (!tableStateJson) {
-      return;
-    }
-    const tableState = LocalStorageUtils.parseObject(tableStateJson);
+    const tableState = this.persistence.getObject(this.tableStateKey);
     if (!tableState) {
       return;
     }
     PrimengTableStateUtil.clearTableSelection(tableState);
     PrimengTableStateUtil.clearTableExpandedRows(tableState);
-    LocalStorageUtils.setItem(this.tableStateKey, JSON.stringify(tableState));
+    this.persistence.setObject(this.tableStateKey, tableState);
   }
 
   // multiHeader actions - helpers
@@ -500,19 +494,14 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.trivyTable.clear();
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
     // this.updateMultiHeaderActionClearSortFilters();
-    const stateKey = this.stateKey();
-    if (stateKey) {
-      const tableState = LocalStorageUtils.getItem(stateKey);
-      if (!tableState) {
-        return;
-      }
-      const tableStateJson = LocalStorageUtils.parseObject(tableState);
+    if (this.tableStateKey) {
+      const tableStateJson = this.persistence.getObject(this.tableStateKey);
       if (!tableStateJson) {
         return;
       }
       PrimengTableStateUtil.clearTableFilters(tableStateJson);
       PrimengTableStateUtil.clearTableMultiSort(tableStateJson);
-      LocalStorageUtils.setItem(stateKey, JSON.stringify(tableStateJson));
+      this.persistence.setObject(this.tableStateKey, tableStateJson);
     }
   }
 

@@ -13,7 +13,7 @@ import { TagModule } from 'primeng/tag';
 import { BackendSettingsDto } from '@api/models/backend-settings-dto';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { SettingsService, SeverityColorByNameOption } from '@core/services/settings.service';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { PrimengTableStateUtil } from '@shared/utils/primeng-table-state.util';
 import { ClearTablesOptions, SavedCsvFileName, TrivyReportConfig } from './settings.types';
 
@@ -53,6 +53,7 @@ export class SettingsComponent implements OnInit {
 
   private readonly mainAppInitService = inject(MainAppInitService);
   private readonly settingsService = inject(SettingsService);
+  private readonly persistence = inject(PersistenceService);
 
   constructor() {
     effect(() => {
@@ -69,12 +70,12 @@ export class SettingsComponent implements OnInit {
 
   onClearTableStatesSelected(_event: MouseEvent) {
     this.clearTablesOptions().forEach((option) => {
-      const tableStateJson = LocalStorageUtils.getItem(option.dataKey);
+      const tableStateJson = this.persistence.getString(option.dataKey);
       if (tableStateJson) {
         if (option.all) {
-          LocalStorageUtils.removeItem(option.dataKey);
+          this.persistence.remove(option.dataKey);
         } else {
-          const tableState = LocalStorageUtils.parseObject(tableStateJson);
+          const tableState = this.persistence.getObject(option.dataKey);
           if (!tableState) {
             return;
           }
@@ -90,7 +91,7 @@ export class SettingsComponent implements OnInit {
           if (option.columnOrder) {
             PrimengTableStateUtil.clearTableColumnOrder(tableState);
           }
-          LocalStorageUtils.setItem(option.dataKey, JSON.stringify(tableState));
+          this.persistence.setObject(option.dataKey, tableState);
         }
       }
     });
@@ -99,9 +100,8 @@ export class SettingsComponent implements OnInit {
 
   onClearTableStatesAll(_event: MouseEvent) {
     this.clearTablesOptions().forEach((option) => {
-      const tableStateJson = LocalStorageUtils.getItem(option.dataKey);
-      if (tableStateJson) {
-        LocalStorageUtils.removeItem(option.dataKey);
+      if (this.persistence.getString(option.dataKey)) {
+        this.persistence.remove(option.dataKey);
       }
     });
     this.loadTableOptions();
@@ -109,7 +109,7 @@ export class SettingsComponent implements OnInit {
 
   onUpdateCsvFileNames(_event: MouseEvent) {
     this.csvFileNames().forEach((x) => {
-      LocalStorageUtils.setItem(x.dataKey, x.savedCsvName);
+      this.persistence.setString(x.dataKey, x.savedCsvName);
     });
   }
 
@@ -123,23 +123,23 @@ export class SettingsComponent implements OnInit {
 
   private loadTableOptions() {
     this.clearTablesOptions.set(
-      LocalStorageUtils.getKeysWithPrefix(LocalStorageUtils.trivyTableKeyPrefix)
+      this.persistence.keysWithPrefix(PersistenceService.trivyTableKeyPrefix)
         .sort((x, y) => (x > y ? 1 : -1))
         .map((x) => {
-          return new ClearTablesOptions(x, x.slice(LocalStorageUtils.trivyTableKeyPrefix.length));
+          return new ClearTablesOptions(x, x.slice(PersistenceService.trivyTableKeyPrefix.length));
         }),
     );
   }
 
   private loadCsvFileNames() {
     this.csvFileNames.set(
-      LocalStorageUtils.getKeysWithPrefix(LocalStorageUtils.csvFileNameKeyPrefix)
+      this.persistence.keysWithPrefix(PersistenceService.csvFileNameKeyPrefix)
         .sort((x, y) => (x > y ? 1 : -1))
         .map((x) => {
           return {
             dataKey: x,
-            description: x.slice(LocalStorageUtils.csvFileNameKeyPrefix.length),
-            savedCsvName: LocalStorageUtils.getItem(x) ?? '',
+            description: x.slice(PersistenceService.csvFileNameKeyPrefix.length),
+            savedCsvName: this.persistence.getString(x) ?? '',
           };
         }),
     );

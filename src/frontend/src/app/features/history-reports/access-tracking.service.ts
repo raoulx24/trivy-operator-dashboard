@@ -1,22 +1,20 @@
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { PersistenceService } from '@core/persistence/persistence.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AccessTrackingService {
   private readonly maxDays = 10;
+  private readonly persistence = inject(PersistenceService);
 
   trackAccess(componentBaseKey: string): AccessDay[] {
-    const key = LocalStorageUtils.toCamelCase(`${componentBaseKey}.access days`);
+    const key = PersistenceService.toCamelCase(`${componentBaseKey}.access days`);
 
-    const stored = LocalStorageUtils.getItem(key);
-    let days: AccessDay[] = [];
-    try {
-      const parsed = stored ? JSON.parse(stored) : [];
-      days = Array.isArray(parsed) ? parsed : [];
-    } catch {
-      LocalStorageUtils.removeItem(key);
+    const stored = this.persistence.getObject<AccessDay[]>(key);
+    let days: AccessDay[] = Array.isArray(stored) ? stored : [];
+    if (stored === null && this.persistence.getString(key) !== null) {
+      this.persistence.remove(key); // unreadable value
     }
 
     const now = new Date();
@@ -32,7 +30,7 @@ export class AccessTrackingService {
 
     days = days.slice(0, this.maxDays);
 
-    LocalStorageUtils.setItem(key, JSON.stringify(days));
+    this.persistence.setObject(key, days);
 
     return days;
   }

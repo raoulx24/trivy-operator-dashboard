@@ -19,6 +19,8 @@ import { kubernetesContextInterceptor } from '@core/interceptors/kubernetes-cont
 import { sessionExpiredInterceptor } from '@core/interceptors/session-expired.interceptor';
 import { DarkModeService } from '@core/services/dark-mode.service';
 import { provideLogging } from '@core/logging/provide-logging';
+import { LocalStoragePersistenceService } from '@core/persistence/local-storage-persistence.service';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService, initializeAppFactory } from '@core/services/main-app-init.service';
 import { trivyOperatorDashboardPreset } from './themes/trivy-operator-dashboard.preset';
 
@@ -31,6 +33,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideRouter(routes),
     provideApiConfiguration(environment.baseUrl),
+    { provide: PersistenceService, useClass: LocalStoragePersistenceService },
     MainAppInitService,
     Title,
     MessageService,

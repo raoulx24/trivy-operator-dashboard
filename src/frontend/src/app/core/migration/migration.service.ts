@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { injectLogger } from '../logging/inject-logger';
-import { LocalStorageUtils } from '@shared/utils/local-storage.utils';
+import { PersistenceService } from '../persistence/persistence.service';
 import { VersionUtils } from '@shared/utils/version.utils';
 
 export type MigrationAction =
@@ -26,6 +26,7 @@ export interface MigrationStep {
 })
 export class MigrationService {
   private readonly log = injectLogger('Migration');
+  private readonly persistence = inject(PersistenceService);
 
   applyTableMigrations(fromVersion: string, toVersion: string, migrationSteps: readonly MigrationStep[]) {
     for (const step of migrationSteps) {
@@ -35,16 +36,16 @@ export class MigrationService {
 
       switch (step.action) {
         case 'deleteAllTableDefinitions': {
-          const keys = LocalStorageUtils.getKeysWithPrefix(LocalStorageUtils.trivyTableKeyPrefix);
+          const keys = this.persistence.keysWithPrefix(PersistenceService.trivyTableKeyPrefix);
           for (const key of keys) {
-            LocalStorageUtils.removeItem(key);
+            this.persistence.remove(key);
           }
           break;
         }
         case 'deleteTableDefinition': {
           if (!step.table) break;
           const key = this.getTableKey(step.table);
-          if (key) LocalStorageUtils.removeItem(key);
+          if (key) this.persistence.remove(key);
           break;
         }
         case 'deleteTableField': {
@@ -62,7 +63,7 @@ export class MigrationService {
           widths.splice(indexToRemove, 1);
           state.columnWidths = widths.join(',');
 
-          LocalStorageUtils.setItem(key, JSON.stringify(state));
+          this.persistence.setObject(key, state);
           break;
         }
         case 'addTableField': {
@@ -82,7 +83,7 @@ export class MigrationService {
           state.columnOrder.splice(insertAt, 0, step.newFieldName);
           state.columnWidths = this.insertWidth(state.columnWidths, insertAt, step.width ?? 100);
 
-          LocalStorageUtils.setItem(key, JSON.stringify(state));
+          this.persistence.setObject(key, state);
           break;
         }
         case 'renameTableField': {
@@ -95,7 +96,7 @@ export class MigrationService {
           const renameIndex = state.columnOrder.indexOf(step.oldFieldName);
           if (renameIndex !== -1) {
             state.columnOrder[renameIndex] = step.newFieldName;
-            LocalStorageUtils.setItem(key, JSON.stringify(state));
+            this.persistence.setObject(key, state);
           }
           break;
         }
@@ -110,21 +111,11 @@ export class MigrationService {
   }
 
   private getTableKey(tableName: string): string {
-    return `${LocalStorageUtils.trivyTableKeyPrefix}${tableName}`;
+    return `${PersistenceService.trivyTableKeyPrefix}${tableName}`;
   }
 
   private getTableDefinition(key: string): any {
-    const raw = LocalStorageUtils.getItem(key);
-    return raw ? this.safelyParse(raw) : null;
-  }
-
-  private safelyParse(value: string): any {
-    try {
-      return JSON.parse(value);
-    } catch {
-      this.log.warn('Failed to parse localStorage value.', { toast: false });
-      return {};
-    }
+    return this.persistence.getObject(key);
   }
 
   private insertWidth(existing: string = '', index: number, width: number): string {
