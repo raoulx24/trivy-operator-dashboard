@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { injectLogger } from '@core/logging/inject-logger';
 import {
   ChangeDetectionStrategy,
@@ -11,6 +12,7 @@ import {
   OnInit,
   output,
   signal,
+  untracked,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -22,7 +24,8 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { SplitButtonModule } from 'primeng/splitbutton';
+import { Menu, MenuModule } from 'primeng/menu';
+import { MenuItem } from 'primeng/api';
 import { Table, TableModule, TableRowCollapseEvent, TableRowExpandEvent } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { PopoverDirective } from '../popover/popover.directive';
@@ -64,6 +67,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
   selector: 'app-trivy-table',
   standalone: true,
   imports: [
+    PillButtonComponent,
     CommonModule,
     FormsModule,
     ButtonModule,
@@ -71,7 +75,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
     InputTextModule,
     MultiSelectModule,
     PopoverModule,
-    SplitButtonModule,
+    MenuModule,
     TableModule,
     PersistedTableStateDirective,
     TagModule,
@@ -119,6 +123,12 @@ export class TrivyTableComponent<TData> implements OnInit {
 
   // columns
   trivyTableColumns = input.required<TrivyTableColumn[]>();
+  // the fields of the columns not shown (e.g. the counters of the severities a page filters out). They stay in the table
+  // and are only hidden when rendered: PrimeNG keeps the widths of the columns by position and drops from the restored
+  // order a column the saved order does not name, so removing columns would spoil the saved state. A filter or a sort on
+  // a column that gets hidden is cleared; the CSV leaves hidden columns out.
+  hiddenColumnFields = input<string[]>([]);
+  protected readonly hiddenFields = computed(() => new Set(this.hiddenColumnFields()));
 
   // buttons & footer visibility
   isClearSelectionVisible = input<boolean | undefined>(false);
@@ -160,6 +170,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   // view child
   @ViewChild('trivyTable') trivyTable!: Table;
   @ViewChild('csvExportOp') csvExportOp?: Popover;
+  @ViewChild('headerActionMenu') headerActionMenu?: Menu;
 
   // rows expand
   protected expandedRows = signal<Record<string, boolean>>({});
@@ -171,28 +182,32 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected filterSeverityOptions: number[] = [];
   protected severityDtos: SeverityDto[] = [...SeverityUtils.severityDtos.filter((x) => x.isTrivySeverity)];
 
-  protected multiHeaderActionItems = computed(() => {
-    const actions = this.multiHeaderActions();
-    if (!actions || actions.length <= 1) return [];
-
-    return actions.slice(1).map(actionItem => {
+  // the header actions as pills: one per action, the actions with the same menu in one pill opening a menu of them
+  protected headerActionPills = computed<HeaderActionPill[]>(() => {
+    const pills: HeaderActionPill[] = [];
+    for (const actionItem of this.multiHeaderActions() ?? []) {
       const disabled = this.isHeaderActionDisabled(actionItem);
+      const label = this.multiHeaderActionGetLabel(actionItem);
+      const icon = this.multiHeaderActionGetIcon(actionItem) || undefined;
+      const command = this.multiHeaderActionGetCommand(actionItem);
 
-      return {
-        label: actionItem.specialAction ?? actionItem.label,
-        command: this.multiHeaderActionGetCommand(actionItem),
-        icon: this.multiHeaderActionGetIcon(actionItem),
-        disabled,
-        initialData: actionItem,
-      };
-    });
-  });
+      if (!actionItem.menu) {
+        pills.push({ label, icon, disabled, command });
+        continue;
+      }
 
-  // the only header action, a plain button: the same rules as the split button's items
-  protected isSingleHeaderActionDisabled = computed(() => {
-    const actions = this.multiHeaderActions();
-    return actions?.length === 1 ? this.isHeaderActionDisabled(actions[0]) : false;
+      let menuPill = pills.find((x) => x.items && x.label === actionItem.menu);
+      if (!menuPill) {
+        menuPill = { label: actionItem.menu, icon, disabled: true, items: [] };
+        pills.push(menuPill);
+      }
+      menuPill.items!.push({ label, disabled, command });
+      // the menu pill is enabled while one of its items is
+      menuPill.disabled = menuPill.disabled && disabled;
+    }
+    return pills;
   });
+  protected readonly headerActionMenuItems = signal<MenuItem[]>([]);
 
   // reads signals: call it inside a computed
   private isHeaderActionDisabled(actionItem: MultiHeaderAction): boolean {
@@ -264,6 +279,11 @@ export class TrivyTableComponent<TData> implements OnInit {
   private readonly tagOptionsByColumn = new WeakMap<TrivyTableColumn, TagOption[]>();
 
   constructor() {
+    effect(() => {
+      const hidden = this.hiddenFields();
+      untracked(() => this.clearHiddenColumnsFilterSort(hidden));
+    });
+
     // new dataDtos()
     effect(() => {
       const value = this.dataDtos();
@@ -402,20 +422,76 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   // csv export
+  // the popover of the CSV export, under the pill
+  protected openCsvExport(event: MouseEvent, anchor: HTMLElement) {
+    this.csvExportOp?.toggle(event, anchor);
+  }
+
   protected onExportToCsv(exportType: string) {
     this.persistence.setString(PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey(), this.internalCsvFileName());
     switch (exportType) {
       case 'all':
-        this.trivyTable.exportCSV({ allValues: true });
+        this.exportVisibleColumnsCsv({ allValues: true });
         break;
       case 'filtered':
-        this.trivyTable.exportCSV();
+        this.exportVisibleColumnsCsv();
         break;
     }
     if (this.csvExportOp) {
       this.csvExportOp.hide();
     }
   }
+  // PrimeNG exports the columns of the table: the hidden ones are taken out for the export (synchronous), then put back
+  private exportVisibleColumnsCsv(options?: { allValues: boolean }) {
+    const table = this.trivyTable;
+    const hidden = this.hiddenFields();
+    const columns = table._columns;
+    if (hidden.size && columns) {
+      table._columns = columns.filter((column: TrivyTableColumn) => !hidden.has(column.field));
+    }
+    try {
+      table.exportCSV(options);
+    } finally {
+      table._columns = columns;
+    }
+  }
+
+  // a column that gets hidden keeps no filter (its values would hide rows without a visible reason) and no sort
+  private clearHiddenColumnsFilterSort(hidden: Set<string>) {
+    const table = this.trivyTable;
+    if (!table || !hidden.size) return;
+
+    let isFilterCleared = false;
+    for (const field of hidden) {
+      const meta = table.filters?.[field];
+      if (!meta) continue;
+      for (const constraint of Array.isArray(meta) ? meta : [meta]) {
+        const value = constraint.value;
+        if (value !== null && value !== undefined && !(Array.isArray(value) && value.length === 0)) {
+          constraint.value = null;
+          isFilterCleared = true;
+        }
+      }
+    }
+    if (isFilterCleared) {
+      table._filter();
+    }
+
+    const sortMeta = table.multiSortMeta;
+    if (sortMeta?.some((x) => hidden.has(x.field))) {
+      table.multiSortMeta = sortMeta.filter((x) => !hidden.has(x.field));
+      if (table.multiSortMeta.length) {
+        table.sortMultiple();
+      }
+    }
+
+    if (isFilterCleared || sortMeta !== table.multiSortMeta) {
+      if (this.tableStateKey) table.saveState();
+      this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+      this.isTableFiltered.set(!!table.filteredValue);
+    }
+  }
+
   private initCsvFileName() {
     const savedCsvFileName =
       this.persistence.getString(PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey()) || this.csvFileName();
@@ -438,7 +514,35 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.persistence.setObject(this.tableStateKey, tableState);
   }
 
+  // a header action pill: its command, or (a menu pill) the menu of its items under it
+  protected onHeaderActionPill(pill: HeaderActionPill, event: MouseEvent) {
+    if (!pill.items) {
+      pill.command?.();
+      return;
+    }
+    this.headerActionMenuItems.set(
+      pill.items.map((item) => ({ label: item.label, disabled: item.disabled, command: () => item.command() })),
+    );
+    // the menu opens under the pill (the currentTarget of the click)
+    this.headerActionMenu?.toggle(event);
+  }
+
   // multiHeader actions - helpers
+  private multiHeaderActionGetLabel(actionItem: MultiHeaderAction): string {
+    switch (actionItem.specialAction) {
+      case 'Go to Detailed \u29C9':
+        return 'Detailed';
+      case 'Clear Selection':
+        return 'Clear Selected';
+      case 'Clear Sort/Filters':
+        return 'Clear Sort/Filters';
+      case 'Collapse All':
+        return 'Collapse All';
+      default:
+        return actionItem.label;
+    }
+  }
+
   protected multiHeaderActionGetCommand(actionItem: MultiHeaderAction): () => void {
     if (actionItem.specialAction) {
       switch (actionItem.specialAction) {
@@ -461,13 +565,13 @@ export class TrivyTableComponent<TData> implements OnInit {
     if (actionItem.specialAction) {
       switch (actionItem.specialAction) {
         case 'Go to Detailed \u29C9':
-          return 'pi pi-align-justify';
+          return 'pi pi-external-link';
         case 'Clear Selection':
           return 'pi pi-list';
         case 'Clear Sort/Filters':
-          return 'pi pi-filter';
+          return 'pi pi-filter-slash';
         case 'Collapse All':
-          return 'pi pi-expand';
+          return 'pi pi-angle-double-up';
         default:
           this.log.warn('Unknown special action.', { data: actionItem, toast: false });
       }
@@ -550,3 +654,12 @@ export class TrivyTableComponent<TData> implements OnInit {
 }
 
 // clear filters on reset table: https://stackoverflow.com/questions/51395624/reset-filter-value-on-primeng-table
+
+// a header action as a pill (see headerActionPills): an action, or a menu of the actions that share its label
+interface HeaderActionPill {
+  label: string;
+  icon?: string;
+  disabled: boolean;
+  command?: () => void;
+  items?: { label: string; disabled: boolean; command: () => void }[];
+}

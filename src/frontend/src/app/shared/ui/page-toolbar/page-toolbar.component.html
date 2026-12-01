@@ -72,22 +72,13 @@
   @if (isSearchVisible()) {
     <div class="tod-home-filter-group">
       <label class="text-xs leading-none tod-text-muted-color" for="tod-page-toolbar-search">Search</label>
-      <p-iconfield class="tod-page-toolbar-search" [attr.title]="searchTitle() || null">
-        <p-inputicon class="pi pi-search" />
-        <input
-          pInputText
-          id="tod-page-toolbar-search"
-          type="search"
-          autocomplete="off"
-          pSize="small"
-          class="tod-page-toolbar-search-input"
-          [placeholder]="searchPlaceholder()"
-          [ngModel]="searchText()"
-          (ngModelChange)="onSearchInput($event)"
-          (keydown.enter)="onSearchEnter()"
-          (keydown.escape)="clearSearch()"
-        />
-      </p-iconfield>
+      <app-search-box
+        class="w-68"
+        inputId="tod-page-toolbar-search"
+        [placeholder]="searchPlaceholder()"
+        [title]="searchTitle()"
+        [(value)]="search"
+      />
     </div>
   }
 
@@ -130,9 +121,10 @@
               [disabled]="!!action.disabled"
               [icon]="action.items?.length ? 'pi-chevron-down' : undefined"
               [label]="action.label"
+              [leadingIcon]="action.icon"
               [ripple]="true"
               [title]="action.title ?? action.label"
-              (pressed)="onActionClick(action, anchor)"
+              (pressed)="onActionClick(action, $event)"
             />
           </span>
         }

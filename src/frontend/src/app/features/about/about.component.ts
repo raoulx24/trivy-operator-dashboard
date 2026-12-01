@@ -12,7 +12,6 @@ import { AppVersionsService } from '@api/services/app-versions.service';
 import { VersionUtils } from '@shared/utils/version.utils';
 import { AboutCredits } from './about.types';
 
-import { BooleanCssStylePipe } from '@shared/pipes/boolean-css-style.pipe';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 
@@ -24,7 +23,7 @@ export interface BackendFeature {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, MarkdownModule, CardModule, PanelModule, TagModule, BooleanCssStylePipe],
+  imports: [CommonModule, MarkdownModule, CardModule, PanelModule, TagModule],
   providers: [provideMarkdown()],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',
@@ -37,6 +36,23 @@ export class AboutComponent implements OnInit {
   newVersionAvailable = signal<boolean>(false);
   experimentalVersion = signal<boolean>(false);
   backendFeatures = signal<BackendFeature[]>([]);
+
+  clusterFeatures: string[] = [
+    'Compliance',
+    'Config Audit',
+    'Infra Assessment',
+    'RBAC Assessment',
+    'SBOM',
+    'Vulnerability',
+  ];
+  namespacedFeatures: string[] = [
+    'Config Audit',
+    'Infra Assessment',
+    'Exposed Secret',
+    'RBAC Assessment',
+    'SBOM',
+    'Vulnerability',
+  ];
 
   credits: AboutCredits[] = [
     {

@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 
 import { ExposedSecretReportImageDto } from '@api/models/exposed-secret-report-image-dto';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
 import {
@@ -12,6 +13,7 @@ import { ReportHelper } from '@shared/abstracts/report-helper';
 import {
   exposedSecretReportColumns,
   exposedSecretReportComparedTableColumns,
+  exposedSecretReportCompareSearchSpec,
   exposedSecretReportDetailColumns,
 } from '../exposed-secret-reports.constants';
 import { namespacedArrayColumns } from '@shared/constants/generic.constants';
@@ -28,7 +30,6 @@ import {
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
-import { ButtonModule } from 'primeng/button';
 
 // for sorting in trivy table
 type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
@@ -39,7 +40,7 @@ type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
   selector: 'app-exposed-secret-reports',
   standalone: true,
   imports: [
-    ButtonModule,
+    PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,
     ToolbarDirective,
@@ -64,6 +65,7 @@ export class ExposedSecretReportsComponent
   isImageUsageDialogVisible = false;
 
   comparedTableColumns: TrivyTableColumn[] = [...exposedSecretReportComparedTableColumns];
+  protected readonly compareSearchSpec = exposedSecretReportCompareSearchSpec;
 
   private readonly dataDtoService = inject(ExposedSecretReportsService);
 

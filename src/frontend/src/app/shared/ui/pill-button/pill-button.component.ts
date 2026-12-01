@@ -5,7 +5,8 @@ import { Ripple } from 'primeng/ripple';
 
 // the pill button (.tod-pill-button, the look of the CVSS / EPSS tag): outlined in the color of the text around it, small,
 // raised at rest. One look for the small actions and toggles of the home page.
-// - label, and optionally a dot (dotColor: any css color) before it and an icon (a pi class, e.g. 'pi-arrow-down') after it
+// - label, and optionally a dot (dotColor: any css color) and an icon (leadingIcon) before it and an icon (a pi class, e.g.
+//   'pi-arrow-down') after it
 // - toggle: a button that is on or off (active, aria-pressed); without it a plain action
 // - activeColor (and activeTextColor): the fill while it is on, e.g. a severity color (the dot stays, with a ring, so it
 //   still shows on a fill of its own color)
@@ -18,6 +19,9 @@ import { Ripple } from 'primeng/ripple';
   host: { class: 'inline-flex' },
   template: `
     <ng-template #content>
+      @if (leadingIcon()) {
+        <i class="pi" [class]="leadingIcon()" aria-hidden="true"></i>
+      }
       @if (dotColor()) {
         <span
           class="tod-state-dot"
@@ -75,6 +79,8 @@ export class PillButtonComponent {
   readonly label = input.required<string>();
   // a pi class: 'pi-arrow-down'
   readonly icon = input<string | undefined>(undefined);
+  // a pi class before the label (e.g. the icon of an action: 'pi-copy'); icon is the one after it (e.g. a chevron)
+  readonly leadingIcon = input<string | undefined>(undefined);
   // any css color
   readonly dotColor = input<string | undefined>(undefined);
   readonly title = input<string>('');
@@ -89,13 +95,14 @@ export class PillButtonComponent {
   readonly activeColor = input<string | undefined>(undefined);
   readonly activeTextColor = input<string | undefined>(undefined);
 
-  readonly pressed = output<void>();
+  // the click (e.g. for a popover or a menu to open under the pill)
+  readonly pressed = output<MouseEvent>();
 
   // the fill, while the pill is on and has a color of its own
   protected readonly filledColor = computed(() => (this.active() ? this.activeColor() || null : null));
 
-  protected onClick(event: Event): void {
+  protected onClick(event: MouseEvent): void {
     event.stopPropagation();
-    this.pressed.emit();
+    this.pressed.emit(event);
   }
 }

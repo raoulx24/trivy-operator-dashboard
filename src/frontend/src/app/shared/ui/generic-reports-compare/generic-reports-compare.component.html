@@ -1,62 +1,93 @@
-<div class="grid grid-cols-12 gap-2 pb-2">
-  @if (fixedFirstLabel(); as label) {
-    <div class="col-span-12 xl:col-span-4 lg:col-span-6 flex items-center gap-2 min-w-0 text-sm" [title]="label">
-      <i class="pi pi-lock tod-text-muted-color"></i>
-      <span class="truncate">{{ label }}</span>
-    </div>
-  } @else {
-    <app-paired-options-selector
-      class="col-span-12 xl:col-span-4 lg:col-span-6"
-      [dataDtos]="namespacedImageDtos()"
-      [secondOptionPlaceholder]="imagePlaceholder()"
-      [firstOptionPlaceholder]="namespacePlaceholder()"
-      [firstOptionWider]="firstSelectorLonger()"
-      [disabled]="isWalkingEnabledInternal()"
-      [(selectedUid)]="firstSelectedTrivyReportId"
-    />
-  }
-  <app-paired-options-selector
-    class="col-span-12 xl:col-span-4 lg:col-span-6"
-    [dataDtos]="namespacedImageDtos()"
-    [secondOptionPlaceholder]="imagePlaceholder()"
-    [firstOptionPlaceholder]="namespacePlaceholder()"
-    [firstOptionWider]="firstSelectorLonger()"
-    [disabled]="isWalkingEnabledInternal()"
-    [(selectedUid)]="secondSelectedTrivyReportId"
-  />
-  <div class="col-span-12 xl:col-span-4 lg:col-span-6 flex items-center text-sm gap-4">
-    @if (fixedFirstLabel()) {
-      <!-- a fixed first side: nothing to swap or walk -->
-    } @else if (!isWalkingEnabledInternal()) {
-      <p-button icon="pi pi-arrow-right-arrow-left"
-                raised
-                size="small"
-                text
-                [disabled]="(!firstSelectedTrivyReportId() || !secondSelectedTrivyReportId())"
-                label="Swap items"
-                (onClick)="swapFirstAndSecond()" />
+<!-- the bar of the compare, in the language of the page toolbars: the two sides (pill selects), the actions (pills) and
+     the switch of the modified rows (the pill switch of the home bar), each a muted caption over its control -->
+<div class="tod-home-filter-bar flex flex-wrap items-center gap-4 pb-3">
+  <div class="tod-home-filter-group tod-home-filter-group-grow">
+    <span class="text-xs leading-none tod-text-muted-color">Compare</span>
+    @if (fixedFirstLabel(); as label) {
+      <span class="tod-compare-fixed-side" [title]="label">
+        <i class="pi pi-lock text-xs"></i>
+        <span class="truncate">{{ label }}</span>
+      </span>
     } @else {
-      <p-button icon="pi pi-arrow-left"
-                raised
-                size="small"
-                text
-                [disabled]="!canWalkLeft()"
-                label="Walk left"
-                (onClick)="walk('left')" />
-
-      <p-button icon="pi pi-arrow-right"
-                raised
-                size="small"
-                text
-                [disabled]="!canWalkRight()"
-                label="Walk right"
-                (onClick)="walk('right')" />
-
-
+      <app-paired-options-selector
+        class="block w-full"
+        firstOverlayAppendTo="body"
+        panelStyleClass="tod-home-filter-panel"
+        selectClass="tod-home-filter-select"
+        [dataDtos]="namespacedImageDtos()"
+        [secondOptionPlaceholder]="imagePlaceholder()"
+        [firstOptionPlaceholder]="namespacePlaceholder()"
+        [firstOptionWider]="firstSelectorLonger()"
+        [disabled]="isWalkingEnabledInternal()"
+        [(selectedUid)]="firstSelectedTrivyReportId"
+      />
     }
-    <p-toggleswitch [ngModel]="showOnlyModified()"
-                    (ngModelChange)="showOnlyModified.set($event)"/>
-    <span class="text-sm" [ngClass]="showOnlyModified() ? '' : 'text-muted-color'">Only Modified</span>
+  </div>
+  <div class="tod-home-filter-group tod-home-filter-group-grow">
+    <span class="text-xs leading-none tod-text-muted-color">With</span>
+      <app-paired-options-selector
+        class="block w-full"
+        firstOverlayAppendTo="body"
+        panelStyleClass="tod-home-filter-panel"
+        selectClass="tod-home-filter-select"
+        [dataDtos]="namespacedImageDtos()"
+        [secondOptionPlaceholder]="imagePlaceholder()"
+        [firstOptionPlaceholder]="namespacePlaceholder()"
+        [firstOptionWider]="firstSelectorLonger()"
+        [disabled]="isWalkingEnabledInternal()"
+        [(selectedUid)]="secondSelectedTrivyReportId"
+      />
+  </div>
+  @if (!fixedFirstLabel()) {
+    <div class="tod-home-filter-group">
+      <span class="text-xs leading-none tod-text-muted-color">Actions</span>
+      <div class="tod-page-toolbar-actions">
+        @if (!isWalkingEnabledInternal()) {
+          <app-pill-button leadingIcon="pi-arrow-right-arrow-left"
+                           label="Swap"
+                           title="Swap the two sides"
+                           [disabled]="(!firstSelectedTrivyReportId() || !secondSelectedTrivyReportId())"
+                           [ripple]="true"
+                           (pressed)="swapFirstAndSecond()" />
+        } @else {
+          <app-pill-button leadingIcon="pi-arrow-left"
+                           label="Walk left"
+                           [disabled]="!canWalkLeft()"
+                           [ripple]="true"
+                           (pressed)="walk('left')" />
+          <app-pill-button leadingIcon="pi-arrow-right"
+                           label="Walk right"
+                           [disabled]="!canWalkRight()"
+                           [ripple]="true"
+                           (pressed)="walk('right')" />
+        }
+      </div>
+    </div>
+  }
+  @if (searchSpec(); as spec) {
+    <!-- its own id: the dialog opens over a page whose toolbar has a search box too -->
+    <div class="tod-home-filter-group">
+      <label class="text-xs leading-none tod-text-muted-color" for="tod-compare-search">Search</label>
+      <app-search-box
+        class="w-68"
+        inputId="tod-compare-search"
+        [placeholder]="spec.placeholder"
+        [title]="spec.title ?? ''"
+        [(value)]="appliedSearch"
+      />
+    </div>
+  }
+  <div class="tod-home-filter-group">
+    <span class="text-xs leading-none tod-text-muted-color">Rows</span>
+    <label class="tod-home-filter-switch" title="On: only the rows that differ between the two sides">
+      <p-toggleswitch
+        class="tod-home-filter-switch-control"
+        ariaLabel="Only modified"
+        [ngModel]="showOnlyModified()"
+        (ngModelChange)="showOnlyModified.set($event)"
+      />
+      <span>Only modified</span>
+    </label>
   </div>
 </div>
 <div class="tod-content-border overflow-hidden">

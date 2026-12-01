@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 
 import { ClusterInfraAssessmentReportDto } from '@api/models/cluster-infra-assessment-report-dto';
 import { ClusterInfraAssessmentReportService } from '@api/services/cluster-infra-assessment-report.service';
@@ -8,6 +8,7 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import {
   infraAssessmentReportColumns,
   infraAssessmentReportComparedTableColumns,
+  infraAssessmentReportCompareSearchSpec,
   infraAssessmentReportDetailColumns,
 } from '../infra-assessment-reports.constants';
 
@@ -26,7 +27,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-cluster-infra-assessment-reports',
   standalone: true,
   imports: [
-    ButtonModule,
+    PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,
     ToolbarDirective,
@@ -47,6 +48,7 @@ export class ClusterInfraAssessmentReportsComponent
   detailsTableColumns: TrivyTableColumn[] = [...infraAssessmentReportDetailColumns];
 
   comparedTableColumns: TrivyTableColumn[] = [...infraAssessmentReportComparedTableColumns];
+  protected readonly compareSearchSpec = infraAssessmentReportCompareSearchSpec;
 
   private readonly dataDtoService = inject(ClusterInfraAssessmentReportService);
 

@@ -11,7 +11,7 @@
         name="image"
         autocomplete="off"
         pSize="small"
-        class="tod-page-toolbar-search-input"
+        class="tod-pill-input"
         placeholder="registry/repository:tag or @sha256:..."
         aria-label="Image to scan"
         [class.p-invalid]="!!(localError() ?? serverError())"
@@ -44,6 +44,7 @@
     <span class="text-xs leading-none tod-text-muted-color">Actions</span>
     <div class="tod-page-toolbar-actions">
       <app-pill-button
+        leadingIcon="pi-play"
         title="Scan the image for the report types selected"
         [disabled]="isSubmitting()"
         [label]="isSubmitting() ? 'Scanning…' : 'Scan'"

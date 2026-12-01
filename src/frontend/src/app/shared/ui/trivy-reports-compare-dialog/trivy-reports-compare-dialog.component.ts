@@ -4,6 +4,7 @@ import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { Component, input, model, output } from '@angular/core';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
 import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
+import { CompareSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-trivy-reports-compare-dialog',
@@ -34,6 +35,8 @@ export class TrivyReportsCompareDialogComponent {
   readonly firstSelectedDto = input<TrivyReportComparable<TrivyReportComparableDetail> | undefined>();
   readonly secondSelectedDto = input<TrivyReportComparable<TrivyReportComparableDetail> | undefined>();
   readonly fixedFirstLabel = input<string | undefined>();
+  // the search of the compare (no spec, no search box); any: the dialog is not generic in the detail type
+  readonly compareSearchSpec = input<CompareSearchSpec<any> | undefined>();
 
   readonly firstDtoRequested = output<string>();
   readonly secondDtoRequested = output<string>();

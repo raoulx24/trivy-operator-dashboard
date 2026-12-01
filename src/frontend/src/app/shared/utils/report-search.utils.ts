@@ -10,6 +10,18 @@ export interface ReportSearchSpec<TReport, TDetail> {
   detailTexts?: (detail: TDetail) => (string | null | undefined)[];
 }
 
+// The search of a compare (the search box of its bar): free text, case-insensitive, looked for in some of the columns the
+// compare shows (not in all: e.g. not the versions, the dates or the long texts); a compared row is shown when the text is
+// in one of them.
+export interface CompareSearchSpec<TDetail> {
+  // the texts of a compared row searched (e.g. the package, the CVE id, the title)
+  texts: (row: TDetail) => (string | null | undefined)[];
+  // the placeholder of the box, e.g. "Package, CVE or title…"
+  placeholder: string;
+  // the tooltip of the box, e.g. "Looks in the packages, the CVE ids and the titles"
+  title?: string;
+}
+
 export class ReportSearchUtils {
   // the term as compared (lower case, trimmed); empty = no search
   static normalize(term: string | null | undefined): string {
@@ -18,6 +30,26 @@ export class ReportSearchUtils {
 
   static textsMatch(texts: (string | null | undefined)[], normalizedTerm: string): boolean {
     return texts.some((text) => !!text && text.toLowerCase().includes(normalizedTerm));
+  }
+
+  // the rows of a compare with the term in one of the texts of the spec; all of them without a term (or a spec).
+  // The grouped columns of a compare hold their values joined ('a__b', the two sides 'a|b'), the '|' and '_' of the values
+  // themselves made spaces (TrivyReportCompareService), so the term and the texts are compared with '|' and '_' as spaces
+  static filterCompared<TRow>(
+    rows: TRow[],
+    spec: CompareSearchSpec<TRow> | null | undefined,
+    term: string | null | undefined,
+  ): TRow[] {
+    const normalizedTerm = ReportSearchUtils.normalizeCompared(term);
+    if (!normalizedTerm || !spec) return rows;
+
+    return rows.filter((row) =>
+      spec.texts(row).some((text) => !!text && ReportSearchUtils.normalizeCompared(text).includes(normalizedTerm)),
+    );
+  }
+
+  private static normalizeCompared(text: string | null | undefined): string {
+    return (text ?? '').toLowerCase().replace(/[|_]+/g, ' ').trim();
   }
 
   static detailMatches<TReport, TDetail>(

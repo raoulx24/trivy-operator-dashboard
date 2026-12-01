@@ -19,7 +19,11 @@ import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
 
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import { GraphNavigation } from '../cytoscape-graph/cytoscape-graph.navigation';
-import { genericSbomReportComparedColumns, genericSbomReportSlimDetailColumns } from './generic-sbom.constants';
+import {
+  genericSbomReportComparedColumns,
+  genericSbomReportCompareSearchSpec,
+  genericSbomReportSlimDetailColumns,
+} from './generic-sbom.constants';
 import { getSbomGroupName } from './generic-sbom.grouping';
 import {
   GenericSbomReportDetailDto,
@@ -59,7 +63,7 @@ import { KubernetesContextStateService } from '@core/state/kubernetes-context-st
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
 
-const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'navigator';
+const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'graph';
 
 // the namespaces of an image (a cluster sbom has "N/A" from the backend; an empty list is a guard only)
 function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
@@ -216,6 +220,7 @@ export class GenericSbomComponent implements OnInit {
 
   isTrivyReportsCompareVisible = signal<boolean>(false);
   comparedTableColumns: TrivyTableColumn[] = [...genericSbomReportComparedColumns];
+  protected readonly compareSearchSpec = genericSbomReportCompareSearchSpec;
 
   screenSize: string = this.getScreenSize();
 

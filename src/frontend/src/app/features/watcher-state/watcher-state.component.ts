@@ -8,14 +8,14 @@ import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.componen
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { watcherStateColumns } from './watcher-state.constants';
 
-import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 
 @Component({
   selector: 'app-watcher-state',
   standalone: true,
-  imports: [ButtonModule, DialogModule, TrivyTableComponent],
+  imports: [DialogModule, PillButtonComponent, TrivyTableComponent],
   templateUrl: './watcher-state.component.html',
   styleUrl: './watcher-state.component.scss',
 })

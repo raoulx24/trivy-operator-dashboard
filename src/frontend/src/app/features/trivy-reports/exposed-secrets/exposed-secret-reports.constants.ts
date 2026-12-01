@@ -1,4 +1,6 @@
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { CompareSearchSpec } from '@shared/utils/report-search.utils';
+import { ExposedSecretReportDetailDto } from '@api/models/exposed-secret-report-detail-dto';
 
 export const exposedSecretReportColumns: readonly TrivyTableColumn[] = [
   {
@@ -243,3 +245,10 @@ export const exposedSecretReportComparedTableColumns: readonly TrivyTableColumn[
   },
   ...exposedSecretReportDetailColumns,
 ];
+
+// the search of the compare: the rule id, the category, the title and the file (target); not the match
+export const exposedSecretReportCompareSearchSpec: CompareSearchSpec<ExposedSecretReportDetailDto> = {
+  texts: (row) => [row.ruleId, row.category, row.title, row.target],
+  placeholder: 'Rule id, category, title or file…',
+  title: 'Looks in the rule ids, the categories, the titles and the files (targets)',
+};

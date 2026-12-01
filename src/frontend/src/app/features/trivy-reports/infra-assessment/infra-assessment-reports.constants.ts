@@ -1,4 +1,6 @@
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { CompareSearchSpec } from '@shared/utils/report-search.utils';
+import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 
 export const infraAssessmentReportColumns: readonly TrivyTableColumn[] = [
   {
@@ -218,3 +220,10 @@ export const infraAssessmentReportComparedTableColumns: readonly TrivyTableColum
   // the count of a detail is not the count of a compared row: the 1st and 2nd columns show their own counts
   ...infraAssessmentReportDetailColumns.map(({ cornerCounter: _cornerCounter, ...col }) => col),
 ];
+
+// the search of the compare: the check id and the title; not the description or the remediation (long texts)
+export const infraAssessmentReportCompareSearchSpec: CompareSearchSpec<SecurityAssessmentReportDetailDto> = {
+  texts: (row) => [row.checkId, row.title],
+  placeholder: 'Check id or title…',
+  title: 'Looks in the check ids and the check titles',
+};

@@ -59,6 +59,8 @@ export class GenericMasterDetailComponent<
   mainTableMultiHeaderActions = input<MultiHeaderAction[]>([]);
   mainTableRowDimmer = input<((row: TDataSet) => boolean) | undefined>();
   mainTableRefreshValue = input<number | undefined>(undefined);
+  // the fields of the main table columns not shown (see TrivyTableComponent.hiddenColumnFields)
+  mainTableHiddenColumnFields = input<string[]>([]);
 
   detailsIsClearSelectionVisible = input<boolean | undefined>(false);
   detailsIsCollapseAllVisible = input<boolean | undefined>(false);
@@ -76,6 +78,8 @@ export class GenericMasterDetailComponent<
   detailsMultiHeaderActions = input<MultiHeaderAction[]>([]);
   detailsRowDimmer = input<((row: TDataSetDetail) => boolean) | undefined>();
   detailsTableRefreshValue = input<number | undefined>(undefined);
+  // the fields of the details table columns not shown (see TrivyTableComponent.hiddenColumnFields)
+  detailsHiddenColumnFields = input<string[]>([]);
 
   detailsTableMultiHeaderActionRequested = output<string>();
 

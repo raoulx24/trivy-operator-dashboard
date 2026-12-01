@@ -107,8 +107,11 @@
           [dataKey]="'bomRef'"
           [extraClasses]="isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
           [isLoading]="isTableLoading()"
+          [isClearSelectionVisible]="!!toolbarActions()"
+          [isCollapseAllVisible]="!!toolbarActions()"
           [isRefreshVisible]="!toolbarActions()"
-          [multiHeaderActions]="multiHeaderActions()"
+          [isResetFiltersVisible]="!!toolbarActions()"
+          [multiHeaderActions]="toolbarActions() ? [] : multiHeaderActions()"
           [rowExpandData]="rowExpandResponse"
           [rowExpansionRender]="'table'"
           [selectionMode]="'single'"
@@ -199,6 +202,7 @@
   >
     <app-generic-reports-compare
       [comparedTableColumns]="comparedTableColumns"
+      [searchSpec]="compareSearchSpec"
       [compareExtraClasses]="'trivy-with-filters'"
       [compareIsResetFiltersVisible]="true"
       [compareStateKey]="`${stateKey()} - Compared`"

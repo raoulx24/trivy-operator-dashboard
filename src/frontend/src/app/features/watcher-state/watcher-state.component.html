@@ -28,8 +28,11 @@
         <p class="p-text-secondary mb-4">
           Are you sure you want to recreate the watcher
           <b>{{ requestedRecreateWatcher?.kubernetesObjectType ?? 'n/a' }}</b>
-          in namespace <b>{{ requestedRecreateWatcher?.namespaceName ?? 'n/a' }}</b
-          >? This will delete the existing watcher and create a new one.
+          <!-- a cluster scoped watcher has no namespace -->
+          @if (requestedRecreateWatcher?.namespaceName; as namespaceName) {
+            in namespace <b>{{ namespaceName }}</b>
+          }?
+          This will delete the existing watcher and create a new one.
         </p>
       } @else {
         <p>{{ recreateWatcherResponseMessage }}</p>
@@ -39,12 +42,20 @@
       }
     </div>
 
-    <div class="mt-auto pt-6 flex justify-end gap-2">
+    <!-- the buttons: pills (as the actions of the pages); Recreate is the main one -->
+    <div class="tod-pill-size-toolbar mt-auto pt-6 flex justify-end gap-2">
       @if (!isActionStarted) {
-        <p-button label="Cancel" raised severity="secondary" text (click)="isRecreateWatcherDialogVisible = false" />
-        <p-button label="Recreate" raised text [disabled]="isActionStarted" (click)="onRecreateWatcherRequested()" />
+        <app-pill-button label="Cancel" [ripple]="true" (pressed)="isRecreateWatcherDialogVisible = false" />
+        <app-pill-button
+          label="Recreate"
+          leadingIcon="pi-refresh"
+          [active]="true"
+          [disabled]="isActionStarted"
+          [ripple]="true"
+          (pressed)="onRecreateWatcherRequested()"
+        />
       } @else {
-        <p-button label="Close" raised severity="secondary" text (click)="isRecreateWatcherDialogVisible = false" />
+        <app-pill-button label="Close" [ripple]="true" (pressed)="isRecreateWatcherDialogVisible = false" />
       }
     </div>
   </div>

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 
 import { ClusterConfigAuditReportDto } from '@api/models/cluster-config-audit-report-dto';
 import { ClusterConfigAuditReportService } from '@api/services/cluster-config-audit-report.service';
@@ -8,6 +8,7 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import {
   configAuditReportColumns,
   configAuditReportComparedTableColumns,
+  configAuditReportCompareSearchSpec,
   configAuditReportDetailColumns,
 } from '../config-audit-reports.constants';
 
@@ -26,7 +27,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-cluster-config-audit-reports',
   standalone: true,
   imports: [
-    ButtonModule,
+    PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,
     ToolbarDirective,
@@ -47,6 +48,7 @@ export class ClusterConfigAuditReportsComponent
   detailsTableColumns: TrivyTableColumn[] = [...configAuditReportDetailColumns];
 
   comparedTableColumns: TrivyTableColumn[] = [...configAuditReportComparedTableColumns];
+  protected readonly compareSearchSpec = configAuditReportCompareSearchSpec;
 
   private readonly dataDtoService = inject(ClusterConfigAuditReportService);
 

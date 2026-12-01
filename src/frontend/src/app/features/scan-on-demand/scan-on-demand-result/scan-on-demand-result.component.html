@@ -157,6 +157,7 @@
 @if (compareType()) {
   <app-trivy-reports-compare-dialog
     [comparedTableColumns]="compareColumns()"
+    [compareSearchSpec]="compareSearchSpec()"
     [firstSelectedDto]="compareFirstDto()"
     [firstSelectedTrivyReportId]="compareFirstDto()?.uid"
     [firstSelectorLonger]="isCompareFirstSelectorLonger()"

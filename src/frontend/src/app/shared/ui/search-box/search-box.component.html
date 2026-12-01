@@ -1,0 +1,17 @@
+<p-iconfield class="tod-search-box" [attr.title]="title() || null">
+  <p-inputicon class="pi pi-search" />
+  <input
+    pInputText
+    type="search"
+    autocomplete="off"
+    pSize="small"
+    class="tod-pill-input"
+    [attr.id]="inputId() ?? null"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [ngModel]="text()"
+    (ngModelChange)="onInput($event)"
+    (keydown.enter)="onEnter()"
+    (keydown.escape)="onEscape($event)"
+  />
+</p-iconfield>

@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 
 import { ClusterRbacAssessmentReportDto } from '@api/models/cluster-rbac-assessment-report-dto';
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
@@ -8,6 +8,7 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import {
   rbacAssessmentReportColumns,
   rbacAssessmentReportComparedTableColumns,
+  rbacAssessmentReportCompareSearchSpec,
   rbacAssessmentReportDetailColumns,
 } from '../rbac-assessment-reports.constants';
 import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
@@ -25,7 +26,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-cluster-rbac-assessment-reports',
   standalone: true,
   imports: [
-    ButtonModule,
+    PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,
     ToolbarDirective,
@@ -46,6 +47,7 @@ export class ClusterRbacAssessmentReportsComponent
   detailsTableColumns: TrivyTableColumn[] = [...rbacAssessmentReportDetailColumns];
 
   comparedTableColumns: TrivyTableColumn[] = [...rbacAssessmentReportComparedTableColumns];
+  protected readonly compareSearchSpec = rbacAssessmentReportCompareSearchSpec;
 
   private readonly dataDtoService = inject(ClusterRbacAssessmentReportService);
 

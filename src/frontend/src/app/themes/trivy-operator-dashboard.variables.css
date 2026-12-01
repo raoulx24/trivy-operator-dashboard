@@ -88,6 +88,10 @@
   --tod-toolbar-panel-shadow: 0 8px 24px -4px rgb(0 0 0 / 0.25);
   /* nav bar: the error note under a field of a toolbar (.tod-toolbar-field-error) */
   --tod-toolbar-field-error-color: var(--p-red-600);
+  /* tables: how much of the text color the border of a row button takes (.tod-pill-row-button) */
+  --tod-pill-row-button-border-strength: 70%;
+  /* a pill for a dangerous action (e.g. the accept of a confirm dialog with severity danger) */
+  --tod-pill-danger-color: var(--p-red-600);
 
   /* nav menu: entry of the active page */
   --tod-menu-item-active-bg: var(--p-highlight-background);
@@ -306,6 +310,8 @@
   --tod-toolbar-panel-background: var(--p-content-background);
   --tod-toolbar-panel-shadow: 0 8px 24px -2px rgb(0 0 0 / 0.55);
   --tod-toolbar-field-error-color: var(--p-red-400);
+  --tod-pill-row-button-border-strength: 40%;
+  --tod-pill-danger-color: var(--p-red-400);
 
   --tod-radar-stroke-color: var(--p-red-400);
   --tod-radar-vertex-outline-color: var(--p-surface-950);

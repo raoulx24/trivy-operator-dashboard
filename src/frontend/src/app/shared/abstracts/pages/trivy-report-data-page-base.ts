@@ -1,7 +1,7 @@
 import { DataPageBase } from './data-page-base';
 import { TrivyReport, TrivyReportDetail } from '../types/trivy-report';
 import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
-import { effect, inject, signal, untracked } from '@angular/core';
+import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -48,6 +48,21 @@ export abstract class TrivyReportMasterDetailDataPageBase<
   // critical and high until the user picks others (as on the home page)
   protected readonly toolbarSeverityIds = signal<number[]>([...pageToolbarDefaultSeverityIds]);
   protected readonly toolbarSearch = signal<string>('');
+
+  // the columns of each severity in the main table, hidden while the severity is filtered out (its counters are "--")
+  protected readonly severityColumnFields: Record<number, string[]> = {
+    0: ['criticalCount'],
+    1: ['highCount'],
+    2: ['mediumCount'],
+    3: ['lowCount'],
+    4: ['unknownCount'],
+  };
+  protected readonly hiddenColumnFields = computed(() => {
+    const severityIds = this.toolbarSeverityIds();
+    return this.toolbarSeverityIdsAvailable
+      .filter((id) => !severityIds.includes(id))
+      .flatMap((id) => this.severityColumnFields[id] ?? []);
+  });
 
   protected readonly toolbarActions: PageToolbarAction[] = [
     { id: 'goToDetailedPage', label: 'Detailed', icon: 'pi pi-external-link', title: 'Open the detailed view in a new tab' },

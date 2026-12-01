@@ -25,6 +25,7 @@
   [isMainTableLoading]="isMainTableLoading"
   [mainTableColumns]="mainTableColumns"
   [mainTableExtraClasses]="'trivy-half'"
+  [mainTableHiddenColumnFields]="hiddenColumnFields()"
   [mainTableIsResetFiltersVisible]="true"
   [mainTableSelectionMode]="'single'"
   [mainTableStateKey]="'Config Audit Reports - Main'"
@@ -34,15 +35,13 @@
   (refreshRequested)="onRefreshRequested()"
 >
   <!-- the actions on the selected report, next to its details -->
-  <div ng-details-header class="flex items-center gap-2">
-    <p-button
-      icon="pi pi-copy"
+  <div ng-details-header class="flex items-center gap-1.5">
+    <app-pill-button
+      leadingIcon="pi-copy"
       label="Compare with..."
-      raised
-      size="small"
-      text
       [disabled]="!selectedTrivyReportDto"
-      (onClick)="onMainTableMultiHeaderActionRequested('Compare with...')"
+      [ripple]="true"
+      (pressed)="onMainTableMultiHeaderActionRequested('Compare with...')"
     />
   </div>
 </app-generic-master-detail>
@@ -50,6 +49,7 @@
 <app-trivy-reports-compare-dialog
   [(isVisible)]="isTrivyReportsCompareVisible"
   [comparedTableColumns]="comparedTableColumns"
+  [compareSearchSpec]="compareSearchSpec"
   [reportsName]="friendlyReportName"
   [dataDtos]="dataDtos"
   [firstSelectedTrivyReportId]="compareFirstSelectedId"

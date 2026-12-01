@@ -30,75 +30,67 @@
     (selectionChange)="onSelectionChange($event)"
   >
     <ng-template pTemplate="caption">
-      <div class="flex items-center gap-2">
+      <!-- the actions of the table: pills, the size of the actions of the page toolbars (tod-pill-size-toolbar), with an icon -->
+      <div class="tod-pill-size-toolbar flex items-center gap-1.5">
         @if (isRefreshVisible()) {
-          <p-button icon="pi pi-refresh" label="Refresh" raised size="small" text (onClick)="onRefreshData()" />
+          <app-pill-button leadingIcon="pi-refresh"
+            label="Refresh" title="Refresh" [ripple]="true" (pressed)="onRefreshData()" />
         }
         @if (isClearSelectionVisible()) {
-          <p-button
-            icon="pi pi-list"
+          <app-pill-button
+            leadingIcon="pi-list"
             label="Clear Selected"
-            size="small"
-            text
+            title="Clear the selection"
             [disabled]="!isTableRowsSelected()"
-            (onClick)="onTableClearSelected()"
+            [ripple]="true"
+            (pressed)="onTableClearSelected()"
           />
         }
         @if (dataKey() && isCollapseAllVisible()) {
-          <p-button
-            icon="pi pi-expand"
+          <app-pill-button
+            leadingIcon="pi-angle-double-up"
             label="Collapse All"
-            raised
-            size="small"
-            text
+            title="Collapse the expanded rows"
             [disabled]="!anyRowExpanded()"
-            (onClick)="onTableCollapseAll()"
+            [ripple]="true"
+            (pressed)="onTableCollapseAll()"
           />
         }
         @if (isResetFiltersVisible()) {
-          <p-button
-            icon="pi pi-filter"
+          <app-pill-button
+            leadingIcon="pi-filter-slash"
             label="Clear Sort/Filters"
-            raised
-            size="small"
-            text
+            title="Clear the sort and the column filters"
             [disabled]="!checkIfTableIsFilteredOrSorted()"
-            (onClick)="onClearSortFilters()"
+            [ripple]="true"
+            (pressed)="onClearSortFilters()"
           />
         }
         @if (isExportCsvVisible()) {
-          <p-button
-            icon="pi pi-file-excel"
+          <span #csvAnchor class="inline-flex">
+            <app-pill-button
+              icon="pi-chevron-down"
+              leadingIcon="pi-file-excel"
             label="Export to CSV"
-            raised
-            size="small"
-            text
-            (onClick)="csvExportOp.toggle($event)"
-          />
+              title="Export the rows to a CSV file"
+              [ripple]="true"
+              (pressed)="openCsvExport($event, csvAnchor)"
+            />
+          </span>
         }
-        @if (multiHeaderActions() && multiHeaderActions().length == 1) {
-          <p-button
-            [icon]="multiHeaderActions()[0].icon"
-            raised
-            size="small"
-            text
-            [disabled]="isSingleHeaderActionDisabled()"
-            [label]="multiHeaderActions()[0].specialAction ?? multiHeaderActions()[0].label"
-            (onClick)="multiHeaderActionGetCommand(multiHeaderActions()[0])()"
-          />
-        }
-        @if (multiHeaderActions() && multiHeaderActions().length > 1) {
-          <p-splitbutton
-            raised
-            size="small"
-            text
-            class="text-sm"
-            [disabled]="'false'"
-            [icon]="multiHeaderActions()[0].icon ?? 'pi pi-cog'"
-            [label]="multiHeaderActions()[0].specialAction ?? multiHeaderActions()[0].label"
-            [model]="multiHeaderActionItems()"
-            (onClick)="multiHeaderActionGetCommand(multiHeaderActions()[0])()"
-          />
+        <!-- the actions the host gives (multiHeaderActions): pills too; the ones with a menu are grouped in one pill -->
+        @for (pill of headerActionPills(); track pill.label) {
+          <span #actionAnchor class="inline-flex">
+            <app-pill-button
+              [disabled]="pill.disabled"
+              [icon]="pill.items ? 'pi-chevron-down' : undefined"
+              [label]="pill.label"
+              [leadingIcon]="pill.icon"
+              [ripple]="true"
+              [title]="pill.label"
+              (pressed)="onHeaderActionPill(pill, $event)"
+            />
+          </span>
         }
         <div class="ng-table-header">
           <ng-content select="[ng-table-header]"></ng-content>
@@ -125,6 +117,7 @@
             pReorderableColumn
             pResizableColumn
             style="{{ col.style }}"
+            [class.tod-col-hidden]="hiddenFields().has(col.field)"
             [pSortableColumn]="col.isSortable ? col.field : null"
           >
             {{ col.header }}
@@ -332,17 +325,17 @@
           <td style="max-width: 50px">
             <p-button
               size="small"
-              class="p-0 tod-text-primary-color"
+              class="tod-pill-row-button"
+              [ariaLabel]="expanded ? 'Collapse the row' : 'Expand the row'"
               [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
               [pRowToggler]="rowData"
-              [raised]="true"
-              [rounded]="true"
               [text]="true"
             />
           </td>
         }
         @for (col of columns; track col) {
           <td style="{{ col.style }}" class="h-full"
+              [class.tod-col-hidden]="hiddenFields().has(col.field)"
               [class.relative]="col.renderType === 'array' || col.renderType === 'arrayTags' || col.cornerCounter"
               [class.pr-8]="col.cornerCounter">
             @switch (col.renderType) {
@@ -426,10 +419,9 @@
                 @let actionIcon = col.actionIconField ? rowData[col.actionIconField] : col.actionIcon;
                 @if (col.actionSvgIcon) {
                   <p-button
-                    raised
                     size="small"
                     text
-                    class="tod-text-primary-color"
+                    class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
                     [attr.title]="col.actionTitle"
                     [rounded]="!!col.isActionRounded"
@@ -443,10 +435,9 @@
                   </p-button>
                 } @else {
                   <p-button
-                    raised
                     size="small"
                     text
-                    class="tod-text-primary-color"
+                    class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
                     [attr.title]="col.actionTitle"
                     [rounded]="!!col.isActionRounded"
@@ -723,7 +714,7 @@
                                   <p-button
                                     label="{{ cell.buttonLink }}"
                                     size="small"
-                                    class="pr-1"
+                                    class="tod-pill-row-button pr-1"
                                     [text]="true"
                                     (onClick)="onTrivyDetailsTableCallback(rowData)"
                                   />
@@ -771,36 +762,41 @@
     }
   </p-table>
 
+  <!-- the menu of a header action pill with a menu (e.g. Export) -->
+  <p-menu #headerActionMenu appendTo="body" [model]="headerActionMenuItems()" [popup]="true" />
+
   <p-popover #csvExportOp [dismissable]="true" (onHide)="onOverlayToggle()" (onShow)="onOverlayToggle()">
-    <div style="width: 300px">
-      <div class="field">
-        <label for="csvFileName" class="text-sm">CSV File Name</label>
-        <input id="csvFileName" pInputText class="text-sm w-full" [(ngModel)]="internalCsvFileName" />
+    <!-- the CSV export: the file name (a pill, like the inputs of the toolbars) and the two exports (pills) -->
+    <div class="flex flex-col gap-3 w-72">
+      <div class="tod-home-filter-group w-full">
+        <label class="text-xs leading-none tod-text-muted-color" for="csvFileName">File name</label>
+        <input
+          pInputText
+          id="csvFileName"
+          autocomplete="off"
+          pSize="small"
+          class="tod-pill-input"
+          [(ngModel)]="internalCsvFileName"
+        />
       </div>
-      <div class="grid grid-cols-12 gap-4">
-        <div class="col-span-6">
-          <p-button
-            icon="pi pi-filter"
-            label="Export Filtered"
-            raised
-            size="small"
-            text
-            [disabled]="!trivyTable.filteredValue"
-            [style]="{ width: '100%' }"
-            (onClick)="onExportToCsv('filtered')"
-          />
-        </div>
-        <div class="col-span-6">
-          <p-button
-            icon="pi pi-align-justify"
-            label="Export All"
-            raised
-            size="small"
-            text
-            [style]="{ width: '100%' }"
-            (onClick)="onExportToCsv('all')"
-          />
-        </div>
+      <div class="tod-pill-size-toolbar grid grid-cols-2 gap-2">
+        <app-pill-button
+          class="tod-pill-fill"
+          leadingIcon="pi-filter"
+          label="Filtered rows"
+          title="Export the rows the column filters show"
+          [disabled]="!trivyTable.filteredValue"
+          [ripple]="true"
+          (pressed)="onExportToCsv('filtered')"
+        />
+        <app-pill-button
+          class="tod-pill-fill"
+          leadingIcon="pi-align-justify"
+          label="All rows"
+          title="Export all the rows"
+          [ripple]="true"
+          (pressed)="onExportToCsv('all')"
+        />
       </div>
     </div>
   </p-popover>

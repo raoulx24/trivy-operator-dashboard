@@ -1,14 +1,15 @@
 import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 
-import { ButtonModule } from 'primeng/button';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { SearchBoxComponent } from '../search-box/search-box.component';
+import { CompareSearchSpec, ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
 import { PairedOptionsSelectorComponent } from '../paired-options-selector/paired-options-selector.component';
 import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
+import { PillButtonComponent } from '../pill-button/pill-button.component';
 import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { FormsModule } from '@angular/forms';
-import { NgClass } from '@angular/common';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { StringUtils } from '@shared/utils/string.utils';
 import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
@@ -21,7 +22,14 @@ type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
 
 @Component({
   selector: 'app-generic-reports-compare',
-  imports: [PairedOptionsSelectorComponent, TrivyTableComponent, ButtonModule, ToggleSwitchModule, FormsModule, NgClass,],
+  imports: [
+    PairedOptionsSelectorComponent,
+    PillButtonComponent,
+    TrivyTableComponent,
+    ToggleSwitchModule,
+    FormsModule,
+    SearchBoxComponent,
+  ],
   templateUrl: './generic-reports-compare.component.html',
   styleUrl: './generic-reports-compare.component.scss',
 })
@@ -37,8 +45,15 @@ export class GenericReportsCompareComponent<
   firstSelectedTrivyReportId = model<string | undefined>();
   secondSelectedTrivyReportId = model<string | undefined>();
 
+  // set: the bar has a search box, looking in the texts of the spec (some of the columns shown); not persisted
+  searchSpec = input<CompareSearchSpec<TTrivyReportDetailComparableDto> | undefined>(undefined);
+
   protected showOnlyModified = signal<boolean>(false);
 
+  // the search applied (by the search box: after a pause in the typing, or at once on Enter)
+  protected appliedSearch = signal<string>('');
+
+  // all the compared rows; the switch of the modified rows and the search are applied by trivyReportDetailsCompared
   protected fullTrivyReportDetailsCompared = signal<TrivyReportDetailComparedDto[]>([]);
 
 
@@ -71,11 +86,15 @@ export class GenericReportsCompareComponent<
   protected canWalkLeft = computed(() => this.canWalk('left'));
   protected canWalkRight = computed(() => this.canWalk('right'))
 
-  protected trivyReportDetailsCompared = computed(() =>
-    this.showOnlyModified()
+  protected trivyReportDetailsCompared = computed(() => {
+    const rows = this.showOnlyModified()
       ? this.fullTrivyReportDetailsCompared().filter((x) => x.modified)
-      : this.fullTrivyReportDetailsCompared()
-  );
+      : this.fullTrivyReportDetailsCompared();
+
+    // the compared rows are the details of the dto type with the compare fields added
+    const spec = this.searchSpec() as CompareSearchSpec<TrivyReportDetailComparedDto> | undefined;
+    return ReportSearchUtils.filterCompared(rows, spec, this.appliedSearch());
+  });
 
   // now reactive, no mirrors
   private _groupedFields: (keyof TTrivyReportDetailComparableDto)[] = [];
@@ -99,7 +118,6 @@ export class GenericReportsCompareComponent<
       const secondId = this.secondSelectedTrivyReportId();
       const firstDto = this.firstSelectedDto();
       const secondDto = this.secondSelectedDto();
-      const showOnlyModified = this.showOnlyModified();
 
       if (isDep) {
         if (firstId && firstId !== firstDto?.uid) {
@@ -122,7 +140,7 @@ export class GenericReportsCompareComponent<
 
       compared = this.postProcessComparedData(compared);
 
-      this.fullTrivyReportDetailsCompared.set(showOnlyModified ? compared.filter((x) => x.modified) : compared);
+      this.fullTrivyReportDetailsCompared.set(compared);
     });
 
 

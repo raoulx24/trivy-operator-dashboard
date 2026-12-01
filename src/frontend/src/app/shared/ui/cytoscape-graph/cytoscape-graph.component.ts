@@ -12,8 +12,6 @@ import {
   input,
   output,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime } from 'rxjs/operators';
 
 import cytoscape, { LayoutOptions, NodeSingular } from 'cytoscape';
 import fcose from 'cytoscape-fcose';
@@ -22,11 +20,11 @@ import { MenuItem } from 'primeng/api';
 import { BreadcrumbItemClickEvent, BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
 
 import { IconComponent } from '../icon/icon.component';
 import { ScrollerComponent } from '../scroller/scroller.component';
+import { SearchBoxComponent } from '../search-box/search-box.component';
 
 import { GraphDeleteHistory } from './cytoscape-graph.delete-history';
 import { buildElements } from './cytoscape-graph.elements';
@@ -54,12 +52,11 @@ const NO_DELETED_NODES: DeletedNodes[] = [];
     BreadcrumbModule,
     ButtonModule,
     DialogModule,
-    InputTextModule,
     TagModule,
     IconComponent,
     ScrollerComponent,
     CommonModule,
-    ReactiveFormsModule,
+    SearchBoxComponent,
   ],
   templateUrl: './cytoscape-graph.component.html',
   styleUrl: './cytoscape-graph.component.scss',
@@ -100,7 +97,6 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   // true: the graph takes the height of the host (which has to have one), not one of the graphClasses heights
   isFillHeight = input<boolean>(false);
 
-  inputFilterByNameControl = new FormControl('');
   isHelpDialogVisible: boolean = false;
 
   private cy!: cytoscape.Core;
@@ -112,7 +108,8 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   });
 
   private isLayoutRedraw: boolean = false;
-  private inputFilterByNameValue: string = '';
+  // the highlight by name (the search box); in static mode, the given one (applied by the redraw)
+  protected inputFilterByNameValue: string = '';
   private darkLightMode: DarkLightMode = 'Dark';
 
   private darkModeService = inject(DarkModeService);
@@ -192,12 +189,8 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   }
 
   ngOnInit() {
-    this.inputFilterByNameControl.valueChanges.pipe(debounceTime(500)).subscribe((value) => {
-      this.onInputChange(value ?? '');
-    });
     if (this.isStatic()) {
-      this.inputFilterByNameControl.setValue(this.staticInputFilterByNameValue());
-      this.inputFilterByNameControl.disable();
+      this.inputFilterByNameValue = this.staticInputFilterByNameValue();
     }
     this.navigation.init();
   }

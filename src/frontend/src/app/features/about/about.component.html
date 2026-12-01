@@ -1,93 +1,106 @@
 <div class="pb-2">
   <p-panel header="Trivy Operator Dashboard" [toggleable]="true">
-    <div class="grid grid-cols-12 gap-4">
-      <div class="col-span-12 grid grid-cols-12 gap-4">
-        <div class="col-span-12 xl:col-span-6 flex flex-col sm:flex-row items-start gap-4">
-          <div class="w-[300px] flex-none">
-            <img
-              alt="Trivy Operator Dashboard Logo"
-              height="512"
-              src="assets/logo.blurred.png"
-              width="512"
-              class="w-full"
-            />
-          </div>
-          <div class="flex-1">
-            <p class="text-lg font-semibold pb-2">Intro</p>
-            <p class="pb-2">
-              Welcome to the <b>Trivy Operator Dashboard</b>, a comprehensive security management tool for Kubernetes
-              environments.
-            </p>
-            <p class="pb-2">
-              Built on top of the powerful <b>Trivy Operator</b> from <b>Aqua Security</b>, this dashboard provides
-              insights into your cluster's security posture. It offers detailed insights on vulnerability scans, policy
-              validation scans, and other ones. With an intuitive and user-friendly interface, you can easily monitor,
-              detect, and respond to security threats, ensuring your Kubernetes environment remains robust and secure.
-            </p>
-            <p class="pb-2">
-              All features consist of dashboards (for a quick overview), browsing and inspecting findings (with table
-              filters, sorts), and exporting data.
-            </p>
-            <p>
-              More info on
-              <a href="https://github.com/raoulx24/trivy-operator-dashboard" target="_blank">GitHub page</a>.
-            </p>
-          </div>
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Hero: logo + intro -->
+      <div class="col-span-12 xl:col-span-6 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <img
+          alt="Trivy Operator Dashboard Logo"
+          height="512"
+          src="assets/logo.blurred.png"
+          width="512"
+          class="w-[220px] flex-none"
+        />
+        <div class="flex-1">
+          <h2 class="text-2xl font-bold m-0">Trivy Operator Dashboard</h2>
+          <p class="tod-text-muted-color mt-1 mb-4">Kubernetes security posture, at a glance.</p>
+          <p class="pb-2">
+            A security management tool for Kubernetes, built on top of the <b>Trivy Operator</b> from
+            <b>Aqua Security</b>. It turns the operator's scan results into clear insights on your cluster's security
+            posture: vulnerabilities, misconfigurations, exposed secrets, RBAC and infrastructure assessments, SBOMs
+            and compliance.
+          </p>
+          <p class="pb-4">
+            Every report type comes with a dashboard for a quick overview, tables to browse and inspect findings (with
+            filters and sorting), and data export.
+          </p>
+          <a
+            href="https://github.com/raoulx24/trivy-operator-dashboard"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 font-semibold"
+          >
+            <i class="pi pi-github"></i>
+            View on GitHub
+          </a>
         </div>
+      </div>
 
-        <div class="col-span-12 md:col-span-6 xl:col-span-3">
-          <p class="text-lg font-semibold">Features</p>
-          <ul class="list-disc pl-5">
-            <li>Cluster Compliance Reports</li>
-            <li>Cluster Infra Assessment Reports</li>
-            <li>Cluster RBAC Assessment Reports</li>
-            <li>Cluster SBOM Reports</li>
-            <li>Cluster Vulnerability Reports</li>
-            <li>Config Audit Reports</li>
-            <li>Infra Assessment Reports</li>
-            <li>Exposed Secret Reports</li>
-            <li>RBAC Assessment Reports</li>
-            <li>SBOM Reports</li>
-            <li>Vulnerability Reports</li>
-          </ul>
+      <!-- Features -->
+      <div class="col-span-12 md:col-span-6 xl:col-span-3">
+        <p class="text-lg font-semibold mb-2">Features</p>
+        <p class="text-sm font-semibold tod-text-muted-color mb-2">Cluster-wide reports</p>
+        <div class="flex flex-wrap gap-2 mb-4">
+          @for (feature of clusterFeatures; track feature) {
+            <p-tag severity="secondary" [rounded]="true" [value]="feature" />
+          }
         </div>
+        <p class="text-sm font-semibold tod-text-muted-color mb-2">Namespaced reports</p>
+        <div class="flex flex-wrap gap-2">
+          @for (feature of namespacedFeatures; track feature) {
+            <p-tag severity="secondary" [rounded]="true" [value]="feature" />
+          }
+        </div>
+      </div>
 
-        <div class="col-span-12 md:col-span-6 xl:col-span-3">
-          <p class="text-lg font-semibold">Version Info</p>
-          <div class="p-1">
-            <span class="pr-2">Current Version:</span>
-            @let localCurrentVersion = currentVersion();
-            <p-tag [rounded]="true" [value]="localCurrentVersion ? localCurrentVersion.fileVersion : 'n/a'" />
-          </div>
-          <div class="p-1">
-            <span class="pr-2">Latest Version:</span>
-            <p-tag class="p-2" [rounded]="true" [value]="latestVersion() ?? 'n/a'" />
-          </div>
-          <div class="p-1">
-            @if (newVersionAvailable()) {
-              <p-tag icon="pi pi-info-circle" severity="info" value="New version available!" [rounded]="true" />
-            }
-            @if (experimentalVersion()) {
-              <p-tag icon="pi pi-info-circle" severity="info" value="Experimental version!" [rounded]="true" />
-            }
-          </div>
-
-          <p class="text-lg font-semibold mt-2">Backend features</p>
-          @for (item of backendFeatures(); track item.feature) {
-            <div class="p-1">
-              <p-tag
-                class="only-icon text-xl"
-                [icon]="
-                  'pi ' +
-                  (item.enabled === undefined ? 'pi-question-circle' : item.enabled ? 'pi-verified' : 'pi-times-circle')
-                "
-                [rounded]="true"
-                [style]="item.enabled | booleanCssStyle"
-              />
-              <span class="text-sm ml-4 font-bold" [ngClass]="item.enabled ? '' : 'tod-text-muted-color'">{{
-                item.feature
-              }}</span>
+      <!-- Version + backend features -->
+      <div class="col-span-12 md:col-span-6 xl:col-span-3">
+        <p class="text-lg font-semibold mb-2">Version Info</p>
+        @let localCurrentVersion = currentVersion();
+        @let localLatestVersion = latestVersion();
+        <div class="grid grid-cols-2 gap-3">
+          <div
+            class="rounded-lg border px-3 py-2 flex flex-col"
+            [ngClass]="experimentalVersion() ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]' : 'border-[var(--p-content-border-color)]'"
+          >
+            <div class="text-xs uppercase tracking-wide tod-text-muted-color">Installed</div>
+            <div class="text-2xl font-bold">{{ localCurrentVersion?.fileVersion ?? 'n/a' }}</div>
+            <div class="text-xs mt-1 min-h-4">
+              @if (experimentalVersion()) {
+                <span class="inline-flex items-center gap-1 font-semibold text-[var(--p-primary-color)]">
+                  <i class="pi pi-flask text-xs"></i>Ahead of latest release
+                </span>
+              } @else if (localCurrentVersion && localLatestVersion && !newVersionAvailable()) {
+                <span class="inline-flex items-center gap-1 tod-text-muted-color">
+                  <i class="pi pi-check text-xs"></i>Up to date
+                </span>
+              }
             </div>
+          </div>
+          <div
+            class="rounded-lg border px-3 py-2 flex flex-col"
+            [ngClass]="newVersionAvailable() ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]' : 'border-[var(--p-content-border-color)]'"
+          >
+            <div class="text-xs uppercase tracking-wide tod-text-muted-color">Latest</div>
+            <div class="text-2xl font-bold">{{ localLatestVersion ?? 'n/a' }}</div>
+            <div class="text-xs mt-1 min-h-4">
+              @if (newVersionAvailable()) {
+                <span class="inline-flex items-center gap-1 font-semibold text-[var(--p-primary-color)]">
+                  <i class="pi pi-arrow-up text-xs"></i>Update available
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <p class="text-lg font-semibold mt-5 mb-2">Backend features</p>
+        <div class="flex flex-wrap gap-2">
+          @for (item of backendFeatures(); track item.feature) {
+            <p-tag
+              [icon]="item.enabled ? 'pi pi-check-circle' : 'pi pi-times-circle'"
+              [rounded]="true"
+              [severity]="item.enabled ? 'info' : 'secondary'"
+              [value]="item.feature"
+            />
           }
         </div>
       </div>
@@ -150,7 +163,6 @@
             <div class="mt-2">
               <a href="https://github.com/iVis-at-Bilkent/cytoscape.js-fcose" target="_blank">fCoSE</a>
             </div>
-            <div class="mt-2"><a href="https://github.com/chartjs" target="_blank">Chart.js</a></div>
             <div class="mt-4 font-semibold">Backend</div>
             <div class="mt-2">
               <a href="https://github.com/kubernetes-client/csharp" target="_blank">K8s C# Client</a>

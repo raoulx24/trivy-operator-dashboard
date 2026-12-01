@@ -1,32 +1,31 @@
 <div [ngClass]="isFillHeight() ? 'flex flex-col gap-1 h-full' : 'gap-4 flex-col'">
   <app-scroller>
     <div class="flex items-center gap-1 shrink-0 whitespace-nowrap">
-      <p-button icon="pi pi-search-plus" label="Zoom In" size="small" raised [text]="true" (onClick)="onZoomIn()" />
-      <p-button icon="pi pi-search-minus" label="Zoom Out" size="small" raised [text]="true" (onClick)="onZoomOut()" />
-      <p-button icon="pi pi-arrows-alt" label="Fit" size="small" raised [text]="true" (onClick)="onZoomFit()" />
-      <p-button
+      <p-button class="tod-pill-p-button" icon="pi pi-search-plus" label="Zoom In" size="small" [text]="true" (onClick)="onZoomIn()" />
+      <p-button class="tod-pill-p-button" icon="pi pi-search-minus" label="Zoom Out" size="small" [text]="true" (onClick)="onZoomOut()" />
+      <p-button class="tod-pill-p-button" icon="pi pi-arrows-alt" label="Fit" size="small" [text]="true" (onClick)="onZoomFit()" />
+      <p-button class="tod-pill-p-button"
         icon="pi pi-bullseye"
         label="Focus"
         size="small"
-        raised
         [text]="true"
         (onClick)="onZoomHighlighted()"
       />
       <div class="h-6 w-[2px] tod-separator mx-1"></div>
-      <input
-        pInputText
-        placeholder="Highlight by name..."
-        style="width: 200px; font-size: 12px"
-        type="search"
-        [formControl]="inputFilterByNameControl"
+      <app-search-box
+        class="w-52"
+        placeholder="Highlight by name…"
+        [debounceMs]="500"
+        [disabled]="isStatic()"
+        [value]="inputFilterByNameValue"
+        (valueChange)="onInputChange($event)"
       />
       @if (!isStatic() && isDeleteEnabled()) {
         <div class="h-6 w-[2px] tod-separator mx-1"></div>
         <p-button
           label="Hide Node"
           size="small"
-          class="hidden-sm"
-          raised
+          class="tod-pill-p-button hidden-sm"
           [disabled]="graphSelectedNodes.length == 0"
           [text]="true"
           (onClick)="onDeleteNode()"
@@ -36,8 +35,7 @@
         <p-button
           label="Hide Subtree"
           size="small"
-          class="hidden-sm"
-          raised
+          class="tod-pill-p-button hidden-sm"
           [disabled]="isStatic() || graphSelectedNodes.length == 0"
           [text]="true"
           (onClick)="onDeleteNodeAndChildren()"
@@ -47,8 +45,7 @@
         <p-button
           label="Undo"
           size="small"
-          class="hidden-sm"
-          raised
+          class="tod-pill-p-button hidden-sm"
           [disabled]="isStatic() || currentDeletedNodesIndex == -1 || deletedNodes.length == 0"
           [text]="true"
           (onClick)="onUndo()"
@@ -58,8 +55,7 @@
         <p-button
           label="Redo"
           size="small"
-          class="hidden-sm"
-          raised
+          class="tod-pill-p-button hidden-sm"
           [disabled]="isStatic() || currentDeletedNodesIndex >= deletedNodes.length - 1"
           [text]="true"
           (onClick)="onRedo()"
@@ -69,8 +65,7 @@
         <p-button
           label="Show All"
           size="small"
-          class="hidden-sm"
-          raised
+          class="tod-pill-p-button hidden-sm"
           [disabled]="deletedNodes.length == 0 || this.currentDeletedNodesIndex == -1"
           [text]="true"
           (onClick)="onShowAll()"
@@ -80,7 +75,7 @@
       }
       @if (!isStatic()) {
         <div class="h-6 w-[2px] tod-separator mx-1"></div>
-        <p-button icon="pi pi-question-circle" size="small" class="hidden-sm" raised rounded [text]="true" (onClick)="onHelp()">
+        <p-button icon="pi pi-question-circle" size="small" class="tod-pill-p-button hidden-sm" rounded [text]="true" (onClick)="onHelp()">
         </p-button>
       }
     </div>

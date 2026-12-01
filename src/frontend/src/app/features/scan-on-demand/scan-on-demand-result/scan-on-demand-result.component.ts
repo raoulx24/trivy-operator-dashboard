@@ -28,15 +28,21 @@ import { VulnerabilityReportsService } from '@api/services/vulnerability-reports
 import { injectLogger } from '@core/logging/inject-logger';
 import {
   exposedSecretReportComparedTableColumns,
+  exposedSecretReportCompareSearchSpec,
   exposedSecretReportDetailColumns,
 } from '@features/trivy-reports/exposed-secrets/exposed-secret-reports.constants';
 import {
   vulnerabilityReportComparedTableColumns,
+  vulnerabilityReportCompareSearchSpec,
   vulnerabilityReportDetailColumns,
 } from '@features/trivy-reports/vulnerability/vulnerability-reports.constants';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
-import { genericSbomReportComparedColumns } from '@shared/ui/generic-sbom/generic-sbom.constants';
+import {
+  genericSbomReportComparedColumns,
+  genericSbomReportCompareSearchSpec,
+} from '@shared/ui/generic-sbom/generic-sbom.constants';
 import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { CompareSearchSpec } from '@shared/utils/report-search.utils';
 import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
@@ -187,15 +193,20 @@ export class ScanOnDemandResultComponent {
 
   readonly vulnerabilityColumns: TrivyTableColumn[] = [...vulnerabilityReportDetailColumns];
   readonly exposedSecretColumns: TrivyTableColumn[] = [...exposedSecretReportDetailColumns];
+  // the header actions of the tables are pills: the two compares are one Compare pill with a menu, the exports one Export pill
   private readonly compareActions: MultiHeaderAction[] = [
-    { label: COMPARE_RUNNING_ACTION_LABEL, icon: 'pi pi-copy', enabledIfDataLoaded: true },
-    { label: COMPARE_SCANNED_ACTION_LABEL, icon: 'pi pi-history', enabledIfDataLoaded: true },
+    { label: COMPARE_RUNNING_ACTION_LABEL, icon: 'pi pi-copy', enabledIfDataLoaded: true, menu: 'Compare' },
+    { label: COMPARE_SCANNED_ACTION_LABEL, icon: 'pi pi-copy', enabledIfDataLoaded: true, menu: 'Compare' },
   ];
   readonly tableActions: MultiHeaderAction[] = [...this.compareActions];
   readonly sbomActions: MultiHeaderAction[] = [
-    { label: 'Dive In', icon: 'pi pi-arrow-down-right', enabledIfRowSelected: true },
     ...this.compareActions,
-    ...Object.keys(SBOM_EXPORTS).map((label) => ({ label, icon: 'pi pi-file-export', enabledIfDataLoaded: true })),
+    ...Object.keys(SBOM_EXPORTS).map((label) => ({
+      label,
+      icon: 'pi pi-file-export',
+      enabledIfDataLoaded: true,
+      menu: 'Export',
+    })),
     { label: '', specialAction: 'Clear Selection' },
     { label: '', specialAction: 'Clear Sort/Filters' },
     { label: '', specialAction: 'Collapse All' },
@@ -283,6 +294,18 @@ export class ScanOnDemandResultComponent {
         return [...genericSbomReportComparedColumns];
       default:
         return [];
+    }
+  });
+  readonly compareSearchSpec = computed<CompareSearchSpec<any> | undefined>(() => {
+    switch (this.compareType()) {
+      case 'VulnerabilityReport':
+        return vulnerabilityReportCompareSearchSpec;
+      case 'ExposedSecretReport':
+        return exposedSecretReportCompareSearchSpec;
+      case 'SbomReport':
+        return genericSbomReportCompareSearchSpec;
+      default:
+        return undefined;
     }
   });
   // also the prefix of the compared table's state key, so not the one of the reports pages

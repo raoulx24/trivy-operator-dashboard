@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   input,
@@ -18,15 +17,13 @@ import { FormsModule } from '@angular/forms';
 
 import { MenuItem } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
 import { Menu, MenuModule } from 'primeng/menu';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { Popover, PopoverModule } from 'primeng/popover';
 
 import { ToolbarService } from '@core/layout/toolbar/toolbar.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
 import {
@@ -53,13 +50,11 @@ import {
     FormsModule,
     NgTemplateOutlet,
     ButtonModule,
-    IconFieldModule,
-    InputIconModule,
-    InputTextModule,
     MenuModule,
     MultiSelectModule,
     PillButtonComponent,
     PopoverModule,
+    SearchBoxComponent,
   ],
   templateUrl: './page-toolbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,27 +131,6 @@ export class PageToolbarComponent {
 
   protected readonly changedCount = computed(() => this.changedFilters().length + this.extraChangedCount());
 
-  // --- search box: typed text is applied after a short pause (the pages filter large lists) ---
-  protected readonly searchText = linkedSignal(() => this.search());
-  private searchTimer?: ReturnType<typeof setTimeout>;
-
-  protected onSearchInput(value: string) {
-    this.searchText.set(value);
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => this.search.set(value.trim()), 250);
-  }
-
-  protected onSearchEnter() {
-    clearTimeout(this.searchTimer);
-    this.search.set(this.searchText().trim());
-  }
-
-  protected clearSearch() {
-    clearTimeout(this.searchTimer);
-    this.searchText.set('');
-    this.search.set('');
-  }
-
   // --- severities: at least one stays selected; when the last one is unchecked, the select is put back ---
   protected readonly selectedSeverityIds = linkedSignal(() => this.severityIds());
 
@@ -185,8 +159,8 @@ export class PageToolbarComponent {
   // --- actions ---
   protected readonly actionMenuItems = signal<MenuItem[]>([]);
 
-  // anchor: the element the menu of a menu action opens under
-  protected onActionClick(action: PageToolbarAction, anchor: HTMLElement) {
+  // event: the click on the pill (a menu action opens its menu under it)
+  protected onActionClick(action: PageToolbarAction, event: MouseEvent) {
     if (action.items?.length) {
       this.actionMenuItems.set(
         action.items.map((item) => ({
@@ -196,8 +170,7 @@ export class PageToolbarComponent {
           command: () => this.actionRequested.emit(item.id),
         })),
       );
-      // the menu aligns to the currentTarget of the event it gets
-      this.actionMenu()?.toggle({ currentTarget: anchor, target: anchor } as unknown as Event);
+      this.actionMenu()?.toggle(event);
       return;
     }
 
@@ -205,8 +178,6 @@ export class PageToolbarComponent {
   }
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
-
     // the popover is only for the compact bar
     effect(() => {
       if (!this.compact()) this.filtersPopover()?.hide();
