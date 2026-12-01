@@ -265,26 +265,20 @@ export class DashboardComponent {
   }
 
   private loadSeverityIds(): number[] {
-    const stored = this.parseArray(this.persistence.getString(DashboardComponent.severityIdsKey));
+    const stored = this.loadArray(DashboardComponent.severityIdsKey);
     const valid = stored.filter((x): x is number => homeSeverityOptions.some((o) => o.value === x));
     return valid.length > 0 ? valid : [...homeDefaultSeverityIds];
   }
 
   private loadNamespaces(): string[] {
-    const stored = this.parseArray(this.persistence.getString(DashboardComponent.namespacesKey));
+    const stored = this.loadArray(DashboardComponent.namespacesKey);
     return stored.filter((x): x is string => typeof x === 'string');
   }
 
-  private parseArray(value: string | null): unknown[] {
-    if (!value) {
-      return [];
-    }
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
+  // [] for missing, unreadable or non-array values
+  private loadArray(key: string): unknown[] {
+    const stored = this.persistence.getObject<unknown>(key);
+    return Array.isArray(stored) ? stored : [];
   }
 
   // ------------------------------------------------------------------------

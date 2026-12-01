@@ -51,8 +51,11 @@ export class MainAppInitService {
   private readonly persistence = inject(PersistenceService);
 
   async initializeApp(): Promise<void> {
-    await this.persistence.init(); // first: everything below, dark mode included, reads persisted data
+    // first: everything below reads persisted data. Services created before this point (dark mode, settings) must not
+    // read it in their constructors; they restore here instead.
+    await this.persistence.init();
     this.darkModeService.restoreMode(); // no network needed; running it first avoids a light-mode flash
+    this.settingsService.restore();
 
     const withResilience = <T>(source$: Observable<T>) =>
       source$.pipe(

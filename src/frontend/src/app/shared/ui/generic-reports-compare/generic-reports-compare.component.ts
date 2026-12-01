@@ -10,6 +10,7 @@ import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { StringUtils } from '@shared/utils/string.utils';
 import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
 
 type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
@@ -130,14 +131,14 @@ export class GenericReportsCompareComponent<
       if (!compareStateKey) return;
 
       const showOnlyModified = this.showOnlyModified();
-      const keyName = PersistenceService.toCamelCase(`${compareStateKey}.Show Only Modified`);
+      const keyName = StringUtils.toCamelCase(`${compareStateKey}.Show Only Modified`);
       this.persistence.setBoolean(keyName, showOnlyModified);
     });
   }
 
   ngOnInit() {
     if (this.compareStateKey()) {
-      const keyName = PersistenceService.toCamelCase(`${this.compareStateKey()}.Show Only Modified`);
+      const keyName = StringUtils.toCamelCase(`${this.compareStateKey()}.Show Only Modified`);
       this.showOnlyModified.set(this.persistence.getBoolean(keyName) ?? true);
     }
   }

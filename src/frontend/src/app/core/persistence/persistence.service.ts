@@ -4,8 +4,9 @@
 // app.config without touching the consumers.
 //
 // Values are stored as strings in the exact formats the app has always used, so existing saved data stays readable:
-// booleans as 'true'/'false', numbers as their string form, objects as JSON. An implementation only has to provide
-// the five primitives (read, write, delete, keysWithPrefix, init); the typed helpers are built on top of them.
+// booleans as 'true'/'false', numbers as their string form, objects as JSON. An implementation has to provide
+// the four primitives (read, write, delete, keysWithPrefix), and overrides init when it has data to load first; the
+// typed helpers are built on top of them.
 export abstract class PersistenceService {
   public static readonly csvFileNameKeyPrefix: string = 'csvFileName.';
   public static readonly trivyTableKeyPrefix: string = 'trivyTable.';
@@ -98,15 +99,5 @@ export abstract class PersistenceService {
     const parsedNumber = Number(value);
 
     return isNaN(parsedNumber) ? null : parsedNumber;
-  }
-
-  static toCamelCase(text: string): string {
-    return text
-      .toLowerCase()
-      .replace(/[^a-zA-Z0-9.]+/g, ' ') // keep letters, digits, dot; turn others into spaces
-      .trim()
-      .split(/\s+/) // split on spaces
-      .map((word, index) => (index === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)))
-      .join('');
   }
 }

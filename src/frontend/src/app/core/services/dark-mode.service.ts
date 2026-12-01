@@ -23,12 +23,17 @@ export class DarkModeService {
   // The user's choice, for the theme selector only. 'system' = no stored value (follow the OS).
   readonly themeMode = signal<ThemeMode>('system');
 
+  // false until restoreMode() ran: the saved mode is read in app init, after PersistenceService.init(), not here
+  // (this service is created before that). Until then the effect applies nothing, so the first theme it applies is
+  // the restored one, without animation.
+  private readonly isRestored = signal(false);
+
   constructor() {
-    this.restoreMode();
     this.watchSystemDarkMode();
 
     let isFirstRun = true;
     effect(() => {
+      if (!this.isRestored()) return;
       const dark = this.isDarkMode();
       const root = document.documentElement;
       const apply = () => root.classList.toggle(DarkModeService.DARK_MODE_SELECTOR, dark);
@@ -89,6 +94,7 @@ export class DarkModeService {
     const prefers = window.matchMedia('(prefers-color-scheme: dark)').matches;
     this.isDarkMode.set(saved ?? prefers);
     this.themeMode.set(saved === null ? 'system' : saved ? 'dark' : 'light');
+    this.isRestored.set(true);
   }
 
   // `origin` (viewport px) is where the circular reveal starts, when the theme actually changes.

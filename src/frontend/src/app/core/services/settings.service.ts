@@ -22,15 +22,25 @@ export class SettingsService {
   private readonly appVersionsService = inject(AppVersionsService);
   private readonly persistence = inject(PersistenceService);
 
-  readonly severityCssStyleByIdOption = signal<SeverityColorByNameOption>(this.restoreSeverityCssStyleByIdOption());
+  // the default until restore() runs in app init (after PersistenceService.init(); this service is created before it)
+  readonly severityCssStyleByIdOption = signal<SeverityColorByNameOption>(this.defaultOption);
+  // nothing is written before restore(), so the default never overwrites the saved value
+  private isRestored = false;
 
   constructor() {
     effect(() => {
-      this.persistence.setString('severityCssStyleByIdOption', this.severityCssStyleByIdOption());
+      const option = this.severityCssStyleByIdOption();
+      if (!this.isRestored) return;
+      this.persistence.setString('severityCssStyleByIdOption', option);
     });
   }
 
-  private restoreSeverityCssStyleByIdOption(): SeverityColorByNameOption {
+  restore() {
+    this.severityCssStyleByIdOption.set(this.readSeverityCssStyleByIdOption());
+    this.isRestored = true;
+  }
+
+  private readSeverityCssStyleByIdOption(): SeverityColorByNameOption {
     const saved = this.persistence.getString('severityCssStyleByIdOption');
     if (saved === null) {
       return this.defaultOption;

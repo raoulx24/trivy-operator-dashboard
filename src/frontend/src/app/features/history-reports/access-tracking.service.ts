@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { StringUtils } from '@shared/utils/string.utils';
 
 @Injectable({
   providedIn: 'root',
@@ -9,11 +10,12 @@ export class AccessTrackingService {
   private readonly persistence = inject(PersistenceService);
 
   trackAccess(componentBaseKey: string): AccessDay[] {
-    const key = PersistenceService.toCamelCase(`${componentBaseKey}.access days`);
+    const key = StringUtils.toCamelCase(`${componentBaseKey}.access days`);
 
-    const stored = this.persistence.getObject<AccessDay[]>(key);
+    const raw = this.persistence.getString(key);
+    const stored = raw === null ? null : PersistenceService.parseObject<AccessDay[]>(raw);
     let days: AccessDay[] = Array.isArray(stored) ? stored : [];
-    if (stored === null && this.persistence.getString(key) !== null) {
+    if (raw !== null && stored === null) {
       this.persistence.remove(key); // unreadable value
     }
 
