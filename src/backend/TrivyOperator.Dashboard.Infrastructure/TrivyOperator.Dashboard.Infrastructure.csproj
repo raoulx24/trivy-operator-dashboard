@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>TrivyOperator.Dashboard.Infrastructure</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Microsoft.Extensions.Configuration" />
+        <Using Include="Microsoft.Extensions.DependencyInjection" />
+        <Using Include="Microsoft.Extensions.Hosting" />
+        <Using Include="Microsoft.AspNetCore.Builder" />
+        <Using Include="Microsoft.AspNetCore.Hosting" />
+        <Using Include="Microsoft.AspNetCore.Http" />
+        <Using Include="Microsoft.AspNetCore.Routing" />
+        <Using Include="Microsoft.Extensions.Logging" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="KubernetesClient" Version="19.0.2" />
+        <PackageReference Include="MemoryPack" Version="1.21.4" />
+        <PackageReference Include="MemoryPack.Generator" Version="1.21.4">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="10.0.14" />
+        <PackageReference Include="StackExchange.Redis" Version="3.4.29" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TrivyOperator.Dashboard.Domain\TrivyOperator.Dashboard.Domain.csproj" />
+        <ProjectReference Include="..\TrivyOperator.Dashboard.Application\TrivyOperator.Dashboard.Application.csproj" />
+    </ItemGroup>
+</Project>
