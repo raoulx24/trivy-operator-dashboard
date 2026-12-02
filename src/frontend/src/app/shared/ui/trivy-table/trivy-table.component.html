@@ -32,6 +32,10 @@
     <ng-template pTemplate="caption">
       <!-- the actions of the table: pills, the size of the actions of the page toolbars (tod-pill-size-toolbar), with an icon -->
       <div class="tod-pill-size-toolbar flex items-center gap-1.5">
+        <!-- too many actions for the width: they scroll (the scroller has its own py-2, cancelled so the header keeps its height);
+             the filtered tag stays visible beside it -->
+        <app-scroller class="block min-w-0 flex-1 -my-2">
+        <div class="flex shrink-0 items-center gap-1.5">
         @if (isRefreshVisible()) {
           <app-pill-button leadingIcon="pi-refresh"
             label="Refresh" title="Refresh" [ripple]="true" (pressed)="onRefreshData()" />
@@ -95,6 +99,8 @@
         <div class="ng-table-header">
           <ng-content select="[ng-table-header]"></ng-content>
         </div>
+        </div>
+        </app-scroller>
         <!-- the column filters are on: not all the rows are shown -->
         @if (isTableFiltered()) {
           <p-tag

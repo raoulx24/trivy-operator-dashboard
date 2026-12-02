@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 import { injectLogger } from '@core/logging/inject-logger';
 import {
   ChangeDetectionStrategy,
@@ -68,6 +69,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
   standalone: true,
   imports: [
     PillButtonComponent,
+    ScrollerComponent,
     CommonModule,
     FormsModule,
     ButtonModule,
