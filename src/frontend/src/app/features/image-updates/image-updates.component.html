@@ -55,31 +55,6 @@
           />
         </span>
       </div>
-      <!-- opened for one image (another page gave its digest): the table shows only its tags -->
-      @if (digestFilter(); as digest) {
-        <div class="tod-home-filter-group">
-          <span class="text-xs leading-none tod-text-muted-color">Image</span>
-          <span class="flex items-center gap-1">
-            <p-tag
-              severity="secondary"
-              [rounded]="true"
-              [value]="'Digest ' + shortDigestFilter() + ' · ' + visibleRows().length + (visibleRows().length === 1 ? ' image' : ' images')"
-              [attr.title]="digest"
-            />
-            <p-button
-              class="tod-button-compact tod-icon-button inline-flex"
-              icon="pi pi-times"
-              size="small"
-              severity="secondary"
-              ariaLabel="Show all"
-              title="Show all"
-              [text]="true"
-              [rounded]="true"
-              (onClick)="clearDigestFilter()"
-            />
-          </span>
-        </div>
-      }
     </ng-template>
 
     <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
@@ -89,10 +64,22 @@
         [isLoading]="isLoading()"
         [rowDimmer]="isSkipped"
         [stateKey]="'Image Updates'"
+        [totalRowCount]="toggledRows().length"
+        [externalFilterLabel]="search() ? 'Search' : null"
         [trivyTableColumns]="columns()"
         (refreshRequested)="load()"
         (rowActionRequested)="onRowAction($event)"
-      />
+      >
+        <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+        <app-search-box
+          ng-table-header
+          class="w-112 max-w-full"
+          placeholder="Image, registry, digest or namespace…"
+          title="Looks in the image (registry, repository, tag), the registry, the digest and the namespaces"
+          [value]="search()"
+          (valueChange)="onSearchChange($event)"
+        />
+      </app-trivy-table>
     </div>
   </div>
 

@@ -91,6 +91,8 @@ export class HomeWhereIsShellComponent {
   // the reports each line of the Images list links to (on the right of the line, one button per digest and kind); none
   // by default
   imageLinks = input<HomeImageLinkKind[]>([]);
+  // the links of the widget, and the one to the image updates (shown only for a digest with a newer version)
+  protected readonly linkKinds = computed<HomeImageLinkKind[]>(() => [...this.imageLinks(), 'updates']);
   filterDetail = input<NodeFiltersDetail | undefined>(undefined);
   // the caption of the select of the first kind of nodes
   firstSelectText = input<string>('Select a package');

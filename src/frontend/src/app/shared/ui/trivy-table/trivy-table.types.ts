@@ -54,6 +54,8 @@ export interface TrivyTableColumn extends Column {
   eoslField?: string;
   // 'imageNameTag' only: adds a KEV/EUVD tag when any vulnerability of the row (its details) is listed there
   isExploitedTagVisible?: boolean;
+  // 'imageNameTag' only: adds an "Update" tag when the image (the digest field of the row) has a newer version
+  isImageUpdateTagVisible?: boolean;
   renderType:
     | 'standard'
     | 'tag'
@@ -119,6 +121,10 @@ export interface TrivyTableExpandRowData<TData> {
     class?: string;
     buttonLink?: string;
     badge?: string;
+    // the PrimeNG icon class of the badge, e.g. 'pi pi-exclamation-circle'
+    badgeIcon?: string;
+    // a text button with its own click handler (buttonLink always opens the row's details dialog)
+    actionButton?: { label: string; icon?: string; onClick: () => void };
     localTime?: string;
     cron?: string;
     url?: {

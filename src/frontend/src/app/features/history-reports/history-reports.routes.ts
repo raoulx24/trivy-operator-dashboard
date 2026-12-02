@@ -4,7 +4,7 @@ export const historyReportsRoutes: Routes = [
   {
     path: 'vulnerability-reports-history',
     loadComponent: () => import('./vulnerability-reports-history/vulnerability-reports-history.component').then((m) => m.VulnerabilityReportsHistoryComponent),
-    data: { title: 'Vulnerability Reports History' },
+    data: { title: 'Vulnerability Reports History', titleLines: ['Vulnerability', 'History'] },
   },
   {
     path: 'vulnerability-reports-history-detailed',

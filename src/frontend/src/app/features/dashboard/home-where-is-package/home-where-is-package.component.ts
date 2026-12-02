@@ -9,6 +9,7 @@ import { HomeWhereIsPackageDetailItemDto } from '@api/models/home-where-is-packa
 import { HomeWhereIsPackageDto } from '@api/models/home-where-is-package-dto';
 import { HomeWhereIsPackageItemDto } from '@api/models/home-where-is-package-item-dto';
 import { HomeService } from '@api/services/home.service';
+import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { PurlPartsPipe } from '@shared/pipes/purl-parts.pipe';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
@@ -83,6 +84,14 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
   }
 
   private readonly homeService = inject(HomeService);
+  private readonly imageUpdates = inject(ImageUpdatesStateService);
+
+  constructor() {
+    super();
+
+    // for the tag "update" of the images in the graph
+    this.imageUpdates.ensureLoaded();
+  }
 
   // "Show all": every purl found (the rows of the list, up to 500), flat, in a table
   protected readonly allRowsColumns: TrivyTableColumn[] = [
@@ -129,7 +138,9 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
     });
     d.imageNames.forEach((name, i) => {
       const namespaces = d.imageNamespaceIndexes[i] ?? [];
-      nodes.push({ id: `i:${i}`, column: 1, label: name, value: namespaces.length, weight: namespaces.length });
+      // an image with a newer version available gets the tag "update" (recomputed when the image updates arrive)
+      const tag = (d.imageDigests[i] ?? []).some((x) => !!this.imageUpdates.updateOf(x)) ? 'update' : null;
+      nodes.push({ id: `i:${i}`, column: 1, label: name, tag, value: namespaces.length, weight: namespaces.length });
       namespaces.forEach((n) => edges.push({ from: `i:${i}`, to: `n:${n}` }));
     });
     d.namespaceNames.forEach((name, n) => {

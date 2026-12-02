@@ -111,7 +111,7 @@
       <tr>
         @if (rowExpansionRender()) {
           <!-- above the chevrons of the rows: collapse them all, while one is expanded -->
-          <th style="width: 50px">
+          <th class="tod-expander-cell">
             @if (dataKey() && isCollapseAllVisible() && anyRowExpanded()) {
               <p-button
                 size="small"
@@ -335,7 +335,7 @@
         @let localRefreshValue = refreshValue();
         <ng-template>{{ localRefreshValue }}</ng-template>
         @if (dataKey()) {
-          <td style="max-width: 50px">
+          <td class="tod-expander-cell">
             <p-button
               size="small"
               class="tod-pill-row-button"
@@ -365,10 +365,14 @@
               @case ('imageNameTag') {
                 <span>{{ rowData[col.field] }}</span>
                 @if (col.eoslField && rowData[col.eoslField]) {
-                  <p-tag value="EOSL" class="ml-3" [rounded]="true" [style]="1 | severityCssStyleById: 1" />
+                  <p-tag value="EOSL" icon="pi pi-exclamation-circle" class="ml-3 tod-tag-small" [rounded]="true"
+                         [style]="1 | severityCssStyleById: 1" />
                 }
                 @if (col.isExploitedTagVisible) {
                   <app-image-exploited-tag [details]="rowData['details']" />
+                }
+                @if (col.isImageUpdateTagVisible) {
+                  <app-image-update-tag [digest]="rowData['digest']" />
                 }
               }
               @case ('link') {
@@ -737,7 +741,18 @@
                                     class="pr-1"
                                     [rounded]="true"
                                     [style]="1 | severityCssStyleById: 1"
+                                    [icon]="cell.badgeIcon"
                                     [value]="cell.badge"
+                                  />
+                                }
+                                @if (cell.actionButton; as actionButton) {
+                                  <p-button
+                                    size="small"
+                                    class="tod-pill-row-button pr-1"
+                                    [icon]="actionButton.icon"
+                                    [label]="actionButton.label"
+                                    [text]="true"
+                                    (onClick)="actionButton.onClick()"
                                   />
                                 }
                                 @if (cell.localTime) {

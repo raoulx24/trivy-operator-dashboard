@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
@@ -76,8 +76,9 @@ export interface SelectedNamespace {
         <span class="text-xs tod-text-muted-color">Image</span>
         <span class="flex flex-wrap items-center gap-x-1">
           <span class="break-all" [class.tod-text-muted-color]="!i">{{ i?.name ?? 'n/a' }}</span>
-          @if (i && imageLinks().length > 0) {
-            <app-home-image-links [digests]="i.digests ?? []" [kinds]="imageLinks()" />
+          <!-- the links of the widget, and the one to the image updates (only with a newer version of the image) -->
+          @if (i?.digests?.length) {
+            <app-home-image-links [digests]="i!.digests!" [kinds]="linkKinds()" />
           }
         </span>
       </div>
@@ -115,4 +116,6 @@ export class HomeSelectedNodesComponent {
   imagePackagesLabel = input<string>('Packages');
   // the reports the selected image links to (one button per digest and kind); none by default
   imageLinks = input<HomeImageLinkKind[]>([]);
+  // the links of the widget, and the one to the image updates (shown only for a digest with a newer version)
+  protected readonly linkKinds = computed<HomeImageLinkKind[]>(() => [...this.imageLinks(), 'updates']);
 }

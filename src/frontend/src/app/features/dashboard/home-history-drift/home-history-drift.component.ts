@@ -22,6 +22,7 @@ import { HomePivotPairDto } from '@api/models/home-pivot-pair-dto';
 import { HomeService } from '@api/services/home.service';
 import { DarkModeService } from '@core/services/dark-mode.service';
 import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
+import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-heatmap.component';
 import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
@@ -193,6 +194,7 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
   private readonly homeService = inject(HomeService);
   private readonly imageHistory = inject(HomeImageHistoryService);
   private readonly darkModeService = inject(DarkModeService);
+  private readonly imageUpdates = inject(ImageUpdatesStateService);
 
   // the popover of the heatmap legend: more is darker in light mode and lighter in dark mode, so it says which
   protected readonly valueHint = computed(
@@ -465,7 +467,10 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
 
   // ---- the graph: vulnerabilities (id, severity) -> images -> namespaces, top to bottom, of the same rows as the boxes (so
   // of the selected day); see home-pivot-graph.ts
-  private readonly graph = computed(() => buildPivotGraph(this.imageBoxes(), this.pairBoxes()));
+  // an image with a newer version available gets the tag "update" (recomputed when the image updates arrive)
+  private readonly graph = computed(() =>
+    buildPivotGraph(this.imageBoxes(), this.pairBoxes(), (digest) => !!this.imageUpdates.updateOf(digest)),
+  );
   protected readonly graphColumns = computed(() => pivotGraphColumns(this.graph().hasNamespaces));
   protected readonly graphNodeHeight = computed(() => pivotGraphNodeHeight(this.graph().hasNamespaces));
   protected readonly graphData = this.graph;
@@ -507,7 +512,7 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
       registry: image.dto.registry,
       imageName: image.name,
       imageDigest: image.dto.digest,
-      namespaceNames: namespaceNames.join(','),
+      namespaceNames: namespaceNames.join(', '),
     })),
   );
 
@@ -538,6 +543,7 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
 
     // the CVE dialogs (KEV/EUVD tag, details) read the enrichment of the app state, as the vulnerability id cell does
     inject(CveEnrichmentStateService).ensureLoaded();
+    this.imageUpdates.ensureLoaded();
   }
 
   // the button of the history column: the history of the image, as the one of the Selected box

@@ -121,6 +121,18 @@ export class GraphHighlighter {
   // #endregion
 
   // #region Filter by name
+  // highlights the nodes of these ids, fades the others (the same classes as filterByName)
+  filterByIds(ids: ReadonlySet<string>) {
+    this.cy.batch(() => {
+      this.cy.nodes().forEach((node: NodeSingular) => {
+        if (node.isParent()) return;
+        const isMatch = ids.has(node.id());
+        node.toggleClass('filtered-highlighted', isMatch);
+        node.toggleClass('filtered-unhighlighted', !isMatch);
+      });
+    });
+  }
+
   filterByName(value: string) {
     value = value.toLowerCase();
     this.cy.batch(() => {

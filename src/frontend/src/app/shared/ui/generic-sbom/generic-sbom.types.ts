@@ -25,3 +25,6 @@ export interface SbomIndex {
 
 /** what the right side of generic-sbom shows */
 export type GenericSbomViewMode = 'navigator' | 'graph';
+
+/** how the full graph groups its packages: by package type (the groups of getSbomGroupName) or by image layer */
+export type GenericSbomGraphGroupBy = 'type' | 'layer';

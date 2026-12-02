@@ -8,6 +8,7 @@
   [extraClasses]="'trivy-fill'"
   [rowExpandData]="rowExpand()"
   [rowExpansionRender]="'table'"
+  [hiddenColumnFields]="hiddenColumnFields()"
   [rowDimmer]="rowDimmer()"
   [selectedData]="tableSelection()"
   [selectionMode]="'single'"
@@ -18,7 +19,7 @@
   (selectedDataChange)="onTableSelectionChange($event)"
 />
 
-<app-sbom-quick-info [dto]="hoveredDto()" [index]="index()" />
+<app-sbom-quick-info [dto]="hoveredDto()" [index]="index()" [visibleSeverityIds]="visibleSeverityIds()" />
 
 <!-- top to bottom, scrolling inside its half; the nodes stay where they are on a selection (centerSelection off) and keep
      the report order (optimizeOrder off: with one node in the middle there are no crossings to reduce) -->

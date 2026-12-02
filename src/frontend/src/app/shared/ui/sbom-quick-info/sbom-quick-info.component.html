@@ -25,7 +25,7 @@
       <span class="text-xs tod-text-muted-color">Vulnerabilities</span>
       <!-- always shown: nothing hovered is -1 (the empty tags) -->
       <div class="flex items-center gap-1">
-        @for (severityId of severityIds; track severityId) {
+        @for (severityId of severityIds(); track severityId) {
           @let count = d ? severityCount(d, severityId) : -1;
           <p-tag
             [rounded]="true"

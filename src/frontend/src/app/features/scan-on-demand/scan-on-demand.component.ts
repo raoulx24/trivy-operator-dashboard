@@ -144,7 +144,8 @@ export class ScanOnDemandComponent {
       },
       error: (error) => {
         this.isScansLoading.set(false);
-        this.log.error('The scans could not be loaded.', { error });
+        // no toast while the hub is down: the server is unreachable, which the alerts hub already reports
+        this.log.error('The scans could not be loaded.', { error, toast: this.hub.isConnected() });
       },
     });
   }

@@ -50,4 +50,29 @@ public static class HomeNames
             .Order(StringComparer.Ordinal)
             .Take(limit),
     ];
+
+    // per image name (as imageNames, from ToImageNames), the digests of the images of that name, sorted; none for a
+    // cluster scoped image; the images whose name is not in imageNames (capped out) are skipped
+    public static IReadOnlyList<IReadOnlyList<string>> ToImageDigests(
+        IEnumerable<string> imageKeys,
+        ActiveVulnerabilityTable table,
+        IReadOnlyList<string> imageNames)
+    {
+        Dictionary<string, int> imageIndexes = imageNames
+            .Select((name, index) => (name, index))
+            .ToDictionary(x => x.name, x => x.index);
+        SortedSet<string>[] digestsOfImage = [.. imageNames.Select(_ => new SortedSet<string>(StringComparer.Ordinal)),];
+
+        foreach (string imageKey in imageKeys)
+        {
+            if (table.Images.TryGetValue(imageKey, out ActiveImage? image) &&
+                image.Digest is { } digest &&
+                imageIndexes.TryGetValue(ToImageName(imageKey, table), out int imageIndex))
+            {
+                digestsOfImage[imageIndex].Add(digest.Value);
+            }
+        }
+
+        return [.. digestsOfImage.Select(x => (IReadOnlyList<string>)x.ToArray()),];
+    }
 }

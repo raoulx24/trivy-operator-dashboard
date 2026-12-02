@@ -47,3 +47,24 @@ export function getSbomGroupName(dto: GenericSbomReportDetailDto): string {
 
   return rule.addTypeSuffix ? `${group} (${pkgType})` : group;
 }
+
+// the layer of a package (the Trivy LayerDigest property, else its LayerDiffID when the digest is not known): its values,
+// for the search
+export function sbomLayerTexts(dto: GenericSbomReportDetailDto): string[] {
+  return (dto.properties ?? [])
+    .filter((p) => p.name === 'LayerDigest' || p.name === 'LayerDiffID')
+    .map((p) => p.value)
+    .filter((v): v is string => !!v);
+}
+
+/** The graph group of a package by its image layer ("layer 1a2b3c4d5e6f", the digest shortened), or '' without one. */
+export function getSbomLayerGroupName(dto: GenericSbomReportDetailDto): string {
+  const properties = dto.properties ?? [];
+  const layer =
+    properties.find((p) => p.name === 'LayerDigest')?.value ?? properties.find((p) => p.name === 'LayerDiffID')?.value;
+  if (!layer) {
+    return '';
+  }
+  const hash = layer.includes(':') ? layer.slice(layer.indexOf(':') + 1) : layer;
+  return `layer ${hash.slice(0, 12)}`;
+}

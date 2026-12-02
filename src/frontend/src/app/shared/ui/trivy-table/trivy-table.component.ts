@@ -42,6 +42,7 @@ import { SeverityUtils } from '../../utils/severity.utils';
 import { TagOptionPipe } from './tag-option.pipe';
 import { TagOption, TagSetName, TrivyTableTagSets } from './trivy-table-tag-sets';
 import { ImageExploitedTagComponent } from '../vulnerability-id-cell/image-exploited-tag.component';
+import { ImageUpdateTagComponent } from './image-update-tag.component';
 import { VulnerabilityIdCellComponent } from '../vulnerability-id-cell/vulnerability-id-cell.component';
 import {
   MultiHeaderAction,
@@ -100,6 +101,7 @@ import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by
     SeverityDifCssStyleByIdPipe,
     TagOptionPipe,
     ImageExploitedTagComponent,
+    ImageUpdateTagComponent,
     VulnerabilityIdCellComponent,
     IconComponent,
   ],

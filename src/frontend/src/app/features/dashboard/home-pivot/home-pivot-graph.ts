@@ -96,9 +96,11 @@ export function pivotGraphHeight(): number {
   return layers.reduce((sum, h) => sum + h, 0) + (layers.length - 1) * PIVOT_GRAPH_LAYER_GAP + BOTTOM_ROOM;
 }
 
+// hasUpdate: whether an image (digest) has a newer version available (its node gets the tag "update")
 export function buildPivotGraph(
   images: PivotGraphImage[],
   pairs: PivotGraphPair[],
+  hasUpdate: (digest: string) => boolean = () => false,
 ): { nodes: LayeredGraphNode[]; edges: LayeredGraphEdge[]; hasNamespaces: boolean; namespaceCount: number } {
   const nodes: LayeredGraphNode[] = [];
   const edges: LayeredGraphEdge[] = [];
@@ -130,6 +132,7 @@ export function buildPivotGraph(
       id: `i:${box.digest}`,
       column: 1,
       label: box.name,
+      tag: hasUpdate(box.digest) ? 'update' : null,
       value: pairKeys.size + namespaces.size,
       weight: pairKeys.size,
     });

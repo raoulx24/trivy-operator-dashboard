@@ -2,19 +2,41 @@
   <ng-template pTemplate="start">
     <div class="flex items-center gap-4">
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
-      <img alt="logo" src="assets/logo_AL.ico" style="cursor: pointer; height: 45px" (click)="router.navigate(['/'])" />
-      <!-- a page with a toolbar shows its name in the toolbar zone, so here only the name of the app stays -->
-      <h4 class="no-margins font-semibold">
-        @if (toolbarTemplate()) {
-          <!-- the name of the app gives way to the controls below 2xl (the logo stays) -->
-          <span class="hidden 2xl:inline">Trivy Operator Dashboard</span>
-        } @else {
-          <span class="hidden sm:inline">Trivy Operator Dashboard - </span>{{ activePageTitle() }}
-        }
-      </h4>
+      <!-- the logo always stays (it goes home; its tooltip is the full name of the app) -->
+      <img
+        alt="Trivy Operator Dashboard"
+        title="Trivy Operator Dashboard"
+        src="assets/logo_AL.ico"
+        style="cursor: pointer; height: 45px"
+        (click)="router.navigate(['/'])"
+      />
+      <!-- the name of the app as a wordmark in two lines (the shape of the page name of the toolbar): Trivy, and under it,
+           smaller, Operator Dashboard. With a toolbar the page name is in the toolbar zone, and the wordmark gives way to the
+           controls below 2xl; without, the page name follows it here -->
+      @if (toolbarTemplate()) {
+        <h4 class="tod-app-wordmark no-margins font-semibold hidden 2xl:flex" aria-label="Trivy Operator Dashboard">
+          <span class="tod-app-wordmark-top">Trivy</span>
+          <span class="tod-app-wordmark-bottom">Operator Dashboard</span>
+        </h4>
+      } @else {
+        <div class="flex items-center gap-4">
+          <h4 class="tod-app-wordmark no-margins font-semibold hidden sm:flex" aria-label="Trivy Operator Dashboard">
+            <span class="tod-app-wordmark-top">Trivy</span>
+            <span class="tod-app-wordmark-bottom">Operator Dashboard</span>
+          </h4>
+          <h4 class="tod-app-page-title no-margins font-semibold">{{ activePageTitle() }}</h4>
+        </div>
+      }
       @if (toolbarTemplate(); as toolbar) {
         <div class="tod-toolbar-zone">
-          <h4 class="tod-toolbar-title no-margins font-semibold">{{ activePageTitle() }}</h4>
+          <!-- the name of the page in two lines: the subject, and under it, smaller, the kind of page (Reports, History...) -->
+          @let titleLines = activePageTitleLines();
+          <h4 class="tod-toolbar-title no-margins font-semibold" [attr.aria-label]="activePageTitle()">
+            <span class="tod-toolbar-title-top">{{ titleLines[0] }}</span>
+            @if (titleLines[1]) {
+              <span class="tod-toolbar-title-bottom">{{ titleLines[1] }}</span>
+            }
+          </h4>
           <ng-container *ngTemplateOutlet="toolbar" />
           <!-- the panel of the page (more about it): the chevron opens it under the bar, over the page -->
           @if (toolbarPanelTemplate(); as panel) {

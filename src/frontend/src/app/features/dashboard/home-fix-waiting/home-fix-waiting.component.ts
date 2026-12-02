@@ -40,6 +40,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 
 type GroupBy = 'id' | 'package' | 'image';
 type SortBy = 'wait' | 'reach';
@@ -116,6 +117,7 @@ const LABEL_PADDING = 16;
   selector: 'app-home-fix-waiting',
   standalone: true,
   imports: [
+    HomeImageLinksComponent,
     NetworkFillComponent,
     IconComponent,
     HomeWidgetFrameComponent,
@@ -292,8 +294,16 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
     return item && group && item.vulnerabilityId.toLowerCase() === group.name.toLowerCase() ? item : undefined;
   });
 
-  // the images and the namespaces of the selected entry, sorted (those of its rows: the same as the detail of an id)
-  protected readonly selectedImages = computed(() => [...(this.selectedGroup()?.images ?? [])].sort());
+  // the images and the namespaces of the selected entry, sorted (those of its rows: the same as the detail of an id); an
+  // image with its digests (those of its rows, for the update pill and the link to the image updates)
+  protected readonly selectedImages = computed(() => {
+    const group = this.selectedGroup();
+    const digests = new Map<string, Set<string>>([...(group?.images ?? [])].map((x) => [x, new Set<string>()]));
+    group?.rows.forEach((row) =>
+      row.imageNames.forEach((name, i) => (row.imageDigests[i] ?? []).forEach((x) => digests.get(name)?.add(x))),
+    );
+    return [...digests.keys()].sort().map((name) => ({ name, digests: [...(digests.get(name) ?? [])] }));
+  });
   protected readonly selectedNamespaces = computed(() => [...(this.selectedGroup()?.namespaces ?? [])].sort());
 
   // the packages of the selected entry: "glibc 2.35-0ubuntu3.6 → 3.7" (the installed versions only from the detail)

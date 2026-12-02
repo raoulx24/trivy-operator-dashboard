@@ -3,16 +3,16 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { Router } from '@angular/router';
 
 import { ConfirmationService } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TagModule } from 'primeng/tag';
 
 import { ImageUpdateInfoDto } from '@api/models/image-update-info-dto';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
+import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
@@ -44,11 +44,10 @@ const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
   selector: 'app-image-updates',
   standalone: true,
   imports: [
-    ButtonModule,
     ConfirmDialogModule,
     PageToolbarComponent,
     PillButtonComponent,
-    TagModule,
+    SearchBoxComponent,
     ToolbarDirective,
     ToolbarPanelDirective,
     TrivyTableComponent,
@@ -69,45 +68,57 @@ export class ImageUpdatesComponent {
   readonly isEnabled = computed(() => this.settings().isImageUpdatesEnabled);
   private readonly isScanOnDemandEnabled = computed(() => this.settings().isScanOnDemandEnabled);
 
-  readonly images = signal<ImageUpdateInfoDto[]>([]);
-  readonly isLoading = signal<boolean>(false);
+  // the image updates, shared with the pills of the other pages (ImageUpdatesStateService)
+  private readonly state = inject(ImageUpdatesStateService);
+  readonly images = this.state.images;
+  readonly isLoading = this.state.isLoading;
   readonly rows = computed<ImageUpdateRow[]>(() => {
     const isScanOnDemandEnabled = this.isScanOnDemandEnabled();
     return this.images().map((x) => toImageUpdateRow(x, isScanOnDemandEnabled));
   });
   readonly columns = computed(() => imageUpdateColumns(this.isScanOnDemandEnabled()));
 
-  // a digest given by another page (/open-trivy-rep?page=image-updates&digest=...): the table shows only its images (its
-  // tags) until "Show all"; the rows are filtered, not copied (the same row objects in a shorter array)
-  readonly digestFilter = signal<string | undefined>((history.state as { digest?: string } | null)?.digest || undefined);
+  // the search of the page (in the header of the table): the image (registry, repository, tag), the registry, the digest
+  // and the namespaces. Another page can give a digest (/open-trivy-rep?page=image-updates&digest=...): the box then
+  // starts with the full digest, and the search does the rest
+  private readonly openedForDigest = !!(history.state as { digest?: string } | null)?.digest;
+  readonly search = signal<string>((history.state as { digest?: string } | null)?.digest ?? '');
   // the two toggles, kept in the local storage; both off when another page opened this one for a digest (its image may
   // be one they hide, e.g. a floating tag from the Oldest running images widget, and the table would be empty), and
-  // that is not saved ("Show all" brings the saved values back)
+  // that is not saved (clearing the search brings the saved values back)
   // - hide skipped: hides the images skipped by design (the excluded ones: floating tags, pre-releases, digest only,
   //   registry lists), which can show no update; keeps the checked, pending and failed ones; on by default
   // - updates only: only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt
   //   upstream (a redeploy picks it up); off by default
-  readonly hideSkipped = signal<boolean>(!this.digestFilter() && this.savedToggle(HIDE_SKIPPED_KEY, true));
-  readonly updatesOnly = signal<boolean>(!this.digestFilter() && this.savedToggle(UPDATES_ONLY_KEY, false));
-  readonly visibleRows = computed(() => {
-    const digest = this.digestFilter();
+  readonly hideSkipped = signal<boolean>(!this.openedForDigest && this.savedToggle(HIDE_SKIPPED_KEY, true));
+  readonly updatesOnly = signal<boolean>(!this.openedForDigest && this.savedToggle(UPDATES_ONLY_KEY, false));
+  // the rows the toggles keep (the "of" of the Showing chip of the table, when the search is on)
+  readonly toggledRows = computed(() => {
     const hideSkipped = this.hideSkipped();
     const updatesOnly = this.updatesOnly();
 
-    return digest || hideSkipped || updatesOnly
+    return hideSkipped || updatesOnly
       ? this.rows().filter(
           (x) =>
-            (!digest || x.digest === digest) &&
             (!hideSkipped || Number(x.status) !== STATUS_EXCLUDED) &&
             (!updatesOnly || !!x.newerPatch || !!x.newerMinor || !!x.newerMajor || Number(x.tagState) === TAG_STATE_MOVED),
         )
       : this.rows();
   });
-  // e.g. sha256:4223122
-  readonly shortDigestFilter = computed(() => {
-    const digest = this.digestFilter() ?? '';
-    const [algorithm, hex] = digest.includes(':') ? digest.split(':', 2) : ['', digest];
-    return algorithm ? `${algorithm}:${hex.slice(0, 7)}` : hex.slice(0, 7);
+  // the rows the search keeps; the rows are filtered, not copied (the same row objects in a shorter array)
+  readonly visibleRows = computed(() => {
+    const search = this.search().toLowerCase();
+    const rows = this.toggledRows();
+
+    return search
+      ? rows.filter(
+          (x) =>
+            x.image.toLowerCase().includes(search) ||
+            x.registry.toLowerCase().includes(search) ||
+            x.digest.toLowerCase().includes(search) ||
+            x.namespaceNames.some((n) => n.toLowerCase().includes(search)),
+        )
+      : rows;
   });
 
   // e.g. 132 images · 29 checked · 103 skipped · 0 failed · 0 pending: the numbers in the text color, the words muted
@@ -152,16 +163,13 @@ export class ImageUpdatesComponent {
     this.persistence.setBoolean(UPDATES_ONLY_KEY, this.updatesOnly());
   }
 
-  // back to the whole table: the saved toggles apply again (they were off for the digest)
-  // the toolbar (in the nav bar): Check all again; the toggles and the digest are its filters
+  // the toolbar (in the nav bar): Check all again; the toggles are its filters (the search is in the header of the table)
   protected readonly toolbarActions: PageToolbarAction[] = [
     { id: 'checkAllAgain', label: 'Check all again', icon: 'pi pi-replay', title: 'Check every image again (registry calls)' },
   ];
 
   // the filters that differ from their defaults (the badge of the compact Filters button)
-  protected readonly changedToggles = computed(
-    () => (this.hideSkipped() ? 0 : 1) + (this.updatesOnly() ? 1 : 0) + (this.digestFilter() ? 1 : 0),
-  );
+  protected readonly changedToggles = computed(() => (this.hideSkipped() ? 0 : 1) + (this.updatesOnly() ? 1 : 0));
 
   protected onToolbarAction(action: string) {
     if (action === 'checkAllAgain') {
@@ -169,25 +177,26 @@ export class ImageUpdatesComponent {
     }
   }
 
-  clearDigestFilter() {
-    this.digestFilter.set(undefined);
-    this.hideSkipped.set(this.savedToggle(HIDE_SKIPPED_KEY, true));
-    this.updatesOnly.set(this.savedToggle(UPDATES_ONLY_KEY, false));
+  // an empty search after the page was opened for a digest: the saved toggles apply again (they were off for the digest)
+  onSearchChange(value: string) {
+    this.search.set(value);
+
+    // the digest lives in the history state, which a reload keeps: once the search is no longer the digest, it goes
+    // (the other keys of the state, e.g. the router's navigation id, stay)
+    const state = history.state as { digest?: string } | null;
+    if (state?.digest && value !== state.digest) {
+      const { digest: _digest, ...rest } = state;
+      history.replaceState(rest, '');
+    }
+
+    if (!value && this.openedForDigest) {
+      this.hideSkipped.set(this.savedToggle(HIDE_SKIPPED_KEY, true));
+      this.updatesOnly.set(this.savedToggle(UPDATES_ONLY_KEY, false));
+    }
   }
 
   load() {
-    this.isLoading.set(this.images().length === 0);
-
-    this.api.getImageUpdates().subscribe({
-      next: (images) => {
-        this.images.set(images);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        this.isLoading.set(false);
-        this.log.error('The image updates could not be loaded.', { error });
-      },
-    });
+    this.state.load();
   }
 
   // every image is checked again on the next run of the backend (one processing interval at most)

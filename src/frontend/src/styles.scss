@@ -535,6 +535,20 @@ p-tag.text-xs span.p-tag-label {
   font-size: 0.65rem;
 }
 
+/* a smaller tag, for the tags next to a text (EOSL, KEV/EUVD, Update after an image name) */
+p-tag.tod-tag-small {
+  --p-tag-padding: 0.1rem 0.4rem;
+  --p-tag-gap: 0.2rem;
+}
+
+p-tag.tod-tag-small span.p-tag-label {
+  font-size: 0.65rem;
+}
+
+p-tag.tod-tag-small .p-tag-icon {
+  font-size: 0.6rem;
+}
+
 p-tag.text-lg span.p-tag-label {
   font-size: 0.825rem;
 }
@@ -1044,6 +1058,43 @@ p-menubar.tod-nav-toolbar-wide {
   white-space: nowrap;
 }
 
+// the name of the app in the nav bar: a wordmark in two lines, the shape of the page name of the toolbar (Trivy at the size
+// of the title, Operator Dashboard under it at 60%, muted)
+.tod-app-wordmark {
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tod-app-wordmark-bottom {
+  color: var(--p-text-muted-color);
+  font-size: 0.6em;
+  font-weight: 500;
+}
+
+// a page without a toolbar: its name after the wordmark, set apart by a thin rule (from sm, where the wordmark shows)
+@media (min-width: 640px) {
+  .tod-app-wordmark + .tod-app-page-title {
+    padding-left: 1rem;
+    border-left: 1px solid var(--p-content-border-color);
+  }
+}
+
+// the two lines of the name: the subject at the size of the title, the kind of page under it at 60%, muted
+.tod-toolbar-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.1;
+}
+
+.tod-toolbar-title-bottom {
+  color: var(--p-text-muted-color);
+  font-size: 0.6em;
+  font-weight: 500;
+}
+
 // a group of the home filter bar (a muted caption on top, then its control), separated from the next one by a thin rule,
 // so it is clear which pills belong together and what they do
 .tod-home-filter-group {
@@ -1128,9 +1179,74 @@ p-menubar.tod-nav-toolbar-wide {
   white-space: nowrap;
 }
 
-// the image selector of the SBOM pages (namespace + image + its filter) as the subject of their toolbar
-.tod-sbom-toolbar-selector {
+// the image of the SBOM pages, the subject of their toolbar: a long pill (the look of the selects) with the image and its
+// tag, opening the selector in a popover
+.tod-image-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  // a bit wider than the image select of its popover (8 of the 12 columns of its 34rem: about 360px), less than the
+  // average of the two
+  width: 24rem;
+  max-width: calc(100vw - 3rem);
+  height: 1.75rem;
+  padding: 0 0.75rem 0 0.85rem;
+  border: 1px solid var(--tod-home-filter-select-border-color);
+  border-radius: 9999px;
+  background: var(--tod-home-filter-select-background);
+  box-shadow: var(--tod-score-tag-shadow);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s,
+    border-color 0.15s;
+
+  .pi {
+    font-size: 0.7rem;
+    opacity: 0.8;
+  }
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--tod-home-filter-select-hover-border-color);
+  }
+
+  &:hover {
+    box-shadow: var(--tod-score-tag-hover-shadow);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--tod-home-filter-select-hover-border-color),
+      var(--tod-score-tag-shadow);
+  }
+}
+
+// the popover of the image pill: the paired selector over the filter of its images
+.tod-image-picker-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   width: 34rem;
+  max-width: calc(100vw - 3rem);
+}
+
+// stacked: the groups keep their own height (a grow group would take its basis as height) and lose the rule between
+// groups of a bar
+.tod-image-picker-content .tod-home-filter-group,
+.tod-image-picker-content .tod-home-filter-group.tod-home-filter-group-grow {
+  flex: none;
+
+  & + .tod-home-filter-group {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 // the image of the scan on demand form: wider than a search box (registry/repository:tag or a digest); the input fills it

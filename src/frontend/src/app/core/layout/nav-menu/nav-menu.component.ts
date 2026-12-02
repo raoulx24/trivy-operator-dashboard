@@ -72,6 +72,8 @@ export class NavMenuComponent {
   alerts = this.alertsService.alerts;
   backendSettings = this.mainAppInitService.backendSettingsDto;
   activePageTitle = this.currentPageService.title;
+  // the name of the page in the toolbar zone: two lines (see CurrentPageService.titleLines)
+  activePageTitleLines = this.currentPageService.titleLines;
   // the contextual controls of the page on screen (see ToolbarDirective)
   private toolbar = inject(ToolbarService);
   toolbarTemplate = this.toolbar.template;

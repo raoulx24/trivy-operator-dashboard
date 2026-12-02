@@ -10,12 +10,15 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
 import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
+import { SearchBoxComponent } from '../search-box/search-box.component';
+import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import { GraphNavigation } from '../cytoscape-graph/cytoscape-graph.navigation';
@@ -24,11 +27,12 @@ import {
   genericSbomReportCompareSearchSpec,
   genericSbomReportSlimDetailColumns,
 } from './generic-sbom.constants';
-import { getSbomGroupName } from './generic-sbom.grouping';
+import { getSbomGroupName, getSbomLayerGroupName, sbomLayerTexts } from './generic-sbom.grouping';
 import {
   GenericSbomReportDetailDto,
   GenericSbomReportDto,
   GenericSbomReportMinimalDto,
+  GenericSbomGraphGroupBy,
   GenericSbomViewMode,
   SbomIndex,
 } from './generic-sbom.types';
@@ -52,12 +56,13 @@ import {
 import { BreadcrumbItemClickEvent, BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { PopoverModule } from 'primeng/popover';
+import { Popover, PopoverModule } from 'primeng/popover';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { FormsModule } from '@angular/forms';
 import { Splitter, SplitterModule } from 'primeng/splitter';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
-import { sbomWorstSeverity } from './generic-sbom.severity';
+import { sbomHiddenSeverityFields, sbomWorstSeverity } from './generic-sbom.severity';
+import { pageToolbarDefaultSeverityIds } from '../page-toolbar/page-toolbar.types';
 
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { PersistenceService } from '@core/persistence/persistence.service';
@@ -75,6 +80,7 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
   imports: [
     NgTemplateOutlet,
     PageToolbarComponent,
+    SearchBoxComponent,
     ToolbarDirective,
     BreadcrumbModule,
     ButtonModule,
@@ -125,6 +131,36 @@ export class GenericSbomComponent implements OnInit {
   compareSecondDtoRequested = output<string>();
 
   // the selector above the package list (not when it is in the toolbar)
+  // the image pill of the toolbar: name:tag of the selected image, the full reference in its tooltip
+  protected readonly isImagePickerOpen = signal<boolean>(false);
+  private readonly imagePickerPopover = viewChild<Popover>('imagePickerPopover');
+  private readonly selectedImageDto = computed(() => {
+    const uid = this.selectedImageId();
+    return uid ? this.dataDtos().find((x) => x.uid === uid) : undefined;
+  });
+  protected readonly selectedImageLabel = computed(() => {
+    const dto = this.selectedImageDto();
+    return dto ? `${dto.imageName}:${dto.imageTag}` : undefined;
+  });
+  protected readonly selectedImageTitle = computed(() => {
+    const dto = this.selectedImageDto();
+    return dto ? `${dto.imageRegistry}/${dto.imageName}:${dto.imageTag}\n${dto.digest}` : 'Select an image';
+  });
+
+  // the popover is not dismissed by PrimeNG: the menus of its selects live in the body and a click there would count as
+  // outside. A click closes it unless it is in it, on the pill or in such a menu
+  @HostListener('document:click', ['$event'])
+  protected closeImagePickerOnOutsideClick(event: Event) {
+    const popover = this.imagePickerPopover();
+    const target = event.target as Node | null;
+    if (!popover?.overlayVisible || !target) return;
+    const inside =
+      popover.container?.contains(target) ||
+      popover.target?.contains?.(target) ||
+      (target instanceof Element && !!target.closest('.tod-home-filter-panel'));
+    if (!inside) popover.hide();
+  }
+
   protected readonly isSelectorInPanel = computed(() => this.isImageSelectorVisible() && !this.toolbarActions());
 
   // the actions of the toolbar work on the loaded SBOM of the selected image: disabled until there is one
@@ -189,6 +225,38 @@ export class GenericSbomComponent implements OnInit {
   selectedSbomDetail: SelectedDtosEvent<GenericSbomReportDetailDto> = { source: 'programmatic', selectedDtos: [] };
   selectedSbomDetailDto?: GenericSbomReportDetailDto;
   dependsOnBoms: GenericSbomReportDetailDto[] = [];
+  // the packages of the list the search keeps (all of them without a search)
+  protected visibleDependsOnBoms: GenericSbomReportDetailDto[] = [];
+
+  // --- the severities filter of the toolbar (kept per page): here it hides, it does not filter the packages: the counter
+  // columns, the badges of the graphs and the counts of the quick info of the other severities are not shown ---
+  readonly severityIds = signal<number[]>([...pageToolbarDefaultSeverityIds]);
+  // only with the toolbar (it holds the filter); without (e.g. a scan on demand result) all the severities are shown
+  protected readonly visibleSeverityIds = computed<ReadonlySet<number> | null>(() =>
+    this.toolbarActions() ? new Set(this.severityIds()) : null,
+  );
+  protected readonly hiddenSeverityFields = computed(() => sbomHiddenSeverityFields(this.visibleSeverityIds()));
+  // the badges of the full graph, set on its nodes as the filter changes (no new layout)
+  protected readonly graphNodeSeverities = signal<ReadonlyMap<string, number | null> | null>(null);
+  // the kept severities are read in ngOnInit: until then nothing is written over them
+  private isSeveritiesRestored = false;
+
+  // --- the search of the SBOM (the box in the header of the package list): the name, a license or the layer of a package ---
+  readonly search = signal<string>('');
+  // the packages of the whole SBOM it matches (null: no search): the list keeps them, the graph highlights them, the
+  // navigator dims the others
+  protected readonly matchedBomRefs = computed<ReadonlySet<string> | null>(() => {
+    const term = ReportSearchUtils.normalize(this.search());
+    if (!term) return null;
+    const details = this.fullSbomDataDto()?.details ?? [];
+    return new Set(
+      details
+        .filter((detail) =>
+          ReportSearchUtils.textsMatch([detail.name, ...(detail.licenses ?? []), ...sbomLayerTexts(detail)], term),
+        )
+        .map((detail) => detail.bomRef),
+    );
+  });
   deletedDependsOnBom: GenericSbomReportDetailDto[] = [];
 
   dependsOnTableColumns: TrivyTableColumn[] = [...genericSbomReportSlimDetailColumns];
@@ -216,6 +284,16 @@ export class GenericSbomComponent implements OnInit {
   // the full graph view's quick info: the hovered node only
   hoveredSbomDetailDto?: GenericSbomReportDetailDto;
   nodeDataDtos: NodeDataDto[] = [];
+  // the packages and the main one of the full graph as last built (a new grouping builds its nodes again from them)
+  private graphRows: GenericSbomReportDetailDto[] = [];
+  private graphMainBomRef?: string;
+
+  // --- the grouping of the full graph (a select button over it, while it is shown; kept per page) ---
+  readonly graphGroupBy = signal<GenericSbomGraphGroupBy>('type');
+  readonly graphGroupByOptions: { value: GenericSbomGraphGroupBy; label: string }[] = [
+    { value: 'type', label: 'Package type' },
+    { value: 'layer', label: 'Layer' },
+  ];
   selectedSbomDetailBomRef?: string;
 
   isTrivyReportsCompareVisible = signal<boolean>(false);
@@ -225,6 +303,25 @@ export class GenericSbomComponent implements OnInit {
   screenSize: string = this.getScreenSize();
 
   constructor() {
+    // the severities filter: kept, and the badges of the graph follow it
+    effect(() => {
+      const severityIds = this.severityIds();
+      untracked(() => {
+        if (this.isSeveritiesRestored) this.persistence.setObject(this.severitiesStorageKey(), severityIds);
+        this.refreshGraphNodeSeverities();
+      });
+    });
+    // a new search: the list keeps its packages
+    effect(() => {
+      this.matchedBomRefs();
+      untracked(() => this.refreshVisibleDependsOnBoms());
+    });
+    // an image picked in the popover closes it
+    effect(() => {
+      const uid = this.selectedImageId();
+      if (uid) untracked(() => this.imagePickerPopover()?.hide());
+    });
+
     let initialized = false;
 
     effect(() => {
@@ -284,6 +381,13 @@ export class GenericSbomComponent implements OnInit {
       this.viewMode.set(saved);
     }
     this.isActiveOnly.set(this.persistence.getString(this.activeOnlyStorageKey()) !== 'false');
+    if (this.persistence.getString(this.graphGroupByStorageKey()) === 'layer') this.graphGroupBy.set('layer');
+    const severities = this.persistence.getObject<unknown>(this.severitiesStorageKey());
+    const restored = Array.isArray(severities)
+      ? severities.filter((x): x is number => typeof x === 'number' && x >= 0 && x <= 4)
+      : [];
+    if (restored.length) this.severityIds.set([...restored].sort((a, b) => a - b));
+    this.isSeveritiesRestored = true;
   }
 
   setActiveOnly(isActiveOnly: boolean | null) {
@@ -293,6 +397,10 @@ export class GenericSbomComponent implements OnInit {
     }
     this.isActiveOnly.set(isActiveOnly);
     this.persistence.setBoolean(this.activeOnlyStorageKey(), isActiveOnly);
+  }
+
+  private severitiesStorageKey(): string {
+    return `genericSbom.severities.${this.stateKey()}`;
   }
 
   private activeOnlyStorageKey(): string {
@@ -347,7 +455,7 @@ export class GenericSbomComponent implements OnInit {
   }
 
   private resetAllRelatedData() {
-    this.dependsOnBoms = [];
+    this.setDependsOnBoms([]);
     this.deletedDependsOnBom = [];
     this.nodeDataDtos = [];
     this.levelByBomRef = new Map();
@@ -403,8 +511,23 @@ export class GenericSbomComponent implements OnInit {
     this.selectedSbomDetail = { source: 'programmatic', selectedDtos: [baseSbomDetailDto] };
   }
 
+  private setDependsOnBoms(rows: GenericSbomReportDetailDto[]) {
+    this.dependsOnBoms = rows;
+    this.refreshVisibleDependsOnBoms();
+  }
+
+  private refreshGraphNodeSeverities() {
+    const visible = this.visibleSeverityIds();
+    this.graphNodeSeverities.set(new Map(this.dependsOnBoms.map((x) => [x.bomRef, sbomWorstSeverity(x, visible)])));
+  }
+
+  private refreshVisibleDependsOnBoms() {
+    const matched = this.matchedBomRefs();
+    this.visibleDependsOnBoms = matched ? this.dependsOnBoms.filter((x) => matched.has(x.bomRef)) : this.dependsOnBoms;
+  }
+
   private getDataDtosByNodeId(nodeId: string) {
-    this.dependsOnBoms = [];
+    this.setDependsOnBoms([]);
     this.deletedDependsOnBom = [];
     const index = this.sbomIndex();
     const sbomDetailDtos: GenericSbomReportDetailDto[] = [];
@@ -421,16 +544,39 @@ export class GenericSbomComponent implements OnInit {
       this.getChildrenSbomDtos(rootSbomExtended, nodeId, sbomDetailDtos, seenBomRefs, index);
     }
 
-    this.dependsOnBoms = sbomDetailDtos;
+    this.setDependsOnBoms(sbomDetailDtos);
     this.levelByBomRef = new Map(sbomDetailDtos.filter((x) => x.level).map((x) => [x.bomRef, x.level!]));
-    this.nodeDataDtos = sbomDetailDtos.map((x) => ({
+    this.graphRows = sbomDetailDtos;
+    this.graphMainBomRef = nodeId;
+    this.buildGraphNodes();
+  }
+
+  // the nodes of the full graph, grouped as chosen (a new array: the graph draws them again)
+  private buildGraphNodes() {
+    const groupBy = this.graphGroupBy();
+    const visibleSeverityIds = this.visibleSeverityIds();
+    this.nodeDataDtos = this.graphRows.map((x) => ({
       id: x.bomRef ?? undefined,
       dependsOn: x.dependsOn,
       name: x.name,
-      groupName: x.group,
-      isMain: x.bomRef == nodeId,
-      severity: sbomWorstSeverity(x),
+      groupName: groupBy === 'layer' ? getSbomLayerGroupName(x) : x.group,
+      isMain: x.bomRef == this.graphMainBomRef,
+      severity: sbomWorstSeverity(x, visibleSeverityIds),
     }));
+  }
+
+  setGraphGroupBy(groupBy: GenericSbomGraphGroupBy | null) {
+    // a select button can be unselected by a click on the selected option: the grouping stays
+    if (!groupBy || groupBy === this.graphGroupBy()) {
+      return;
+    }
+    this.graphGroupBy.set(groupBy);
+    this.persistence.setString(this.graphGroupByStorageKey(), groupBy);
+    this.buildGraphNodes();
+  }
+
+  private graphGroupByStorageKey(): string {
+    return `genericSbom.graphGroupBy.${this.stateKey()}`;
   }
 
   private getDirectParentsSbomDtos(
@@ -521,13 +667,13 @@ export class GenericSbomComponent implements OnInit {
 
   onDeletedNodeIds(nodeIds: string[] | undefined) {
     this.deletedDependsOnBom.push(...(this.dependsOnBoms?.filter((x) => nodeIds?.includes(x.bomRef ?? '')) ?? []));
-    this.dependsOnBoms = this.dependsOnBoms?.filter((x) => !nodeIds?.includes(x.bomRef ?? ''));
+    this.setDependsOnBoms(this.dependsOnBoms?.filter((x) => !nodeIds?.includes(x.bomRef ?? '')));
   }
 
   onUndeletedNodeIds(nodeIds: string[] | undefined) {
     const undeletedSboms = this.deletedDependsOnBom.filter((x) => nodeIds?.includes(x.bomRef ?? ''));
     this.deletedDependsOnBom = this.deletedDependsOnBom.filter((x) => !nodeIds?.includes(x.bomRef ?? ''));
-    this.dependsOnBoms = [...(this.dependsOnBoms || []), ...undeletedSboms];
+    this.setDependsOnBoms([...(this.dependsOnBoms || []), ...undeletedSboms]);
   }
 
   onCompareFirstDtoRequested(uid: string) {
@@ -575,10 +721,11 @@ export class GenericSbomComponent implements OnInit {
           height: '50px',
         },
       ],
-      details: (dto.properties ?? []).map(({ name, value }) => [
-        { label: name },
-        { label: value },
-      ]),
+      // the licenses first (one line, joined), then the properties of the package
+      details: [
+        [{ label: 'Licenses' }, { label: (dto.licenses ?? []).join(', ') || 'N/A' }],
+        ...(dto.properties ?? []).map(({ name, value }) => [{ label: name }, { label: value }]),
+      ],
     };
   }
 

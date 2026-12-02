@@ -11,15 +11,18 @@
         [text]="true"
         (onClick)="onZoomHighlighted()"
       />
-      <div class="h-6 w-[2px] tod-separator mx-1"></div>
-      <app-search-box
-        class="w-52"
-        placeholder="Highlight by name…"
-        [debounceMs]="500"
-        [disabled]="isStatic()"
-        [value]="inputFilterByNameValue"
-        (valueChange)="onInputChange($event)"
-      />
+      <!-- the search box and its separator: hidden together when the host searches (isSearchVisible false) -->
+      @if (isSearchVisible()) {
+        <div class="h-6 w-[2px] tod-separator mx-1"></div>
+        <app-search-box
+          class="w-52"
+          placeholder="Highlight by name…"
+          [debounceMs]="500"
+          [disabled]="isStatic()"
+          [value]="inputFilterByNameValue"
+          (valueChange)="onInputChange($event)"
+        />
+      }
       @if (!isStatic() && isDeleteEnabled()) {
         <div class="h-6 w-[2px] tod-separator mx-1"></div>
         <p-button

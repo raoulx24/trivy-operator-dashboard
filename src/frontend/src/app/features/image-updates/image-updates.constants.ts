@@ -111,7 +111,7 @@ export const toImageUpdateRow = (dto: ImageUpdateInfoDto, isScanOnDemandEnabled:
     ...dto,
     image: imageReference(dto, dto.tag),
     imageAndDigest: `${imageReference(dto, dto.tag)}|${dto.digest}`,
-    namespaceNamesText: dto.namespaceNames.join(','),
+    namespaceNamesText: dto.namespaceNames.join(', '),
     check,
     // an excluded image has no error; its reason goes in the message column
     errorMessage: dto.errorMessage ?? exclusionTooltip,

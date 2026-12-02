@@ -184,7 +184,7 @@
         <!-- what the selected entry is made of: the rest of the height in three, each list scrolls in its box -->
         @if (selectedGroup()) {
           <ng-container
-            *ngTemplateOutlet="listBox; context: { title: 'Images for selected', items: selectedImages(), plain: true }"
+            *ngTemplateOutlet="listBox; context: { title: 'Images for selected', items: selectedImages(), images: true }"
           />
           <ng-container
             *ngTemplateOutlet="
@@ -247,8 +247,8 @@
 </app-home-widget-frame>
 
 <!-- a list of the selected entry in a box that takes its share of the height (the list, laid out absolutely, scrolls in
-     it): names (plain), or packages with the installed and the fixed version -->
-<ng-template #listBox let-items="items" let-plain="plain" let-title="title">
+     it): names (plain), images (the name, its update pill and link), or packages with the installed and the fixed version -->
+<ng-template #listBox let-items="items" let-plain="plain" let-images="images" let-title="title">
   <div class="relative flex-1 min-h-0">
     <div class="absolute inset-0">
       <app-trivy-box class="h-full">
@@ -256,7 +256,14 @@
         <div class="relative h-full">
           <div class="absolute inset-0 overflow-auto flex flex-col gap-0.5 text-sm">
             @for (item of items; track $index) {
-              @if (plain) {
+              @if (images) {
+                <span class="flex flex-wrap items-center gap-x-1 px-1">
+                  <span class="break-all">{{ item.name }}</span>
+                  @if (item.digests.length) {
+                    <app-home-image-links [digests]="item.digests" [kinds]="['updates']" />
+                  }
+                </span>
+              } @else if (plain) {
                 <span class="break-all px-1">{{ item }}</span>
               } @else {
                 <span class="break-all px-1">

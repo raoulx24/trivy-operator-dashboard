@@ -25,7 +25,12 @@ export class SbomQuickInfoComponent {
   // for the used by / depends on counts
   index = input.required<SbomIndex>();
 
-  readonly severityIds = [0, 1, 2, 3, 4];
+  // the severities shown (the severities filter of the page); null: all of them
+  visibleSeverityIds = input<ReadonlySet<number> | null>(null);
+  protected readonly severityIds = computed(() => {
+    const visible = this.visibleSeverityIds();
+    return [0, 1, 2, 3, 4].filter((id) => !visible || visible.has(id));
+  });
 
   readonly usedByCount = computed<number | undefined>(() => {
     const dto = this.dto();

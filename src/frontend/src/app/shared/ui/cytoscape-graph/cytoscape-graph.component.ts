@@ -9,6 +9,7 @@ import {
   ViewContainerRef,
   effect,
   inject,
+  untracked,
   input,
   output,
 } from '@angular/core';
@@ -34,6 +35,7 @@ import { DEFAULT_ROOT_NODE_ID, GraphNavigation } from './cytoscape-graph.navigat
 import { buildStyles } from './cytoscape-graph.styles';
 import { DarkLightMode, GRAPH_THEMES, readSeverityBadgeColors } from './cytoscape-graph.theme';
 import { DeletedNodes, NodeDataDto } from './cytoscape-graph.types';
+import { SEVERITY_BADGE_CLASS } from './cytoscape-graph.styles';
 
 import { DarkModeService } from '@core/services/dark-mode.service';
 
@@ -82,6 +84,13 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   staticSelectedNodeId = input<string | undefined>(undefined);
   staticHighlightedNodeId = input<string | undefined>(undefined);
   staticInputFilterByNameValue = input<string>('');
+  // a highlight driven by the host (e.g. the search of its page): these nodes highlighted, the others faded; null: the
+  // graph's own search box drives it. isSearchVisible false hides that box (the host searches)
+  highlightedNodeIds = input<ReadonlySet<string> | null>(null);
+  isSearchVisible = input<boolean>(true);
+  // the severity badge of each node by id, set by the host after the drawing (e.g. when its severities filter changes): the
+  // nodes keep their places; null: the severities of nodeDataDtos
+  nodeSeverities = input<ReadonlyMap<string, number | null> | null>(null);
 
   graphClasses = input<string>('graph graph-half');
   extraColorClasses = input<{ name: string; code: string }[]>([]);
@@ -138,6 +147,16 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   // #endregion
 
   constructor() {
+    // the severity badges of the host, applied as they change (and by the redraw, see below)
+    effect(() => {
+      const severities = this.nodeSeverities();
+      untracked(() => this.applyNodeSeverities(severities));
+    });
+    // the highlight of the host, applied as it changes (and by the redraw, see below)
+    effect(() => {
+      const ids = this.highlightedNodeIds();
+      untracked(() => this.applyHostHighlight(ids));
+    });
     effect(() => {
       this.darkLightMode = this.darkModeService.isDarkMode() ? 'Dark' : 'Light';
       this.applyStyles();
@@ -403,6 +422,10 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
         if (this.inputFilterByNameValue) {
           this.highlighter.filterByName(this.inputFilterByNameValue);
         }
+        this.applyNodeSeverities(this.nodeSeverities());
+        if (this.highlightedNodeIds()) {
+          this.highlighter.filterByIds(this.highlightedNodeIds()!);
+        }
         if (this.isStatic()) {
           const selectedNode = this.findNode(this.staticSelectedNodeId());
           if (selectedNode) {
@@ -441,6 +464,30 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
 
   getDataDetailDtoById(id: string | undefined | null): NodeDataDto | undefined {
     return this.nodeDataDtos().find((x) => x.id == id);
+  }
+
+  // the severity badge classes of the nodes (one severityBadge<id> class, or none)
+  private applyNodeSeverities(severities: ReadonlyMap<string, number | null> | null) {
+    if (!this.cy || !severities) return;
+    const badgeClasses = [0, 1, 2, 3, 4].map((id) => `${SEVERITY_BADGE_CLASS}${id}`).join(' ');
+    this.cy.batch(() => {
+      this.cy.nodes().forEach((node) => {
+        if (!severities.has(node.id())) return;
+        node.removeClass(badgeClasses);
+        const severity = severities.get(node.id());
+        if (severity !== null && severity !== undefined) node.addClass(`${SEVERITY_BADGE_CLASS}${severity}`);
+      });
+    });
+  }
+
+  // a highlight of the host: the ids highlighted, the others faded; none (null) clears it unless the own box has a text
+  private applyHostHighlight(ids: ReadonlySet<string> | null) {
+    if (!this.highlighter) return;
+    if (ids) {
+      this.highlighter.filterByIds(ids);
+    } else {
+      this.highlighter.filterByName(this.inputFilterByNameValue);
+    }
   }
 
   onInputChange(value: string) {

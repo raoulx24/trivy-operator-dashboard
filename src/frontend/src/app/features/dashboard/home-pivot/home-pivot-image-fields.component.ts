@@ -3,6 +3,7 @@ import { ButtonModule } from 'primeng/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 
 import { HomeImageHistoryService } from './home-image-history.service';
+import { HomeImageLinksComponent } from './home-image-links.component';
 import { PivotImage } from './home-pivot.types';
 
 // the Image and Registry fields of the Selected box (the image, with the buttons of its history and/or its report); n/a when no image is
@@ -11,7 +12,7 @@ import { PivotImage } from './home-pivot.types';
 @Component({
   selector: 'app-home-pivot-image-fields',
   standalone: true,
-  imports: [ButtonModule, IconComponent],
+  imports: [ButtonModule, HomeImageLinksComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -55,6 +56,7 @@ import { PivotImage } from './home-pivot.types';
               </ng-template>
             </p-button>
           }
+          <app-home-image-links [digests]="[image.digest]" [kinds]="['updates']" />
         } @else {
           <span class="tod-text-muted-color">n/a</span>
         }

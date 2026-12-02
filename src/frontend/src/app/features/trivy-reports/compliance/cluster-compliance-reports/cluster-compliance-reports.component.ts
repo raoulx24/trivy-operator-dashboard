@@ -11,6 +11,7 @@ import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
+import { CronPipe } from '@shared/pipes/cron.pipe';
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { pageToolbarDefaultSeverityIds } from '@shared/ui/page-toolbar/page-toolbar.types';
@@ -45,6 +46,7 @@ const STATE_KEY_PREFIX = 'pageToolbar.Cluster Compliance Reports.';
     FormsModule,
     SelectModule,
     FriendlyTimePipe,
+    CronPipe,
     PageToolbarComponent,
     PillButtonComponent,
     ToolbarDirective,

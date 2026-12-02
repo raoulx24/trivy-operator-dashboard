@@ -227,7 +227,7 @@
                   <div class="flex items-center gap-2 px-1">
                     <span class="flex-1 min-w-0 break-all" [class.tod-text-muted-color]="image.isMuted">{{ image.name }}</span>
                     <span class="text-xs tod-text-muted-color tabular-nums whitespace-nowrap">{{ image.namespaces }} ns</span>
-                    <app-home-image-links [digests]="image.digests" [kinds]="['report']" />
+                    <app-home-image-links [digests]="image.digests" [kinds]="['report', 'updates']" />
                   </div>
                 } @empty {
                   <span class="text-xs tod-text-muted-color">{{ active() ? 'No image.' : 'No id.' }}</span>

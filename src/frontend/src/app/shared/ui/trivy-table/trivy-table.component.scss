@@ -121,3 +121,11 @@ $default-breakpoint: 640px;
     display: none;
   }
 }
+
+/* the column of the row chevrons (and of the collapse-all chevron in its header): wide enough for the round button, also
+   when the table is narrow or its columns are resized */
+.trivy-table .tod-expander-cell {
+  width: 3.5rem;
+  min-width: 3.5rem;
+  max-width: 3.5rem;
+}

@@ -12,6 +12,9 @@ export interface ResilientHubConnectionOptions {
   // true: every connection message goes to debug, without a toast (e.g. when another hub already reports that the
   // server is unreachable: the alerts hub)
   isQuiet?: boolean;
+  // connection problems are only toasted once this many consecutive failures happened (a short blip stays at debug);
+  // the count restarts after every successful (re)connect. Default 3.
+  toastAfterFailures?: number;
   // the connection dropped and automatic reconnect started (e.g. clear what the hub keeps up to date)
   onReconnecting?: () => void;
   // after the first start and after every reconnect: events sent meanwhile are lost, so reload what the hub tracks
@@ -34,6 +37,8 @@ export class ResilientHubConnection {
   private readonly retryPolicy: RetryPolicy;
   private readonly isQuiet: boolean;
   private readonly _isConnected = signal<boolean>(false);
+  private readonly toastAfterFailures: number;
+  private failureCount = 0;
   private isStopped = false;
 
   readonly isConnected: Signal<boolean> = this._isConnected.asReadonly();
@@ -41,6 +46,7 @@ export class ResilientHubConnection {
   constructor(private readonly options: ResilientHubConnectionOptions) {
     this.retryPolicy = options.retryPolicy ?? new RetryPolicy({ initialDelayMs: 1_000, maxDelayMs: 30_000 });
     this.isQuiet = options.isQuiet ?? false;
+    this.toastAfterFailures = options.toastAfterFailures ?? 3;
 
     this.connection = new HubConnectionBuilder()
       .withUrl(options.url)
@@ -64,6 +70,7 @@ export class ResilientHubConnection {
     });
 
     this.connection.onreconnected(() => {
+      this.failureCount = 0;
       this._isConnected.set(true);
       options.onConnected?.();
     });
@@ -71,7 +78,8 @@ export class ResilientHubConnection {
     this.connection.onclose((error) => {
       this._isConnected.set(false);
       // stopped (stop() or a 401): no error toast, the owner knows why
-      if (error && !this.isStopped) this.report('error', 'Connection closed.', { error });
+      // it starts over right away, so it is a retry like the others: a warning, not a sticky error
+      if (error && !this.isStopped) this.report('warn', 'Connection closed.', { error });
       else options.log.info('Connection closed.');
       // closed with an error: automatic reconnect gave up; a plain stop() passes no error
       if (error && !this.isStopped) this.startWithRetry();
@@ -99,6 +107,7 @@ export class ResilientHubConnection {
 
     try {
       await this.connection.start();
+      this.failureCount = 0;
       this._isConnected.set(true);
       this.options.onConnected?.();
     } catch (err) {
@@ -109,10 +118,11 @@ export class ResilientHubConnection {
 
       const delay = this.retryPolicy.delayFor(attempt);
       if (delay === null) {
-        this.report('error', 'Giving up connecting.', { error: err });
+        // final: no more retries follow, so it is never deferred
+        this.report('error', 'Giving up connecting.', { error: err }, true);
         return;
       }
-      this.report('error', 'Connection error, retrying.', { error: err, data: { delayMs: Math.round(delay) } });
+      this.report('warn', 'Connection error, retrying.', { error: err, data: { delayMs: Math.round(delay) } });
       setTimeout(() => this.startWithRetry(attempt + 1), delay);
     }
   }
@@ -135,12 +145,19 @@ export class ResilientHubConnection {
     return error instanceof Error && error.message.includes("Status code '401'");
   }
 
-  // a connection problem: at its level with the default toast, or quietly at debug
-  private report(level: 'warn' | 'error', message: string, options: { error?: unknown; data?: Record<string, unknown> }) {
-    if (this.isQuiet) {
-      this.options.log.debug(message, { ...options, toast: false });
-    } else {
+  // a connection problem: counted; toasted at its level only from the n-th consecutive failure on (or when final),
+  // before that, and always when quiet, only debug
+  private report(
+    level: 'warn' | 'error',
+    message: string,
+    options: { error?: unknown; data?: Record<string, unknown> },
+    isFinal = false,
+  ) {
+    this.failureCount++;
+    if (!this.isQuiet && (isFinal || this.failureCount >= this.toastAfterFailures)) {
       this.options.log[level](message, { ...options, toast: true });
+    } else {
+      this.options.log.debug(message, { ...options, toast: false });
     }
   }
 }

@@ -338,7 +338,8 @@ public class HomeService(
             Workloads: reach.Workloads.Count,
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes);
+            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests);
 
         return new HomeNewVulnerabilityDetailDto(true, null, id, filter.Since, null, item);
     }
@@ -452,7 +453,8 @@ public class HomeService(
             Workloads: reach.Workloads.Count,
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes);
+            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests);
 
         return new HomeNewFixDetailDto(true, null, id, filter.Since, null, item);
     }
@@ -604,7 +606,8 @@ public class HomeService(
             Workloads: reach.Workloads.Count,
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes);
+            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests);
 
         return new HomeKnownExploitedDetailDto(true, null, id, filter.Since, null, item);
     }
@@ -966,7 +969,8 @@ public class HomeService(
             Workloads: reach.Workloads.Count,
             NamespaceNames: relations.NamespaceNames,
             ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes);
+            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
+            ImageDigests: relations.ImageDigests);
 
         return new HomeFixWaitingDetailDto(true, null, id, null, item);
     }
@@ -1608,8 +1612,11 @@ public class HomeService(
         int limit) =>
         [.. rows.Take(limit).Select(x => ToDto(x, scope.GetReach(x), table)),];
 
-    private static HomeActiveVulnerabilityDto ToDto(ActiveVulnerability row, HomeReach reach, ActiveVulnerabilityTable table) =>
-        new(
+    private static HomeActiveVulnerabilityDto ToDto(ActiveVulnerability row, HomeReach reach, ActiveVulnerabilityTable table)
+    {
+        IReadOnlyList<string> imageNames = ToImageNames(reach.ImageKeys, table);
+
+        return new HomeActiveVulnerabilityDto(
             VulnerabilityId: row.Key.VulnerabilityId.Value,
             PackageKey: row.Key.PackageKey.Value,
             PackageName: row.PackageName.Value,
@@ -1626,5 +1633,7 @@ public class HomeService(
             Namespaces: reach.Namespaces.Count,
             Workloads: reach.Workloads.Count,
             NamespaceNames: ToNamespaceNames(reach.Namespaces),
-            ImageNames: ToImageNames(reach.ImageKeys, table));
+            ImageNames: imageNames,
+            ImageDigests: ToImageDigests(reach.ImageKeys, table, imageNames));
+    }
 }

@@ -1,22 +1,17 @@
-<!-- the image selector (namespace, image) with the filter of its images: above the package list, or, on a page with a
-     toolbar (toolbarActions), as the subject of the toolbar in the nav bar -->
+<!-- the image selector (namespace, image) and the filter of its images: above the package list (the filter in a popover of
+     its button), or, on a page with a toolbar (toolbarActions), in the popover of the image pill of the toolbar, the filter
+     shown inline -->
 <ng-template #imageSelector>
-  <!-- the selector gets the images already filtered (it knows nothing of active images); the filter is in a
-       popover, its button shows whether it is on (a filled filter) -->
-  <!-- items-stretch + h-full: the button is as tall as the selects; size small keeps its own height below theirs,
-       otherwise it would set the height of the row -->
-  <div class="flex items-stretch gap-2" [class.pb-2]="isSelectorInPanel()">
-    <app-paired-options-selector
-      class="block flex-1 min-w-0"
-      [dataDtos]="selectorImageDtos"
-      [firstOverlayAppendTo]="isSelectorInPanel() ? undefined : 'body'"
-      [panelStyleClass]="isSelectorInPanel() ? '' : 'tod-home-filter-panel'"
-      [selectClass]="isSelectorInPanel() ? '' : 'tod-home-filter-select'"
-      [(selectedFirstOption)]="selectedNamespace"
-      [(selectedUid)]="selectedImageId"
-    />
-    <!-- the filter of the images: beside the selects in the panel; in the toolbar, a round icon button like the refresh -->
-    @if (isSelectorInPanel()) {
+  @if (isSelectorInPanel()) {
+    <!-- the selector gets the images already filtered (it knows nothing of active images) -->
+    <div class="flex items-stretch gap-2 pb-2">
+      <app-paired-options-selector
+        class="block flex-1 min-w-0"
+        [dataDtos]="selectorImageDtos"
+        [(selectedFirstOption)]="selectedNamespace"
+        [(selectedUid)]="selectedImageId"
+      />
+      <!-- the filter of the images: a button beside the selects, the filter in its popover -->
       <p-button
         class="flex tod-select-side-button"
         styleClass="h-full"
@@ -28,24 +23,46 @@
         [icon]="isActiveOnly() ? 'pi pi-filter-fill' : 'pi pi-filter'"
         (onClick)="imagesFilterPopover.toggle($event)"
       />
-    } @else {
-      <p-button
-        class="tod-button-compact tod-icon-button inline-flex self-center"
-        size="small"
-        severity="secondary"
-        [ariaLabel]="'Images filter'"
-        [attr.title]="'Images filter'"
-        [icon]="isActiveOnly() ? 'pi pi-filter-fill' : 'pi pi-filter'"
-        [text]="true"
-        [rounded]="true"
-        (onClick)="imagesFilterPopover.toggle($event)"
-      />
-    }
-    <p-popover #imagesFilterPopover appendTo="body">
-      <div class="flex flex-col gap-2 text-sm">
-        <span class="font-semibold">Images in the selector</span>
+      <p-popover #imagesFilterPopover appendTo="body">
+        <div class="flex flex-col gap-2 text-sm">
+          <span class="font-semibold">Images in the selector</span>
+          <p-selectbutton
+            class="text-sm inline-flex w-fit"
+            optionLabel="label"
+            optionValue="value"
+            size="small"
+            [allowEmpty]="false"
+            [options]="imagesFilterOptions()"
+            [ngModel]="isActiveOnly()"
+            (ngModelChange)="setActiveOnly($event)"
+          />
+          <span class="text-xs tod-text-muted-color">
+            Active: the images with a vulnerability report.
+            @if (selectedNamespace(); as namespace) {
+              <br />Counted in {{ namespace }}.
+            }
+          </span>
+        </div>
+      </p-popover>
+    </div>
+  } @else {
+    <div class="tod-image-picker-content">
+      <div class="tod-home-filter-group tod-home-filter-group-grow">
+        <span class="text-xs leading-none tod-text-muted-color">Namespace and image</span>
+        <app-paired-options-selector
+          class="block w-full"
+          firstOverlayAppendTo="body"
+          panelStyleClass="tod-home-filter-panel"
+          selectClass="tod-home-filter-select"
+          [dataDtos]="selectorImageDtos"
+          [(selectedFirstOption)]="selectedNamespace"
+          [(selectedUid)]="selectedImageId"
+        />
+      </div>
+      <div class="tod-home-filter-group">
+        <span class="text-xs leading-none tod-text-muted-color">Images in the selector</span>
         <p-selectbutton
-          class="text-sm inline-flex w-fit"
+          class="tod-select-button-xs inline-flex w-fit"
           optionLabel="label"
           optionValue="value"
           size="small"
@@ -57,12 +74,12 @@
         <span class="text-xs tod-text-muted-color">
           Active: the images with a vulnerability report.
           @if (selectedNamespace(); as namespace) {
-            <br />Counted in {{ namespace }}.
+            Counted in {{ namespace }}.
           }
         </span>
       </div>
-    </p-popover>
-  </div>
+    </div>
+  }
 </ng-template>
 
 @if (toolbarActions()) {
@@ -70,18 +87,39 @@
   <ng-template appToolbar>
     <app-page-toolbar
       [actions]="resolvedToolbarActions()"
-      [severityIdsAvailable]="null"
+      [(severityIds)]="severityIds"
       [subject]="imageSubject"
       (actionRequested)="onMultiHeaderActionRequested($event)"
       (refresh)="onRefreshRequested()"
     />
   </ng-template>
+  <!-- the subject of the toolbar: the image as a long pill (name:tag; the full reference in its tooltip); a click opens the
+       selector under it. Picking an image closes it, as Esc and a click outside do (not a click in the menus of its selects) -->
   <ng-template #imageSubject>
     <div class="tod-home-filter-group">
       <span class="text-xs leading-none tod-text-muted-color">Image</span>
-      <div class="tod-sbom-toolbar-selector">
+      <span #imagePickerAnchor class="inline-flex">
+        <button
+          type="button"
+          class="tod-image-picker"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="isImagePickerOpen()"
+          [attr.title]="selectedImageTitle()"
+          (click)="imagePickerPopover.toggle($event, imagePickerAnchor)"
+        >
+          <span class="truncate">{{ selectedImageLabel() ?? 'Select an image…' }}</span>
+          <i class="pi pi-chevron-down" aria-hidden="true"></i>
+        </button>
+      </span>
+      <p-popover
+        #imagePickerPopover
+        appendTo="body"
+        [dismissable]="false"
+        (onHide)="isImagePickerOpen.set(false)"
+        (onShow)="isImagePickerOpen.set(true)"
+      >
         <ng-container *ngTemplateOutlet="imageSelector" />
-      </div>
+      </p-popover>
     </div>
   </ng-template>
 }
@@ -102,8 +140,10 @@
       }
       <div class="tod-content-border-left tod-content-background overflow-hidden flex-1 min-h-0">
         <app-trivy-table
-          [dataDtos]="dependsOnBoms"
+          [dataDtos]="visibleDependsOnBoms"
           [dataKey]="'bomRef'"
+          [externalFilterLabel]="search() ? 'Search' : null"
+          [hiddenColumnFields]="hiddenSeverityFields()"
           [extraClasses]="isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
           [isLoading]="isTableLoading()"
           [isClearSelectionVisible]="true"
@@ -115,12 +155,22 @@
           [selectionMode]="'single'"
           [selectedData]="selectedSbomDetail"
           [stateKey]="`${stateKey()} - Depends On`"
+          [totalRowCount]="dependsOnBoms.length"
           [trivyTableColumns]="dependsOnTableColumns"
           (multiHeaderActionRequested)="onMultiHeaderActionRequested($event)"
           (refreshRequested)="onRefreshRequested()"
           (rowExpandDataChange)="onRowExpandChange($event)"
           (selectedDataChange)="onTableSelectedRowChange($event)"
-        />
+        >
+          <!-- the search of the SBOM: it keeps the packages of this list, highlights them in the graph and dims the others in
+               the navigator -->
+          <app-search-box
+            ng-table-header
+            placeholder="Package, license or layer…"
+            title="Looks in the names, the licenses and the layers (digest) of the packages"
+            [(value)]="search"
+          />
+        </app-trivy-table>
       </div>
     </div>
   </ng-template>
@@ -134,6 +184,21 @@
           [model]="navigation.navItems"
           (onItemClick)="onBreadcrumbItemClick($event)"
         />
+        <!-- the grouping of the full graph, while it is shown: by package type or by image layer -->
+        @if (viewMode() === 'graph') {
+          <p-selectbutton
+            class="tod-select-button-xs inline-flex w-fit"
+            optionLabel="label"
+            optionValue="value"
+            size="small"
+            ariaLabel="Group the graph by"
+            title="Group the packages of the graph by"
+            [allowEmpty]="false"
+            [options]="graphGroupByOptions"
+            [ngModel]="graphGroupBy()"
+            (ngModelChange)="setGraphGroupBy($event)"
+          />
+        }
         <p-selectbutton
           class="tod-select-button-xs inline-flex w-fit"
           optionValue="value"
@@ -157,6 +222,8 @@
           [bomRef]="selectedSbomDetailBomRef"
           [index]="sbomIndex()"
           [levelByBomRef]="levelByBomRef"
+          [matchedBomRefs]="matchedBomRefs()"
+          [visibleSeverityIds]="visibleSeverityIds()"
           [stateKey]="stateKey()"
           (diveRequested)="onDiveRequested($event)"
           (selectRequested)="onSelectRequested($event)"
@@ -165,11 +232,14 @@
           class="tod-sbom-view flex flex-col gap-1 min-h-0"
           [class.tod-sbom-view-hidden]="viewMode() !== 'graph'"
         >
-          <app-sbom-quick-info [dto]="hoveredSbomDetailDto" [index]="sbomIndex()" />
+          <app-sbom-quick-info [dto]="hoveredSbomDetailDto" [index]="sbomIndex()" [visibleSeverityIds]="visibleSeverityIds()" />
           <app-cytoscape-graph
             class="block flex-1 min-h-0"
             [isBreadcrumbVisible]="false"
             [isFillHeight]="true"
+            [highlightedNodeIds]="matchedBomRefs()"
+            [nodeSeverities]="graphNodeSeverities()"
+            [isSearchVisible]="false"
             [nodeDataDtos]="nodeDataDtos"
             [selectedNodeId]="selectedSbomDetailBomRef"
             (activeNodeIdChange)="onActiveNodeIdChange($event)"

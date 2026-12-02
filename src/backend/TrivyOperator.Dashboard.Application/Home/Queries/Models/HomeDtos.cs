@@ -33,7 +33,10 @@ public sealed record HomeActiveVulnerabilityDto(
     int Namespaces,
     int Workloads,
     IReadOnlyList<string> NamespaceNames,
-    IReadOnlyList<string> ImageNames);
+    IReadOnlyList<string> ImageNames,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // active vulnerabilities first seen since Since
 public sealed record HomeNewVulnerabilitiesDto(
@@ -79,7 +82,10 @@ public sealed record HomeNewVulnerabilityDetailItemDto(
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames; with the ImageIndexes of the packages,
     // that is what a page needs to filter the three lists by each other
-    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes);
+    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // Item is null when the id has no row first seen since Since (in the severities and namespaces asked)
 public sealed record HomeNewVulnerabilityDetailDto(
@@ -133,7 +139,10 @@ public sealed record HomeNewFixDetailItemDto(
     IReadOnlyList<string> NamespaceNames,
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames
-    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes);
+    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // Item is null when the id has no row with a fix that appeared since Since (in the severities and namespaces asked)
 public sealed record HomeNewFixDetailDto(
@@ -187,7 +196,10 @@ public sealed record HomeFixWaitingDetailItemDto(
     IReadOnlyList<string> NamespaceNames,
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames
-    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes);
+    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // Item is null when the id has no row with a fix running now (in the severities and namespaces asked)
 public sealed record HomeFixWaitingDetailDto(
@@ -260,7 +272,10 @@ public sealed record HomeKnownExploitedDetailItemDto(
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), the namespaces it runs in: indexes in NamespaceNames; with the ImageIndexes of the packages,
     // that is what a page needs to filter the three lists by each other
-    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes);
+    IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
+    // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
+    // cluster scoped image
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
 
 // Item is null when the id (exact, case-insensitive) is not known exploited and running now (in the namespaces asked)
 public sealed record HomeKnownExploitedDetailDto(

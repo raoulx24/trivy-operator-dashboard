@@ -22,6 +22,7 @@ import { HomeNewFixDetailDto } from '@api/models/home-new-fix-detail-dto';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
+import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
@@ -142,6 +143,7 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
   private readonly homeService = inject(HomeService);
   private readonly mainAppInitService = inject(MainAppInitService);
   private readonly cveEnrichmentState = inject(CveEnrichmentStateService);
+  private readonly imageUpdates = inject(ImageUpdatesStateService);
   private readonly imageHistory = inject(HomeImageHistoryService);
   // the tags of the vulnerability id cell of the tables: here the labels of its EPSS and exploited ones
   private readonly vulnerabilityTags = new VulnerabilityTagsPipe();
@@ -439,6 +441,7 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
       ? {
           name,
           packages: d.packages.filter((p) => p.imageIndexes.includes(index)).length,
+          digests: d.imageDigests[index] ?? [],
           namespaces: d.imageNamespaceIndexes[index]?.length ?? 0,
         }
       : null;
@@ -485,6 +488,7 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
     super();
 
     this.cveEnrichmentState.ensureLoaded();
+    this.imageUpdates.ensureLoaded();
 
     // the width of the collapsed widget (what is measured while it is expanded is not kept)
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -656,7 +660,9 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
     });
     d.imageNames.forEach((name, i) => {
       const namespaces = d.imageNamespaceIndexes[i] ?? [];
-      nodes.push({ id: `i:${i}`, column: 1, label: name, value: namespaces.length, weight: namespaces.length });
+      // an image with a newer version available gets the tag "update" (recomputed when the image updates arrive)
+      const tag = (d.imageDigests[i] ?? []).some((x) => !!this.imageUpdates.updateOf(x)) ? 'update' : null;
+      nodes.push({ id: `i:${i}`, column: 1, label: name, tag, value: namespaces.length, weight: namespaces.length });
       namespaces.forEach((n) => edges.push({ from: `i:${i}`, to: `n:${n}` }));
     });
     d.namespaceNames.forEach((name, n) => {

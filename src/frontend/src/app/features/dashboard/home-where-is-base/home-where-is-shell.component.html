@@ -191,7 +191,8 @@
                     <div class="relative h-full">
                       <div class="absolute inset-0 overflow-auto flex flex-col text-sm">
                         @for (name of d.imageNames; track name; let i = $index) {
-                          <!-- the line selects the image; the links to its reports (imageLinks) are on its right -->
+                          <!-- the line selects the image (with the update pill after its name); the links to its reports (imageLinks)
+                               and to the image updates are on its right -->
                           <span class="flex items-start justify-between gap-1">
                             <button
                               type="button"
@@ -203,8 +204,8 @@
                             >
                               {{ name }}
                             </button>
-                            @if (imageLinks().length > 0 && d.imageDigests?.[i]?.length) {
-                              <app-home-image-links [digests]="d.imageDigests[i]" [kinds]="imageLinks()" />
+                            @if (d.imageDigests?.[i]?.length) {
+                              <app-home-image-links [digests]="d.imageDigests[i]" [kinds]="linkKinds()" />
                             }
                           </span>
                         }

@@ -120,20 +120,24 @@
             <span class="break-all">{{ image.imageNameAndTag }}</span>
             <!-- a cluster scoped image has no digest, so no report to open -->
             @if (image.imageDigest) {
-              <p-button
-                class="text-sm tod-button-compact tod-icon-button inline-flex"
-                size="small"
-                severity="secondary"
-                [text]="true"
-                [rounded]="true"
-                [ariaLabel]="'Open the vulnerability report of ' + image.imageNameAndTag"
-                [attr.title]="'Open the vulnerability report'"
-                (onClick)="openReport(image.imageDigest)"
-              >
-                <ng-template #icon>
-                  <app-icon name="security" />
-                </ng-template>
-              </p-button>
+              <span class="inline-flex items-center shrink-0">
+                <!-- the updates link first (it shows only with a newer version), so the report button keeps its place -->
+                <app-home-image-links [digests]="[image.imageDigest]" [kinds]="['updates']" />
+                <p-button
+                  class="text-sm tod-button-compact tod-icon-button inline-flex"
+                  size="small"
+                  severity="secondary"
+                  [text]="true"
+                  [rounded]="true"
+                  [ariaLabel]="'Open the vulnerability report of ' + image.imageNameAndTag"
+                  [attr.title]="'Open the vulnerability report'"
+                  (onClick)="openReport(image.imageDigest)"
+                >
+                  <ng-template #icon>
+                    <app-icon name="security" />
+                  </ng-template>
+                </p-button>
+              </span>
             }
           </div>
         }

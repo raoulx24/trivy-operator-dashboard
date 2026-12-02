@@ -3541,6 +3541,12 @@ paths:
           in: query
           schema:
             type: string
+        - name: statuses
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/VulnerabilityReportsHistoryStatus'
       responses:
         '200':
           description: OK
@@ -5105,6 +5111,12 @@ components:
           type: array
           items:
             type: string
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeBaseOsDto:
       type: object
@@ -5594,6 +5606,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeFixWaitingDto:
       type: object
@@ -5974,6 +5992,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeKnownExploitedDto:
       type: object
@@ -6150,6 +6174,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeNewFixPackageDto:
       type: object
@@ -6420,6 +6450,12 @@ components:
             items:
               type: integer
               format: int32
+        imageDigests:
+          type: array
+          items:
+            type: array
+            items:
+              type: string
       additionalProperties: false
     HomeNewVulnerabilityPackageDto:
       type: object

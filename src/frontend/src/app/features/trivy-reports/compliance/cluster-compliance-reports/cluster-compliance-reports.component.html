@@ -76,7 +76,10 @@
       <span class="tod-text-muted-color">Checks</span>
       <span>{{ spec.totalFailCount }} failed vs {{ spec.totalPassCount }} passed</span>
       <span class="tod-text-muted-color">Cron</span>
-      <span class="font-mono">{{ spec.cron }}</span>
+      <span>
+        <span class="font-mono">{{ spec.cron }}</span>
+        <span class="tod-text-muted-color"> ({{ spec.cron | cron }})</span>
+      </span>
       <span class="tod-text-muted-color">Updated</span>
       <span>{{ spec.updateTimestamp | friendlyTime: true }}</span>
       @if (spec.relatedResources[0]; as link) {

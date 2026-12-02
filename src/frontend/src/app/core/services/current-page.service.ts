@@ -10,6 +10,8 @@ export interface CurrentPage {
   route: string | null;
   // data.title of the deepest route that defines one
   title: string;
+  // the title in two lines, for the toolbar (data.titleLines of that route; else the last word under the rest)
+  titleLines: [string, string?];
 }
 
 // Single source of truth for "which page is the user on": feeds the browser tab title,
@@ -28,10 +30,11 @@ export class CurrentPageService {
       filter((event) => event instanceof NavigationEnd),
       map(() => this.readPage(this.router.routerState.snapshot.root)),
     ),
-    { initialValue: { route: null, title: '' } as CurrentPage },
+    { initialValue: { route: null, title: '', titleLines: [''] } as CurrentPage },
   );
 
   readonly title = computed(() => this.page().title);
+  readonly titleLines = computed(() => this.page().titleLines);
   readonly route = computed(() => this.page().route);
 
   constructor() {
@@ -41,15 +44,26 @@ export class CurrentPageService {
   private readPage(root: ActivatedRouteSnapshot): CurrentPage {
     let route: string | null = null;
     let title = '';
+    let titleLines: [string, string?] | undefined;
 
     for (let snapshot: ActivatedRouteSnapshot | null = root; snapshot; snapshot = snapshot.firstChild) {
-      title = snapshot.data['title'] || title;
+      if (snapshot.data['title']) {
+        title = snapshot.data['title'];
+        titleLines = snapshot.data['titleLines'];
+      }
       if (snapshot.routeConfig) {
         route = snapshot.routeConfig.path ?? '';
       }
     }
 
-    return { route, title };
+    return { route, title, titleLines: titleLines ?? CurrentPageService.splitTitle(title) };
+  }
+
+  // "Exposed Secret Reports" -> ["Exposed Secret", "Reports"]: the subject on top, the kind of page under it; one word stays
+  // one line
+  private static splitTitle(title: string): [string, string?] {
+    const words = title.trim().split(/\s+/);
+    return words.length > 1 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : [title];
   }
 
   // 'Reports' is shortened so the title does not wrap on mobile

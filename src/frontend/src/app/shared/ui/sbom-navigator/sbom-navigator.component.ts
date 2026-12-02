@@ -5,7 +5,7 @@ import {
   sbomNavigatorDiveField,
   sbomNavigatorSelectField,
 } from '../generic-sbom/generic-sbom.constants';
-import { sbomWorstSeverity } from '../generic-sbom/generic-sbom.severity';
+import { sbomHiddenSeverityFields, sbomWorstSeverity } from '../generic-sbom/generic-sbom.severity';
 import { GenericSbomReportDetailDto, SbomIndex } from '../generic-sbom/generic-sbom.types';
 import { LayeredGraphComponent } from '../layered-graph/layered-graph.component';
 import {
@@ -28,8 +28,11 @@ const VULNERABILITIES_BADGE_TEXT = '!';
 
 // the badge of a package with vulnerabilities: in the color of the worst severity (critical first), the one of the
 // severity pills of the app (the same in both modes); none without any (no counts, or all of them 0)
-function vulnerabilityBadge(dto: GenericSbomReportDetailDto): LayeredGraphBadge | null {
-  const worst = sbomWorstSeverity(dto);
+function vulnerabilityBadge(
+  dto: GenericSbomReportDetailDto,
+  visibleSeverityIds: ReadonlySet<number> | null,
+): LayeredGraphBadge | null {
+  const worst = sbomWorstSeverity(dto, visibleSeverityIds);
   if (worst === null) {
     return null;
   }
@@ -64,6 +67,9 @@ export class SbomNavigatorComponent {
   // the packages a search of the page matches (null: no search): the other neighbours are dimmed, in the table and in the
   // graph (dimmed, not hidden: the navigator shows where a package sits)
   matchedBomRefs = input<ReadonlySet<string> | null>(null);
+  // the severities shown (the severities filter of the page; null: all): the others have no column, no badge, no count
+  visibleSeverityIds = input<ReadonlySet<number> | null>(null);
+  protected readonly hiddenColumnFields = computed(() => sbomHiddenSeverityFields(this.visibleSeverityIds()));
   protected readonly rowDimmer = computed(() => {
     const matched = this.matchedBomRefs();
     return matched ? (row: SbomNeighbourRow) => !matched.has(row.bomRef) : undefined;
@@ -128,6 +134,7 @@ export class SbomNavigatorComponent {
   // and a badge in the color of its worst severity when it has vulnerabilities (the counts are in the quick info, on
   // hover)
   readonly graph = computed<{ nodes: LayeredGraphNode[]; edges: LayeredGraphEdge[] }>(() => {
+    const visibleSeverityIds = this.visibleSeverityIds();
     const bomRef = this.bomRef();
     const index = this.index();
     const dto = bomRef ? index.byBomRef.get(bomRef) : undefined;
@@ -147,7 +154,7 @@ export class SbomNavigatorComponent {
         `▲ ${index.parentsByBomRef.get(x.bomRef)?.length ?? 0}`,
         `▼ ${this.dependsOnCount(x, index)}`,
       ],
-      badge: vulnerabilityBadge(x),
+      badge: vulnerabilityBadge(x, visibleSeverityIds),
     });
 
     return {
