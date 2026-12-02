@@ -61,6 +61,18 @@ export class SbomNavigatorComponent {
   // the level of each package of the dive set; a neighbour that is not in it cannot be selected on the left
   levelByBomRef = input<Map<string, SbomNeighbourLevel>>(new Map());
   stateKey = input.required<string>();
+  // the packages a search of the page matches (null: no search): the other neighbours are dimmed, in the table and in the
+  // graph (dimmed, not hidden: the navigator shows where a package sits)
+  matchedBomRefs = input<ReadonlySet<string> | null>(null);
+  protected readonly rowDimmer = computed(() => {
+    const matched = this.matchedBomRefs();
+    return matched ? (row: SbomNeighbourRow) => !matched.has(row.bomRef) : undefined;
+  });
+  protected readonly dimmedNodeIds = computed<ReadonlySet<string> | null>(() => {
+    const matched = this.matchedBomRefs();
+    if (!matched) return null;
+    return new Set(this.graph().nodes.map((x) => x.id).filter((id) => !matched.has(id)));
+  });
 
   // the bomRef to refocus generic-sbom on
   diveRequested = output<string>();

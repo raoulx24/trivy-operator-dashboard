@@ -45,7 +45,6 @@ export class GenericMasterDetailComponent<
 
   mainTableIsClearSelectionVisible = input<boolean | undefined>(false);
   mainTableIsCollapseAllVisible = input<boolean | undefined>(false);
-  mainTableIsResetFiltersVisible = input<boolean | undefined>(false);
   mainTableIsExportCsvVisible = input<boolean | undefined>(false);
   mainTableIsRefreshVisible = input<boolean | undefined>(false);
   mainTableIsFooterVisible = input<boolean | undefined>(false);
@@ -61,10 +60,12 @@ export class GenericMasterDetailComponent<
   mainTableRefreshValue = input<number | undefined>(undefined);
   // the fields of the main table columns not shown (see TrivyTableComponent.hiddenColumnFields)
   mainTableHiddenColumnFields = input<string[]>([]);
+  // a filter of the page before the main table (e.g. its search), see TrivyTableComponent.totalRowCount / externalFilterLabel
+  mainTableTotalRowCount = input<number | null>(null);
+  mainTableExternalFilterLabel = input<string | null>(null);
 
   detailsIsClearSelectionVisible = input<boolean | undefined>(false);
   detailsIsCollapseAllVisible = input<boolean | undefined>(false);
-  detailsIsResetFiltersVisible = input<boolean | undefined>(false);
   detailsIsExportCsvVisible = input<boolean | undefined>(false);
   detailsIsRefreshVisible = input<boolean | undefined>(false);
   detailsIsFooterVisible = input<boolean | undefined>(false);

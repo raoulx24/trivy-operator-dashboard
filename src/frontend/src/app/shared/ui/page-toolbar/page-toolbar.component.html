@@ -69,19 +69,6 @@
     <ng-container *ngTemplateOutlet="subjectTemplate" />
   }
 
-  @if (isSearchVisible()) {
-    <div class="tod-home-filter-group">
-      <label class="text-xs leading-none tod-text-muted-color" for="tod-page-toolbar-search">Search</label>
-      <app-search-box
-        class="w-68"
-        inputId="tod-page-toolbar-search"
-        [placeholder]="searchPlaceholder()"
-        [title]="searchTitle()"
-        [(value)]="search"
-      />
-    </div>
-  }
-
   @if (hasFilters()) {
     @if (compact()) {
       <div class="tod-home-filter-group tod-home-filter-group-action">

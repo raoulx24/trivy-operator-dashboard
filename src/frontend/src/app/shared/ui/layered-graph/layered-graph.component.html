@@ -40,7 +40,7 @@
           [class.more]="node.more"
           [class.selectable]="node.selectable"
           [class.selected]="node.selected"
-          [class.faded]="!node.active"
+          [class.faded]="!node.active || node.dimmed"
           (click)="onNodeClick(node)"
           (dblclick)="onNodeDoubleClick(node)"
           (mouseenter)="tipShow.emit({ context: node, event: $event })"

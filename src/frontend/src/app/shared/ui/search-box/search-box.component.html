@@ -2,7 +2,8 @@
   <p-inputicon class="pi pi-search" />
   <input
     pInputText
-    type="search"
+    type="text"
+    role="searchbox"
     autocomplete="off"
     pSize="small"
     class="tod-pill-input"
@@ -14,4 +15,10 @@
     (keydown.enter)="onEnter()"
     (keydown.escape)="onEscape($event)"
   />
+  <!-- the clear of the box (the browser's own one of a search input is not used: it cannot be styled the same everywhere) -->
+  @if (text()) {
+    <button type="button" class="tod-search-box-clear" aria-label="Clear the search" title="Clear the search" (click)="clear()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  }
 </p-iconfield>

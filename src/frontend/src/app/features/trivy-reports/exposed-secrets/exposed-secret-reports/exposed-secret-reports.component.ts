@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 
 import { ExposedSecretReportImageDto } from '@api/models/exposed-secret-report-image-dto';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
@@ -40,6 +41,7 @@ type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
   selector: 'app-exposed-secret-reports',
   standalone: true,
   imports: [
+    SearchBoxComponent,
     PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,

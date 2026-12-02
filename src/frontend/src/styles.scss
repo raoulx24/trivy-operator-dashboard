@@ -901,6 +901,19 @@ p-button.tod-pill-p-button button.p-button,
   }
 }
 
+// a pill that is a status, not a control (e.g. the Showing chip of a table when nothing in it can be cleared): the look of
+// an active pill, no hover, no pointer
+.tod-pill-button.tod-pill-status {
+  cursor: default;
+  box-shadow: none;
+
+  &:hover {
+    background: var(--tod-pill-button-active-background);
+    box-shadow: none;
+    transform: none;
+  }
+}
+
 // a pill that fills its cell (e.g. the two exports of the CSV popover, side by side under the file name), its label centered
 app-pill-button.tod-pill-fill {
   display: flex;
@@ -1133,15 +1146,58 @@ app-search-box {
 }
 
 .tod-search-box {
+  position: relative;
   display: block;
   width: 100%;
 
   .p-inputicon {
     font-size: 0.75rem;
   }
+
+  // the text leaves the room of the clear
+  input.tod-pill-input {
+    padding-right: 2rem;
+  }
+}
+
+// the clear of a search box: a small round button on the right edge of the pill, in the muted text color
+.tod-search-box-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--p-text-muted-color);
+  cursor: pointer;
+  transform: translateY(-50%);
+
+  .pi {
+    font-size: 0.65rem;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 15%, transparent);
+    color: var(--p-text-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
 }
 
 // a text input as a pill, like the selects of the toolbars (the search box, the CSV file name, the image to scan)
+input.tod-pill-input {
+  padding-right: 5.5rem;
+}
+
 input.tod-pill-input {
   width: 100%;
   height: 1.75rem;

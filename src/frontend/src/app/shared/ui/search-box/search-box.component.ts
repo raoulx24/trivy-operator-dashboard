@@ -45,6 +45,13 @@ export class SearchBoxComponent {
     this.value.set(this.text().trim());
   }
 
+  // the × of the box
+  protected clear() {
+    clearTimeout(this.timer);
+    this.text.set('');
+    this.value.set('');
+  }
+
   protected onEscape(event: Event) {
     if (!this.text() && !this.value()) return;
 

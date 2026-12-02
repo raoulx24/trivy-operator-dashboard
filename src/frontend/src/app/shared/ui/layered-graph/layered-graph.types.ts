@@ -84,6 +84,8 @@ export interface LayeredGraphNodeView extends LayeredGraphClick {
   selected: boolean;
   // on a path through the selected node (everything is, when nothing is selected)
   active: boolean;
+  // dimmed by the host (dimmedNodeIds, e.g. not matching a search): drawn faded like a node off the path
+  dimmed: boolean;
   // px, in the svg
   x: number;
   y: number;

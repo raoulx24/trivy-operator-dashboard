@@ -23,7 +23,6 @@ import { Popover, PopoverModule } from 'primeng/popover';
 
 import { ToolbarService } from '@core/layout/toolbar/toolbar.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
 import {
@@ -35,12 +34,11 @@ import {
 
 // The toolbar of a page, rendered in the nav bar (put it in an <ng-template appToolbar>). From left to right:
 // - the subject (optional template): what the page is about, e.g. the image of the SBOM page, the spec of the compliance;
-// - the search (optional): free text, applied by the page (never persisted, never in the URL);
 // - the filters: the namespaces and the severities (each optional) and the filters of the page (optional template);
 // - the actions of the page, then the refresh.
 // Wide: the groups in a row, each a muted caption on top and its control below (the style of the home bar). Compact
 // (below xl, see ToolbarService): the filters go into a "Filters" popover (its badge counts the changed ones); the
-// subject, the search, the actions and the refresh stay in the bar.
+// subject, the actions and the refresh stay in the bar. (The search of a page is in the header of its table.)
 // The overlays (selects, menu) go to the body; the popover is closed by closeOnOutsideClick, not by PrimeNG (a click on
 // such an overlay would count as an outside click).
 @Component({
@@ -54,7 +52,6 @@ import {
     MultiSelectModule,
     PillButtonComponent,
     PopoverModule,
-    SearchBoxComponent,
   ],
   templateUrl: './page-toolbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,12 +64,6 @@ export class PageToolbarComponent {
   // how many of the extra filters differ from their defaults (added to the badge of the compact "Filters" button)
   extraChangedCount = input<number>(0);
 
-  // --- search ---
-  isSearchVisible = input<boolean>(true);
-  searchPlaceholder = input<string>('Search…');
-  // what the search looks in, for the tooltip of the box
-  searchTitle = input<string>('');
-  search = model<string>('');
 
   // --- namespaces (null options: no namespaces group, e.g. cluster scoped reports) ---
   namespaceOptions = input<string[] | null>(null);

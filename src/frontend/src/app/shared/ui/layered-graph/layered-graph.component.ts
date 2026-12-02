@@ -164,6 +164,9 @@ export class LayeredGraphComponent {
   // with a selection, the nodes on a path through it (the selected one and its peers) move to the middle of the graph,
   // the others go above and below; off keeps every node where it is
   centerSelection = input<boolean>(true);
+  // the nodes the host wants faded (e.g. the ones a search does not match); null: none. A node that stands for several
+  // ("+n more") is faded when all of them are
+  dimmedNodeIds = input<ReadonlySet<string> | null>(null);
 
   // the nodes can be clicked (selects them, nodeSelected)
   selectable = input<boolean>(false);
@@ -693,6 +696,7 @@ export class LayeredGraphComponent {
   protected readonly hasNodes = computed(() => this.layout().items.length > 0);
 
   protected readonly nodeViews = computed<LayeredGraphNodeView[]>(() => {
+    const dimmed = this.dimmedNodeIds();
     const columns = this.columns();
     const { nodes } = this.graph();
     const selected = new Set(this.selection());
@@ -776,6 +780,7 @@ export class LayeredGraphComponent {
           (!multi || takenColumns.has(item.column) || [...selected].some((id) => this.isPeer(id, item.id))),
         selected: !item.more && selected.has(item.id),
         active: related === null || item.members.some((id) => related.has(id)),
+        dimmed: !!dimmed && item.members.length > 0 && item.members.every((id) => dimmed.has(id)),
         x: item.x,
         y: item.y,
         width: item.width,

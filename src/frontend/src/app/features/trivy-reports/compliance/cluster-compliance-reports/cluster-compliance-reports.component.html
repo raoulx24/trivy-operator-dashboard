@@ -1,12 +1,10 @@
-<!-- the toolbar of the page, in the nav bar: the spec, the search, failed only and the severities, the refresh -->
+<!-- the toolbar of the page, in the nav bar: the spec, failed only and the severities, the refresh (the search is in the
+     header of the table) -->
 <ng-template appToolbar>
   <app-page-toolbar
-    searchPlaceholder="Control id or name…"
-    searchTitle="Looks in the id and the name of the controls"
     [extraChangedCount]="changedFilters()"
     [extraFilters]="failedFilter"
     [subject]="specSubject"
-    [(search)]="search"
     [(severityIds)]="severityIds"
     (refresh)="onRefreshRequested()"
   />
@@ -95,11 +93,20 @@
   <div class="tod-content-border tod-content-background overflow-hidden h-full">
     <app-trivy-table
       [dataDtos]="visibleDetails()"
+      [externalFilterLabel]="search() ? 'Search' : null"
+      [totalRowCount]="selectedSpec()?.details?.length ?? 0"
       [extraClasses]="'trivy-fill'"
       [isLoading]="isMainTableLoading"
-      [isResetFiltersVisible]="true"
       [stateKey]="'Cluster Compliance Reports - Details'"
       [trivyTableColumns]="detailsTableColumns"
-    />
+    >
+      <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+      <app-search-box
+        ng-table-header
+        placeholder="Control id or name…"
+        title="Looks in the id and the name of the controls"
+        [(value)]="search"
+      />
+    </app-trivy-table>
   </div>
 </div>

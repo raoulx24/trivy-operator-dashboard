@@ -12,7 +12,6 @@
   @if (isVisible()) {
     <app-generic-reports-compare [comparedTableColumns]="comparedTableColumns()"
                                  [compareExtraClasses]="'trivy-with-filters'"
-                                 [compareIsResetFiltersVisible]="true"
                                  [compareStateKey]="`${reportsName()} - Compared`"
                                  [namespacePlaceholder]="namespacePlaceholder()"
                                  [imagePlaceholder]="imagePlaceholder()"

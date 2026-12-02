@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { SelectModule } from 'primeng/select';
 
@@ -40,6 +41,7 @@ const STATE_KEY_PREFIX = 'pageToolbar.Cluster Compliance Reports.';
   selector: 'app-cluster-compliance-reports',
   standalone: true,
   imports: [
+    SearchBoxComponent,
     FormsModule,
     SelectModule,
     FriendlyTimePipe,

@@ -70,7 +70,6 @@
   <ng-template appToolbar>
     <app-page-toolbar
       [actions]="resolvedToolbarActions()"
-      [isSearchVisible]="false"
       [severityIdsAvailable]="null"
       [subject]="imageSubject"
       (actionRequested)="onMultiHeaderActionRequested($event)"
@@ -107,10 +106,9 @@
           [dataKey]="'bomRef'"
           [extraClasses]="isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
           [isLoading]="isTableLoading()"
-          [isClearSelectionVisible]="!!toolbarActions()"
-          [isCollapseAllVisible]="!!toolbarActions()"
+          [isClearSelectionVisible]="true"
+          [isCollapseAllVisible]="true"
           [isRefreshVisible]="!toolbarActions()"
-          [isResetFiltersVisible]="!!toolbarActions()"
           [multiHeaderActions]="toolbarActions() ? [] : multiHeaderActions()"
           [rowExpandData]="rowExpandResponse"
           [rowExpansionRender]="'table'"
@@ -204,7 +202,6 @@
       [comparedTableColumns]="comparedTableColumns"
       [searchSpec]="compareSearchSpec"
       [compareExtraClasses]="'trivy-with-filters'"
-      [compareIsResetFiltersVisible]="true"
       [compareStateKey]="`${stateKey()} - Compared`"
       [dataDtos]="[]"
       [firstSelectedDto]="compareFirstSelectedDto()"

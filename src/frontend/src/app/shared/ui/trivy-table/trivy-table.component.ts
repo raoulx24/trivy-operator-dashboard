@@ -7,7 +7,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  afterNextRender,
   effect, inject,
+  Injector,
   input,
   model,
   OnInit,
@@ -28,6 +30,7 @@ import { Popover, PopoverModule } from 'primeng/popover';
 import { Menu, MenuModule } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
 import { Table, TableModule, TableRowCollapseEvent, TableRowExpandEvent } from 'primeng/table';
+import { SortMeta } from 'primeng/api';
 import { TagModule } from 'primeng/tag';
 import { PopoverDirective } from '../popover/popover.directive';
 
@@ -130,12 +133,15 @@ export class TrivyTableComponent<TData> implements OnInit {
   // order a column the saved order does not name, so removing columns would spoil the saved state. A filter or a sort on
   // a column that gets hidden is cleared; the CSV leaves hidden columns out.
   hiddenColumnFields = input<string[]>([]);
+  // a filter of the host before the table (e.g. the search of the page): the rows it got before that filter (the "of" of
+  // the Showing chip) and, while that filter is on, its name for the tooltip (null: off). The table knows nothing more of it.
+  totalRowCount = input<number | null>(null);
+  externalFilterLabel = input<string | null>(null);
   protected readonly hiddenFields = computed(() => new Set(this.hiddenColumnFields()));
 
   // buttons & footer visibility
   isClearSelectionVisible = input<boolean | undefined>(false);
   isCollapseAllVisible = input<boolean | undefined>(false);
-  isResetFiltersVisible = input<boolean | undefined>(false);
   isExportCsvVisible = input<boolean | undefined>(false);
   isRefreshVisible = input<boolean | undefined>(false);
   isFooterVisible = input<boolean | undefined>(false);
@@ -228,6 +234,25 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected isTableFilteredSorted = signal<boolean>(this.checkIfTableIsFilteredOrSorted());
   // the column filters hide rows (the label in the header)
   protected isTableFiltered = signal<boolean>(false);
+
+  // --- sort: ascending, descending, none (a third click on a column takes it out of the sort) ---
+  // PrimeNG sorts the rows in place, so "none" cannot come back from the array: the table keeps the order in which it got
+  // each row the first time (a row object -> a number; nothing is copied) and puts the rows back in it.
+  private readonly injector = inject(Injector);
+  private readonly arrivalOrder = new WeakMap<object, number>();
+  private arrivalCounter = 0;
+  // the rows given to PrimeNG; reading them records the arrival of the new ones, before PrimeNG sorts them
+  protected readonly tableRows = computed(() => {
+    const rows = this.dataDtos();
+    for (const row of rows) {
+      if (row && typeof row === 'object' && !this.arrivalOrder.has(row as object)) {
+        this.arrivalOrder.set(row as object, this.arrivalCounter++);
+      }
+    }
+    return rows;
+  });
+  // the sort before the last click, to tell the third click (descending -> ascending) from the others
+  private lastSortMeta: SortMeta[] = [];
   protected isTableRowsSelected = computed(() => this.selectedData().selectedDtos.length > 0);
 
   // custom back overlay
@@ -295,6 +320,8 @@ export class TrivyTableComponent<TData> implements OnInit {
       this.expandedRows.set({});
       this._rowExpandMap = new ReactiveMap<TData, TrivyTableExpandRowData<TData>>();
       this.newData();
+      // a filter kept from an earlier visit is applied by PrimeNG with the data, without its filter event
+      afterNextRender(() => this.refreshFilterState(), { injector: this.injector });
     });
     // new rowExpandData (callback)
     effect(() => {
@@ -480,14 +507,12 @@ export class TrivyTableComponent<TData> implements OnInit {
     }
 
     const sortMeta = table.multiSortMeta;
-    if (sortMeta?.some((x) => hidden.has(x.field))) {
-      table.multiSortMeta = sortMeta.filter((x) => !hidden.has(x.field));
-      if (table.multiSortMeta.length) {
-        table.sortMultiple();
-      }
+    const isSortChanged = !!sortMeta?.some((x) => hidden.has(x.field));
+    if (isSortChanged) {
+      this.applySort(sortMeta!.filter((x) => !hidden.has(x.field)));
     }
 
-    if (isFilterCleared || sortMeta !== table.multiSortMeta) {
+    if (isFilterCleared || isSortChanged) {
       if (this.tableStateKey) table.saveState();
       this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
       this.isTableFiltered.set(!!table.filteredValue);
@@ -615,16 +640,98 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   protected onSort() {
+    if (this.removeSortOnThirdClick()) return;
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
     this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
   }
 
   protected onFilter() {
-    const table = this.trivyTable;
-    this.trivyTableFilteredRecords.set(table?.filteredValue?.length ?? this.trivyTableTotalRecords());
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
-    this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
+    this.refreshFilterState();
     this.newData();
+  }
+
+  // a column that was descending and is now ascending was clicked a third time: it leaves the sort (with Ctrl, only it;
+  // the other columns keep sorting). True when the sort was changed here (onSort then runs again from it)
+  private removeSortOnThirdClick(): boolean {
+    const table = this.trivyTable;
+    const meta = table?.multiSortMeta ?? [];
+    const previous = this.lastSortMeta;
+    this.lastSortMeta = meta.map((x) => ({ ...x }));
+
+    const removed = meta.find(
+      (x) => x.order === 1 && previous.some((p) => p.field === x.field && p.order === -1),
+    );
+    if (!table || !removed) return false;
+
+    this.applySort(meta.filter((x) => x.field !== removed.field));
+    return true;
+  }
+
+  // sorts by these columns; none: the rows go back to the order they came in
+  private applySort(meta: SortMeta[]) {
+    const table = this.trivyTable;
+    this.lastSortMeta = meta.map((x) => ({ ...x }));
+
+    if (meta.length) {
+      table._multiSortMeta = meta;
+      table.sortMultiple();
+    } else {
+      table._multiSortMeta = null;
+      const order = (row: unknown) => this.arrivalOrder.get(row as object) ?? 0;
+      // a new array (the value setter filters it again when the column filters are on)
+      table.value = [...(table.value ?? [])].sort((a, b) => order(a) - order(b));
+      table.tableService.onSort(null);
+    }
+
+    if (this.tableStateKey) table.saveState();
+    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+  }
+
+  // a restored sort is the one the next click starts from (so its third click is told too)
+  protected onTableStateRestore() {
+    this.lastSortMeta = (this.trivyTable?.multiSortMeta ?? []).map((x) => ({ ...x }));
+    // the restored filters are applied with the data: the chip reads them once rendered
+    afterNextRender(() => this.refreshFilterState(), { injector: this.injector });
+  }
+
+  // what the header shows of the column filters (the chip, the counts), read from the table: after a filter, after the data
+  // and after a restored state (PrimeNG applies a restored filter without its filter event)
+  private refreshFilterState() {
+    const table = this.trivyTable;
+    if (!table) return;
+
+    this.trivyTableFilteredRecords.set(table.filteredValue?.length ?? this.trivyTableTotalRecords());
+    this.isTableFiltered.set(!!table.filteredValue);
+    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+  }
+
+  // the Showing chip: the rows shown of all the rows of the host, the filter of the host and the column filters together
+  protected readonly showingChip = computed(() => {
+    const external = this.externalFilterLabel();
+    const columnFiltered = this.isTableFiltered();
+    if ((!external && !columnFiltered) || this.isLoading()) return null;
+
+    const received = this.trivyTableTotalRecords();
+    const total = this.totalRowCount() ?? received;
+    const shown = columnFiltered ? this.trivyTableFilteredRecords() : received;
+
+    const parts: string[] = [];
+    if (external) parts.push(`${external}: ${received} of ${total}`);
+    if (columnFiltered) parts.push(`column filters: ${shown} of ${received}`);
+    const title = parts.join(' · ') + (columnFiltered ? ' (click: clear the column filters)' : '');
+
+    return { label: `Showing ${shown} of ${total}`, title, canClear: columnFiltered };
+  });
+
+  // the chip of the column filters: clears them (not the sort, not a search of the page)
+  protected onClearColumnFilters() {
+    const table = this.trivyTable;
+    PrimengTableStateUtil.clearFilters(table.filters);
+    table._filter();
+    if (this.tableStateKey) table.saveState();
+    this.trivyTableFilteredRecords.set(table.filteredValue?.length ?? this.trivyTableTotalRecords());
+    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
+    this.isTableFiltered.set(!!table.filteredValue);
   }
 
   // is sorted or filtered helper

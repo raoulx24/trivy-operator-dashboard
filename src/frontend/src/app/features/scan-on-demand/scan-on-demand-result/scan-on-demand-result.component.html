@@ -9,7 +9,6 @@
       [actions]="toolbarActions"
       [extraFilters]="reportFilter"
       [isRefreshVisible]="false"
-      [isSearchVisible]="false"
       [severityIdsAvailable]="null"
       [subject]="scanSubject"
       (actionRequested)="onToolbarAction($event)"
@@ -110,7 +109,6 @@
             <app-trivy-table
               [dataDtos]="vr.details"
               [extraClasses]="'trivy-fill'"
-              [isResetFiltersVisible]="true"
               [multiHeaderActions]="tableActions"
               [stateKey]="'Scan On Demand - Vulnerabilities'"
               [trivyTableColumns]="vulnerabilityColumns"
@@ -126,7 +124,6 @@
             <app-trivy-table
               [dataDtos]="es.details"
               [extraClasses]="'trivy-fill'"
-              [isResetFiltersVisible]="true"
               [multiHeaderActions]="tableActions"
               [stateKey]="'Scan On Demand - Exposed Secrets'"
               [trivyTableColumns]="exposedSecretColumns"

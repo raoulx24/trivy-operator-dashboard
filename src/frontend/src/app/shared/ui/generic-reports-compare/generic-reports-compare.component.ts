@@ -58,7 +58,6 @@ export class GenericReportsCompareComponent<
 
 
   compareIsCollapseAllVisible = input<boolean | undefined>(false);
-  compareIsResetFiltersVisible = input<boolean | undefined>(false);
   compareStateKey = input<string | undefined>(undefined);
   compareExtraClasses = input<string | undefined>(undefined);
 

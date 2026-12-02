@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { InfraAssessmentReportDto } from '@api/models/infra-assessment-report-dto';
 import { InfraAssessmentReportService } from '@api/services/infra-assessment-report.service';
@@ -27,6 +28,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-infra-assessment-reports',
   standalone: true,
   imports: [
+    SearchBoxComponent,
     PillButtonComponent,
     GenericMasterDetailComponent,
     DialogModule,

@@ -1,14 +1,11 @@
-<!-- the toolbar of the page, in the nav bar: the search, the filters (sent to the backend), Detailed, refresh -->
+<!-- the toolbar of the page, in the nav bar (the search is in the header of the table): the filters (sent to the backend), Detailed, refresh -->
 <ng-template appToolbar>
   <app-page-toolbar
-    searchPlaceholder="Resource, check id or title…"
-    searchTitle="Looks in the resources, the check ids and the check titles"
     [namespaceOptions]="toolbarNamespaceOptions()"
     [severityIdsAvailable]="toolbarSeverityIdsAvailable"
     [actions]="toolbarActions"
     [(namespaces)]="toolbarNamespaces"
     [(severityIds)]="toolbarSeverityIds"
-    [(search)]="toolbarSearch"
     (actionRequested)="onToolbarActionRequested($event)"
     (refresh)="onRefreshRequested()"
   />
@@ -18,7 +15,6 @@
   [activeNamespaces]="activeNamespaces"
   [dataDtos]="visibleDataDtos"
   [detailsExtraClasses]="'trivy-half'"
-  [detailsIsResetFiltersVisible]="true"
   [detailsRowDimmer]="detailsRowDimmer"
   [detailsStateKey]="'RBAC Assessment Reports - Details'"
   [detailsTableColumns]="detailsTableColumns"
@@ -26,7 +22,8 @@
   [mainTableColumns]="mainTableColumns"
   [mainTableExtraClasses]="'trivy-half'"
   [mainTableHiddenColumnFields]="hiddenColumnFields()"
-  [mainTableIsResetFiltersVisible]="true"
+  [mainTableTotalRowCount]="searchSource().length"
+  [mainTableExternalFilterLabel]="toolbarSearch() ? 'Search' : null"
   [mainTableSelectionMode]="'single'"
   [mainTableStateKey]="'RBAC Assessment Reports - Main'"
   [mainTableStyle]="{ width: '595px' }"
@@ -34,6 +31,13 @@
   (mainTableSelectedRowChanged)="onMainTableSelectedRowChanged($event)"
   (refreshRequested)="onRefreshRequested()"
 >
+  <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+  <app-search-box
+    ng-table-header
+    placeholder="Resource, check id or title…"
+    title="Looks in the resources, the check ids and the check titles"
+    [(value)]="toolbarSearch"
+  />
   <!-- the actions on the selected report, next to its details -->
   <div ng-details-header class="flex items-center gap-1.5">
     <app-pill-button

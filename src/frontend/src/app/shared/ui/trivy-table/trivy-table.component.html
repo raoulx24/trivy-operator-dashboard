@@ -19,7 +19,7 @@
     [selectionMode]="selectionMode()"
     [stateKey]="tableStateKey"
     [tableStyle]="style()"
-    [value]="dataDtos()"
+    [value]="tableRows()"
     [virtualScroll]="isFlex()"
     [virtualScrollItemSize]="isFlex() ? fullRowHeight() : undefined"
     (onFilter)="onFilter()"
@@ -27,55 +27,31 @@
     (onRowExpand)="onRowExpand($event)"
     (onSort)="onSort()"
     (onStateSave)="onTableStateSave()"
+    (onStateRestore)="onTableStateRestore()"
     (selectionChange)="onSelectionChange($event)"
   >
     <ng-template pTemplate="caption">
-      <!-- the actions of the table: pills, the size of the actions of the page toolbars (tod-pill-size-toolbar), with an icon -->
+      <!-- the header of the table, the size of the page toolbars (tod-pill-size-toolbar): first what the host puts there (e.g.
+           the search of the page, the actions on the selected report), taking the room left; then the actions of the table
+           (pills); last the chips of what changes the rows shown (the selection, the column filters), each clearing its own -->
       <div class="tod-pill-size-toolbar flex items-center gap-1.5">
+        <div class="ng-table-header tod-table-header-slot">
+          <ng-content select="[ng-table-header]"></ng-content>
+        </div>
         <!-- too many actions for the width: they scroll (the scroller has its own py-2, cancelled so the header keeps its height);
-             the filtered tag stays visible beside it -->
-        <app-scroller class="block min-w-0 flex-1 -my-2">
+             the chips stay visible beside it -->
+        <app-scroller class="block min-w-0 flex-initial -my-2">
         <div class="flex shrink-0 items-center gap-1.5">
         @if (isRefreshVisible()) {
           <app-pill-button leadingIcon="pi-refresh"
             label="Refresh" title="Refresh" [ripple]="true" (pressed)="onRefreshData()" />
-        }
-        @if (isClearSelectionVisible()) {
-          <app-pill-button
-            leadingIcon="pi-list"
-            label="Clear Selected"
-            title="Clear the selection"
-            [disabled]="!isTableRowsSelected()"
-            [ripple]="true"
-            (pressed)="onTableClearSelected()"
-          />
-        }
-        @if (dataKey() && isCollapseAllVisible()) {
-          <app-pill-button
-            leadingIcon="pi-angle-double-up"
-            label="Collapse All"
-            title="Collapse the expanded rows"
-            [disabled]="!anyRowExpanded()"
-            [ripple]="true"
-            (pressed)="onTableCollapseAll()"
-          />
-        }
-        @if (isResetFiltersVisible()) {
-          <app-pill-button
-            leadingIcon="pi-filter-slash"
-            label="Clear Sort/Filters"
-            title="Clear the sort and the column filters"
-            [disabled]="!checkIfTableIsFilteredOrSorted()"
-            [ripple]="true"
-            (pressed)="onClearSortFilters()"
-          />
         }
         @if (isExportCsvVisible()) {
           <span #csvAnchor class="inline-flex">
             <app-pill-button
               icon="pi-chevron-down"
               leadingIcon="pi-file-excel"
-            label="Export to CSV"
+              label="Export to CSV"
               title="Export the rows to a CSV file"
               [ripple]="true"
               (pressed)="openCsvExport($event, csvAnchor)"
@@ -96,27 +72,58 @@
             />
           </span>
         }
-        <div class="ng-table-header">
-          <ng-content select="[ng-table-header]"></ng-content>
-        </div>
         </div>
         </app-scroller>
-        <!-- the column filters are on: not all the rows are shown -->
-        @if (isTableFiltered()) {
-          <p-tag
-            class="ml-auto shrink-0"
-            severity="warn"
-            [rounded]="true"
-            [value]="'Filtered: ' + trivyTableFilteredRecords() + ' of ' + trivyTableTotalRecords()"
-            [attr.title]="'The column filters show ' + trivyTableFilteredRecords() + ' of the ' + trivyTableTotalRecords() + ' rows'"
-          />
+        @if ((isClearSelectionVisible() && isTableRowsSelected()) || showingChip()) {
+          <div class="ml-auto flex shrink-0 items-center gap-1.5">
+            <!-- rows are selected: how many, and the click clears the selection -->
+            @if (isClearSelectionVisible() && isTableRowsSelected()) {
+              <app-pill-button
+                icon="pi-times"
+                title="Clear the selection"
+                [active]="true"
+                [label]="selectedData().selectedDtos.length + ' selected'"
+                [ripple]="true"
+                (pressed)="onTableClearSelected()"
+              />
+            }
+            <!-- the rows shown of all the rows (a search of the page and the column filters together; the tooltip splits them):
+                 with column filters, the click clears them (not the search: its box clears it); without, only a status -->
+            @if (showingChip(); as chip) {
+              @if (chip.canClear) {
+                <app-pill-button
+                  icon="pi-times"
+                  [active]="true"
+                  [label]="chip.label"
+                  [ripple]="true"
+                  [title]="chip.title"
+                  (pressed)="onClearColumnFilters()"
+                />
+              } @else {
+                <span class="tod-pill-button tod-pill-button-active tod-pill-status" [attr.title]="chip.title">{{ chip.label }}</span>
+              }
+            }
+          </div>
         }
       </div>
     </ng-template>
     <ng-template let-columns pTemplate="header">
       <tr>
         @if (rowExpansionRender()) {
-          <th style="width: 50px"></th>
+          <!-- above the chevrons of the rows: collapse them all, while one is expanded -->
+          <th style="width: 50px">
+            @if (dataKey() && isCollapseAllVisible() && anyRowExpanded()) {
+              <p-button
+                size="small"
+                class="tod-pill-row-button"
+                icon="pi pi-angle-double-up"
+                ariaLabel="Collapse all the rows"
+                title="Collapse all the rows"
+                [text]="true"
+                (onClick)="onTableCollapseAll()"
+              />
+            }
+          </th>
         }
         @for (col of columns; track col) {
           <th

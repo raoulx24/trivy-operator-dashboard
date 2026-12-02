@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { ClusterRbacAssessmentReportDto } from '@api/models/cluster-rbac-assessment-report-dto';
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
@@ -26,6 +27,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-cluster-rbac-assessment-reports',
   standalone: true,
   imports: [
+    SearchBoxComponent,
     PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,

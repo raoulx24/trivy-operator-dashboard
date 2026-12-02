@@ -207,9 +207,6 @@ export class ScanOnDemandResultComponent {
       enabledIfDataLoaded: true,
       menu: 'Export',
     })),
-    { label: '', specialAction: 'Clear Selection' },
-    { label: '', specialAction: 'Clear Sort/Filters' },
-    { label: '', specialAction: 'Collapse All' },
   ];
 
   // the generated contract marks the reports as always present; the backend sends null for the missing ones

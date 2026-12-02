@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { ClusterInfraAssessmentReportDto } from '@api/models/cluster-infra-assessment-report-dto';
 import { ClusterInfraAssessmentReportService } from '@api/services/cluster-infra-assessment-report.service';
@@ -27,6 +28,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
   selector: 'app-cluster-infra-assessment-reports',
   standalone: true,
   imports: [
+    SearchBoxComponent,
     PillButtonComponent,
     GenericMasterDetailComponent,
     PageToolbarComponent,
