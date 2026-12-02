@@ -6,7 +6,8 @@ import { StringUtils } from '@shared/utils/string.utils';
   providedIn: 'root',
 })
 export class AccessTrackingService {
-  private readonly maxDays = 10;
+  // how many visits are kept: the last ones, one per UTC day (not a number of calendar days)
+  private readonly maxDays = 20;
   private readonly persistence = inject(PersistenceService);
 
   trackAccess(componentBaseKey: string): AccessDay[] {

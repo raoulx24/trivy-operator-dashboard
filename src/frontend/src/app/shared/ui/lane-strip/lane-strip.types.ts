@@ -47,6 +47,10 @@ export interface LaneStripTipContext {
   value: number;
   emphasis1: boolean;
   emphasis2: boolean;
+  // the column is one of the marks (the track under the lanes)
+  marked: boolean;
+  // the popover is of the marks track (a marked column), not of a cell; laneIndex is then -1
+  mark: boolean;
   laneIndex: number;
   columnIndex: number;
 }

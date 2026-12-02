@@ -11,6 +11,9 @@
       [todChartTip]="cellTip"
       [columns]="columns()"
       [lanes]="lanes()"
+      [marks]="visitColumns()"
+      marksCaption="Visits"
+      [marksNote]="visitsNote()"
       [animate]="true"
       [animationDuration]="600"
       [(selected)]="selected"
@@ -19,22 +22,29 @@
   </app-trivy-box>
 
   <p class="text-xs tod-text-muted-color m-0">
-    Each square is one UTC day (the whole history range). The teal corner is a day you opened the home page, the orange one a day with
+    Each square is one UTC day (the whole history range). The bars on the dashed line under the lanes are the days you opened the home page, the orange corner a day with
     a known exploited vulnerability. Click a square to open that lane's widget on that day.
   </p>
 </app-home-widget-frame>
 
-<!-- the popover of a square of the strip: the day, how many, the lane, and the markers of the day -->
+<!-- the popover of a square of the strip (the day, how many, the lane, and the markers of the day), or of a day of the
+     visits track -->
 <ng-template #cellTip let-ctx>
-  <div class="tod-text-contrast-color">
-    <div class="tod-tip-title">{{ ctx.column }}</div>
-    <div>{{ ctx.value }}</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.caption }}</div>
-    @if (ctx.emphasis1) {
-      <div class="tod-text-inverted-muted-color">You opened the home page</div>
-    }
-    @if (ctx.emphasis2) {
-      <div class="tod-text-inverted-muted-color">A known exploited vulnerability</div>
-    }
-  </div>
+  @if (ctx.mark) {
+    <div class="tod-text-contrast-color">
+      <div class="tod-tip-title">Visit day {{ ctx.column }}</div>
+    </div>
+  } @else {
+    <div class="tod-text-contrast-color">
+      <div class="tod-tip-title">{{ ctx.column }}</div>
+      <div>{{ ctx.value }}</div>
+      <div class="tod-text-inverted-muted-color">{{ ctx.caption }}</div>
+      @if (ctx.marked) {
+        <div class="tod-text-inverted-muted-color">You opened the home page</div>
+      }
+      @if (ctx.emphasis2) {
+        <div class="tod-text-inverted-muted-color">A known exploited vulnerability</div>
+      }
+    </div>
+  }
 </ng-template>

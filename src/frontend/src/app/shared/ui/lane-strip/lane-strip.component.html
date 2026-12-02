@@ -3,6 +3,14 @@
     @for (row of rows(); track $index) {
       <div class="lane-caption" [title]="row.lane.caption">{{ row.lane.caption }}</div>
     }
+    @if (hasMarks() && rows().length > 0) {
+      <div class="mark-caption" [style.height.px]="markRowHeight" [style.margin-top.px]="markOffset" [title]="marksCaption() + (marksNote() ? ' ' + marksNote() : '')">
+        {{ marksCaption() }}
+        @if (marksNote()) {
+          <span class="mark-note">{{ marksNote() }}</span>
+        }
+      </div>
+    }
   </div>
 
   <app-scroller class="block min-w-0 flex-1" startAt="end">
@@ -60,12 +68,46 @@
           </g>
         }
       }
+
+      <!-- the marks, in one track under the lanes: a bar per run of consecutive columns, on a dashed line; on top, an
+           invisible hover area per marked column for its popover -->
+      @if (rows().length > 0 && hasMarks()) {
+        @if (markTrack().xSplit > markTrack().x1) {
+          <line class="mark-track sparse" [attr.x1]="markTrack().x1" [attr.x2]="markTrack().xSplit" [attr.y1]="markTrack().y" [attr.y2]="markTrack().y" />
+        }
+        <line class="mark-track" [attr.x1]="markTrack().xSplit" [attr.x2]="markTrack().x2" [attr.y1]="markTrack().y" [attr.y2]="markTrack().y" />
+        @for (bar of markBars(); track bar.first) {
+          <rect
+            class="mark"
+            [attr.x]="bar.x"
+            [attr.y]="bar.y"
+            [attr.width]="bar.width"
+            [attr.height]="bar.height"
+            [attr.rx]="markRadius"
+          />
+        }
+        @for (hit of markHits(); track hit.column) {
+          <rect
+            class="mark-hit"
+            [attr.x]="hit.x"
+            [attr.y]="hit.y"
+            [attr.width]="hit.width"
+            [attr.height]="hit.height"
+            (mouseenter)="tipShow.emit({ context: markTipContext(hit.column), event: $event })"
+            (mousemove)="tipMove.emit($event)"
+            (mouseleave)="tipHide.emit()"
+          />
+        }
+      }
     </svg>
   </app-scroller>
 
   <div class="lane-totals">
     @for (row of rows(); track $index) {
       <div class="lane-total">{{ row.total }}</div>
+    }
+    @if (hasMarks() && rows().length > 0) {
+      <div [style.height.px]="markRowHeight" [style.margin-top.px]="markOffset"></div>
     }
   </div>
 </div>

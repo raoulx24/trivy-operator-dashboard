@@ -175,6 +175,10 @@
 
   /* lane strip: the background of the cells without a value */
   --tod-lane-strip-empty: color-mix(in srgb, var(--p-text-color) 7%, transparent);
+  /* lane strip: the bars of the marks track (neutral, the cells have the colors), and the dashed line of the track
+     behind them; both follow the mode through the text and primary colors */
+  --tod-lane-strip-mark: var(--p-text-color);
+  --tod-lane-strip-mark-track: color-mix(in srgb, var(--p-primary-color) 40%, transparent);
 
   /* stacked bar chart: the track behind the highlighted columns, and the dash of a column without a value */
   --tod-stacked-bar-track: color-mix(in srgb, var(--p-text-color) 9%, transparent);

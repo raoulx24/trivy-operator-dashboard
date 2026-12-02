@@ -35,7 +35,9 @@ const LANES: { key: SinceLastVisitLane; caption: string }[] = [
 // - the days of History drift and New images are not asked again: the dashboard hands over the answers of the two widgets
 //   (one call of each endpoint per page); newly exploited is made of them, see the help
 // - new vulns / new fixes / newly exploited: the summary endpoints (all per day, not limited)
-// - the teal corner is a day the home page was opened (as in the heatmaps), the orange one a day with known exploited
+// - the teal bars under the lanes are the days the home page was opened (once per day, not per lane; a bar per run of
+//   days in a row), the orange corner a day
+//   with known exploited
 // a click on a square opens the widget of its lane on that day (the dashboard does it, see laneClicked)
 @Component({
   selector: 'app-home-since-last-visit',
@@ -50,7 +52,7 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
     question: `What <strong>changed in my cluster</strong>, day by day? Spot the busy days and what came with them.`,
     goodToKnow: [
       `One lane per kind, one square per <strong>UTC day</strong>: new vulnerabilities (by first seen), new fixes (by the day the fix appeared), drift, new images, newly exploited.`,
-      `The <strong>teal corner</strong> is a day you opened the home page, the <strong>orange corner</strong> a day with a known exploited (KEV / EUVD) vulnerability.`,
+      `The <strong>bars</strong> on the dashed line under the lanes are the days you opened the home page (one bar per run of days in a row), the <strong>orange corner</strong> a day with a known exploited (KEV / EUVD) vulnerability.`,
     ],
     trickyBits: [
       `The lanes <strong>do not add up</strong>. A new image that brings vulnerabilities other images already have is in <strong>new images</strong>, not in new vulnerabilities.`,
@@ -72,6 +74,13 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   today = input.required<string>();
   // the days the home page was opened
   visitDays = input<string[]>([]);
+  // the "(last x + today)" of the track: the earlier visits drawn (the kept ones in the history range), and today (opening
+  // the home page records today, so it is always one of them)
+  protected readonly visitsNote = computed(() => {
+    const today = this.today();
+    const earlier = this.visitColumns().filter((i) => this.columns()[i] !== today).length;
+    return earlier > 0 ? `(last ${earlier} + today)` : '(today)';
+  });
   // the previous visit day ("yyyy-MM-dd"); none = no earlier visit
   lastVisitDay = input<string | undefined>(undefined);
   // the answers of the History drift and the New images widgets (undefined: the widget is not there yet)
@@ -141,6 +150,13 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
       }),
   });
 
+  // the days the home page was opened (column indexes): a fact of the day, not of a lane, so one dot per day in the track
+  // under the lanes (a corner on each lane made a full column of corners on every visit day)
+  protected readonly visitColumns = computed(() => {
+    const visits = new Set(this.visitDays());
+    return this.columns().flatMap((day, i) => (visits.has(day) ? [i] : []));
+  });
+
   protected readonly lanes = computed<LaneStripLane[]>(() => {
     const columns = this.columns();
     const perDay = (source: { day: string; value: number }[]): number[] => {
@@ -154,7 +170,6 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
 
     const driftDays = this.drift()?.dto?.days ?? [];
     const imageDays = this.images()?.dto?.days ?? [];
-    const visits = indexesOf(this.visitDays());
 
     const values: Record<SinceLastVisitLane, number[]> = {
       vulnerabilities: perDay(
@@ -174,7 +189,6 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
     return LANES.map((lane) => ({
       caption: lane.caption,
       values: values[lane.key],
-      emphasis1: visits,
       emphasis2: flagged[lane.key] ?? [],
     }));
   });

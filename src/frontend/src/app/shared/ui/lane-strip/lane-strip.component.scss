@@ -34,6 +34,15 @@
   line-height: var(--lane-cell);
 }
 
+// the caption of the marks track: as slim as the track, smaller than the lane captions
+.mark-caption {
+  font-size: 0.625rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+}
+
 .lane-grid {
   display: block;
   // the scroller is a flex row: without this the svg shrinks to the available width, so nothing ever overflows
@@ -97,6 +106,31 @@
   stroke-width: 1;
   stroke-linejoin: round;
   pointer-events: none;
+}
+
+// the marks track under the lanes: a dashed line along it, the bars of the marks on top (neutral: the cells have the
+// colors)
+.mark-track {
+  stroke: var(--tod-lane-strip-mark-track);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+
+  // before the oldest mark: nothing is known there
+  &.sparse {
+    stroke-dasharray: 2 8;
+  }
+}
+
+.mark {
+  fill: var(--tod-lane-strip-mark);
+  pointer-events: none;
+}
+
+// the hover area of a marked column: not drawn, but it takes the pointer
+.mark-hit {
+  fill: transparent;
+  pointer-events: all;
 }
 
 .visit {

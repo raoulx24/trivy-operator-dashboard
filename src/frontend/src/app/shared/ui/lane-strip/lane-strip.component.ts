@@ -18,11 +18,21 @@ import { LaneStripCell, LaneStripCellClick, LaneStripLane, LaneStripRow, LaneStr
 const LEVELS = 4;
 // the longest a cell takes to light on (ms)
 const MAX_FADE = 300;
+// the height of the track of the marks (px), under the lanes; its bars are 2 * MARK_RADIUS high, with round ends
+const MARK_ROW_HEIGHT = 10;
+// the track is this much lower than the gap between the lanes (px), so it reads as apart from them
+const MARK_OFFSET = 3;
+const MARK_RADIUS = 3;
+// the width of the bar of one marked column, as a share of the cell above it
+const MARK_WIDTH = 0.8;
 
 // lanes of squares on one shared horizontal axis: a caption on the left and a total on the right stay put, the squares
 // scroll between them (app-scroller, at the end by default)
 // - everything comes from the inputs: columns (their labels), lanes (caption, values, optional total), and per lane the columns to mark with a
 //   triangle (emphasis1, emphasis2)
+// - marks: the columns with a fact of the whole column (not of a lane), in one slim track under the lanes: a bar per run
+//   of consecutive columns (a lone one is 80% of a cell wide), on a dashed line along the whole track; hovering a
+//   marked column shows the popover with mark = true
 // - the lightness of a cell is the level of its value among the values of its lane (quantiles, as in the activity
 //   heatmap); zero is an empty cell
 // - animate: when the data of a lane arrives (new values) its cells with a value light on one by one, in a random order of
@@ -56,6 +66,14 @@ export class LaneStripComponent {
   // the cells with a value can be clicked (cellClicked)
   clickable = input<boolean>(true);
 
+  // a fact of the whole column (not of one lane), e.g. a day of a visit: a bar in one track under the lanes, so it is
+  // drawn once per column and not once per lane; the track is there only when there are marks
+  marks = input<number[]>([]);
+  // the text on the left of the track
+  marksCaption = input<string>('');
+  // a note after the caption, e.g. "(last 10)"; none when empty
+  marksNote = input<string>('');
+
   cellClicked = output<LaneStripCellClick>();
 
   // the popover of an item is up to the owner (see ChartTipDirective)
@@ -71,9 +89,74 @@ export class LaneStripComponent {
     return count === 0 ? 0 : count * this.step() - this.cellGap();
   });
 
-  protected readonly height = computed(() => {
+  protected readonly markRowHeight = MARK_ROW_HEIGHT;
+  protected readonly markOffset = MARK_OFFSET;
+  protected readonly markRadius = MARK_RADIUS;
+
+  // the marks: a set (tooltip) and their bars (only the columns that exist): a marked column is a rounded bar as wide as
+  // MARK_WIDTH of a cell, under it; consecutive columns are one bar, from the start of the bar of the first to the end of
+  // the bar of the last; the gaps show the dashed line
+  private readonly markSet = computed(() => new Set(this.marks()));
+  protected readonly hasMarks = computed(() => this.marks().length > 0);
+  private readonly markColumns = computed(() => {
+    const count = this.columns().length;
+    return [...this.markSet()].filter((column) => column >= 0 && column < count).sort((a, b) => a - b);
+  });
+  private readonly markTop = computed(() => this.lanesHeight() + this.cellGap() + MARK_OFFSET);
+
+  protected readonly markBars = computed(() => {
+    const step = this.step();
+    const inset = (this.cellSize() * (1 - MARK_WIDTH)) / 2;
+    const y = this.markTop() + MARK_ROW_HEIGHT / 2 - MARK_RADIUS;
+
+    const runs: { first: number; last: number }[] = [];
+    for (const column of this.markColumns()) {
+      const run = runs[runs.length - 1];
+      if (run && column === run.last + 1) run.last = column;
+      else runs.push({ first: column, last: column });
+    }
+
+    return runs.map((run) => ({
+      first: run.first,
+      x: run.first * step + inset,
+      y,
+      width: (run.last - run.first) * step + this.cellSize() - 2 * inset,
+      height: 2 * MARK_RADIUS,
+    }));
+  });
+
+  // the hover areas of the marks, one per marked column (a bar of several days shows the day under the pointer): the
+  // column, the whole height of the track
+  protected readonly markHits = computed(() => {
+    const step = this.step();
+    const y = this.markTop();
+    return this.markColumns().map((column) => ({ column, x: column * step, y, width: step, height: MARK_ROW_HEIGHT }));
+  });
+
+  // the dashed line of the track: from the center of the first column to the center of the last one
+  // split at the oldest mark: before it (xSparse to xSplit) the dashes are sparser, as nothing is known there (e.g. visits
+  // older than the ones kept); from it on (xSplit to x2) the usual dashes
+  protected readonly markTrack = computed(() => {
+    const half = this.cellSize() / 2;
+    const x2 = Math.max(half, this.width() - half);
+    const oldest = this.markColumns()[0];
+    const xSplit = oldest === undefined ? half : Math.min(x2, oldest * this.step() + half);
+    return {
+      x1: half,
+      xSplit,
+      x2,
+      y: this.markTop() + MARK_ROW_HEIGHT / 2,
+    };
+  });
+
+  private readonly lanesHeight = computed(() => {
     const count = this.lanes().length;
     return count === 0 ? 0 : count * this.step() - this.cellGap();
+  });
+
+  protected readonly height = computed(() => {
+    const lanes = this.lanesHeight();
+    return this.hasMarks() && lanes > 0 ? lanes + this.cellGap() + MARK_OFFSET + MARK_ROW_HEIGHT : lanes;
   });
 
   // how long one cell takes to light on (the last one starts at animationDuration minus this, so everything is done
@@ -184,8 +267,25 @@ export class LaneStripComponent {
       value: cell.value,
       emphasis1: cell.emphasis1Path !== null,
       emphasis2: cell.emphasis2Path !== null,
+      marked: this.markSet().has(cell.columnIndex),
+      mark: false,
       laneIndex,
       columnIndex: cell.columnIndex,
+    };
+  }
+
+  // the context of a marked column of the track (not of a lane: laneIndex -1, the caption of the track)
+  protected markTipContext(columnIndex: number): LaneStripTipContext {
+    return {
+      column: this.columns()[columnIndex],
+      caption: this.marksCaption(),
+      value: 0,
+      emphasis1: false,
+      emphasis2: false,
+      marked: true,
+      mark: true,
+      laneIndex: -1,
+      columnIndex,
     };
   }
 }

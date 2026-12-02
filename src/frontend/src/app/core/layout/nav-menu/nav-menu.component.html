@@ -10,19 +10,19 @@
         style="cursor: pointer; height: 45px"
         (click)="router.navigate(['/'])"
       />
-      <!-- the name of the app as a wordmark in two lines (the shape of the page name of the toolbar): Trivy, and under it,
-           smaller, Operator Dashboard. With a toolbar the page name is in the toolbar zone, and the wordmark gives way to the
+      <!-- the name of the app as a wordmark in two lines: Trivy Operator (the product it is for, not ours) smaller and
+           muted, and under it, at full size, Dashboard (the app itself). With a toolbar the page name is in the toolbar zone, and the wordmark gives way to the
            controls below 2xl; without, the page name follows it here -->
       @if (toolbarTemplate()) {
         <h4 class="tod-app-wordmark no-margins font-semibold hidden 2xl:flex" aria-label="Trivy Operator Dashboard">
-          <span class="tod-app-wordmark-top">Trivy</span>
-          <span class="tod-app-wordmark-bottom">Operator Dashboard</span>
+          <span class="tod-app-wordmark-context">Trivy Operator</span>
+          <span>Dashboard</span>
         </h4>
       } @else {
         <div class="flex items-center gap-4">
           <h4 class="tod-app-wordmark no-margins font-semibold hidden sm:flex" aria-label="Trivy Operator Dashboard">
-            <span class="tod-app-wordmark-top">Trivy</span>
-            <span class="tod-app-wordmark-bottom">Operator Dashboard</span>
+            <span class="tod-app-wordmark-context">Trivy Operator</span>
+            <span>Dashboard</span>
           </h4>
           <h4 class="tod-app-page-title no-margins font-semibold">{{ activePageTitle() }}</h4>
         </div>

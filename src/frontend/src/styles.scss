@@ -1058,8 +1058,8 @@ p-menubar.tod-nav-toolbar-wide {
   white-space: nowrap;
 }
 
-// the name of the app in the nav bar: a wordmark in two lines, the shape of the page name of the toolbar (Trivy at the size
-// of the title, Operator Dashboard under it at 60%, muted)
+// the name of the app in the nav bar: a wordmark in two lines (Trivy Operator, the product it is for, at 60%, muted; under
+// it Dashboard, the app itself, at the size of the title)
 .tod-app-wordmark {
   flex-direction: column;
   justify-content: center;
@@ -1067,8 +1067,9 @@ p-menubar.tod-nav-toolbar-wide {
   white-space: nowrap;
 }
 
-.tod-app-wordmark-bottom {
-  color: var(--p-text-muted-color);
+.tod-app-wordmark-context {
+  // trial: the same color as Dashboard (the text color); to roll back to muted, uncomment the line below
+  // color: var(--p-text-muted-color);
   font-size: 0.6em;
   font-weight: 500;
 }

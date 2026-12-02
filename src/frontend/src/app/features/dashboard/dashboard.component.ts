@@ -99,7 +99,6 @@ export class DashboardComponent {
   protected readonly lastVisitUtc: string | undefined = this.getLastVisit();
   // the days the home page was opened (UTC, today included), for the heatmaps
   protected readonly visitDays: string[] = this.trackedDays.map((x) => x.day);
-
   protected windowMode = signal<HomeWindowMode>(this.loadWindowMode());
   protected severityIds = signal<number[]>(this.loadSeverityIds());
   protected namespaces = signal<string[]>(this.loadNamespaces());
