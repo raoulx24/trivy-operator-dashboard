@@ -8,7 +8,8 @@ export type MigrationAction =
   | 'deleteTableDefinition'
   | 'deleteTableField'
   | 'addTableField'
-  | 'renameTableField';
+  | 'renameTableField'
+  | 'textFiltersStartsWithToContains';
 
 export interface MigrationStep {
   version: string;
@@ -97,6 +98,26 @@ export class MigrationService {
           if (renameIndex !== -1) {
             state.columnOrder[renameIndex] = step.newFieldName;
             this.persistence.setObject(key, state);
+          }
+          break;
+        }
+        case 'textFiltersStartsWithToContains': {
+          // the text column filters now default to "contains"; the saved filters of every table keep their old mode
+          for (const key of this.persistence.keysWithPrefix(PersistenceService.trivyTableKeyPrefix)) {
+            const state = this.getTableDefinition(key);
+            if (!state?.filters) continue;
+
+            let changed = false;
+            for (const field of Object.keys(state.filters)) {
+              const constraints = state.filters[field];
+              for (const constraint of Array.isArray(constraints) ? constraints : [constraints]) {
+                if (constraint?.matchMode === 'startsWith') {
+                  constraint.matchMode = 'contains';
+                  changed = true;
+                }
+              }
+            }
+            if (changed) this.persistence.setObject(key, state);
           }
           break;
         }

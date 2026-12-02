@@ -127,7 +127,7 @@
             @let tagSet = col.tagSet ?? (col.multiSelectType === 'booleans' ? 'boolean' : undefined);
             @let isAutoFilter = col.autoFilter && !tagSet && (col.multiSelectType ?? 'none') === 'none';
             @if (col.isFilterable && !tagSet && !isAutoFilter && (col.multiSelectType ?? 'none') === 'none') {
-              <p-columnFilter display="menu" field="{{ col.field }}" type="text" class="sm-filterIcon" />
+              <p-columnFilter display="menu" field="{{ col.field }}" type="text" matchMode="contains" class="sm-filterIcon" />
             }
             @if (col.isFilterable && isAutoFilter) {
               <p-columnFilter
