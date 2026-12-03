@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, isDevMode, signal } from '@angular/core';
 
 import { ApiConfiguration } from '@api/api-configuration';
 import { AlertDto } from '@api/models/alert-dto';
@@ -6,6 +6,8 @@ import { RetryPolicy } from '@shared/utils/retry-policy.utils';
 import { injectLogger } from '../logging/inject-logger';
 import { ResilientHubConnection } from '../signalr/resilient-hub-connection';
 import { SessionRedirectService } from './session-redirect.service';
+
+const FAKE_ALERT_EMITTER = 'FakeAlerts';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +34,41 @@ export class AlertsService {
     });
     this.addEventListeners();
     this.hubConnection.start();
+
+    // dev only: a console handle to test the bell from any page (todFakeAlerts.add(12), todFakeAlerts.clear())
+    if (isDevMode()) {
+      (window as unknown as Record<string, unknown>)['todFakeAlerts'] = {
+        add: (count = 1) => this.addFakeAlerts(count),
+        clear: () => this.clearFakeAlerts(),
+      };
+    }
+  }
+
+  // dev only (does nothing in a production build): adds fake alerts, under their own emitter so the real ones are never
+  // touched; a reconnect of the hub clears them with the rest
+  addFakeAlerts(count: number): void {
+    if (!isDevMode()) return;
+
+    const severities = ['Error', 'Warning', 'Info'];
+    const start = this._alerts().filter((x) => x.emitter === FAKE_ALERT_EMITTER).length;
+    const fakes = Array.from({ length: Math.max(0, count) }, (_, i): AlertDto => {
+      const n = start + i + 1;
+      return {
+        category: 'Fake',
+        emitter: FAKE_ALERT_EMITTER,
+        emitterKey: [`fake-${n}`],
+        message: `Fake alert #${n}, added to test the bell`,
+        severity: severities[(n - 1) % severities.length],
+      };
+    });
+    this._alerts.update((list) => [...list, ...fakes]);
+  }
+
+  // dev only: removes the fake alerts; the real ones stay
+  clearFakeAlerts(): void {
+    if (!isDevMode()) return;
+
+    this._alerts.update((list) => list.filter((x) => x.emitter !== FAKE_ALERT_EMITTER));
   }
 
   getAlerts(): AlertDto[] {

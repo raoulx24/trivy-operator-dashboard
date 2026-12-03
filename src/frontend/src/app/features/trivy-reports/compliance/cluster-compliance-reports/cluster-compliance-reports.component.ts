@@ -14,6 +14,10 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { CronPipe } from '@shared/pipes/cron.pipe';
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import {
+  PageToolbarFilterDirective,
+  PageToolbarSubjectDirective,
+} from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { pageToolbarDefaultSeverityIds } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
@@ -48,6 +52,8 @@ const STATE_KEY_PREFIX = 'pageToolbar.Cluster Compliance Reports.';
     FriendlyTimePipe,
     CronPipe,
     PageToolbarComponent,
+    PageToolbarFilterDirective,
+    PageToolbarSubjectDirective,
     PillButtonComponent,
     ToolbarDirective,
     ToolbarPanelDirective,
@@ -100,9 +106,6 @@ export class ClusterComplianceReportsComponent extends DataPageBase<ClusterCompl
         (!term || ReportSearchUtils.textsMatch([detail.id, detail.name], term)),
     );
   });
-
-  // the badge of the compact Filters button: failed only (the severities are counted by the toolbar itself)
-  protected readonly changedFilters = computed(() => (this.failedOnly() ? 1 : 0));
 
   constructor() {
     super();

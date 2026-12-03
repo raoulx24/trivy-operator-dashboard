@@ -1,4 +1,6 @@
-<div class="trivy-table" [ngClass]="extraClasses()">
+<div class="trivy-table relative" [ngClass]="extraClasses()">
+  <!-- where the CSV export opens when the host asks for it (openCsvExportFromHost) -->
+  <span #csvHostAnchor class="absolute right-4 top-0 h-0 w-0"></span>
   <p-table
     #trivyTable
     columnResizeMode="expand"

@@ -1,4 +1,12 @@
 <div class="tests">
+  <!-- fake alerts (dev only): the bell in the nav bar -->
+  <fieldset class="box">
+    <legend>fake alerts</legend>
+    <button type="button" (click)="alertsService.addFakeAlerts(1)">+1 alert</button>
+    <button type="button" (click)="alertsService.addFakeAlerts(10)">+10 alerts</button>
+    <button type="button" (click)="alertsService.clearFakeAlerts()">clear fake alerts</button>
+  </fieldset>
+
   <!-- activity-heatmap -->
   <fieldset class="box">
     <legend>activity-heatmap</legend>

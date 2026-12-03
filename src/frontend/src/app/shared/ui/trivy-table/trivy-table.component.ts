@@ -8,6 +8,7 @@ import {
   Component,
   computed,
   afterNextRender,
+  ElementRef,
   effect, inject,
   Injector,
   input,
@@ -180,6 +181,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   // view child
   @ViewChild('trivyTable') trivyTable!: Table;
   @ViewChild('csvExportOp') csvExportOp?: Popover;
+  @ViewChild('csvHostAnchor') csvHostAnchor?: ElementRef<HTMLElement>;
   @ViewChild('headerActionMenu') headerActionMenu?: Menu;
 
   // rows expand
@@ -456,6 +458,15 @@ export class TrivyTableComponent<TData> implements OnInit {
   // the popover of the CSV export, under the pill
   protected openCsvExport(event: MouseEvent, anchor: HTMLElement) {
     this.csvExportOp?.toggle(event, anchor);
+  }
+
+  // the same popover, opened by the host (the toolbar of a page has the Export action, not the table): under the anchor the host gives
+  // (its Export button), else a point at the top right of the table; deferred so the click that asks for it is not taken as an outside click by the popover
+  openCsvExportFromHost(hostAnchor?: HTMLElement | null) {
+    const anchor = hostAnchor?.isConnected ? hostAnchor : this.csvHostAnchor?.nativeElement;
+    if (!anchor) return;
+
+    setTimeout(() => this.csvExportOp?.toggle(new MouseEvent('click'), anchor));
   }
 
   protected onExportToCsv(exportType: string) {

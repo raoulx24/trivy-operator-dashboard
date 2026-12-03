@@ -1,21 +1,26 @@
+<!-- the toolbar of the page, in the nav bar: Export to CSV (the table's), the SBOM exports, refresh -->
+<ng-template appToolbar>
+  <app-detailed-page-toolbar
+    [extraActions]="sbomActions()"
+    [table]="reportTable"
+    (extraActionRequested)="onSbomActionRequested($event)"
+    (refresh)="onRefreshRequested()"
+  />
+</ng-template>
+
 <div class="tod-content-border overflow-hidden">
   <app-trivy-table
+    #reportTable
     csvFileName="SBOM Reports"
     csvStorageKey="SBOM Reports"
     [activeNamespaces]="activeNamespaces"
     [dataDtos]="dataDtos"
     [isClearSelectionVisible]="false"
-    [isExportCsvVisible]="true"
-    [isFooterVisible]="true"
     [isLoading]="isMainTableLoading"
-    [isRefreshVisible]="true"
-    [multiHeaderActions]="[{ label: 'Export All' }, { label: 'Export Selected', enabledIfRowSelected: true }]"
     [selectionMode]="'multiple'"
     [stateKey]="'SBOM Reports - Detailed'"
     [style]="{ width: '1920px' }"
     [trivyTableColumns]="trivyTableColumns"
-    (multiHeaderActionRequested)="onMultiHeaderActionRequested($event)"
-    (refreshRequested)="getTableDataDtos()"
     (selectedDataChange)="onTableSelectedRowChange($event)"
   />
 </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { AlertDto } from '@api/models/alert-dto';
@@ -8,10 +8,10 @@ import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 import { AlertsService } from '@core/services/alerts.service';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { NumberStringUtil } from '@shared/utils/number-string.utils';
 
 import { TreeNode } from 'primeng/api';
-import { SelectButtonModule, SelectButtonOptionClickEvent } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 import { TreeTableModule, TreeTableNodeCollapseEvent, TreeTableNodeExpandEvent } from 'primeng/treetable';
 
@@ -41,7 +41,6 @@ interface TreeExpandLevelOption {
 @Component({
   selector: 'app-alerts',
   imports: [
-    SelectButtonModule,
     TagModule,
     TreeTableModule,
     SeverityCssStyleByIdPipe,
@@ -61,6 +60,10 @@ export class AlertsComponent implements OnInit {
 
   treeExpandLevelOptions = signal<TreeExpandLevelOption[]>([]);
   treeExpandLevelOptionValue = signal<number>(0);
+  // the view of the toolbar: the levels the tree is unfolded to (none while there is no data)
+  protected readonly levelsView = computed<PageToolbarView | null>(() =>
+    this.treeData().length > 0 ? { caption: 'Visible levels', options: this.treeExpandLevelOptions() } : null,
+  );
 
   alertsService: AlertsService = inject(AlertsService);
 
@@ -211,9 +214,11 @@ export class AlertsComponent implements OnInit {
     });
   }
 
-  onOptionClickTreeExpandLevel(event: SelectButtonOptionClickEvent) {
-    if (event.index === undefined) return;
-    this.expandTreeNodesToLevel(event.index);
+  // a pick in the view of the toolbar: also the level already chosen unfolds the tree to it again
+  onTreeExpandLevelPicked(level: string | number) {
+    const value = Number(level);
+    this.treeExpandLevelOptionValue.set(value);
+    this.expandTreeNodesToLevel(value);
   }
 
   private checkIfFullLevelExpanded(changedNode: TreeNode<AlertNodeData>) {

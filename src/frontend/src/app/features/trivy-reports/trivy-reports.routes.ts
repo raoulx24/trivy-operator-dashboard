@@ -15,7 +15,7 @@ export const trivyReportsRoutes: Routes = [
       import('./config-audit/config-audit-reports-detailed/config-audit-reports-detailed.component').then(
         (m) => m.ConfigAuditReportsDetailedComponent,
       ),
-    data: { title: 'Config Audit Reports Detailed' },
+    data: { title: 'Config Audit Reports Detailed', titleLines: ['Config Audit', 'Detailed'] },
   },
   {
     path: 'exposed-secret-reports',
@@ -31,7 +31,7 @@ export const trivyReportsRoutes: Routes = [
       import('./exposed-secrets/exposed-secret-reports-detailed/exposed-secret-reports-detailed.component').then(
         (m) => m.ExposedSecretReportsDetailedComponent,
       ),
-    data: { title: 'Exposed Secret Reports Detailed' },
+    data: { title: 'Exposed Secret Reports Detailed', titleLines: ['Exposed Secret', 'Detailed'] },
   },
   {
     path: 'infra-assessment-reports',
@@ -47,7 +47,7 @@ export const trivyReportsRoutes: Routes = [
       import('./infra-assessment/infra-assessment-reports-detailed/infra-assessment-reports-detailed.component').then(
         (m) => m.InfraAssessmentReportsDetailedComponent,
       ),
-    data: { title: 'Infra Assessment Reports Detailed' },
+    data: { title: 'Infra Assessment Reports Detailed', titleLines: ['Infra Assessment', 'Detailed'] },
   },
   {
     path: 'rbac-assessment-reports',
@@ -63,7 +63,7 @@ export const trivyReportsRoutes: Routes = [
       import('./rbac-assessment/rbac-assessment-reports-detailed/rbac-assessment-reports-detailed.component').then(
         (m) => m.RbacAssessmentReportsDetailedComponent,
       ),
-    data: { title: 'RBAC Assessment Reports Detailed' },
+    data: { title: 'RBAC Assessment Reports Detailed', titleLines: ['RBAC Assessment', 'Detailed'] },
   },
   {
     path: 'sbom-reports',
@@ -77,7 +77,7 @@ export const trivyReportsRoutes: Routes = [
       import('./sbom/sbom-reports-detailed/sbom-reports-detailed.component').then(
         (m) => m.SbomReportsDetailedComponent,
       ),
-    data: { title: 'SBOM Reports Detailed' },
+    data: { title: 'SBOM Reports Detailed', titleLines: ['SBOM', 'Detailed'] },
   },
   {
     path: 'vulnerability-reports',
@@ -93,7 +93,7 @@ export const trivyReportsRoutes: Routes = [
       import('./vulnerability/vulnerability-reports-detailed/vulnerability-reports-detailed.component').then(
         (m) => m.VulnerabilityReportsDetailedComponent,
       ),
-    data: { title: 'Vulnerability Reports Detailed' },
+    data: { title: 'Vulnerability Reports Detailed', titleLines: ['Vulnerability', 'Detailed'] },
   },
   {
     path: 'cluster-compliance-reports',
@@ -101,7 +101,7 @@ export const trivyReportsRoutes: Routes = [
       import('./compliance/cluster-compliance-reports/cluster-compliance-reports.component').then(
         (m) => m.ClusterComplianceReportsComponent,
       ),
-    data: { title: 'Cluster Compliance Reports' },
+    data: { title: 'Cluster Compliance Reports', titleLines: ['Compliance', 'Cluster'] },
   },
   {
     path: 'cluster-compliance-reports-detailed',
@@ -109,7 +109,7 @@ export const trivyReportsRoutes: Routes = [
       import('./compliance/cluster-compliance-reports-detailed/cluster-compliance-reports-detailed.component').then(
         (m) => m.ClusterComplianceReportsDetailedComponent,
       ),
-    data: { title: 'Cluster Compliance Reports Detailed' },
+    data: { title: 'Cluster Compliance Reports Detailed', titleLines: ['Compliance', 'Cluster Detailed'] },
   },
   {
     path: 'cluster-config-audit-reports',
@@ -117,7 +117,7 @@ export const trivyReportsRoutes: Routes = [
       import('./config-audit/cluster-config-audit-reports/cluster-config-audit-reports.component').then(
         (m) => m.ClusterConfigAuditReportsComponent,
       ),
-    data: { title: 'Cluster Config Audit Reports' },
+    data: { title: 'Cluster Config Audit Reports', titleLines: ['Config Audit', 'Cluster'] },
   },
   {
     path: 'cluster-config-audit-reports-detailed',
@@ -125,7 +125,7 @@ export const trivyReportsRoutes: Routes = [
       import('./config-audit/cluster-config-audit-reports-detailed/cluster-config-audit-reports-detailed.component').then(
         (m) => m.ClusterConfigAuditReportsDetailedComponent,
       ),
-    data: { title: 'Cluster Config Audit Reports Detailed' },
+    data: { title: 'Cluster Config Audit Reports Detailed', titleLines: ['Config Audit', 'Cluster Detailed'] },
   },
   {
     path: 'cluster-infra-assessment-reports',
@@ -133,7 +133,7 @@ export const trivyReportsRoutes: Routes = [
       import('./infra-assessment/cluster-infra-assessment-reports/cluster-infra-assessment-reports.component').then(
         (m) => m.ClusterInfraAssessmentReportsComponent,
       ),
-    data: { title: 'Cluster Infra Assessment Reports' },
+    data: { title: 'Cluster Infra Assessment Reports', titleLines: ['Infra Assessment', 'Cluster'] },
   },
   {
     path: 'cluster-infra-assessment-reports-detailed',
@@ -141,7 +141,7 @@ export const trivyReportsRoutes: Routes = [
       import('./infra-assessment/cluster-infra-assessment-reports-detailed/cluster-infra-assessment-reports-detailed.component').then(
         (m) => m.ClusterInfraAssessmentReportsDetailedComponent,
       ),
-    data: { title: 'Cluster Infra Assessment Reports Detailed' },
+    data: { title: 'Cluster Infra Assessment Reports Detailed', titleLines: ['Infra Assessment', 'Cluster Detailed'] },
   },
   {
     path: 'cluster-rbac-assessment-reports',
@@ -149,7 +149,7 @@ export const trivyReportsRoutes: Routes = [
       import('./rbac-assessment/cluster-rbac-assessment-reports/cluster-rbac-assessment-reports.component').then(
         (m) => m.ClusterRbacAssessmentReportsComponent,
       ),
-    data: { title: 'Cluster RBAC Assessment Reports' },
+    data: { title: 'Cluster RBAC Assessment Reports', titleLines: ['RBAC Assessment', 'Cluster'] },
   },
   {
     path: 'cluster-rbac-assessment-reports-detailed',
@@ -157,7 +157,7 @@ export const trivyReportsRoutes: Routes = [
       import('./rbac-assessment/cluster-rbac-assessment-reports-detailed/cluster-rbac-assessment-reports-detailed.component').then(
         (m) => m.ClusterRbacAssessmentReportsDetailedComponent,
       ),
-    data: { title: 'Cluster RBAC Assessment Reports Detailed' },
+    data: { title: 'Cluster RBAC Assessment Reports Detailed', titleLines: ['RBAC Assessment', 'Cluster Detailed'] },
   },
   {
     path: 'cluster-sbom-reports',
@@ -165,7 +165,7 @@ export const trivyReportsRoutes: Routes = [
       import('./sbom/cluster-sbom-reports/cluster-sbom-reports.component').then(
         (m) => m.ClusterSbomReportsComponent,
       ),
-    data: { title: 'Cluster SBOM Reports' },
+    data: { title: 'Cluster SBOM Reports', titleLines: ['SBOM', 'Cluster'] },
   },
   {
     path: 'cluster-vulnerability-reports',
@@ -173,7 +173,7 @@ export const trivyReportsRoutes: Routes = [
       import('./vulnerability/cluster-vulnerability-reports/cluster-vulnerability-reports.component').then(
         (m) => m.ClusterVulnerabilityReportsComponent,
       ),
-    data: { title: 'Cluster Vulnerability Reports' },
+    data: { title: 'Cluster Vulnerability Reports', titleLines: ['Vulnerability', 'Cluster'] },
   },
   {
     path: 'cluster-vulnerability-reports-detailed',
@@ -181,7 +181,7 @@ export const trivyReportsRoutes: Routes = [
       import('./vulnerability/cluster-vulnerability-reports-detailed/cluster-vulnerability-reports-detailed.component').then(
         (m) => m.ClusterVulnerabilityReportsDetailedComponent,
       ),
-    data: { title: 'Cluster Vulnerability Reports Detailed' },
+    data: { title: 'Cluster Vulnerability Reports Detailed', titleLines: ['Vulnerability', 'Cluster Detailed'] },
   },
   {
     path: 'open-trivy-rep',

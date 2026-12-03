@@ -4,6 +4,8 @@ import { ExposedSecretReportDenormalizedDto } from '@api/models/exposed-secret-r
 import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
 
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { exposedSecretReportDenormalizedColumns } from '../exposed-secret-reports.constants';
 import { namespacedColumns } from '@shared/constants/generic.constants';
@@ -12,7 +14,7 @@ import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy
 @Component({
   selector: 'app-exposed-secret-reports-detailed',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './exposed-secret-reports-detailed.component.html',
   styleUrl: './exposed-secret-reports-detailed.component.scss',
 })

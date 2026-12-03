@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  contentChildren,
   effect,
   inject,
   input,
@@ -10,7 +12,6 @@ import {
   model,
   output,
   signal,
-  TemplateRef,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -20,26 +21,39 @@ import { ButtonModule } from 'primeng/button';
 import { Menu, MenuModule } from 'primeng/menu';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { Popover, PopoverModule } from 'primeng/popover';
+import { SelectModule } from 'primeng/select';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { TieredMenuModule } from 'primeng/tieredmenu';
 
 import { ToolbarService } from '@core/layout/toolbar/toolbar.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
+import { PageToolbarFilterDirective, PageToolbarSubjectDirective } from './page-toolbar-slots.directive';
 import {
   PageToolbarAction,
   pageToolbarDefaultSeverityIds,
   PageToolbarSeverityOption,
   pageToolbarSeverities,
+  PageToolbarView,
 } from './page-toolbar.types';
 
-// The toolbar of a page, rendered in the nav bar (put it in an <ng-template appToolbar>). From left to right:
-// - the subject (optional template): what the page is about, e.g. the image of the SBOM page, the spec of the compliance;
-// - the filters: the namespaces and the severities (each optional) and the filters of the page (optional template);
-// - the actions of the page, then the refresh.
-// Wide: the groups in a row, each a muted caption on top and its control below (the style of the home bar). Compact
-// (below xl, see ToolbarService): the filters go into a "Filters" popover (its badge counts the changed ones); the
-// subject, the actions and the refresh stay in the bar. (The search of a page is in the header of its table.)
-// The overlays (selects, menu) go to the body; the popover is closed by closeOnOutsideClick, not by PrimeNG (a click on
+// The one toolbar of the pages, rendered in the nav bar (put it in an <ng-template appToolbar>). Its sections, always in
+// this order:
+// - the subject (<ng-template appToolbarSubject>): what the page is about, e.g. the image of the SBOM page, the spec of
+//   the compliance;
+// - the filters: the filters of the page marked first (<ng-template appToolbarFilter position="first">), the namespaces
+//   and the severities (each optional), then the other filters of the page;
+// - the view (data): a single choice of what the page shows;
+// - the actions of the page (data), then the refresh.
+// Each group has a muted caption on top (drawn here) and its control below (the style of the home bar). When the bar is
+// short of room, the sections collapse in a fixed order (ToolbarService.collapseLevel): the actions into one "Actions"
+// menu, the filters into a "Filters" popover (its badge counts the changed ones) and the view into a small select, the
+// subject compact (its template gets 'compact' as $implicit) and then an icon opening it in a popover. Below md all of it
+// (subject, filters, view, actions, refresh) is under one button, in one popover. (The search of a page is in the header
+// of its table.)
+// The overlays (selects, menus) go to the body; the popovers are closed by closeOnOutsideClick, not by PrimeNG (a click on
 // such an overlay would count as an outside click).
 @Component({
   selector: 'app-page-toolbar',
@@ -51,19 +65,28 @@ import {
     MenuModule,
     MultiSelectModule,
     PillButtonComponent,
+    PopoverDirective,
     PopoverModule,
+    SelectButtonModule,
+    SelectModule,
+    TieredMenuModule,
   ],
   templateUrl: './page-toolbar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'closeOnOutsideClick($event)' },
 })
 export class PageToolbarComponent {
-  // --- subject and extra filters (templates of the page) ---
-  subject = input<TemplateRef<unknown> | null>(null);
-  extraFilters = input<TemplateRef<unknown> | null>(null);
-  // how many of the extra filters differ from their defaults (added to the badge of the compact "Filters" button)
-  extraChangedCount = input<number>(0);
+  // --- the subject and the filters of the page (templates inside the toolbar: see page-toolbar-slots.directive.ts) ---
+  protected readonly subject = contentChild(PageToolbarSubjectDirective);
+  private readonly pageFilters = contentChildren(PageToolbarFilterDirective);
+  protected readonly firstFilters = computed(() => this.pageFilters().filter((x) => x.position() === 'first'));
+  protected readonly lastFilters = computed(() => this.pageFilters().filter((x) => x.position() === 'last'));
 
+  // --- the view (null: none) ---
+  view = input<PageToolbarView | null>(null);
+  viewValue = model<string | number | null>(null);
+  // every pick, also of the option already chosen (e.g. the alerts: unfold the tree to that level again)
+  viewPicked = output<string | number>();
 
   // --- namespaces (null options: no namespaces group, e.g. cluster scoped reports) ---
   namespaceOptions = input<string[] | null>(null);
@@ -79,9 +102,15 @@ export class PageToolbarComponent {
   actionRequested = output<string>();
   refresh = output<void>();
 
-  // below xl the filters are collapsed into a popover (see ToolbarService)
-  protected readonly compact = inject(ToolbarService).compact;
-  private readonly filtersPopover = viewChild(Popover);
+  // how far the toolbar is collapsed (see ToolbarService.collapseLevel)
+  private readonly toolbar = inject(ToolbarService);
+  protected readonly subjectMode = this.toolbar.subjectMode;
+  protected readonly areFiltersCollapsed = this.toolbar.areFiltersCollapsed;
+  protected readonly areActionsCollapsed = this.toolbar.areActionsCollapsed;
+  protected readonly isNarrow = this.toolbar.isNarrow;
+  private readonly allPopover = viewChild<Popover>('allPopover');
+  private readonly subjectPopover = viewChild<Popover>('subjectPopover');
+  private readonly filtersPopover = viewChild<Popover>('filtersPopover');
   private readonly actionMenu = viewChild<Menu>('actionMenu');
 
   protected readonly severityOptions = computed<PageToolbarSeverityOption[]>(() => {
@@ -93,8 +122,15 @@ export class PageToolbarComponent {
       .map((x) => ({ ...x, color: SeverityUtils.getCssColor(x.value) }));
   });
 
+  // below md the view goes into the Filters popover
+  protected readonly isViewInFilters = computed(() => !!this.view() && this.isNarrow());
+
   protected readonly hasFilters = computed(
-    () => this.namespaceOptions() !== null || this.severityIdsAvailable() !== null || !!this.extraFilters(),
+    () =>
+      this.namespaceOptions() !== null ||
+      this.severityIdsAvailable() !== null ||
+      this.pageFilters().length > 0 ||
+      this.isViewInFilters(),
   );
 
   // the filters that differ from their defaults (all namespaces; critical and high, as on the home page), for the badge and
@@ -117,10 +153,25 @@ export class PageToolbarComponent {
       changes.push(`Severities: ${names.join(', ')}`);
     }
 
+    for (const filter of this.pageFilters()) {
+      const changed = filter.changed();
+      if (changed) {
+        changes.push(`${filter.caption()}: ${changed}`);
+      }
+    }
+
     return changes;
   });
 
-  protected readonly changedCount = computed(() => this.changedFilters().length + this.extraChangedCount());
+  protected readonly changedCount = computed(() => this.changedFilters().length);
+
+  // event: a pick in the view (the select button tells every click; the select only a change)
+  protected onViewPicked(value: string | number | null | undefined) {
+    if (value === null || value === undefined) return;
+
+    this.viewValue.set(value);
+    this.viewPicked.emit(value);
+  }
 
   // --- severities: at least one stays selected; when the last one is unchecked, the select is put back ---
   protected readonly selectedSeverityIds = linkedSignal(() => this.severityIds());
@@ -168,26 +219,69 @@ export class PageToolbarComponent {
     this.actionRequested.emit(action.id);
   }
 
+  // collapsed: an action alone (without a menu of its own) stays a pill, its icon only
+  protected readonly singleAction = computed(() => {
+    const actions = this.actions();
+    return actions.length === 1 && !actions[0].items?.length ? actions[0] : null;
+  });
+
+  // collapsed: all the actions in one menu (a menu action as a submenu)
+  protected readonly collapsedActionItems = computed<MenuItem[]>(() =>
+    this.actions().map((action) => ({
+      label: action.label,
+      icon: action.icon,
+      disabled: action.disabled,
+      title: action.title,
+      ...(action.items?.length
+        ? {
+            items: action.items.map((item) => ({
+              label: item.label,
+              icon: item.icon,
+              disabled: item.disabled,
+              command: () => this.actionRequested.emit(item.id),
+            })),
+          }
+        : { command: () => this.actionRequested.emit(action.id) }),
+    })),
+  );
+
   constructor() {
-    // the popover is only for the compact bar
+    // the popovers are only for the collapsed forms
     effect(() => {
-      if (!this.compact()) this.filtersPopover()?.hide();
+      if (!this.areFiltersCollapsed()) this.filtersPopover()?.hide();
+    });
+    effect(() => {
+      if (this.subjectMode() !== 'icon') this.subjectPopover()?.hide();
+    });
+    effect(() => {
+      if (!this.isNarrow()) this.allPopover()?.hide();
     });
   }
 
-  // a click closes the popover unless it is in it, on its button or in an overlay of its selects
+  // the refresh of the popover below md: the popover closes, as the page reloads
+  protected onRefreshInPopover() {
+    this.allPopover()?.hide();
+    this.refresh.emit();
+  }
+
+  // a click closes a popover unless it is in it, on its button or in an overlay opened from it (the panels of its selects,
+  // a popover of the subject)
   protected closeOnOutsideClick(event: Event) {
-    const popover = this.filtersPopover();
     const target = event.target as Node | null;
-    if (!popover?.overlayVisible || !target) {
+    if (!target) {
       return;
     }
-    const inside =
-      popover.container?.contains(target) ||
-      popover.target?.contains?.(target) ||
-      (target instanceof Element && target.closest('.tod-home-filter-panel'));
-    if (!inside) {
-      popover.hide();
+    for (const popover of [this.allPopover(), this.filtersPopover(), this.subjectPopover()]) {
+      if (!popover?.overlayVisible) {
+        continue;
+      }
+      const inside =
+        popover.container?.contains(target) ||
+        popover.target?.contains?.(target) ||
+        (target instanceof Element && target.closest('.tod-home-filter-panel, .p-popover, .p-select-overlay'));
+      if (!inside) {
+        popover.hide();
+      }
     }
   }
 }

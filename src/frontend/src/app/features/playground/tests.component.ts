@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+
+import { AlertsService } from '@core/services/alerts.service';
 
 import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-heatmap.component';
 import { ActivityHeatmapDayDto } from '@shared/ui/activity-heatmap/activity-heatmap.types';
@@ -72,6 +74,9 @@ function shortDay(offsetDays: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestsComponent {
+  // fake alerts, to test the bell (dev only)
+  protected readonly alertsService = inject(AlertsService);
+
   // the seed of the network fill of each box
   protected readonly fillSeed = (name: string) => `playground ${name}`;
 

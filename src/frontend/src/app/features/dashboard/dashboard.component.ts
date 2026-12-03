@@ -7,14 +7,21 @@ import { MainAppInitService } from '@core/services/main-app-init.service';
 import { AccessTrackingService } from '@features/history-reports/access-tracking.service';
 import { PersistenceService } from '@core/persistence/persistence.service';
 
+import { FormsModule } from '@angular/forms';
+
+import { SelectModule } from 'primeng/select';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+
 import { ToolbarDirective } from '../../core/layout/toolbar/toolbar.directive';
-import { HomeFilterBarComponent } from './home-filter-bar/home-filter-bar.component';
 import {
   HomeWindowMode,
   homeDefaultSeverityIds,
   homeSeverityOptions,
   homeWindowOptions,
-} from './home-filter-bar/home-filter-bar.types';
+} from './home-filters.types';
 import { HomeBaseOsComponent } from './home-base-os/home-base-os.component';
 import { HomeExposedSecretsComponent } from './home-exposed-secrets/home-exposed-secrets.component';
 import { HomeComplianceComponent } from './home-compliance/home-compliance.component';
@@ -52,8 +59,12 @@ import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholde
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    FormsModule,
+    SelectModule,
+    ToggleSwitchModule,
+    PageToolbarComponent,
+    PageToolbarFilterDirective,
     ToolbarDirective,
-    HomeFilterBarComponent,
     HomeWidgetGroupDirective,
     HomePackageHotspotsComponent,
     HomeReachEpssComponent,
@@ -118,6 +129,24 @@ export class DashboardComponent {
 
   protected readonly since = computed(() => this.resolveSince(this.windowMode()));
   protected readonly sinceLabel = computed(() => `${this.since().substring(0, 10)} (UTC)`);
+
+  // the windows of the toolbar: without an earlier visit, "since previous visit" would be the history window, so it is
+  // disabled
+  protected readonly windowOptions = computed(() =>
+    homeWindowOptions.map((option) => ({
+      ...option,
+      disabled: option.value === 'lastVisit' && this.lastVisitUtc === undefined,
+    })),
+  );
+  // the window when it differs from its default (previous visit; the history window without one), for the badge of the
+  // collapsed Filters button
+  protected readonly changedWindow = computed(() => {
+    const defaultWindow: HomeWindowMode = this.lastVisitUtc !== undefined ? 'lastVisit' : 'history';
+    const windowMode = this.windowMode();
+    return windowMode === defaultWindow
+      ? null
+      : (homeWindowOptions.find((x) => x.value === windowMode)?.label ?? windowMode);
+  });
 
   // the scope shown on each widget, so a widget read alone says what it counts
   private readonly severitiesLabel = computed(() => this.toSeveritiesLabel(this.severityIds()));

@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* FHD: the width the toolbars of the pages are made for (3xl:, max-3xl:) */
+@theme {
+  --breakpoint-3xl: 120rem;
+}

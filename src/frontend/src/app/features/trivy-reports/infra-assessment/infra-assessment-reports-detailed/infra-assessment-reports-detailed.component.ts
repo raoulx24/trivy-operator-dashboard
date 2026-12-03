@@ -4,6 +4,8 @@ import { InfraAssessmentReportDenormalizedDto } from '@api/models/infra-assessme
 import { InfraAssessmentReportService } from '@api/services/infra-assessment-report.service';
 
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { namespacedColumns } from '@shared/constants/generic.constants';
 import { infraAssessmentReportDenormalizedColumns } from '../infra-assessment-reports.constants';
@@ -12,7 +14,7 @@ import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy
 @Component({
   selector: 'app-infra-assessment-reports-detailed',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './infra-assessment-reports-detailed.component.html',
   styleUrl: './infra-assessment-reports-detailed.component.scss',
 })

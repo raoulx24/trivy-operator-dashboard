@@ -22,6 +22,12 @@ export const SCAN_POLL_INTERVAL_MS = 5000;
 // the choices of the submit form (what to scan, what to collect) survive a reload; nothing else of the page does
 export const SUBMIT_FORM_STORAGE_KEY = 'scanOnDemand.submitForm';
 
+// a scan to submit: the image and the report types to collect
+export interface ScanSubmitRequest {
+  image: string;
+  types: string[];
+}
+
 // a scan as a row of the scans table: the dto plus the derived columns and the fields of the action buttons
 export interface OnDemandScanRow extends OnDemandScanDto {
   // the previous scan of the same image reference resolved another digest (see previousDigests)

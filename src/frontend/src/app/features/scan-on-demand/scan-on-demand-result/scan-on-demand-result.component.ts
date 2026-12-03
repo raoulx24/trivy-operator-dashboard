@@ -16,7 +16,6 @@ import { FormsModule } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 
 import { SelectModule } from 'primeng/select';
-import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
@@ -50,7 +49,8 @@ import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
-import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
+import { PageToolbarSubjectDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarAction, PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 import { GenericSbomReportDto } from '@shared/ui/generic-sbom/generic-sbom.types';
 import { MultiHeaderAction, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
@@ -132,10 +132,10 @@ const repositoryName = (image: string): string =>
   standalone: true,
   imports: [
     FormsModule,
-    SelectButtonModule,
     SelectModule,
     TagModule,
     PageToolbarComponent,
+    PageToolbarSubjectDirective,
     ToolbarDirective,
     ToolbarPanelDirective,
     FriendlyTimePipe,
@@ -228,6 +228,12 @@ export class ScanOnDemandResultComponent {
       isDisabled: !present[type],
     }));
   });
+
+  // the view of the toolbar: the report shown (one not produced can not be picked)
+  protected readonly reportView = computed<PageToolbarView>(() => ({
+    caption: 'Report',
+    options: this.tabs().map((tab) => ({ id: tab.type, label: tab.label, disabled: tab.isDisabled })),
+  }));
 
   readonly scanOptions = computed(() =>
     this.scans()

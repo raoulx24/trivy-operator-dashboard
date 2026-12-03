@@ -1,63 +1,52 @@
 <!-- the toolbar of the page, in the nav bar: the spec, failed only and the severities, the refresh (the search is in the
      header of the table) -->
 <ng-template appToolbar>
-  <app-page-toolbar
-    [extraChangedCount]="changedFilters()"
-    [extraFilters]="failedFilter"
-    [subject]="specSubject"
-    [(severityIds)]="severityIds"
-    (refresh)="onRefreshRequested()"
-  />
-</ng-template>
-
-<ng-template #specSubject>
-  <div class="tod-home-filter-group">
-    <span class="text-xs leading-none tod-text-muted-color">Spec</span>
-    <p-select
-      appendTo="body"
-      class="tod-home-filter-select min-w-72 max-w-[30rem]"
-      optionLabel="title"
-      optionValue="uid"
-      panelStyleClass="tod-home-filter-panel"
-      size="small"
-      ariaLabel="Compliance spec"
-      placeholder="No spec"
-      [ngModel]="selectedSpec()?.uid"
-      [options]="specOptions()"
-      (ngModelChange)="selectedSpecUid.set($event)"
-    >
-      <ng-template #selectedItem let-option>
-        <span class="flex items-center gap-2 min-w-0">
-          <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
-          <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
-        </span>
-      </ng-template>
-      <ng-template #item let-option>
-        <span class="flex items-center gap-2 min-w-0">
-          <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
-          <span class="flex flex-col min-w-0">
+  <app-page-toolbar [(severityIds)]="severityIds" (refresh)="onRefreshRequested()">
+    <!-- the spec (compact: a narrower select, the title cut off) -->
+    <ng-template appToolbarSubject caption="Spec" icon="pi pi-book" let-mode>
+      <p-select
+        appendTo="body"
+        class="tod-home-filter-select"
+        [class]="mode === 'compact' ? 'w-48' : 'min-w-72 max-w-[30rem]'"
+        optionLabel="title"
+        optionValue="uid"
+        panelStyleClass="tod-home-filter-panel"
+        size="small"
+        ariaLabel="Compliance spec"
+        placeholder="No spec"
+        [ngModel]="selectedSpec()?.uid"
+        [options]="specOptions()"
+        (ngModelChange)="selectedSpecUid.set($event)"
+      >
+        <ng-template #selectedItem let-option>
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
             <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
-            <span class="text-xs tod-text-muted-color whitespace-nowrap">{{ option.name }} · {{ option.checks }}</span>
           </span>
-        </span>
-      </ng-template>
-    </p-select>
-  </div>
-</ng-template>
+        </ng-template>
+        <ng-template #item let-option>
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
+            <span class="flex flex-col min-w-0">
+              <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
+              <span class="text-xs tod-text-muted-color whitespace-nowrap">{{ option.name }} · {{ option.checks }}</span>
+            </span>
+          </span>
+        </ng-template>
+      </p-select>
+    </ng-template>
 
-<ng-template #failedFilter>
-  <div class="tod-home-filter-group">
-    <span class="text-xs leading-none tod-text-muted-color">Controls</span>
-    <app-pill-button
-      label="Failed only"
-      title="Only the controls with failed checks"
-      [ripple]="true"
-      [toggle]="true"
-      [active]="failedOnly()"
-      (pressed)="toggleFailedOnly()"
-    />
-  </div>
-</ng-template>
+    <ng-template appToolbarFilter caption="Controls" [changed]="failedOnly() ? 'failed only' : null">
+      <app-pill-button
+        label="Failed only"
+        title="Only the controls with failed checks"
+        [ripple]="true"
+        [toggle]="true"
+        [active]="failedOnly()"
+        (pressed)="toggleFailedOnly()"
+      />
+    </ng-template>
+  </app-page-toolbar>
 
 <!-- the panel of the toolbar (the chevron): the spec -->
 <ng-template appToolbarPanel>

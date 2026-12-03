@@ -7,63 +7,46 @@
   <ng-template appToolbar>
     <app-page-toolbar
       [actions]="toolbarActions"
-      [extraFilters]="reportFilter"
       [isRefreshVisible]="false"
       [severityIdsAvailable]="null"
-      [subject]="scanSubject"
+      [view]="reportView()"
+      [viewValue]="activeTab()"
       (actionRequested)="onToolbarAction($event)"
-    />
-  </ng-template>
-
-  <ng-template #scanSubject>
-    <div class="tod-home-filter-group">
-      <span class="text-xs leading-none tod-text-muted-color">Scan</span>
-      <p-select
-        appendTo="body"
-        class="tod-home-filter-select min-w-64 max-w-[28rem]"
-        optionLabel="label"
-        optionValue="id"
-        panelStyleClass="tod-home-filter-panel"
-        size="small"
-        [ariaLabel]="'Switch scan'"
-        [ngModel]="r.lastScanId"
-        [options]="scanOptions()"
-        [placeholder]="r.image ?? 'N/A'"
-        (ngModelChange)="onScanChange($event)"
-      >
-        <ng-template #selectedItem let-option>
-          <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
-        </ng-template>
-        <ng-template #item let-option>
-          <span class="flex items-center gap-2 min-w-0">
-            <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
-            <span class="flex flex-col min-w-0">
-              <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
-              <span class="text-xs tod-text-muted-color whitespace-nowrap">
-                {{ option.createdAt | friendlyTime: true }} · {{ option.reports }}
+      (viewPicked)="onTabChange($event)"
+    >
+      <!-- the scan (compact: a narrower select, the image cut off) -->
+      <ng-template appToolbarSubject caption="Scan" icon="pi pi-history" let-mode>
+        <p-select
+          appendTo="body"
+          class="tod-home-filter-select"
+          [class]="mode === 'compact' ? 'w-48' : 'min-w-64 max-w-[28rem]'"
+          optionLabel="label"
+          optionValue="id"
+          panelStyleClass="tod-home-filter-panel"
+          size="small"
+          [ariaLabel]="'Switch scan'"
+          [ngModel]="r.lastScanId"
+          [options]="scanOptions()"
+          [placeholder]="r.image ?? 'N/A'"
+          (ngModelChange)="onScanChange($event)"
+        >
+          <ng-template #selectedItem let-option>
+            <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
+          </ng-template>
+          <ng-template #item let-option>
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
+              <span class="flex flex-col min-w-0">
+                <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.label }}</span>
+                <span class="text-xs tod-text-muted-color whitespace-nowrap">
+                  {{ option.createdAt | friendlyTime: true }} · {{ option.reports }}
+                </span>
               </span>
             </span>
-          </span>
-        </ng-template>
-      </p-select>
-    </div>
-  </ng-template>
-
-  <ng-template #reportFilter>
-    <div class="tod-home-filter-group">
-      <span class="text-xs leading-none tod-text-muted-color">Report</span>
-      <p-selectbutton
-        class="tod-select-button-xs inline-flex w-fit whitespace-nowrap"
-        optionDisabled="isDisabled"
-        optionLabel="label"
-        optionValue="type"
-        size="small"
-        [allowEmpty]="false"
-        [options]="tabs()"
-        [ngModel]="activeTab()"
-        (ngModelChange)="onTabChange($event)"
-      />
-    </div>
+          </ng-template>
+        </p-select>
+      </ng-template>
+    </app-page-toolbar>
   </ng-template>
 
   <!-- the panel of the toolbar: the image, its counts, the digest and the times of the scan -->

@@ -203,8 +203,45 @@ p-table.p-datatable-xs .p-datatable-tbody > tr > td {
 }
 
 p-table.p-datatable-xs .p-datatable-thead > tr > th {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--p-text-muted-color); // roll back: delete this line
+}
+
+// the sort and filter icons follow the (muted) color of the header, smaller, and are centered on its text (the filter is a
+// button: its box is as small as the one of the active filter); roll back with the line above
+p-table.p-datatable-xs .p-datatable-thead > tr > th {
+  p-sorticon,
+  p-columnfilter {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    color: inherit;
+  }
+
+  .p-datatable-sort-icon {
+    width: 0.625rem;
+    height: 0.625rem;
+    color: inherit;
+  }
+
+  p-columnfilter button {
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+
+    .p-icon,
+    svg {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
+  }
+
+  // an active filter keeps its own colors (see ColumnFilter below)
+  p-columnfilter:not(.tod-active-filter) button {
+    color: inherit;
+  }
+
 }
 
 // Table row height
@@ -707,6 +744,7 @@ p-tag.border-primary-color {
 // the same size for the actions of the tables (.tod-pill-size-toolbar: the header of a trivy-table), so a page has one size of
 // action pills
 .tod-home-filter-bar .tod-pill-button,
+.tod-home-filter-popover .tod-pill-button,
 .tod-pill-size-toolbar .tod-pill-button {
   height: 1.75rem;
   padding: 0 0.75rem;
@@ -971,11 +1009,13 @@ p-menubar.tod-nav-toolbar-wide {
 
 // the contextual part of the nav bar (what the page on screen put there, see appToolbar): an inset, tinted zone, so it
 // is clear what belongs to the page and what is the generic frame of the app (menu, title, theme)
+// It does not shrink: its width is what the toolbar needs, which the fit of the nav bar measures (ToolbarFitDirective);
+// the toolbar collapses instead.
 .tod-toolbar-zone {
   position: relative; // the panel of the page opens under it
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  min-width: 0;
   padding: 0.175rem 1rem;
   border: 1px solid var(--tod-toolbar-zone-border-color);
   border-radius: 0.75rem;
@@ -1100,6 +1140,34 @@ p-menubar.tod-nav-toolbar-wide {
   font-weight: 500;
 }
 
+// below lg the name is smaller (still two lines); below md it goes (the browser tab and the menu still say where you are)
+@media (max-width: 1023.98px) {
+  .tod-toolbar-title {
+    font-size: 0.85em;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .tod-toolbar-title {
+    display: none;
+  }
+}
+
+// a section of a page toolbar (PageToolbarComponent: subject, filters, actions, refresh): its groups in a row, set apart
+// from the section before it by the thin rule of the groups
+.tod-toolbar-section {
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  gap: 1rem;
+
+  & + & {
+    padding-left: 1rem;
+    border-left: 1px solid var(--p-content-border-color);
+  }
+}
+
 // a group of the home filter bar (a muted caption on top, then its control), separated from the next one by a thin rule,
 // so it is clear which pills belong together and what they do
 .tod-home-filter-group {
@@ -1141,10 +1209,21 @@ p-menubar.tod-nav-toolbar-wide {
   flex-direction: column;
   gap: 0.75rem;
   min-width: 16rem;
+  // never wider than the screen (a phone), its padding included: the actions wrap instead of running off the edge
+  max-width: calc(100vw - 3.5rem);
+
+  .tod-home-filter-group {
+    max-width: 100%;
+  }
 
   .tod-home-filter-group + .tod-home-filter-group {
     padding-left: 0;
     border-left: 0;
+  }
+
+  .tod-page-toolbar-actions {
+    flex-wrap: wrap;
+    height: auto;
   }
 }
 
@@ -1156,12 +1235,6 @@ p-menubar.tod-nav-toolbar-wide {
 
 // a select / multiselect of the home filter bar as a pill: rounded, outlined, raised, lifted on hover; lightly filled, as
 // it always holds a value (colors: --tod-home-filter-select-* in the theme)
-// a toolbar group that follows a group of another component (the rule of .tod-home-filter-group + .tod-home-filter-group
-// does not reach across): the same thin rule before it
-.tod-toolbar-group-ruled {
-  padding-left: 1rem;
-  border-left: 1px solid var(--p-content-border-color);
-}
 
 // a field of a toolbar with its error note under it, over the page (the bar keeps its height), e.g. the image of the
 // scan on demand form
@@ -1233,6 +1306,11 @@ p-menubar.tod-nav-toolbar-wide {
   }
 }
 
+// the compact toolbar (ToolbarService: the subject compact): the pill narrower, the image cut off with "…"
+.tod-image-picker.tod-image-picker-compact {
+  width: 12rem;
+}
+
 // the popover of the image pill: the paired selector over the filter of its images
 .tod-image-picker-content {
   display: flex;
@@ -1254,9 +1332,34 @@ p-menubar.tod-nav-toolbar-wide {
   }
 }
 
+// the image selector drawn in place inside a popover of the toolbar (the subject in mode 'inline'): as wide as the popover
+// allows, its two selects stacked (paired-options-selector is a 12-column grid: one column, each select a full row)
+.tod-image-picker-inline {
+  width: 28rem;
+  max-width: 100%;
+
+  .tod-image-picker-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  app-paired-options-selector > .grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 // the image of the scan on demand form: wider than a search box (registry/repository:tag or a digest); the input fills it
 .tod-sod-image-field {
   width: 28rem;
+
+  // the compact toolbar (ToolbarService: the subject compact)
+  &.tod-sod-image-field-compact {
+    width: 12rem;
+  }
 }
 
 // the search box (SearchBoxComponent): a pill like the selects next to it; the placeholder is muted (it is not a value,
@@ -1586,19 +1689,14 @@ p-splitter.tod-sbom-splitter .p-splitter-panel {
   min-width: 0;
 }
 
-/* scan on demand: the list view or the result view; either fills the page, like the tables of the master-detail pages */
-.tod-sod-page {
-  height: calc(100vh - 90px);
-}
-
-/* image updates: the summary line and the table fill the page, like scan on demand */
-.tod-image-updates-page {
-  height: calc(100vh - 90px);
-}
-
-/* cluster compliance: the controls of the selected spec fill the page (the spec is chosen in the toolbar) */
+/* pages that fill the page with a bordered box (scan on demand, image updates, alerts, cluster compliance: the spec is
+   chosen in the toolbar): the same bottom edge as the report pages, whose bordered box is a table of 100vh - 90px plus
+   its 1px border, top and bottom */
+.tod-sod-page,
+.tod-image-updates-page,
+.tod-alerts-page,
 .tod-compliance-page {
-  height: calc(100vh - 90px);
+  height: calc(100vh - 88px);
 }
 
 /* generic-sbom inside the scan on demand result (the splitter has no bottom margin here: the page height is already the

@@ -1,15 +1,17 @@
+<!-- the toolbar of the page, in the nav bar: Export to CSV (the table's), refresh -->
+<ng-template appToolbar>
+  <app-detailed-page-toolbar [table]="reportTable" (refresh)="onRefreshRequested()" />
+</ng-template>
+
 <div class="tod-content-border overflow-hidden">
   <app-trivy-table
+    #reportTable
     csvFileName="Cluster RBAC Assessment Reports"
     csvStorageKey="Cluster RBAC Assessment Reports"
     [dataDtos]="dataDtos"
-    [isExportCsvVisible]="true"
-    [isFooterVisible]="true"
     [isLoading]="isMainTableLoading"
-    [isRefreshVisible]="true"
     [stateKey]="'Cluster RBAC Assessment Reports Detailed'"
     [style]="{ width: '1970px' }"
     [trivyTableColumns]="trivyTableColumns"
-    (refreshRequested)="onRefreshRequested()"
   />
 </div>

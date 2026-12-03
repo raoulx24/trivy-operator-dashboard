@@ -1,16 +1,18 @@
+<!-- the toolbar of the page, in the nav bar: Export to CSV (the table's), refresh -->
+<ng-template appToolbar>
+  <app-detailed-page-toolbar [table]="reportTable" (refresh)="onRefreshRequested()" />
+</ng-template>
+
 <div class="tod-content-border overflow-hidden">
   <app-trivy-table
+    #reportTable
     csvFileName="RBAC Assessment Reports"
     csvStorageKey="RBAC Assessment Reports"
     [activeNamespaces]="activeNamespaces"
     [dataDtos]="dataDtos"
-    [isExportCsvVisible]="true"
-    [isFooterVisible]="true"
     [isLoading]="isMainTableLoading"
-    [isRefreshVisible]="true"
     [stateKey]="'RBAC Assessment Reports Detailed'"
     [style]="{ width: '2100px' }"
     [trivyTableColumns]="trivyTableColumns"
-    (refreshRequested)="onRefreshRequested()"
   />
 </div>

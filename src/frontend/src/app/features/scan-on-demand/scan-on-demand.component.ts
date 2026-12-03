@@ -7,14 +7,17 @@ import {
   effect,
   HostListener,
   inject,
+  linkedSignal,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { SelectButtonModule } from 'primeng/selectbutton';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';
@@ -22,14 +25,23 @@ import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ScanOnDemandHubService } from '@core/services/scan-on-demand-hub.service';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import {
+  PageToolbarFilterDirective,
+  PageToolbarSubjectDirective,
+} from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { ScanOnDemandFormComponent, ScanSubmitRequest } from './scan-on-demand-form/scan-on-demand-form.component';
 import { ScanOnDemandResultComponent } from './scan-on-demand-result/scan-on-demand-result.component';
 import {
+  reportTypeLabel,
+  ScanSubmitRequest,
+  SUBMIT_FORM_STORAGE_KEY,
   CANCEL_FIELD,
   DELETE_FIELD,
   INSPECT_FIELD,
@@ -52,7 +64,12 @@ import {
   imports: [
     ButtonModule,
     ConfirmDialogModule,
-    ScanOnDemandFormComponent,
+    FormsModule,
+    InputTextModule,
+    PageToolbarComponent,
+    PageToolbarFilterDirective,
+    PageToolbarSubjectDirective,
+    SelectButtonModule,
     ScanOnDemandResultComponent,
     SearchBoxComponent,
     ToolbarDirective,
@@ -68,6 +85,7 @@ export class ScanOnDemandComponent {
   private readonly confirmation = inject(ConfirmationService);
   private readonly log = injectLogger('Scan on demand');
   private readonly destroyRef = inject(DestroyRef);
+  private readonly persistence = inject(PersistenceService);
 
   private readonly settings = inject(MainAppInitService).backendSettingsDto;
   readonly isEnabled = computed(() => this.settings().isScanOnDemandEnabled);
@@ -100,10 +118,75 @@ export class ScanOnDemandComponent {
   readonly isScansLoading = signal<boolean>(false);
   readonly columns: TrivyTableColumn[] = [...onDemandScanColumns];
 
-  private readonly form = viewChild(ScanOnDemandFormComponent);
-
   readonly isSubmitting = signal<boolean>(false);
   readonly submitError = signal<string | undefined>(undefined);
+
+  // #region the submit form, in the toolbar: the image (the subject), the report types (a filter), Scan (an action); kept
+  // in the local storage. The server validates everything again (registries, allowed types)
+  readonly image = signal<string>((this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.image as string | undefined) ?? '');
+  // the remembered types that are still allowed; all of them when none (the ceiling from the backend settings)
+  readonly selectedTypes = linkedSignal<string[]>(() => {
+    const saved = this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.types;
+    const remembered = Array.isArray(saved) ? this.allowedTypes().filter((x) => saved.includes(x)) : [];
+    return remembered.length > 0 ? remembered : [...this.allowedTypes()];
+  });
+  readonly typeOptions = computed(() => this.allowedTypes().map((x) => ({ label: reportTypeLabel(x), value: x })));
+  private readonly localError = signal<string | undefined>(undefined);
+  // the note under the image: what is missing, else the server's answer to the last submit
+  readonly formError = computed(() => this.localError() ?? this.submitError());
+  // the types when not all of them, for the badge of the collapsed Filters button
+  readonly changedTypes = computed(() => {
+    const selected = this.selectedTypes();
+    return selected.length === this.allowedTypes().length ? null : selected.map(reportTypeLabel).join(', ');
+  });
+  readonly toolbarActions = computed<PageToolbarAction[]>(() => [
+    {
+      id: 'scan',
+      label: this.isSubmitting() ? 'Scanning…' : 'Scan',
+      icon: 'pi pi-play',
+      title: 'Scan the image for the report types selected',
+      disabled: this.isSubmitting(),
+    },
+  ]);
+
+  onImageChange(image: string) {
+    this.image.set(image);
+    this.onFormInputChange();
+  }
+
+  onTypesChange(types: string[]) {
+    this.selectedTypes.set(types);
+    this.onFormInputChange();
+  }
+
+  onToolbarAction(action: string) {
+    if (action === 'scan') {
+      this.submitForm();
+    }
+  }
+
+  submitForm() {
+    const image = this.image().trim();
+
+    if (!image) {
+      this.localError.set('Enter an image, e.g. nginx:1.29');
+      return;
+    }
+
+    if (this.selectedTypes().length === 0) {
+      this.localError.set('Select at least one report type');
+      return;
+    }
+
+    this.localError.set(undefined);
+    this.submit({ image, types: [...this.selectedTypes()] }, true);
+  }
+
+  private onFormInputChange() {
+    this.localError.set(undefined);
+    this.persistence.setObject(SUBMIT_FORM_STORAGE_KEY, { image: this.image(), types: this.selectedTypes() });
+  }
+  // #endregion
 
   readonly inspectedDigest = signal<string | undefined>(undefined);
   readonly result = signal<OnDemandScanResultDto | undefined>(undefined);
@@ -246,8 +329,9 @@ export class ScanOnDemandComponent {
     this.api.submitOnDemandScan({ body: { image: request.image, reportTypes: request.types } }).subscribe({
       next: (response) => {
         this.isSubmitting.set(false);
+        // the image is gone, the types stay
         if (isFromForm) {
-          this.form()?.clearImage();
+          this.onImageChange('');
         }
         if (response.isExisting) {
           this.log.info('The same scan is already waiting or running.', { toast: true });

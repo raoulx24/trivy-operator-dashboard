@@ -18,6 +18,19 @@ export interface PageToolbarMenuItem {
   disabled?: boolean;
 }
 
+// a single choice of what the page shows (the levels of the alerts tree, the report of a scan result), not a filter: a
+// select button, a small select when the filters are collapsed, in the Filters popover below md
+export interface PageToolbarView {
+  caption: string;
+  options: PageToolbarViewOption[];
+}
+
+export interface PageToolbarViewOption {
+  id: string | number;
+  label: string;
+  disabled?: boolean;
+}
+
 export interface PageToolbarSeverityOption {
   label: string;
   value: number;

@@ -17,6 +17,7 @@ import { KubernetesContextStateService } from '../../state/kubernetes-context-st
 import { MainAppInitService } from '../../services/main-app-init.service';
 import { CurrentPageService } from '../../services/current-page.service';
 import { CurrentUserStateService } from '../../services/current-user.service';
+import { ToolbarFitDirective } from '../toolbar/toolbar-fit.directive';
 import { ToolbarService } from '../toolbar/toolbar.service';
 
 import { MenuItem } from 'primeng/api';
@@ -49,6 +50,7 @@ import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from 
     SelectModule,
     IconComponent,
     ThemeSwitcherComponent,
+    ToolbarFitDirective,
     UserSwitcherComponent,
     Ripple,
   ],
@@ -77,8 +79,11 @@ export class NavMenuComponent {
   // the contextual controls of the page on screen (see ToolbarDirective)
   private toolbar = inject(ToolbarService);
   toolbarTemplate = this.toolbar.template;
-  // the toolbar is collapsed into a popover (below xl)
-  toolbarCompact = this.toolbar.compact;
+  // the filters of the toolbar are in a popover (see ToolbarService.collapseLevel): the bar is less tall
+  toolbarCompact = this.toolbar.areFiltersCollapsed;
+  // the wordmark is the first to give way when the toolbar does not fit
+  isWordmarkHidden = this.toolbar.isWordmarkHidden;
+  isToolbarFitted = this.toolbar.isFitted;
   // the panel of the page (see ToolbarPanelDirective), opened over the page by the chevron
   toolbarPanelTemplate = this.toolbar.panelTemplate;
   isToolbarPanelOpen = this.toolbar.isPanelOpen;

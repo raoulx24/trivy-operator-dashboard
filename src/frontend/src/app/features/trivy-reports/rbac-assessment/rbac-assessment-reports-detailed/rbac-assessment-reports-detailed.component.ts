@@ -5,6 +5,8 @@ import { RbacAssessmentReportService } from '@api/services/rbac-assessment-repor
 import { rbacAssessmentReportDenormalizedColumns } from '../rbac-assessment-reports.constants';
 
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { namespacedColumns } from '@shared/constants/generic.constants';
 import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
@@ -12,7 +14,7 @@ import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy
 @Component({
   selector: 'app-rbac-assessment-reports-detailed',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './rbac-assessment-reports-detailed.component.html',
   styleUrl: './rbac-assessment-reports-detailed.component.scss',
 })

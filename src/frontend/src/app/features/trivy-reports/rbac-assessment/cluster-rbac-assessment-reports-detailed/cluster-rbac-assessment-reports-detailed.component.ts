@@ -4,6 +4,8 @@ import { ClusterRbacAssessmentReportDenormalizedDto } from '@api/models/cluster-
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
 
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 import { rbacAssessmentReportDenormalizedColumns } from '../rbac-assessment-reports.constants';
@@ -13,7 +15,7 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 @Component({
   selector: 'app-cluster-rbac-assessment-reports-detailed',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './cluster-rbac-assessment-reports-detailed.component.html',
   styleUrl: './cluster-rbac-assessment-reports-detailed.component.scss',
 })

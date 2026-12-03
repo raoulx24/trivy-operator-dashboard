@@ -17,6 +17,7 @@ import { PersistenceService } from '@core/persistence/persistence.service';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
@@ -46,6 +47,7 @@ const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
   imports: [
     ConfirmDialogModule,
     PageToolbarComponent,
+    PageToolbarFilterDirective,
     PillButtonComponent,
     SearchBoxComponent,
     ToolbarDirective,
@@ -89,9 +91,9 @@ export class ImageUpdatesComponent {
   // - hide skipped: hides the images skipped by design (the excluded ones: floating tags, pre-releases, digest only,
   //   registry lists), which can show no update; keeps the checked, pending and failed ones; on by default
   // - updates only: only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt
-  //   upstream (a redeploy picks it up); off by default
+  //   upstream (a redeploy picks it up); on by default
   readonly hideSkipped = signal<boolean>(!this.openedForDigest && this.savedToggle(HIDE_SKIPPED_KEY, true));
-  readonly updatesOnly = signal<boolean>(!this.openedForDigest && this.savedToggle(UPDATES_ONLY_KEY, false));
+  readonly updatesOnly = signal<boolean>(!this.openedForDigest && this.savedToggle(UPDATES_ONLY_KEY, true));
   // the rows the toggles keep (the "of" of the Showing chip of the table, when the search is on)
   readonly toggledRows = computed(() => {
     const hideSkipped = this.hideSkipped();
@@ -168,8 +170,14 @@ export class ImageUpdatesComponent {
     { id: 'checkAllAgain', label: 'Check all again', icon: 'pi pi-replay', title: 'Check every image again (registry calls)' },
   ];
 
-  // the filters that differ from their defaults (the badge of the compact Filters button)
-  protected readonly changedToggles = computed(() => (this.hideSkipped() ? 0 : 1) + (this.updatesOnly() ? 1 : 0));
+  // the toggles that differ from their defaults, for the badge of the collapsed Filters button (null: both at default)
+  protected readonly changedToggles = computed(() => {
+    const changes = [
+      ...(this.hideSkipped() ? [] : ['skipped shown']),
+      ...(this.updatesOnly() ? [] : ['all images']),
+    ];
+    return changes.length ? changes.join(', ') : null;
+  });
 
   protected onToolbarAction(action: string) {
     if (action === 'checkAllAgain') {
@@ -191,7 +199,7 @@ export class ImageUpdatesComponent {
 
     if (!value && this.openedForDigest) {
       this.hideSkipped.set(this.savedToggle(HIDE_SKIPPED_KEY, true));
-      this.updatesOnly.set(this.savedToggle(UPDATES_ONLY_KEY, false));
+      this.updatesOnly.set(this.savedToggle(UPDATES_ONLY_KEY, true));
     }
   }
 

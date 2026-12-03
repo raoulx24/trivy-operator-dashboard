@@ -16,6 +16,7 @@ import { NgTemplateOutlet } from '@angular/common';
 
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
+import { PageToolbarSubjectDirective } from '../page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '../search-box/search-box.component';
 import { ReportSearchUtils } from '@shared/utils/report-search.utils';
@@ -80,6 +81,7 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
   imports: [
     NgTemplateOutlet,
     PageToolbarComponent,
+    PageToolbarSubjectDirective,
     SearchBoxComponent,
     ToolbarDirective,
     BreadcrumbModule,

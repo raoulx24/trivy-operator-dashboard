@@ -1,40 +1,24 @@
 <!-- the toolbar of the page, in the nav bar: how deep the tree is unfolded, and the refresh -->
+<!-- the view: the levels (none while there is no data); a pick unfolds the tree to it, also the one already chosen -->
 <ng-template appToolbar>
   <app-page-toolbar
-    [extraFilters]="levelsFilter"
     [severityIdsAvailable]="null"
+    [view]="levelsView()"
+    [viewValue]="treeExpandLevelOptionValue()"
     (refresh)="loadData()"
+    (viewPicked)="onTreeExpandLevelPicked($event)"
   />
 </ng-template>
 
-<ng-template #levelsFilter>
-  <div class="tod-home-filter-group">
-    <span class="text-xs leading-none tod-text-muted-color">Visible levels</span>
-    @if (treeData().length > 0) {
-      <p-selectButton
-        size="small"
-        optionLabel="label"
-        optionValue="id"
-        unselectable="true"
-        class="tod-select-button-xs inline-flex w-fit"
-        [ngModel]="treeExpandLevelOptionValue()"
-        [options]="treeExpandLevelOptions()"
-        (ngModelChange)="treeExpandLevelOptionValue.set($event)"
-        (onOptionClick)="onOptionClickTreeExpandLevel($event)"
-      />
-    } @else {
-      <span class="text-sm whitespace-nowrap">No data</span>
-    }
-  </div>
-</ng-template>
-
-<div class="h-[85vh] flex flex-col tod-content-border overflow-hidden">
+<!-- the tree fills the page, like the other pages (the levels are in the toolbar) -->
+<div class="tod-alerts-page flex flex-col tod-content-border overflow-hidden">
   <div class="overflow-auto h-full tod-content-background">
     <p-treeTable
       columnResizeMode="expand"
       scrollHeight="flex"
       class="p-treetable-sm text-sm"
       [resizableColumns]="true"
+      [tableStyle]="{ 'min-width': '100%' }"
       [value]="treeData()"
       [virtualScrollItemSize]="53"
       (onNodeCollapse)="onNodeCollapse($event)"

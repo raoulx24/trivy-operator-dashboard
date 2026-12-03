@@ -1,6 +1,6 @@
 <p-menubar [class.tod-nav-toolbar-wide]="!!toolbarTemplate() && !toolbarCompact()">
   <ng-template pTemplate="start">
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4" appToolbarFit>
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
       <!-- the logo always stays (it goes home; its tooltip is the full name of the app) -->
       <img
@@ -11,13 +11,19 @@
         (click)="router.navigate(['/'])"
       />
       <!-- the name of the app as a wordmark in two lines: Trivy Operator (the product it is for, not ours) smaller and
-           muted, and under it, at full size, Dashboard (the app itself). With a toolbar the page name is in the toolbar zone, and the wordmark gives way to the
-           controls below 2xl; without, the page name follows it here -->
+           muted, and under it, at full size, Dashboard (the app itself). With a toolbar the page name is in the toolbar zone, and the wordmark is the
+           first to give way when the toolbar does not fit (see ToolbarService); without, the page name follows it here -->
       @if (toolbarTemplate()) {
-        <h4 class="tod-app-wordmark no-margins font-semibold hidden 2xl:flex" aria-label="Trivy Operator Dashboard">
-          <span class="tod-app-wordmark-context">Trivy Operator</span>
-          <span>Dashboard</span>
-        </h4>
+        @if (!isWordmarkHidden()) {
+          <h4
+            class="tod-app-wordmark no-margins font-semibold flex"
+            aria-label="Trivy Operator Dashboard"
+            data-toolbar-section="wordmark"
+          >
+            <span class="tod-app-wordmark-context">Trivy Operator</span>
+            <span>Dashboard</span>
+          </h4>
+        }
       } @else {
         <div class="flex items-center gap-4">
           <h4 class="tod-app-wordmark no-margins font-semibold hidden sm:flex" aria-label="Trivy Operator Dashboard">
@@ -28,7 +34,8 @@
         </div>
       }
       @if (toolbarTemplate(); as toolbar) {
-        <div class="tod-toolbar-zone">
+        <!-- hidden (not removed: it is measured) while a new page toolbar is being fitted -->
+        <div class="tod-toolbar-zone" [style.visibility]="isToolbarFitted() ? null : 'hidden'">
           <!-- the name of the page in two lines: the subject, and under it, smaller, the kind of page (Reports, History...) -->
           @let titleLines = activePageTitleLines();
           <h4 class="tod-toolbar-title no-margins font-semibold" [attr.aria-label]="activePageTitle()">
@@ -66,7 +73,7 @@
     </div>
   </ng-template>
   <ng-template pTemplate="end">
-    <div class="flex items-center gap-0">
+    <div class="flex items-center gap-0" data-toolbar-fit="end">
       @if (alertsCount()) {
         <p-button icon="pi pi-bell" label="" [raised]="true" [rounded]="true" [text]="true" (click)="onAlertsClick()" />
         <p-tag

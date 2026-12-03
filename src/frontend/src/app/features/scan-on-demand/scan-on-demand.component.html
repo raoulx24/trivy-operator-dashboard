@@ -6,29 +6,52 @@
 } @else {
   <div class="tod-sod-page">
     @if (!isCollapsed()) {
-      <!-- the toolbar of the page, in the nav bar: the submit form, then the refresh of the scans -->
+      <!-- the toolbar of the page, in the nav bar: the submit form (the image, the report types, Scan), then the refresh of
+           the scans. An error shows as a red edge on the image and a note under it, over the page (the bar keeps its
+           height); Enter in the image submits -->
       <ng-template appToolbar>
-        <div class="tod-home-filter-bar flex items-center gap-4">
-          <app-scan-on-demand-form
-            [allowedTypes]="allowedTypes()"
-            [isSubmitting]="isSubmitting()"
-            [serverError]="submitError()"
-            (submitted)="submit($event, true)"
-          />
-          <div class="tod-home-filter-group tod-home-filter-group-action tod-toolbar-group-ruled">
-            <p-button
-              class="tod-button-compact tod-icon-button inline-flex"
-              icon="pi pi-refresh"
+        <app-page-toolbar
+          [actions]="toolbarActions()"
+          [severityIdsAvailable]="null"
+          (actionRequested)="onToolbarAction($event)"
+          (refresh)="loadScans()"
+        >
+          <ng-template appToolbarSubject caption="What to scan" icon="pi pi-search" let-mode>
+            <span class="tod-toolbar-field tod-sod-image-field" [class.tod-sod-image-field-compact]="mode === 'compact'">
+              <input
+                pInputText
+                id="sod-image"
+                autocomplete="off"
+                pSize="small"
+                class="tod-pill-input"
+                placeholder="registry/repository:tag or @sha256:..."
+                aria-label="Image to scan"
+                [class.p-invalid]="!!formError()"
+                [attr.aria-invalid]="!!formError()"
+                [attr.aria-describedby]="formError() ? 'sod-image-error' : null"
+                [ngModel]="image()"
+                (ngModelChange)="onImageChange($event)"
+                (keydown.enter)="submitForm()"
+              />
+              @if (formError(); as error) {
+                <small id="sod-image-error" class="tod-toolbar-field-error" role="alert">{{ error }}</small>
+              }
+            </span>
+          </ng-template>
+          <ng-template appToolbarFilter caption="What to collect" [changed]="changedTypes()">
+            <p-selectbutton
+              class="tod-select-button-xs inline-flex w-fit"
+              optionLabel="label"
+              optionValue="value"
               size="small"
-              severity="secondary"
-              ariaLabel="Refresh"
-              title="Refresh"
-              [text]="true"
-              [rounded]="true"
-              (onClick)="loadScans()"
+              [allowEmpty]="false"
+              [multiple]="true"
+              [options]="typeOptions()"
+              [ngModel]="selectedTypes()"
+              (ngModelChange)="onTypesChange($event)"
             />
-          </div>
-        </div>
+          </ng-template>
+        </app-page-toolbar>
       </ng-template>
       <div class="flex flex-col gap-2 h-full">
         <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">

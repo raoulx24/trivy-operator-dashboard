@@ -1,16 +1,51 @@
 <div class="flex flex-col gap-2">
-  <!-- the filters live in the nav bar (the template is rendered there, bound to this page) -->
+  <!-- the filters live in the nav bar (the template is rendered there, bound to this page): the window of the widgets about
+       changes, the namespaces, the severities, the images of the history, and the refresh -->
   <ng-template appToolbar>
-    <app-home-filter-bar
+    <app-page-toolbar
       [namespaceOptions]="namespaceOptions()"
-      [sinceLabel]="sinceLabel()"
-      [hasPreviousVisit]="lastVisitUtc !== undefined"
-      [(windowMode)]="windowMode"
-      [(severityIds)]="severityIds"
       [(namespaces)]="namespaces"
-      [(activeImagesOnly)]="activeImagesOnly"
+      [(severityIds)]="severityIds"
       (refresh)="onRefresh()"
-    />
+    >
+      <ng-template
+        appToolbarFilter
+        caption="Changes"
+        position="first"
+        [changed]="changedWindow()"
+        [hint]="'since ' + sinceLabel()"
+      >
+        <p-select
+          class="tod-home-filter-select"
+          size="small"
+          panelStyleClass="tod-home-filter-panel"
+          optionLabel="label"
+          optionValue="value"
+          optionDisabled="disabled"
+          ariaLabel="Window of the changes"
+          appendTo="body"
+          [options]="windowOptions()"
+          [ngModel]="windowMode()"
+          (ngModelChange)="windowMode.set($event)"
+        />
+      </ng-template>
+
+      <!-- the history: only the images running now, or the stale ones too (a pill as the selects, with the switch inside) -->
+      <ng-template appToolbarFilter caption="History" [changed]="activeImagesOnly() ? null : 'stale images included'">
+        <label
+          class="tod-home-filter-switch"
+          title="On: the history of the images running now. Off: also the one of the stale images (no longer running)"
+        >
+          <p-toggleswitch
+            class="tod-home-filter-switch-control"
+            ariaLabel="Active images only"
+            [ngModel]="activeImagesOnly()"
+            (ngModelChange)="activeImagesOnly.set($event)"
+          />
+          <span>Active images only</span>
+        </label>
+      </ng-template>
+    </app-page-toolbar>
   </ng-template>
 
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 gap-2">

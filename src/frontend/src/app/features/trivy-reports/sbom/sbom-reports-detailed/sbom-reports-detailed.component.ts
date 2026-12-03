@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { map } from 'rxjs';
 
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
@@ -6,8 +6,11 @@ import { SbomReportService } from '@api/services/sbom-report.service';
 import { sbomReportDenormalizedColumns } from '../sbom-reports.constants';
 
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
 import { SelectedDtosEvent, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { namespacedArrayColumns } from '@shared/constants/generic.constants';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 
@@ -19,12 +22,27 @@ type SbomReportImageMinimalTableDto = SbomReportImageMinimalDto & {
 @Component({
   selector: 'app-sbom-reports-detailed',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './sbom-reports-detailed.component.html',
   styleUrl: './sbom-reports-detailed.component.scss',
 })
 export class SbomReportsDetailedComponent extends DataPageBase<SbomReportImageMinimalTableDto> implements OnInit {
-  selectedDataDtos: SbomReportImageMinimalTableDto[] | null = null;
+  // a signal: the Export of the selected SBOMs in the toolbar is enabled by it
+  protected readonly selectedDataDtos = signal<SbomReportImageMinimalTableDto[]>([]);
+
+  // the SBOM exports, one menu in the toolbar
+  protected readonly sbomActions = computed<PageToolbarAction[]>(() => [
+    {
+      id: 'exportSboms',
+      label: 'Export SBOMs',
+      icon: 'pi pi-download',
+      title: 'Download the SBOMs of the images',
+      items: [
+        { id: 'all', label: 'All', icon: 'pi pi-download' },
+        { id: 'selected', label: 'Selected', icon: 'pi pi-check-square', disabled: !this.selectedDataDtos().length },
+      ],
+    },
+  ]);
 
   trivyTableColumns: TrivyTableColumn[] = [...namespacedArrayColumns, ...sbomReportDenormalizedColumns];
 
@@ -52,19 +70,18 @@ export class SbomReportsDetailedComponent extends DataPageBase<SbomReportImageMi
   }
 
   onTableSelectedRowChange(event: SelectedDtosEvent<SbomReportImageMinimalTableDto>) {
-    this.selectedDataDtos = event.selectedDtos;
+    this.selectedDataDtos.set(event.selectedDtos);
   }
 
-  onMultiHeaderActionRequested(event: string) {
-    switch (event) {
-      case 'Export All':
-        this.exportSboms('all');
-        break;
-      case 'Export Selected':
-        this.exportSboms('selected');
+  // event: an item of the Export SBOMs menu of the toolbar
+  protected onSbomActionRequested(id: string) {
+    switch (id) {
+      case 'all':
+      case 'selected':
+        this.exportSboms(id);
         break;
       default:
-        this.log.warn('Unknown multi action callback.', { data: event, toast: false });
+        this.log.warn('Unknown toolbar action.', { data: id, toast: false });
     }
   }
 
@@ -74,7 +91,7 @@ export class SbomReportsDetailedComponent extends DataPageBase<SbomReportImageMi
     const sbomsExport: { digest: string }[] =
       exportType === 'all'
         ? (this.dataDtos?.map((x) => ({ digest: x.digest ?? '' })) ?? [])
-        : (this.selectedDataDtos?.map((x) => ({ digest: x.digest ?? '' })) ?? []);
+        : this.selectedDataDtos().map((x) => ({ digest: x.digest ?? '' }));
 
     this.service.exportSbomReport({ body: sbomsExport, fileType: 'json' }).subscribe({
       next: (blob: Blob) => {
