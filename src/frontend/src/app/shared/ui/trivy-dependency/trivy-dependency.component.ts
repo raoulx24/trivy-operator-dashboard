@@ -54,6 +54,8 @@ export class TrivyDependencyComponent {
   selectedNodeId?: string;
 
   nodeDataDtos: NodeDataDto[] = [];
+  // the graph (fcose) is hidden until the dependency tree is remade: only the tree table shows, the full width
+  protected readonly isGraphVisible = false;
 
   screenSize = this.getScreenSize();
 

@@ -1,4 +1,4 @@
-import { Component, effect, HostListener, inject, input, output, ViewChild } from '@angular/core';
+import { Component, effect, inject, input, output } from '@angular/core';
 
 import { SeverityDto } from '@api/models/severity-dto';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
@@ -10,6 +10,7 @@ import {
 
 import { Splitter, SplitterModule } from 'primeng/splitter';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
+import { ViewportService } from '@core/layout/viewport.service';
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { DataSet, DataSetDetail } from '@shared/abstracts/types/data-set';
 
@@ -84,13 +85,13 @@ export class GenericMasterDetailComponent<
 
   detailsTableMultiHeaderActionRequested = output<string>();
 
-  @ViewChild('mainTable', { static: true }) mainTable?: TrivyTableComponent<TDataSet>;
-
   dataDtos = input<TDataSet[]>([]);
   selectedDataEvent: SelectedDtosEvent<TDataSet> = { source: 'user', selectedDtos: [] };
   private lastKnownSelectedUid?: string;
 
-  screenSize: string = this.getScreenSize();
+  // stacked (below md or in portrait): master on top, details under it, each the full width
+  protected readonly isStacked = inject(ViewportService).isStacked;
+  protected readonly stackedPanelSizes: [number, number] = [50, 50];
 
   protected _dataDtos: TDataSet[] = [];
   protected _isMainTableLoading: boolean = this.isMainTableLoading();
@@ -127,9 +128,6 @@ export class GenericMasterDetailComponent<
   }
 
   onGetTDataDtos(dataDtos: TDataSet[]) {
-    if (this.mainTable) {
-      this.mainTable.onTableClearSelected();
-    }
     const lastUid = this.lastKnownSelectedUid;
     this.selectedDataEvent = { source: 'programmatic', selectedDtos: [] };
     this._dataDtos = dataDtos;
@@ -181,19 +179,5 @@ export class GenericMasterDetailComponent<
   /** Double click on the gutter restores the default panel sizes (and the saved ones). */
   onSplitterDoubleClick(event: MouseEvent, splitter: Splitter, defaultSizes: number[]) {
     resetSplitterSizes(event, splitter, defaultSizes);
-  }
-
-  // screen size
-  @HostListener('window:resize', [])
-  onResize() {
-    this.screenSize = this.getScreenSize();
-  }
-
-  getScreenSize(): string {
-    const cssVarValue = getComputedStyle(document.documentElement).getPropertyValue('--tod-screen-width-sm').trim(); // Get and clean the CSS variable value
-
-    const threshold = parseInt(cssVarValue, 10); // Convert it to a number
-
-    return window.innerWidth < threshold ? 'sm' : 'lg';
   }
 }

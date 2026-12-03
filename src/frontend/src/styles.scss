@@ -1696,7 +1696,32 @@ p-splitter.tod-sbom-splitter .p-splitter-panel {
 .tod-image-updates-page,
 .tod-alerts-page,
 .tod-compliance-page {
-  height: calc(100vh - 88px);
+  height: max(calc(100dvh - 88px), var(--tod-page-min-height));
+}
+
+/* a splitter stacked top / bottom (generic-master-detail, generic-sbom: below md or in portrait): the height of the
+   page, the same bottom edge as side by side; its panels share it and the gutter resizes them */
+p-splitter.tod-splitter-stacked {
+  height: max(calc(100dvh - 88px), var(--tod-page-min-height));
+}
+
+p-splitter.tod-sbom-splitter.tod-splitter-stacked {
+  height: max(calc(100dvh - 88px - var(--tod-sbom-extra-offset, 0px)), var(--tod-page-min-height));
+}
+
+/* the content of a stacked panel (generic-master-detail): a column the height of the panel */
+.tod-splitter-stacked-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* a table that fills its stacked panel (with trivy-fill): the rest of the column, or the height of its box */
+.tod-splitter-stacked-fill {
+  display: block;
+  flex: 1 1 0;
+  height: 100%;
+  min-height: 0;
 }
 
 /* generic-sbom inside the scan on demand result (the splitter has no bottom margin here: the page height is already the
@@ -2252,8 +2277,13 @@ p-button.tod-neutral-button button.p-button-text {
 }
 
 // Other utilities
+/* a thin vertical rule between groups of buttons (the toolbar of the cytoscape graph): drawn as a border, which the
+   browser snaps to whole pixels (a 2px wide background at a fractional position comes out blurred, wider or narrower
+   from one rule to the next), and never shrunk by the row it is in */
 .tod-separator {
-  background: var(--p-button-text-primary-color);
+  flex-shrink: 0;
+  width: 0;
+  border-left: 2px solid var(--p-button-text-primary-color);
 }
 
 .tod-tooltip-shadow {

@@ -15,6 +15,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { ViewportService } from '@core/layout/viewport.service';
 import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
 import { PageToolbarSubjectDirective } from '../page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
@@ -302,7 +303,10 @@ export class GenericSbomComponent implements OnInit {
   comparedTableColumns: TrivyTableColumn[] = [...genericSbomReportComparedColumns];
   protected readonly compareSearchSpec = genericSbomReportCompareSearchSpec;
 
-  screenSize: string = this.getScreenSize();
+  // stacked (below md or in portrait): the package list on top, the navigator / graph under it, each the full width
+  protected readonly isStacked = inject(ViewportService).isStacked;
+  protected readonly sidePanelSizes: [number, number] = [35, 65];
+  protected readonly stackedPanelSizes: [number, number] = [50, 50];
 
   constructor() {
     // the severities filter: kept, and the badges of the graph follow it
@@ -732,21 +736,7 @@ export class GenericSbomComponent implements OnInit {
   }
 
   /** Double click on the gutter restores the default panel sizes (and the saved ones). */
-  onSplitterDoubleClick(event: MouseEvent, splitter: Splitter) {
-    resetSplitterSizes(event, splitter, [35, 65]);
-  }
-
-  // screen size
-  @HostListener('window:resize', [])
-  onResize() {
-    this.screenSize = this.getScreenSize();
-  }
-
-  getScreenSize(): string {
-    const cssVarValue = getComputedStyle(document.documentElement).getPropertyValue('--tod-screen-width-sm').trim(); // Get and clean the CSS variable value
-
-    const threshold = parseInt(cssVarValue, 10); // Convert it to a number
-
-    return window.innerWidth < threshold ? 'sm' : 'lg';
+  onSplitterDoubleClick(event: MouseEvent, splitter: Splitter, defaultSizes: number[]) {
+    resetSplitterSizes(event, splitter, defaultSizes);
   }
 }

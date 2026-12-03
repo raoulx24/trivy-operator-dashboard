@@ -39,7 +39,9 @@ $default-breakpoint: 640px;
   display: none;
 }
 
-@media (min-width: $default-breakpoint) {
+/* the buttons of the toolbar that go below md, with their separators: the same breakpoint as the page toolbar, which
+   collapses below md (767.98px) */
+@media (min-width: 768px) {
   .hidden-sm {
     display: block;
   }

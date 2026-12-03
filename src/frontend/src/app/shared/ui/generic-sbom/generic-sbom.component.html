@@ -130,26 +130,36 @@
   </ng-template>
 }
 
+<!-- side by side, or stacked (below md or in portrait). The splitter reads its saved sizes only when it is made, so it is
+     made again when that changes (the @for of one value, tracked by it); each layout keeps its own sizes. Stacked, the
+     splitter has the height of the page and both sides fill their panel, so the gutter resizes them -->
+@for (stacked of [isStacked()]; track stacked) {
 <p-splitter
   #splitter
   stateStorage="local"
   class="tod-splitter-no-borders tod-no-background tod-sbom-splitter mb-8"
-  [layout]="screenSize == 'sm' ? 'vertical' : 'horizontal'"
-  [panelSizes]="[35, 65]"
-  [stateKey]="screenSize !== 'sm' ? `splitter.${stateKey()}` : undefined"
-  (dblclick)="onSplitterDoubleClick($event, splitter)"
+  [class.tod-splitter-stacked]="stacked"
+  [layout]="stacked ? 'vertical' : 'horizontal'"
+  [panelSizes]="stacked ? stackedPanelSizes : sidePanelSizes"
+  [stateKey]="`splitter.${stateKey()}${stacked ? '.stacked' : ''}`"
+  (dblclick)="onSplitterDoubleClick($event, splitter, stacked ? stackedPanelSizes : sidePanelSizes)"
 >
   <ng-template #panel>
     <div class="w-full h-full flex flex-col">
       @if (isSelectorInPanel()) {
         <ng-container *ngTemplateOutlet="imageSelector" />
       }
-      <div class="tod-content-border-left tod-content-background overflow-hidden flex-1 min-h-0">
+      <div
+        class="tod-content-background overflow-hidden flex-1 min-h-0"
+        [class.tod-content-border-left]="!stacked"
+        [class.tod-content-border-top]="stacked"
+      >
         <app-trivy-table
+          [class.tod-splitter-stacked-fill]="stacked"
           [dataDtos]="visibleDependsOnBoms"
           [dataKey]="'bomRef'"
           [externalFilterLabel]="search() ? 'Search' : null"
-          [extraClasses]="isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
+          [extraClasses]="stacked ? 'trivy-fill' : isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
           [hiddenColumnFields]="hiddenSeverityFields()"
           [isClearSelectionVisible]="true"
           [isCollapseAllVisible]="true"
@@ -183,7 +193,10 @@
   <ng-template #panel>
     <!-- the height of the package list on the left; the views share what the breadcrumb bar leaves -->
     <div
-      class="sbom-right w-full flex flex-col tod-content-border-right tod-content-background overflow-hidden px-2 pb-2"
+      class="sbom-right w-full flex flex-col tod-content-background overflow-hidden px-2 pb-2"
+      [class.sbom-right-stacked]="stacked"
+      [class.tod-content-border-right]="!stacked"
+      [class.tod-content-border-bottom]="stacked"
     >
       <div class="flex items-center gap-2">
         <p-breadcrumb
@@ -247,7 +260,6 @@
             [highlightedNodeIds]="matchedBomRefs()"
             [isBreadcrumbVisible]="false"
             [isFillHeight]="true"
-            [isSearchVisible]="false"
             [nodeDataDtos]="nodeDataDtos"
             [nodeSeverities]="graphNodeSeverities()"
             [selectedNodeId]="selectedSbomDetailBomRef"
@@ -262,6 +274,7 @@
     </div>
   </ng-template>
 </p-splitter>
+}
 
 @if (fullSbomDataDto() && isTrivyReportsCompareVisible()) {
   <p-dialog

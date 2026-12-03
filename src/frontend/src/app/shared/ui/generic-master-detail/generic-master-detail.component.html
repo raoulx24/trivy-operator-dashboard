@@ -1,19 +1,25 @@
+<!-- side by side, or stacked (below md or in portrait). The splitter reads its saved sizes only when it is made, so it is
+     made again when that changes (the @for of one value, tracked by it); each layout keeps its own sizes. Stacked, the
+     splitter has the height of the page and both tables fill their panel, so the gutter resizes them -->
+@for (stacked of [isStacked()]; track stacked) {
 <p-splitter
   #splitter
-  (dblclick)="onSplitterDoubleClick($event, splitter, splitterPanelSizes())"
+  (dblclick)="onSplitterDoubleClick($event, splitter, stacked ? stackedPanelSizes : splitterPanelSizes())"
   stateStorage="local"
   class="mb-8 overflow-hidden"
-  [layout]="screenSize == 'sm' ? 'vertical' : 'horizontal'"
-  [panelSizes]="splitterPanelSizes()"
-  [stateKey]="splitterStorageKey() && screenSize !== 'sm' ? 'splitter.' + splitterStorageKey() : undefined"
+  [class.tod-splitter-stacked]="stacked"
+  [layout]="stacked ? 'vertical' : 'horizontal'"
+  [panelSizes]="stacked ? stackedPanelSizes : splitterPanelSizes()"
+  [stateKey]="splitterStorageKey() ? 'splitter.' + splitterStorageKey() + (stacked ? '.stacked' : '') : undefined"
 >
   <ng-template #panel>
-    <div class="w-full">
-      <app-trivy-table #mainTable
+    <div class="w-full" [class.tod-splitter-stacked-panel]="stacked">
+      <app-trivy-table
+                       [class.tod-splitter-stacked-fill]="stacked"
                        [activeNamespaces]="activeNamespaces()"
                        [dataDtos]="_dataDtos"
                        [dataKey]="mainTableDataKey()"
-                       [extraClasses]="mainTableExtraClasses()"
+                       [extraClasses]="stacked ? 'trivy-fill' : mainTableExtraClasses()"
                        [hiddenColumnFields]="mainTableHiddenColumnFields()"
                        [totalRowCount]="mainTableTotalRowCount()"
                        [externalFilterLabel]="mainTableExternalFilterLabel()"
@@ -46,13 +52,14 @@
     </div>
   </ng-template>
   <ng-template #panel>
-    <div class="w-full">
+    <div class="w-full" [class.tod-splitter-stacked-panel]="stacked">
       <app-trivy-table
         class="row"
+        [class.tod-splitter-stacked-fill]="stacked"
         [activeNamespaces]="activeNamespaces()"
         [dataDtos]="selectedDataEvent.selectedDtos[0]?.details ?? []"
         [dataKey]="detailsDataKey()"
-        [extraClasses]="detailsExtraClasses()"
+        [extraClasses]="stacked ? 'trivy-fill' : detailsExtraClasses()"
         [hiddenColumnFields]="detailsHiddenColumnFields()"
         [isClearSelectionVisible]="detailsIsClearSelectionVisible()"
         [isCollapseAllVisible]="detailsIsCollapseAllVisible()"
@@ -79,3 +86,4 @@
     </div>
   </ng-template>
 </p-splitter>
+}

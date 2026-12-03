@@ -11,20 +11,8 @@
         [text]="true"
         (onClick)="onZoomHighlighted()"
       />
-      <!-- the search box and its separator: hidden together when the host searches (isSearchVisible false) -->
-      @if (isSearchVisible()) {
-        <div class="h-6 w-[2px] tod-separator mx-1"></div>
-        <app-search-box
-          class="w-52"
-          placeholder="Highlight by name…"
-          [debounceMs]="500"
-          [disabled]="isStatic()"
-          [value]="inputFilterByNameValue"
-          (valueChange)="onInputChange($event)"
-        />
-      }
       @if (!isStatic() && isDeleteEnabled()) {
-        <div class="h-6 w-[2px] tod-separator mx-1"></div>
+        <div class="h-6 tod-separator mx-1 hidden-sm"></div>
         <p-button
           label="Hide Node"
           size="small"
@@ -77,7 +65,7 @@
         </p-button>
       }
       @if (!isStatic()) {
-        <div class="h-6 w-[2px] tod-separator mx-1"></div>
+        <div class="h-6 tod-separator mx-1 hidden-sm"></div>
         <p-button icon="pi pi-question-circle" size="small" class="tod-pill-p-button hidden-sm" rounded [text]="true" (onClick)="onHelp()">
         </p-button>
       }

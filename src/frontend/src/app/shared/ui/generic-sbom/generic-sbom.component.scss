@@ -5,3 +5,9 @@
   height: 100%;
   min-height: 24rem;
 }
+
+/* stacked (under the package list): the splitter has the height of the page and this side gets its panel, however
+   small the gutter makes it (with 24rem it would push the page past the screen on a phone) */
+.sbom-right.sbom-right-stacked {
+  min-height: 0;
+}

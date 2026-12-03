@@ -221,6 +221,10 @@
   --tod-sbom-extra-offset: 0px;
   --tod-sod-result-sbom-offset: 0px; /* the header of the result is in the nav bar now */
 
+  /* the least height of a page that fills the screen (report tables, stacked splitters, the fill pages): on a very short
+     screen (a phone in landscape) the page scrolls instead of crushing its tables; no dark value (not a color) */
+  --tod-page-min-height: 20rem;
+
   /* data health: the dots and the ring (fresh / getting old / stale or failing / not enabled) */
   --tod-data-health-ok: var(--tod-ok-color);
   --tod-data-health-warn: var(--p-amber-500);

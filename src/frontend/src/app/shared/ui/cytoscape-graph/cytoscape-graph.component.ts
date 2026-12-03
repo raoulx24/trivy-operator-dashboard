@@ -25,7 +25,6 @@ import { TagModule } from 'primeng/tag';
 
 import { IconComponent } from '../icon/icon.component';
 import { ScrollerComponent } from '../scroller/scroller.component';
-import { SearchBoxComponent } from '../search-box/search-box.component';
 
 import { GraphDeleteHistory } from './cytoscape-graph.delete-history';
 import { buildElements } from './cytoscape-graph.elements';
@@ -58,7 +57,6 @@ const NO_DELETED_NODES: DeletedNodes[] = [];
     IconComponent,
     ScrollerComponent,
     CommonModule,
-    SearchBoxComponent,
   ],
   templateUrl: './cytoscape-graph.component.html',
   styleUrl: './cytoscape-graph.component.scss',
@@ -84,10 +82,9 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   staticSelectedNodeId = input<string | undefined>(undefined);
   staticHighlightedNodeId = input<string | undefined>(undefined);
   staticInputFilterByNameValue = input<string>('');
-  // a highlight driven by the host (e.g. the search of its page): these nodes highlighted, the others faded; null: the
-  // graph's own search box drives it. isSearchVisible false hides that box (the host searches)
+  // a highlight driven by the host (e.g. the search of its page): these nodes highlighted, the others faded; null: none
+  // (or, in static mode, the highlight by name it is given)
   highlightedNodeIds = input<ReadonlySet<string> | null>(null);
-  isSearchVisible = input<boolean>(true);
   // the severity badge of each node by id, set by the host after the drawing (e.g. when its severities filter changes): the
   // nodes keep their places; null: the severities of nodeDataDtos
   nodeSeverities = input<ReadonlyMap<string, number | null> | null>(null);
@@ -117,7 +114,7 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
   });
 
   private isLayoutRedraw: boolean = false;
-  // the highlight by name (the search box); in static mode, the given one (applied by the redraw)
+  // the highlight by name: only in static mode (staticInputFilterByNameValue, e.g. the help), applied by the redraw
   protected inputFilterByNameValue: string = '';
   private darkLightMode: DarkLightMode = 'Dark';
 
@@ -480,7 +477,7 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
     });
   }
 
-  // a highlight of the host: the ids highlighted, the others faded; none (null) clears it unless the own box has a text
+  // a highlight of the host: the ids highlighted, the others faded; none (null) clears it (back to the highlight by name, if any)
   private applyHostHighlight(ids: ReadonlySet<string> | null) {
     if (!this.highlighter) return;
     if (ids) {
@@ -488,10 +485,5 @@ export class CytoscapeGraphComponent implements AfterViewInit, OnInit {
     } else {
       this.highlighter.filterByName(this.inputFilterByNameValue);
     }
-  }
-
-  onInputChange(value: string) {
-    this.inputFilterByNameValue = value;
-    this.highlighter.filterByName(value);
   }
 }

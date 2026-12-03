@@ -13,11 +13,10 @@
   opacity: 1;
 }
 
-/* Define variables for heights */
-$default-height: calc(100vh - 90px);
-$default-height-half: calc(50vh - 45px);
-$default-height-with-filters: calc(100vh - 140px);
-$default-breakpoint: 640px;
+/* the heights of the tables that fill the page; the dynamic viewport height (dvh: on a phone, the part the address bar
+   leaves; on desktop the same as vh), never less than --tod-page-min-height (on a very short screen the page scrolls) */
+$default-height: max(calc(100dvh - 90px), var(--tod-page-min-height));
+$default-height-with-filters: max(calc(100dvh - 140px), var(--tod-page-min-height));
 
 /* base style */
 .trivy-table {
@@ -27,52 +26,29 @@ $default-breakpoint: 640px;
   flex-direction: column !important;
   flex-grow: 1 !important;
   align-items: stretch !important;
-  /* styles when classB is also present */
-  &.trivy-half {
-    height: $default-height-half;
-    min-height: $default-height-half;
 
-    @media (min-width: $default-breakpoint) {
-      height: $default-height;
-      min-height: $default-height;
-    }
+  /* side by side in generic-master-detail (stacked, below md or in portrait, it gets trivy-fill instead): the full height */
+  &.trivy-half {
+    height: $default-height;
+    min-height: $default-height;
   }
 
-  &.trivy-with-filters {
+  &.trivy-with-filters,
+  &.trivy-with-filters-half {
     height: $default-height-with-filters;
     min-height: $default-height-with-filters;
   }
 
-  &.trivy-with-filters-half {
-    height: $default-height-half;
-    min-height: $default-height-half;
-
-    @media (min-width: $default-breakpoint) {
-      height: $default-height-with-filters;
-      min-height: $default-height-with-filters;
-    }
-  }
-
-  // generic-sbom's package list, without / with the image selector above it; --tod-sbom-extra-offset is what the host
-  // puts above generic-sbom (0 on the SBOM pages)
+  // generic-sbom's package list side by side, without / with the image selector above it (stacked, it gets trivy-fill);
+  // --tod-sbom-extra-offset is what the host puts above generic-sbom (0 on the SBOM pages)
   &.trivy-sbom-list {
-    height: $default-height-half;
-    min-height: $default-height-half;
-
-    @media (min-width: $default-breakpoint) {
-      height: calc(100vh - 90px - var(--tod-sbom-extra-offset, 0px));
-      min-height: calc(100vh - 90px - var(--tod-sbom-extra-offset, 0px));
-    }
+    height: max(calc(100dvh - 90px - var(--tod-sbom-extra-offset, 0px)), var(--tod-page-min-height));
+    min-height: max(calc(100dvh - 90px - var(--tod-sbom-extra-offset, 0px)), var(--tod-page-min-height));
   }
 
   &.trivy-sbom-list-with-filters {
-    height: $default-height-half;
-    min-height: $default-height-half;
-
-    @media (min-width: $default-breakpoint) {
-      height: calc(100vh - 140px - var(--tod-sbom-extra-offset, 0px));
-      min-height: calc(100vh - 140px - var(--tod-sbom-extra-offset, 0px));
-    }
+    height: max(calc(100dvh - 140px - var(--tod-sbom-extra-offset, 0px)), var(--tod-page-min-height));
+    min-height: max(calc(100dvh - 140px - var(--tod-sbom-extra-offset, 0px)), var(--tod-page-min-height));
   }
 
   // the height of the host, which has to have one (e.g. a flex item of a column of a known height): generic-sbom's

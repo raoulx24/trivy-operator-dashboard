@@ -105,16 +105,18 @@
       </p-treeTable>
     </div>
   </ng-template>
-  <ng-template #panel>
-    <div class="w-full">
-      <app-cytoscape-graph
-        [extraColorClasses]="extraColorClasses"
-        [graphClasses]="'graph graph-half mt-2'"
-        [idealEdgeLength]="30"
-        [nodeDataDtos]="nodeDataDtos"
-        [selectedNodeId]="selectedNodeId"
-        (selectedNodeIdChange)="onGraphSelectedNodeIdChange($event)"
-      />
-    </div>
-  </ng-template>
+  @if (isGraphVisible) {
+    <ng-template #panel>
+      <div class="w-full">
+        <app-cytoscape-graph
+          [extraColorClasses]="extraColorClasses"
+          [graphClasses]="'graph graph-half mt-2'"
+          [idealEdgeLength]="30"
+          [nodeDataDtos]="nodeDataDtos"
+          [selectedNodeId]="selectedNodeId"
+          (selectedNodeIdChange)="onGraphSelectedNodeIdChange($event)"
+        />
+      </div>
+    </ng-template>
+  }
 </p-splitter>
