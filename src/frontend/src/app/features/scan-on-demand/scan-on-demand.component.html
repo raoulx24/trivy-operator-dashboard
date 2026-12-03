@@ -33,14 +33,26 @@
       <div class="flex flex-col gap-2 h-full">
         <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
           <app-trivy-table
-            [dataDtos]="rows()"
+            [dataDtos]="visibleRows()"
             [extraClasses]="'trivy-fill'"
             [isLoading]="isScansLoading()"
             [stateKey]="'Scan On Demand - Scans (inspect first)'"
+            [totalRowCount]="rows().length"
+            [externalFilterLabel]="search() ? 'Search' : null"
             [trivyTableColumns]="columns"
             (refreshRequested)="loadScans()"
             (rowActionRequested)="onRowAction($event)"
-          />
+          >
+            <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+            <app-search-box
+              ng-table-header
+              class="w-112 max-w-full"
+              placeholder="Image, digest, state or message…"
+              title="Looks in the image, the digest, the state and the message"
+              [value]="search()"
+              (valueChange)="search.set($event)"
+            />
+          </app-trivy-table>
         </div>
       </div>
     } @else if (result(); as r) {

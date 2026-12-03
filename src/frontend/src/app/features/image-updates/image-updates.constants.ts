@@ -158,6 +158,14 @@ export const imageUpdateColumns = (isScanOnDemandEnabled: boolean): TrivyTableCo
     renderType: 'tag',
   },
   {
+    field: 'tag',
+    header: 'Current tag',
+    isFilterable: true,
+    isSortable: true,
+    style: 'width: 9rem; max-width: 9rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;',
+    renderType: 'standard',
+  },
+  {
     field: 'newerTags',
     header: 'Newer tags',
     isFilterable: false,

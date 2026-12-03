@@ -23,6 +23,7 @@ import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ScanOnDemandHubService } from '@core/services/scan-on-demand-hub.service';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
@@ -53,6 +54,7 @@ import {
     ConfirmDialogModule,
     ScanOnDemandFormComponent,
     ScanOnDemandResultComponent,
+    SearchBoxComponent,
     ToolbarDirective,
     TrivyTableComponent,
   ],
@@ -77,6 +79,23 @@ export class ScanOnDemandComponent {
     const scans = this.scans();
     const previous = previousDigests(scans);
     return scans.map((x) => toScanRow(x, previous.get(x.id)));
+  });
+  // the search of the page (in the header of the table): the image, the digest, the state and the message
+  readonly search = signal<string>('');
+  // the rows the search keeps; the rows are filtered, not copied
+  readonly visibleRows = computed<OnDemandScanRow[]>(() => {
+    const search = this.search().toLowerCase();
+    const rows = this.rows();
+
+    return search
+      ? rows.filter(
+          (x) =>
+            x.image.toLowerCase().includes(search) ||
+            (x.imageDigest ?? '').toLowerCase().includes(search) ||
+            x.state.toLowerCase().includes(search) ||
+            (x.failureMessage ?? '').toLowerCase().includes(search),
+        )
+      : rows;
   });
   readonly isScansLoading = signal<boolean>(false);
   readonly columns: TrivyTableColumn[] = [...onDemandScanColumns];

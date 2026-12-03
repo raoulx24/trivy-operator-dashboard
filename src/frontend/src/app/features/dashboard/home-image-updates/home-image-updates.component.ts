@@ -73,12 +73,10 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
       `<strong>Published fix</strong>: a fixed version is listed for the vulnerability (selected severities). It does not mean the newer tag has it: scan the newer tag from the image updates page to see.`,
       `Newer tags have the <strong>same shape</strong> as the running one (1.29-alpine only compares with x.y-alpine).`,
       `<strong>Rebuilt upstream</strong>: the tag now points to another image; a redeploy picks it up.`,
-      `Floating tags (latest, main, 2019-latest...) are <strong>not checked</strong>, only counted in the coverage line (see the tricky bits).`,
-      `<strong>Pre-releases</strong> (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT) are not checked either: no newer tag shares their suffix, so the answer would always be "none newer".`,
+      `<strong>Floating tags</strong> (latest, main, 2019-latest...) and <strong>Pre-releases</strong> (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT) are <strong>not checked</strong>, only counted in the coverage line (see the tricky bits).`,
     ],
     trickyBits: [
       `<strong>The "latest" problem</strong>: when an image is not pinned by digest (nginx:latest, not nginx:latest@sha256:...), Trivy pulls the tag from the registry when it scans. If the tag moved since the pod started, the report describes the registry's newest image, <strong>not the digest the workload runs</strong>: its vulnerabilities and digest drift away from what is running.`,
-      `That is why floating tags are not compared with the registry: the comparison would be with the report, not with the pod. The app cannot tell a pinned image from an unpinned one (the reports do not say), so none of them is checked.`,
       `Version tags can move too (an image rebuilt for its base OS keeps its tag), only less often: a tag digest <strong>"Unchanged"</strong> means the tag still points to the scanned digest (not that the version is the newest).`,
     ],
     expanded: [
@@ -86,8 +84,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
       `Search for image, registry or namespace; show or hide patch, minor and rebuilt (not kept when the page is reloaded).`,
     ],
     tips: [
-      `The most published fixes first, severity by severity, then the most workloads.`,
-      `The coverage line says how many images were checked, how many were skipped (floating tags, pre-releases, denied registries...) and how many failed; without it a zero could mean "not checked".`,
+      `The coverage line says how many images were checked, with a status; without it a zero could mean "not checked".`,
     ],
   };
 
