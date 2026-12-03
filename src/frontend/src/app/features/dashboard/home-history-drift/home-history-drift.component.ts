@@ -33,6 +33,7 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomePivotImageFieldsComponent } from '../home-pivot/home-pivot-image-fields.component';
+import { HomeDaySelectComponent } from '../home-pivot/home-day-select.component';
 import { HomePivotOptionComponent } from '../home-pivot/home-pivot-option.component';
 import { HomePivotSelectedSkeletonComponent } from '../home-pivot/home-pivot-selected-skeleton.component';
 import { HomePivotSkeletonComponent } from '../home-pivot/home-pivot-skeleton.component';
@@ -161,6 +162,7 @@ interface DriftTableRow {
     TrivyTableDialogComponent,
     HomePivotImageFieldsComponent,
     HomePivotOptionComponent,
+    HomeDaySelectComponent,
     HomePivotSelectedSkeletonComponent,
     HomePivotSkeletonComponent,
     HomePivotVulnerabilityFieldComponent,

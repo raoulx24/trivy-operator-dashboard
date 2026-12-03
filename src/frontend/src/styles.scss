@@ -1068,9 +1068,13 @@ p-menubar.tod-nav-toolbar-wide {
 }
 
 .tod-app-wordmark-context {
-  // trial: the same color as Dashboard (the text color); to roll back to muted, uncomment the line below
+  // trial: the text color of Dashboard, only a brush muted (opacity); to roll back to fully muted, uncomment the color
+  // line and remove the opacity
   // color: var(--p-text-muted-color);
-  font-size: 0.6em;
+  opacity: 0.8;
+  // tuned by hand so that Trivy Operator comes out as wide as Dashboard (CSS cannot fit a text to a width); it holds for
+  // these two words in the app's font, so nudge it if either changes (was 0.6em)
+  font-size: 0.78em;
   font-weight: 500;
 }
 

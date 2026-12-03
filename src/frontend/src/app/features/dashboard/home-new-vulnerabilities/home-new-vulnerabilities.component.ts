@@ -47,6 +47,7 @@ import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-t
 
 import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
 import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
 import {
   HomeSelectedNodesComponent,
@@ -108,6 +109,7 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
     HomeExploitTagComponent,
     HomeSelectedNodesComponent,
     HomeNodeFiltersComponent,
+    HomeDaySelectComponent,
     VulnerabilityScoreTagComponent,
     SeverityCssStyleByIdPipe,
     SeverityNameByIdPipe,
@@ -181,6 +183,31 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   protected readonly filterText = signal('');
   protected readonly isFiltering = computed(() => this.filterText().trim().length > 0);
 
+  // the day filter of the list ("yyyy-MM-dd", UTC; null: all the days): the day of a row is its first seen day. It lives as
+  // long as the widget is expanded
+  protected readonly selectedDay = signal<string | null>(null);
+
+  private rowDay(x: HomeActiveVulnerabilityDto): string | undefined {
+    return x.firstSeenAt?.substring(0, 10);
+  }
+
+  private matchesDay(x: HomeActiveVulnerabilityDto): boolean {
+    const day = this.selectedDay();
+
+    return day === null || this.rowDay(x) === day;
+  }
+
+  // the days to pick from: the days that have a row matching the filter box (only active days; the list is narrowed by the day,
+  // and the days by the filter box)
+  protected readonly dayOptions = computed(() =>
+    dayOptionsOf(
+      this.allItems()
+        .filter((x) => matchesFilter(this.filterText(), x.vulnerabilityId, x.packageName))
+        .flatMap((x) => this.rowDay(x) ?? []),
+      new Date().toISOString().substring(0, 10),
+    ),
+  );
+
   private readonly collapsedData = rxResource({
     params: this.scope,
     stream: ({ params }) =>
@@ -224,7 +251,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
     const seen = new Set<string>();
     return this.allItems().filter((x) => {
       const id = x.vulnerabilityId.toLowerCase();
-      if (seen.has(id) || !matchesFilter(this.filterText(), x.vulnerabilityId, x.packageName)) {
+      if (seen.has(id) || !matchesFilter(this.filterText(), x.vulnerabilityId, x.packageName) || !this.matchesDay(x)) {
         return false;
       }
       seen.add(id);
@@ -410,6 +437,12 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
 
   // a UTC day ("yyyy-MM-dd"): the first id first seen that day
   openDay(date: string): void {
+    if (!this.canExpand()) {
+      return;
+    }
+
+    // the list is filtered by the day, and its first id is selected
+    this.selectedDay.set(date);
     this.pick({ match: (x) => (x.firstSeenAt?.substring(0, 10)) === date });
   }
 
@@ -442,7 +475,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
 
   // ---- the selection: the nodes of the graph (multi select: at most one of each kind, each a peer of the next; none = empty)
   protected readonly selectedNodes = signal<string[]>([]);
-  protected readonly isFiltered = computed(() => this.selectedNodes().length > 0);
+  protected readonly isFiltered = computed(() => this.selectedNodes().length > 0 || this.selectedDay() !== null);
 
   // the index in the detail of the selected node of a kind ('p:', 'i:', 'n:'), or null
   private selectedIndex(prefix: string): number | null {
@@ -590,6 +623,13 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       });
     });
 
+    // the day filter does not outlive the expanded widget (a click that expands sets it first, it is not touched until a collapse)
+    effect(() => {
+      if (!this.isExpanded()) {
+        this.selectedDay.set(null);
+      }
+    });
+
     // expanded with an id selected: the list scrolls to it, once (when the rows of the expanded widget are there and the
     // list is drawn); a collapse re-arms it
     effect(() => {
@@ -602,7 +642,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       }
 
       // a new order (a sort, a filter) moves the selected id: it is scrolled to again
-      const order = JSON.stringify(this.sort()) + this.filterText();
+      const order = JSON.stringify(this.sort()) + this.filterText() + this.selectedDay();
       if (order !== this.listOrder) {
         this.listOrder = order;
         this.scrolledToSelected = false;
@@ -722,6 +762,12 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
 
   protected clearFilters(): void {
     this.selectedNodes.set([]);
+  }
+
+  // the "Clear filters" button: the nodes and the day (clearFilters alone is also for new data, which keeps the day)
+  protected clearAllFilters(): void {
+    this.clearFilters();
+    this.selectedDay.set(null);
   }
 
   // the details of a CVE (the dialog behind the CVSS tag of a vulnerability id): only for CVE ids, and only when the

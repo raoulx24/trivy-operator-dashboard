@@ -120,23 +120,7 @@
   <!-- the controls of the expanded widget, in the bottom row of the frame: the images and the pairs to pick from -->
   @if (showBoxes()) {
     <div frameActions class="flex items-center gap-2">
-      <p-select
-        size="small"
-        class="tod-home-filter-select w-56"
-        placeholder="Filter by date"
-        optionLabel="label"
-        optionValue="value"
-        appendTo="body"
-      panelStyleClass="tod-home-filter-panel"
-        [filter]="true"
-        [showClear]="true"
-        [options]="pivot.dayOptions()"
-        [ngModel]="pivot.selection()?.day ?? null"
-        (onChange)="onDayPicked($event.value)"
-      >
-        <ng-template #item let-option><app-home-pivot-option [option]="option" /></ng-template>
-        <ng-template #selectedItem let-option><app-home-pivot-option [option]="option" /></ng-template>
-      </p-select>
+      <app-home-day-select [options]="pivot.dayOptions()" [day]="pivot.selection()?.day ?? null" (dayChange)="onDayPicked($event)" />
       <p-select
         size="small"
         class="tod-home-filter-select w-72"
