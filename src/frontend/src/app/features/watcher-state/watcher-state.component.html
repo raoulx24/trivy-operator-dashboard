@@ -1,14 +1,28 @@
+<!-- the toolbar of the page, in the nav bar: the refresh (the search is in the header of the table) -->
+<ng-template appToolbar>
+  <app-page-toolbar [severityIdsAvailable]="null" (refresh)="onRefreshRequested()" />
+</ng-template>
+
 <div class="tod-content-border overflow-hidden">
   <app-trivy-table
-    [dataDtos]="dataDtos"
+    [dataDtos]="visibleDtos()"
+    [externalFilterLabel]="search() ? 'Search' : null"
     [isLoading]="isMainTableLoading"
-    [isRefreshVisible]="true"
     [stateKey]="'Watcher States'"
     [style]="{ width: '1205px' }"
+    [totalRowCount]="watchers().length"
     [trivyTableColumns]="trivyTableColumns"
-    (refreshRequested)="getTableDataDtos()"
     (rowActionRequested)="onRowActionRequested($event)"
-  />
+  >
+    <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+    <app-search-box
+      ng-table-header
+      class="w-112 max-w-full"
+      placeholder="Object, mitigation or exception…"
+      title="Looks in the k8s object, the mitigation and the last exception"
+      [(value)]="search"
+    />
+  </app-trivy-table>
 </div>
 
 <p-dialog

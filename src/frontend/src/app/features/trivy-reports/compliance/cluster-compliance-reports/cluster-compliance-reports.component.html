@@ -47,6 +47,7 @@
       />
     </ng-template>
   </app-page-toolbar>
+</ng-template>
 
 <!-- the panel of the toolbar (the chevron): the spec -->
 <ng-template appToolbarPanel>
@@ -95,6 +96,7 @@
       <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
       <app-search-box
         ng-table-header
+        class="w-112 max-w-full"
         placeholder="Control id or name…"
         title="Looks in the id and the name of the controls"
         [(value)]="search"

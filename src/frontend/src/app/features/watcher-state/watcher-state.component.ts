@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 
 import { WatcherStatusDto } from '@api/models/watcher-status-dto';
 import { WatcherStatusService } from '@api/services/watcher-status.service';
@@ -9,18 +9,35 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { watcherStateColumns } from './watcher-state.constants';
 
 import { DialogModule } from 'primeng/dialog';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
+import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 
 @Component({
   selector: 'app-watcher-state',
   standalone: true,
-  imports: [DialogModule, PillButtonComponent, TrivyTableComponent],
+  imports: [DialogModule, PageToolbarComponent, PillButtonComponent, SearchBoxComponent, ToolbarDirective, TrivyTableComponent],
   templateUrl: './watcher-state.component.html',
   styleUrl: './watcher-state.component.scss',
 })
 export class WatcherStateComponent extends DataPageBase<WatcherStatusDto> implements OnInit {
   trivyTableColumns: TrivyTableColumn[] = [...watcherStateColumns];
+
+  // the search of the page (in the header of the table): the k8s object, the mitigation and the last exception
+  readonly search = signal<string>('');
+  // the watchers of the last load (dataDtos of the base is a plain field, so the search works on this signal)
+  protected readonly watchers = signal<WatcherStatusDto[]>([]);
+  // the watchers the search keeps; the rows are filtered, not copied
+  protected readonly visibleDtos = computed(() => {
+    const term = ReportSearchUtils.normalize(this.search());
+    const watchers = this.watchers();
+    return term
+      ? watchers.filter((x) => ReportSearchUtils.textsMatch([x.kubernetesObjectType, x.mitigationMessage, x.lastException], term))
+      : watchers;
+  });
 
   isRecreateWatcherDialogVisible: boolean = false;
   isActionStarted: boolean = false;
@@ -31,6 +48,11 @@ export class WatcherStateComponent extends DataPageBase<WatcherStatusDto> implem
   private readonly service = inject(WatcherStatusService);
 
   protected override dataDtosLoader = () => this.service.getWatcherStateInfos();
+
+  protected override onGetDataDtos(dtos: WatcherStatusDto[]): void {
+    super.onGetDataDtos(dtos);
+    this.watchers.set(dtos);
+  }
 
   ngOnInit() {
     this.initialize();

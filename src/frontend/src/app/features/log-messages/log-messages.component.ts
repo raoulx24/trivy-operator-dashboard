@@ -1,13 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { StoredLogEntry } from '@core/logging/log.models';
 import { MemorySink } from '@core/logging/sinks/memory.sink';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
+import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import {
   MultiHeaderAction,
   TrivyTableColumn,
   TrivyTableExpandRowData,
 } from '@shared/ui/trivy-table/trivy-table.types';
+import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { logMessageColumns } from './log-messages.constants';
 
 const clearLogAction = 'Clear Log';
@@ -15,7 +20,7 @@ const clearLogAction = 'Clear Log';
 @Component({
   selector: 'app-log-messages',
   standalone: true,
-  imports: [TrivyTableComponent],
+  imports: [PageToolbarComponent, SearchBoxComponent, ToolbarDirective, TrivyTableComponent],
   templateUrl: './log-messages.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,12 +29,24 @@ export class LogMessagesComponent {
 
   // newest first; the entries keep their identity, so expanded rows and their details survive new arrivals
   protected readonly entries = computed(() => [...this.memorySink.entries()].reverse());
+  // the search of the page (in the header of the table): the level, the source, the code and the message
+  protected readonly search = signal<string>('');
+  // the entries the search keeps; the entries are filtered, not copied (they keep their identity)
+  protected readonly visibleEntries = computed(() => {
+    const term = ReportSearchUtils.normalize(this.search());
+    const entries = this.entries();
+    return term
+      ? entries.filter((x) => ReportSearchUtils.textsMatch([x.level, x.source, x.code, x.message], term))
+      : entries;
+  });
+  protected readonly toolbarActions: PageToolbarAction[] = [
+    { id: clearLogAction, label: clearLogAction, icon: 'pi pi-trash', title: 'Removes all the log entries' },
+  ];
   protected readonly trivyTableColumns: TrivyTableColumn[] = [...logMessageColumns];
-  protected readonly multiHeaderActions: MultiHeaderAction[] = [{ label: clearLogAction, icon: 'pi pi-trash' }];
   protected readonly rowExpandResponse = signal<TrivyTableExpandRowData<StoredLogEntry> | undefined>(undefined);
 
 
-  protected onMultiHeaderActionRequested(action: string) {
+  protected onToolbarAction(action: string) {
     if (action === clearLogAction) {
       this.memorySink.clear();
     }

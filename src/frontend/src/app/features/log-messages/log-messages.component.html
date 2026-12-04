@@ -1,14 +1,33 @@
+<!-- the toolbar of the page, in the nav bar: Clear Log (the search is in the header of the table) -->
+<ng-template appToolbar>
+  <app-page-toolbar
+    [actions]="toolbarActions"
+    [isRefreshVisible]="false"
+    [severityIdsAvailable]="null"
+    (actionRequested)="onToolbarAction($event)"
+  />
+</ng-template>
+
 <div class="tod-content-border overflow-hidden">
   <app-trivy-table
     dataKey="id"
     rowExpansionRender="table"
     stateKey="Log Messages"
-    [dataDtos]="entries()"
-    [multiHeaderActions]="multiHeaderActions"
+    [dataDtos]="visibleEntries()"
+    [externalFilterLabel]="search() ? 'Search' : null"
     [rowExpandData]="rowExpandResponse()"
     [style]="{ width: '1235px' }"
+    [totalRowCount]="entries().length"
     [trivyTableColumns]="trivyTableColumns"
-    (multiHeaderActionRequested)="onMultiHeaderActionRequested($event)"
     (rowExpandDataChange)="onRowExpandChange($event)"
-  />
+  >
+    <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
+    <app-search-box
+      ng-table-header
+      class="w-112 max-w-full"
+      placeholder="Level, source, code or message…"
+      title="Looks in the level, the source, the code and the message"
+      [(value)]="search"
+    />
+  </app-trivy-table>
 </div>
