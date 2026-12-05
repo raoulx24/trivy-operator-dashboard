@@ -5,7 +5,7 @@
       <!-- the logo always stays (it goes home; its tooltip is the full name of the app) -->
       <img
         alt="Trivy Operator Dashboard"
-        title="Trivy Operator Dashboard"
+        todPopover="Trivy Operator Dashboard"
         src="assets/logo_AL.ico"
         style="cursor: pointer; height: 45px"
         (click)="router.navigate(['/'])"
@@ -55,7 +55,7 @@
                 severity="secondary"
                 [icon]="isToolbarPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                 [ariaLabel]="isToolbarPanelOpen() ? 'Less' : 'More'"
-                [attr.title]="isToolbarPanelOpen() ? 'Less' : 'More'"
+                [todPopover]="isToolbarPanelOpen() ? 'Less' : 'More'"
                 [attr.aria-expanded]="isToolbarPanelOpen()"
                 [text]="true"
                 [rounded]="true"

@@ -1,4 +1,4 @@
-<p-iconfield class="tod-search-box" [attr.title]="title() || null">
+<p-iconfield class="tod-search-box" [todPopover]="title() || null">
   <p-inputicon class="pi pi-search" />
   <input
     pInputText
@@ -17,7 +17,7 @@
   />
   <!-- the clear of the box (the browser's own one of a search input is not used: it cannot be styled the same everywhere) -->
   @if (text()) {
-    <button type="button" class="tod-search-box-clear" aria-label="Clear the search" title="Clear the search" (click)="clear()">
+    <button type="button" class="tod-search-box-clear" aria-label="Clear the search" todPopover="Clear the search" (click)="clear()">
       <i class="pi pi-times" aria-hidden="true"></i>
     </button>
   }

@@ -102,7 +102,7 @@
                   (pressed)="onClearColumnFilters()"
                 />
               } @else {
-                <span class="tod-pill-button tod-pill-button-active tod-pill-status" [attr.title]="chip.title">{{ chip.label }}</span>
+                <span class="tod-pill-button tod-pill-button-active tod-pill-status" [todPopover]="chip.title">{{ chip.label }}</span>
               }
             }
           </div>
@@ -120,7 +120,7 @@
                 class="tod-pill-row-button"
                 icon="pi pi-angle-double-up"
                 ariaLabel="Collapse all the rows"
-                title="Collapse all the rows"
+                todPopover="Collapse all the rows"
                 [text]="true"
                 (onClick)="onTableCollapseAll()"
               />
@@ -467,7 +467,7 @@
                     text
                     class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
-                    [attr.title]="col.actionTitle"
+                    [todPopover]="col.actionTitle"
                     [rounded]="!!col.isActionRounded"
                     [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
                     [label]="col.extraFields?.[0]"
@@ -483,7 +483,7 @@
                     text
                     class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
-                    [attr.title]="col.actionTitle"
+                    [todPopover]="col.actionTitle"
                     [rounded]="!!col.isActionRounded"
                     [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
                     [icon]="actionIcon"
@@ -712,7 +712,7 @@
                   size="small"
                   class="tod-pill-row-button"
                   [ariaLabel]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
-                  [attr.title]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
+                  [todPopover]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
                   [disabled]="(col.actionDisabledField ? !!rowData[col.actionDisabledField] : false) || (isRowDimmed && !dimmedRowsSelectable())"
                   [icon]="isSelected ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                   [raised]="true"

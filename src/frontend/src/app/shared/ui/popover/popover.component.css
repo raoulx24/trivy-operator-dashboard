@@ -5,9 +5,12 @@
 
 .tod-popover {
   pointer-events: none;
-  max-width: 24rem;
+  /* wide enough for a full digest (sha256: + 64 hex = 71 characters) on one line; never wider than the window */
+  max-width: min(42rem, 95vw);
   padding: 6px 8px;
   font-size: 0.85rem;
+  /* long text without spaces (a digest, a purl, a path) wraps inside the card instead of running out of it */
+  overflow-wrap: anywhere;
   background: var(--tod-popover-background);
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
   /* a thin edge, so the card shows over anything (the bars of a chart too) */

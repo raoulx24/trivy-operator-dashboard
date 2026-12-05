@@ -69,6 +69,7 @@ import { pageToolbarDefaultSeverityIds } from '../page-toolbar/page-toolbar.type
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'graph';
 
@@ -79,7 +80,7 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
 
 @Component({
   selector: 'app-generic-sbom',
-  imports: [
+  imports: [PopoverDirective, 
     NgTemplateOutlet,
     PageToolbarComponent,
     PageToolbarSubjectDirective,

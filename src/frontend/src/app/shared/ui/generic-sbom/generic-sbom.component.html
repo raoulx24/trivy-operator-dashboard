@@ -107,7 +107,7 @@
               type="button"
               class="tod-image-picker"
               [attr.aria-expanded]="isImagePickerOpen()"
-              [attr.title]="selectedImageTitle()"
+              [todPopover]="selectedImageTitle()"
               [class.tod-image-picker-compact]="mode === 'compact'"
               (click)="imagePickerPopover.toggle($event, imagePickerAnchor)"
             >
@@ -213,7 +213,7 @@
             optionLabel="label"
             optionValue="value"
             size="small"
-            title="Group the packages of the graph by"
+            todPopover="Group the packages of the graph by"
             class="tod-select-button-xs inline-flex w-fit"
             [allowEmpty]="false"
             [ngModel]="graphGroupBy()"

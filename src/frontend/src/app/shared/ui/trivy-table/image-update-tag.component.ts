@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TagModule } from 'primeng/tag';
 
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { ImageUpdateUtils } from '@shared/utils/image-update.utils';
 
 // trivy table 'imageNameTag' render type (isImageUpdateTagVisible): "Update" when the image of the row (its digest) has a
@@ -10,10 +11,10 @@ import { ImageUpdateUtils } from '@shared/utils/image-update.utils';
 @Component({
   selector: 'app-image-update-tag',
   standalone: true,
-  imports: [TagModule],
+  imports: [TagModule, PopoverDirective],
   template: `
     @if (description(); as text) {
-      <p-tag class="ml-3 tod-tag-small" icon="pi pi-arrow-up" severity="info" value="Update" [rounded]="true" [attr.title]="text" />
+      <p-tag class="ml-3 tod-tag-small" icon="pi pi-arrow-up" severity="info" value="Update" [rounded]="true" [todPopover]="text" />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

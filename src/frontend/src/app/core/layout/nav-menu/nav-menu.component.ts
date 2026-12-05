@@ -34,11 +34,12 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 import { ThemeSwitcherComponent } from '@shared/ui/theme-switcher/theme-switcher.component';
 import { UserSwitcherComponent } from '@shared/ui/user-switcher/user-switcher.component';
 import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from './nav-menu.items';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 @Component({
   selector: 'app-nav-menu',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     FormsModule,
     NgTemplateOutlet,
     MenubarModule,

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // A search box (a pill with a search icon): the typed text is applied (value) after a short pause, or at once on Enter;
 // Esc with a text clears it and stops there (a dialog around it stays open), Esc on an empty box goes on (closes it).
@@ -10,7 +11,7 @@ import { InputTextModule } from 'primeng/inputtext';
 @Component({
   selector: 'app-search-box',
   standalone: true,
-  imports: [FormsModule, IconFieldModule, InputIconModule, InputTextModule],
+  imports: [PopoverDirective, FormsModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './search-box.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

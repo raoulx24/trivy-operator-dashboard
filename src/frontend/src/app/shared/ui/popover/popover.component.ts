@@ -25,7 +25,7 @@ export class PopoverComponent {
   readonly context = signal<unknown>(undefined);
   /** Any CSS length (e.g. '20rem'); undefined = fit content. */
   readonly width = signal<string | undefined>(undefined);
-  /** Any CSS length; undefined = default cap from the stylesheet (24rem). */
+  /** Any CSS length; undefined = default cap from the stylesheet (42rem, a full digest on one line). */
   readonly maxWidth = signal<string | undefined>(undefined);
 
   protected isTemplate(c: PopoverContent): c is TemplateRef<{ $implicit: unknown }> {

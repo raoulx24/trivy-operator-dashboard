@@ -11,7 +11,7 @@ import { PopoverComponent, PopoverContent } from './popover.component';
 export interface PopoverOptions {
   /** Fixed width (any CSS length). Default: fit content. */
   width?: string;
-  /** Maximum width (any CSS length). Default: 24rem. */
+  /** Maximum width (any CSS length). Default: 42rem (a full digest on one line). */
   maxWidth?: string;
   /**
    * Hover popovers only: ms to wait before showing, like a tooltip. Default: 0 (at once). The wait is skipped while

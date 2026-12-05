@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { StringUtils } from '@shared/utils/string.utils';
 import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
   first?: boolean;
@@ -22,7 +23,7 @@ type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
 
 @Component({
   selector: 'app-generic-reports-compare',
-  imports: [
+  imports: [PopoverDirective, 
     PairedOptionsSelectorComponent,
     PillButtonComponent,
     TrivyTableComponent,
