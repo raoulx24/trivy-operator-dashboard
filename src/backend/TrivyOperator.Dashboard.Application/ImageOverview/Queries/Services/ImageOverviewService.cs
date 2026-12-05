@@ -41,7 +41,8 @@ public sealed class ImageOverviewService(
     {
         Digest digest = new(imageDigest);
 
-        // the vulnerability report hydrated (its details), the other two as summaries
+        // the vulnerability report hydrated (its details), the SBOM decoded (its components: one image, reduced to a few
+        // numbers, nothing kept), the exposed secret report as a summary
         VulnerabilityReport? vulnerabilityReport = InNamespace(
             await vulnerabilityReportProvider.GetResource(digest, ctx),
             namespaceName);
@@ -49,7 +50,7 @@ public sealed class ImageOverviewService(
             await exposedSecretReportProvider.GetResourceSummary(digest, ctx),
             namespaceName);
         SbomReport? sbomReport = InNamespace(
-            await sbomReportProvider.GetResourceSummary(digest, ctx),
+            await sbomReportProvider.GetResource(digest, ctx),
             namespaceName);
 
         IImageReport[] reports = [.. new IImageReport?[] { vulnerabilityReport, exposedSecretReport, sbomReport, }.OfType<IImageReport>(),];

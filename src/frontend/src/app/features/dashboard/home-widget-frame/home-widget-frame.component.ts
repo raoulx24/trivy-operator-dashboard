@@ -3,12 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -16,9 +18,10 @@ import { DialogModule } from 'primeng/dialog';
 import { NavBarVisibilityService } from '@core/services/nav-bar-visibility.service';
 
 import { NetworkFillComponent } from '../../../shared/ui/network-fill/network-fill.component';
+import { ScrollerComponent } from '../../../shared/ui/scroller/scroller.component';
 
-import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // the help of a widget, always in the same shape (the frame renders it): short, plain sentences; the texts may have
 // <strong> and <em> (Angular sanitizes them)
@@ -46,7 +49,7 @@ export interface HomeWidgetHelp {
 @Component({
   selector: 'app-home-widget-frame',
   standalone: true,
-  imports: [PopoverDirective, ButtonModule, DialogModule, NetworkFillComponent, NgTemplateOutlet],
+  imports: [PopoverDirective, ButtonModule, DialogModule, NetworkFillComponent, NgTemplateOutlet, ScrollerComponent],
   templateUrl: './home-widget-frame.component.html',
   styleUrl: './home-widget-frame.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +68,10 @@ export class HomeWidgetFrameComponent {
   // resizable dialog (a click outside closes it); no help, no button
   help = input<HomeWidgetHelp | undefined>(undefined);
   protected readonly isHelpVisible = signal(false);
+  // the height of the help text (measured, it changes with the dialog's width); the scroller needs a box with a height
+  private readonly helpContent = viewChild<ElementRef<HTMLElement>>('helpContent');
+  private readonly helpContentHeight = signal(0);
+  protected readonly helpHeight = computed(() => `min(${this.helpContentHeight()}px, calc(80vh - 8rem))`);
 
   // the empty space under the content (when the row is taller than the widget) gets a faint network drawing; false for a widget
   // whose content already grows (flex-1): the two would share the space
@@ -84,6 +91,13 @@ export class HomeWidgetFrameComponent {
   private readonly navBar = inject(NavBarVisibilityService);
 
   constructor() {
+    effect((onCleanup) => {
+      const el = this.helpContent()?.nativeElement;
+      if (!el) return;
+      const observer = new ResizeObserver(() => this.helpContentHeight.set(el.offsetHeight));
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
+    });
     effect(() => {
       if (this.expanded() && this.hideNavWhenExpanded()) this.navBar.hide(this);
       else this.navBar.show(this);

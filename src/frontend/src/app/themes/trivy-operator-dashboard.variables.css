@@ -107,6 +107,12 @@
   /* image overview: the history deltas, more findings (worse) and fewer (better) */
   --tod-delta-worse-color: var(--p-red-600);
   --tod-delta-better-color: var(--p-green-600);
+  /* image overview: the SBOM ecosystems meter (the largest four, then the rest), cool colors so they do not read as severities */
+  --tod-sbom-ecosystem-1: var(--p-blue-400);
+  --tod-sbom-ecosystem-2: var(--p-teal-400);
+  --tod-sbom-ecosystem-3: var(--p-violet-400);
+  --tod-sbom-ecosystem-4: var(--p-cyan-300);
+  --tod-sbom-ecosystem-other: var(--p-surface-400);
 
   /* radar chart (the fill follows the stroke, so only the stroke is switched per mode) */
   --tod-radar-grid-color: color-mix(in srgb, var(--p-text-color) 14%, transparent);
@@ -424,6 +430,11 @@
 
   --tod-delta-worse-color: var(--p-red-400);
   --tod-delta-better-color: var(--p-green-400);
+  --tod-sbom-ecosystem-1: var(--p-blue-500);
+  --tod-sbom-ecosystem-2: var(--p-teal-500);
+  --tod-sbom-ecosystem-3: var(--p-violet-500);
+  --tod-sbom-ecosystem-4: var(--p-cyan-600);
+  --tod-sbom-ecosystem-other: var(--p-surface-500);
 
   /* the fill is the selection tint (--p-highlight-background, set in the preset); only the shadow differs */
   --tod-menu-item-active-shadow:

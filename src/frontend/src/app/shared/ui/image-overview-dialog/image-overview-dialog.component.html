@@ -3,11 +3,10 @@
             dismissableMask="true"
             maximizable="true"
             resizable="true"
-            [breakpoints]="{ '890px': '90vw' }"
-            [contentStyle]="{ height: '95vh' }"
+            [focusOnShow]="false"
             [header]="title()"
             [modal]="true"
-            [style]="{ width: '95vw' }"
+            [style]="{ width: '57.5rem', maxWidth: '95vw', height: '80vh' }"
             [visible]="isVisible()"
             (visibleChange)="isVisible.set($event)" >
     <app-image-overview [imageDigest]="digest()" />

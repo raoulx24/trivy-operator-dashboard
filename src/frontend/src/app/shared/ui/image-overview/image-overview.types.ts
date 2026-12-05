@@ -1,3 +1,5 @@
+import { MiniBarChartDataDto } from '@shared/ui/mini-bar-chart/mini-bar-chart.types';
+
 // a tag of the image box
 export interface ImageOverviewTag {
   // "EOL · expired 2026-06-30 (5 months ago)", "KEV/EUVD · 3", "Update", "Running ≥ 94 days"
@@ -26,13 +28,6 @@ export interface ImageOverviewWorkloadRow {
   isOpenDisabled: boolean;
 }
 
-// one severity of a history delta (the zero ones are left out)
-export interface ImageOverviewDelta {
-  severityId: number;
-  label: string;
-  delta: number;
-}
-
 // the pages the overview opens (the open-trivy-rep pages)
 export type ImageOverviewPage =
   | 'vulnerability-reports'
@@ -40,3 +35,23 @@ export type ImageOverviewPage =
   | 'sbom-reports'
   | 'vulnerability-reports-history'
   | 'image-updates';
+
+// findings added and dropped, indexed by severity id (counts of Trivy findings)
+export interface ImageOverviewDrift {
+  added: number[];
+  dropped: number[];
+}
+
+// the vulnerability history, inferred from its snapshots (a drift is a snapshot that added or dropped findings)
+export interface ImageOverviewHistory {
+  entries: number;
+  // the first seen moment of the first snapshot
+  firstSeenAt: string;
+  // null: no snapshot changed anything
+  lastDrift: { moment: string; drift: ImageOverviewDrift } | null;
+  drifts: number;
+  // what all the drifts added and dropped together
+  allDrifts: ImageOverviewDrift;
+  // the snapshots, for the mini bar chart
+  chart: MiniBarChartDataDto[];
+}

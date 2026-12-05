@@ -5,13 +5,13 @@
       <span class="font-semibold">{{ heading() }}</span>
       @if (help()) {
         <p-button
-          class="tod-button-compact tod-button-small tod-icon-button inline-flex self-center"
-          size="small"
-          severity="secondary"
           icon="pi pi-question"
-          [text]="true"
-          [rounded]="true"
+          severity="secondary"
+          size="small"
+          class="tod-button-compact tod-button-small tod-icon-button inline-flex self-center"
           [ariaLabel]="'Help for ' + heading()"
+          [rounded]="true"
+          [text]="true"
           [todPopover]="'Help'"
           (onClick)="isHelpVisible.set(true)"
         />
@@ -23,17 +23,19 @@
       </span>
     }
     @if (expanded()) {
-      <span class="text-xs tod-text-muted-color" [class.flex-1]="expanded()" [class.text-right]="expanded()">{{ hint() }}</span>
+      <span class="text-xs tod-text-muted-color" [class.flex-1]="expanded()" [class.text-right]="expanded()">{{
+        hint()
+      }}</span>
     }
     @if (refreshable()) {
       <p-button
-        class="tod-button-compact tod-icon-button inline-flex self-center"
-        size="small"
         severity="secondary"
-        [icon]="isLoading() ? 'pi pi-spin pi-refresh' : 'pi pi-refresh'"
-        [text]="true"
-        [rounded]="true"
+        size="small"
+        class="tod-button-compact tod-icon-button inline-flex self-center"
         [ariaLabel]="'Refresh ' + heading()"
+        [icon]="isLoading() ? 'pi pi-spin pi-refresh' : 'pi pi-refresh'"
+        [rounded]="true"
+        [text]="true"
         [todPopover]="'Refresh'"
         (onClick)="refreshRequested.emit()"
       />
@@ -67,28 +69,32 @@
 
     @if (canExpand()) {
       <p-button
-        class="tod-icon-button ml-auto inline-flex"
-        [icon]="expanded() ? 'pi pi-arrow-down-left-and-arrow-up-right-to-center' : 'pi pi-arrow-up-right-and-arrow-down-left-from-center'"
-        size="small"
         severity="secondary"
-        [text]="true"
-        [rounded]="true"
+        size="small"
+        class="tod-icon-button ml-auto inline-flex"
         [ariaLabel]="expanded() ? 'Collapse ' + heading() : 'Expand ' + heading()"
         [attr.aria-expanded]="expanded()"
+        [icon]="
+          expanded()
+            ? 'pi pi-arrow-down-left-and-arrow-up-right-to-center'
+            : 'pi pi-arrow-up-right-and-arrow-down-left-from-center'
+        "
+        [rounded]="true"
+        [text]="true"
         [todPopover]="expanded() ? 'Collapse' : 'Expand'"
         (onClick)="expandToggle.emit()"
       />
     } @else if (!expanded()) {
       <!-- a widget that cannot expand: the row keeps the height the button gives the others, so the status line is at the
            same height in every widget of a row -->
-      <span class="ml-auto inline-flex invisible" aria-hidden="true" inert>
+      <span aria-hidden="true" inert class="ml-auto inline-flex invisible">
         <p-button
           icon="pi pi-arrow-up-right-and-arrow-down-left-from-center"
-          size="small"
           severity="secondary"
-          [text]="true"
-          [rounded]="true"
+          size="small"
           tabindex="-1"
+          [rounded]="true"
+          [text]="true"
         />
       </span>
     }
@@ -100,58 +106,63 @@
        39rem wide (1.3 x the former 30rem) -->
   <p-dialog
     appendTo="body"
-    [header]="heading()"
-    [modal]="true"
-    [dismissableMask]="true"
-    [draggable]="true"
-    [resizable]="true"
     [closable]="true"
     [closeOnEscape]="true"
+    [dismissableMask]="true"
+    [draggable]="true"
+    [header]="heading()"
+    [modal]="true"
+    [resizable]="true"
     [style]="{ width: '39rem', maxWidth: '95vw', maxHeight: '80vh' }"
     [(visible)]="isHelpVisible"
   >
     @if (help(); as h) {
-      <div class="text-sm leading-relaxed flex flex-col gap-5">
-        <section class="flex flex-col gap-1.5">
-          <h3 class="tod-help-eyebrow">Answers</h3>
-          <p class="tod-help-question m-0" [innerHTML]="h.question"></p>
-        </section>
-        @if (h.goodToKnow.length) {
-          <section class="flex flex-col gap-1.5">
-            <h3 class="tod-help-section-title"><i class="pi pi-info-circle"></i>Good to know</h3>
-            <ul class="tod-help-list">
-              @for (item of h.goodToKnow; track item) {
-                <li [innerHTML]="item"></li>
-              }
-            </ul>
-          </section>
-        }
-        @if (h.trickyBits?.length) {
-          <section class="flex flex-col gap-1.5">
-            <h3 class="tod-help-section-title"><i class="pi pi-sparkles"></i>Tricky bits</h3>
-            <ul class="tod-help-list">
-              @for (item of h.trickyBits; track item) {
-                <li [innerHTML]="item"></li>
-              }
-            </ul>
-          </section>
-        }
-        @if (h.expanded?.length) {
-          <section class="flex flex-col gap-1.5">
-            <h3 class="tod-help-section-title"><i class="pi pi-window-maximize"></i>When expanded</h3>
-            <ul class="tod-help-list">
-              @for (item of h.expanded; track item) {
-                <li [innerHTML]="item"></li>
-              }
-            </ul>
-          </section>
-        }
-        @for (tip of h.tips ?? []; track tip) {
-          <div class="tod-help-tip">
-            <i class="pi pi-lightbulb"></i>
-            <span [innerHTML]="tip"></span>
+      <!-- as tall as the text, up to 80% of the screen (less the header); beyond that the scroller scrolls -->
+      <div [style.height]="helpHeight()">
+        <app-scroller direction="vertical" class="block h-full">
+          <div #helpContent class="text-sm leading-relaxed flex flex-col gap-5">
+            <section class="flex flex-col gap-1.5">
+              <h3 class="tod-help-eyebrow">Answers</h3>
+              <p class="tod-help-question m-0" [innerHTML]="h.question"></p>
+            </section>
+            @if (h.goodToKnow.length) {
+              <section class="flex flex-col gap-1.5">
+                <h3 class="tod-help-section-title"><i class="pi pi-info-circle"></i>Good to know</h3>
+                <ul class="tod-help-list">
+                  @for (item of h.goodToKnow; track item) {
+                    <li [innerHTML]="item"></li>
+                  }
+                </ul>
+              </section>
+            }
+            @if (h.trickyBits?.length) {
+              <section class="flex flex-col gap-1.5">
+                <h3 class="tod-help-section-title"><i class="pi pi-sparkles"></i>Tricky bits</h3>
+                <ul class="tod-help-list">
+                  @for (item of h.trickyBits; track item) {
+                    <li [innerHTML]="item"></li>
+                  }
+                </ul>
+              </section>
+            }
+            @if (h.expanded?.length) {
+              <section class="flex flex-col gap-1.5">
+                <h3 class="tod-help-section-title"><i class="pi pi-window-maximize"></i>When expanded</h3>
+                <ul class="tod-help-list">
+                  @for (item of h.expanded; track item) {
+                    <li [innerHTML]="item"></li>
+                  }
+                </ul>
+              </section>
+            }
+            @for (tip of h.tips ?? []; track tip) {
+              <div class="tod-help-tip">
+                <i class="pi pi-lightbulb"></i>
+                <span [innerHTML]="tip"></span>
+              </div>
+            }
           </div>
-        }
+        </app-scroller>
       </div>
     }
   </p-dialog>

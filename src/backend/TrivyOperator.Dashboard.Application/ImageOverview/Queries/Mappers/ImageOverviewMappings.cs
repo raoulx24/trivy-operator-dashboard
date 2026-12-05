@@ -1,10 +1,12 @@
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Models;
+using TrivyOperator.Dashboard.Application.History.Queries.History.Models;
 using TrivyOperator.Dashboard.Application.ImageOverview.Queries.Models;
 using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Entities;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities.Abstracts;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Vulnerabilities;
 
@@ -39,12 +41,59 @@ public static class ImageOverviewMappings
                 : report.Vulnerabilities.Count(x => IsKnownExploited(cveInfoById.GetValueOrDefault(x.Id.Value))),
         };
 
-    public static ImageSbomReportDto ToImageSbomReportDto(this SbomReport report) =>
-        new()
+    // the full report (its components): the counts are of the decoded components, so they add up
+    public static ImageSbomReportDto ToImageSbomReportDto(this SbomReport report)
+    {
+        IReadOnlyList<Component> components = report.Components;
+
+        // the direct dependents of each component (distinct: a component listing a dependency twice counts once)
+        Dictionary<ComponentId, int> usedBy = [];
+        foreach (Component component in components)
         {
-            Components = report.Summary.ComponentsCount,
-            Dependencies = report.Summary.DependenciesCount,
+            foreach (ComponentId dependencyId in component.DependsOnIds.Distinct())
+            {
+                usedBy[dependencyId] = usedBy.GetValueOrDefault(dependencyId) + 1;
+            }
+        }
+
+        Component? hub = null;
+        int hubUsedBy = 0;
+        foreach (Component component in components)
+        {
+            int count = usedBy.GetValueOrDefault(component.Id);
+            if (count > hubUsedBy ||
+                (count == hubUsedBy && count > 0 && hub is not null &&
+                 string.CompareOrdinal(component.Name.Value, hub.Name.Value) < 0))
+            {
+                hub = component;
+                hubUsedBy = count;
+            }
+        }
+
+        return new ImageSbomReportDto
+        {
+            Components = components.Count,
+            Ecosystems =
+            [
+                .. components
+                    .GroupBy(static x => x.Purl is { IsValid: true, } purl && !string.IsNullOrWhiteSpace(purl.Type)
+                        ? purl.Type!.ToLowerInvariant()
+                        : "none")
+                    .Select(static x => new ImageSbomEcosystemDto { Name = x.Key, Components = x.Count(), })
+                    .OrderByDescending(static x => x.Components)
+                    .ThenBy(static x => x.Name, StringComparer.Ordinal),
+            ],
+            WithoutLicense = components.Count(static x => x.Licenses.Count == 0),
+            MostDependedOn = hub is null
+                ? null
+                : new ImageSbomHubDto
+                {
+                    Name = hub.Name.Value,
+                    Version = hub.Version.IsValid ? hub.Version.Value : null,
+                    UsedBy = hubUsedBy,
+                },
         };
+    }
 
     // eolInfos: the OS end of life infos by (family, version), normalized as EolSubject (family trimmed and lower case,
     // version trimmed); null when the end of life is disabled
@@ -135,11 +184,17 @@ public static class ImageOverviewMappings
 
         return new ImageVrHistoryDto
         {
-            Entries = ordered.Length,
-            FirstSeenAt = ordered[0].FirstSeenAt.Value,
             Latest = ordered[^1].HistoryMetadata.Current.ToImageSeveritiesDto(),
-            Previous = ordered.Length > 1 ? ordered[^2].HistoryMetadata.Current.ToImageSeveritiesDto() : null,
-            First = ordered[0].HistoryMetadata.Current.ToImageSeveritiesDto(),
+
+            // as the history page (indexed by severity id), without its filter
+            Details =
+            [
+                .. ordered.Select(static x => new VulnerabilityReportsHistoryDetailDto(
+                    Moment: x.FirstSeenAt.Value.ToUniversalTime(),
+                    LastMoment: x.LastSeenAt.Value.ToUniversalTime(),
+                    AddedCount: [.. x.HistoryMetadata.AddedCvesDeltas.GetValuesUpTo(Severities.Unknown),],
+                    DroppedCount: [.. x.HistoryMetadata.DroppedCvesDeltas.GetValuesUpTo(Severities.Unknown),])),
+            ],
         };
     }
 

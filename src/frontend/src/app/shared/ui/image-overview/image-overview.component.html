@@ -4,7 +4,7 @@
     <app-trivy-box>
       <span boxTitle>{{ imageNameAndTag() }}</span>
       <span boxTitleEnd class="inline-flex items-center gap-1 min-w-0">
-        <span class="image-overview-digest truncate" [todPopover]="dto.imageDigest">{{ dto.imageDigest }}</span>
+        <span class="image-overview-digest truncate" [todPopover]="dto.imageDigest">{{ shortDigest() }}</span>
         <p-button
           class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
           icon="pi pi-copy"
@@ -45,18 +45,6 @@
             }
           </div>
         }
-
-        @if (dto.vulnerabilityReport) {
-          <div class="image-overview-meters">
-            <span class="tod-text-muted-color">Vulnerabilities</span>
-            <app-meter-group [animate]="true" [showValues]="true" [segments]="vulnerabilitySegments()" />
-            <span class="text-right">{{ vulnerabilityTotal() }}</span>
-
-            <span class="tod-text-muted-color">Fixable</span>
-            <app-meter-group [animate]="true" [showValues]="true" [segments]="fixableSegments()" [max]="vulnerabilityTotal()" />
-            <span class="text-right">{{ fixableTotal() }} of {{ vulnerabilityTotal() }}</span>
-          </div>
-        }
       </div>
     </app-trivy-box>
 
@@ -83,9 +71,28 @@
             </p-button>
           }
           @if (dto.vulnerabilityReport; as vr) {
+            @if (vulnerabilityTotal() === 0) {
+              <div class="flex flex-col items-center gap-1 py-1 text-center">
+                <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+                <span class="font-semibold">None found</span>
+              </div>
+            } @else {
             <div class="flex flex-wrap gap-1">
               <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
             </div>
+            <div class="image-overview-meters">
+              <span class="tod-text-muted-color text-xs">All</span>
+              <app-meter-group [todChartTip]="meterTip" [animate]="true" [height]="8" [segments]="vulnerabilitySegments()" />
+              <span class="tod-text-muted-color text-xs">Fixable</span>
+              <app-meter-group
+                [todChartTip]="meterTip"
+                [animate]="true"
+                [height]="8"
+                [segments]="fixableSegments()"
+                [max]="vulnerabilityTotal()"
+              />
+            </div>
+            }
           } @else {
             <span class="text-sm tod-text-muted-color">Not available</span>
           }
@@ -113,8 +120,14 @@
               <div class="flex flex-wrap gap-1">
                 <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: es, ids: secretSeverityIds }" />
               </div>
+              <div class="pt-2">
+                <app-meter-group [todChartTip]="meterTip" [animate]="true" [height]="8" [segments]="secretSegments()" />
+              </div>
             } @else {
-              <span class="text-sm"><i class="pi pi-check text-xs"></i> None found</span>
+              <div class="flex flex-col items-center gap-1 py-1 text-center">
+                <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+                <span class="font-semibold">None found</span>
+              </div>
             }
           } @else {
             <span class="text-sm tod-text-muted-color">Not available</span>
@@ -139,7 +152,18 @@
             </p-button>
           }
           @if (dto.sbomReport; as sbom) {
-            <span class="text-sm">{{ sbom.components }} components · {{ sbom.dependencies }} dependencies</span>
+            <div class="flex flex-col gap-1">
+              <span class="text-sm">{{ sbom.components }} components</span>
+              @if (ecosystemSegments().length) {
+                <div class="pt-1">
+                  <app-meter-group [todChartTip]="componentsTip" [animate]="true" [height]="8" [segments]="ecosystemSegments()" />
+                </div>
+                <span class="text-xs tod-text-muted-color">{{ ecosystemLegend() }}</span>
+              }
+              @if (sbomFacts()) {
+                <span class="text-xs tod-text-muted-color">{{ sbomFacts() }}</span>
+              }
+            </div>
           } @else {
             <span class="text-sm tod-text-muted-color">Not available</span>
           }
@@ -155,18 +179,20 @@
         {{ namespaceCount() === 1 ? 'namespace' : 'namespaces' }}
       </span>
 
-      <app-trivy-table
-        extraClasses="h-auto! min-h-0!"
-        [dataDtos]="workloadRows()"
-        [isFlex]="false"
-        [stateKey]="'Image Overview - Where It Runs'"
-        [trivyTableColumns]="workloadColumns"
-        (rowActionRequested)="onWorkloadAction($event)"
-      />
+      <!-- at most 5 rows are seen (the header and the rows); the table scrolls the others, under its header -->
+      <div [style.height.px]="workloadsBoxHeight()">
+        <app-trivy-table
+          extraClasses="h-full! min-h-0!"
+          [dataDtos]="workloadRows()"
+          [stateKey]="'Image Overview - Where It Runs'"
+          [trivyTableColumns]="workloadColumns"
+          (rowActionRequested)="onWorkloadAction($event)"
+        />
+      </div>
     </app-trivy-box>
 
-    <!-- the vulnerability history, in one line -->
-    @if (dto.vrHistory; as history) {
+    <!-- the vulnerability history: the snapshots per day, the last drift and all of them -->
+    @if (vrHistory(); as history) {
       <app-trivy-box>
         <span boxTitle>Vulnerability history</span>
         <p-button
@@ -183,18 +209,38 @@
           <ng-template #icon><app-icon name="safety_check" /></ng-template>
         </p-button>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <div class="flex flex-col gap-3 text-sm">
           <span>{{ history.firstSeenAt.slice(0, 10) }} → now · {{ history.entries }} {{ history.entries === 1 ? 'entry' : 'entries' }}</span>
-          @if (history.entries > 1) {
-            <span>
-              <span class="tod-text-muted-color">vs previous</span>
-              <ng-container *ngTemplateOutlet="deltaList; context: { $implicit: historyVsPrevious() }" />
-            </span>
-            <span>
-              <span class="tod-text-muted-color">vs first</span>
-              <ng-container *ngTemplateOutlet="deltaList; context: { $implicit: historyVsFirst() }" />
-            </span>
-          }
+
+          <div class="image-overview-drifts">
+            <div class="flex flex-col gap-1">
+              <span class="tod-text-muted-color">
+                Last drift @if (history.lastDrift; as last) { · {{ last.moment.slice(0, 10) }} }
+              </span>
+              @if (history.lastDrift; as last) {
+                <ng-container *ngTemplateOutlet="driftCells; context: { $implicit: last.drift }" />
+              } @else {
+                <span class="tod-text-muted-color">No drift yet</span>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span class="tod-text-muted-color">
+                All drifts · {{ history.drifts }}
+              </span>
+              <ng-container *ngTemplateOutlet="driftCells; context: { $implicit: history.allDrifts }" />
+            </div>
+
+            <!-- the snapshots per day: what each added (up) and dropped (down); the days as the history page -->
+            <app-mini-bar-chart
+              class="image-overview-history-chart"
+              [dataDtos]="history.chart"
+              [minHistoryDays]="historyDays()"
+              [highlightedDays]="historyDays()"
+              [height]="72"
+              [gap]="0.5"
+            />
+          </div>
         </div>
       </app-trivy-box>
     }
@@ -202,6 +248,24 @@
 } @else if (isLoading()) {
   <div class="flex justify-center p-8 tod-text-muted-color"><i class="pi pi-spin pi-spinner"></i></div>
 }
+
+<!-- the popover of a meter segment -->
+<ng-template #meterTip let-ctx>
+  <div class="tod-text-contrast-color">
+    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
+    <div>{{ ctx.value }}{{ ctx.max !== undefined ? " of " + ctx.max : "" }} findings</div>
+    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the {{ ctx.max !== undefined ? "total" : "findings" }}</div>
+  </div>
+</ng-template>
+
+<!-- the popover of a segment of the SBOM ecosystems meter -->
+<ng-template #componentsTip let-ctx>
+  <div class="tod-text-contrast-color">
+    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
+    <div>{{ ctx.value }} components</div>
+    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the components</div>
+  </div>
+</ng-template>
 
 <!-- the severity pills of a findings count (the ids of SeverityUtils, in order) -->
 <ng-template #severityTags let-severities let-ids="ids">
@@ -211,11 +275,17 @@
   }
 </ng-template>
 
-<!-- "C +1 · H −4", or "no change" -->
-<ng-template #deltaList let-deltas>
-  @for (d of deltas; track d.severityId; let last = $last) {
-    <span [class]="d.delta > 0 ? 'image-overview-worse' : 'image-overview-better'"> {{ d.label }} {{ d.delta > 0 ? '+' : '−' }}{{ d.delta > 0 ? d.delta : -d.delta }}</span>@if (!last) {<span> ·</span>}
-  } @empty {
-    <span class="tod-text-muted-color"> no change</span>
-  }
+<!-- a drift: per severity (the ids of SeverityUtils, in order) what was added over what was dropped -->
+<ng-template #driftCells let-drift>
+  <div class="flex flex-wrap gap-3">
+    @for (id of severityIds; track id) {
+      @let added = drift.added[id] ?? 0;
+      @let dropped = drift.dropped[id] ?? 0;
+      <div class="flex flex-col items-center gap-2">
+        <p-tag [rounded]="true" icon="pi pi-arrow-up" [style]="id | severityDifCssStyleById: added" [value]="'' + added" />
+        <div class="w-full border-t border-[var(--p-content-border-color)]"></div>
+        <p-tag [rounded]="true" icon="pi pi-arrow-down" [style]="id | severityDifCssStyleById: -dropped" [value]="'' + dropped" />
+      </div>
+    }
+  </div>
 </ng-template>

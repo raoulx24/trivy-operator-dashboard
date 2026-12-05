@@ -7527,18 +7527,52 @@ components:
         isLowerBound:
           type: boolean
       additionalProperties: false
+    ImageSbomEcosystemDto:
+      required:
+        - components
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+        components:
+          type: integer
+          format: int32
+      additionalProperties: false
+    ImageSbomHubDto:
+      required:
+        - name
+        - usedBy
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: string
+          nullable: true
+        usedBy:
+          type: integer
+          format: int32
+      additionalProperties: false
     ImageSbomReportDto:
       required:
         - components
-        - dependencies
+        - ecosystems
+        - withoutLicense
       type: object
       properties:
         components:
           type: integer
           format: int32
-        dependencies:
+        ecosystems:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageSbomEcosystemDto'
+        withoutLicense:
           type: integer
           format: int32
+        mostDependedOn:
+          $ref: '#/components/schemas/ImageSbomHubDto'
       additionalProperties: false
     ImageSeveritiesDto:
       required:
@@ -7653,24 +7687,16 @@ components:
       format: int32
     ImageVrHistoryDto:
       required:
-        - entries
-        - first
-        - firstSeenAt
+        - details
         - latest
       type: object
       properties:
-        entries:
-          type: integer
-          format: int32
-        firstSeenAt:
-          type: string
-          format: date-time
         latest:
           $ref: '#/components/schemas/ImageSeveritiesDto'
-        previous:
-          $ref: '#/components/schemas/ImageSeveritiesDto'
-        first:
-          $ref: '#/components/schemas/ImageSeveritiesDto'
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/VulnerabilityReportsHistoryDetailDto'
       additionalProperties: false
     ImageVulnerabilityReportDto:
       required:

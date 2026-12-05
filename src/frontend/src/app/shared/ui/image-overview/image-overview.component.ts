@@ -6,12 +6,16 @@ import { TagModule } from 'primeng/tag';
 
 import { ImageOverviewDto } from '@api/models/image-overview-dto';
 import { ImageSeveritiesDto } from '@api/models/image-severities-dto';
+import { VulnerabilityReportsHistoryDetailDto } from '@api/models/vulnerability-reports-history-detail-dto';
 import { ImageOverviewService } from '@api/services/image-overview.service';
 import { injectLogger } from '@core/logging/inject-logger';
+import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
 import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
+import { MiniBarChartComponent } from '@shared/ui/mini-bar-chart/mini-bar-chart.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
@@ -19,10 +23,32 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { ImageUpdateUtils } from '@shared/utils/image-update.utils';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 import { SeverityCssStyleByIdPipe } from '../../pipes/severity-css-style-by-id.pipe';
+import { SeverityDifCssStyleByIdPipe } from '../../pipes/severity-dif-css-style-by-id.pipe';
 import { imageOsTag } from './image-overview-os';
-import { ImageOverviewDelta, ImageOverviewPage, ImageOverviewTag, ImageOverviewWorkloadRow } from './image-overview.types';
+import {
+  ImageOverviewHistory,
+  ImageOverviewPage,
+  ImageOverviewTag,
+  ImageOverviewWorkloadRow,
+} from './image-overview.types';
 
 const DAY_MS = 86_400_000;
+
+// the colors of the largest ecosystems of the SBOM meter, in order (theme vars)
+const ECOSYSTEM_COLORS: readonly string[] = [
+  'var(--tod-sbom-ecosystem-1)',
+  'var(--tod-sbom-ecosystem-2)',
+  'var(--tod-sbom-ecosystem-3)',
+  'var(--tod-sbom-ecosystem-4)',
+];
+
+// the purl type as shown; "none" is the bucket of the components without a purl
+function ecosystemLabel(name: string): string {
+  return name === 'none' ? 'no purl' : name;
+}
+// px: a row of the workloads table (the default of the table, 39, and its padding, 8), and its header
+const WORKLOAD_ROW_HEIGHT = 47;
+const WORKLOADS_HEADER_HEIGHT = 52;
 
 // the severities of the findings, in order (the ids of SeverityUtils)
 const SEVERITIES: ReadonlyArray<{ id: number; field: keyof ImageSeveritiesDto }> = [
@@ -43,10 +69,13 @@ const SEVERITIES: ReadonlyArray<{ id: number; field: keyof ImageSeveritiesDto }>
     TagModule,
     IconComponent,
     MeterGroupComponent,
+    MiniBarChartComponent,
     PopoverDirective,
+    ChartTipDirective,
     TrivyBoxComponent,
     TrivyTableComponent,
     SeverityCssStyleByIdPipe,
+    SeverityDifCssStyleByIdPipe,
   ],
   templateUrl: './image-overview.component.html',
   styleUrl: './image-overview.component.scss',
@@ -57,6 +86,7 @@ export class ImageOverviewComponent {
   private readonly service = inject(ImageOverviewService);
   private readonly router = inject(Router);
   private readonly imageUpdates = inject(ImageUpdatesStateService);
+  private readonly mainAppInit = inject(MainAppInitService);
 
   readonly imageDigest = input<string | undefined>();
 
@@ -67,6 +97,13 @@ export class ImageOverviewComponent {
   protected readonly imageNameAndTag = computed(() => {
     const dto = this.data();
     return dto ? `${dto.imageName}:${dto.imageTag}` : '';
+  });
+
+  // the digest as seen: "sha256:" and the first 12 characters (the popover and the copy have all of it)
+  protected readonly shortDigest = computed(() => {
+    const digest = this.data()?.imageDigest ?? '';
+    const colon = digest.indexOf(':');
+    return digest.length > colon + 13 ? `${digest.slice(0, colon + 13)}…` : digest;
   });
 
   protected readonly imageFull = computed(() => {
@@ -134,6 +171,69 @@ export class ImageOverviewComponent {
   protected readonly fixableTotal = computed(() => this.sum(this.data()?.vulnerabilityReport?.fixable));
   protected readonly vulnerabilitySegments = computed(() => this.segments(this.data()?.vulnerabilityReport?.total));
   protected readonly fixableSegments = computed(() => this.segments(this.data()?.vulnerabilityReport?.fixable));
+  protected readonly secretSegments = computed(() => this.segments(this.data()?.exposedSecretReport));
+
+  // ---- the SBOM card (components): the largest four ecosystems, then the rest as one segment
+  protected readonly ecosystemSegments = computed<MeterGroupSegment[]>(() => {
+    const ecosystems = this.data()?.sbomReport?.ecosystems ?? [];
+    const shown = ecosystems.slice(0, ECOSYSTEM_COLORS.length);
+    const rest = ecosystems.slice(ECOSYSTEM_COLORS.length).reduce((sum, x) => sum + x.components, 0);
+
+    return [
+      ...shown.map((x, i) => ({ label: ecosystemLabel(x.name), value: x.components, color: ECOSYSTEM_COLORS[i] })),
+      ...(rest > 0 ? [{ label: 'other', value: rest, color: 'var(--tod-sbom-ecosystem-other)' }] : []),
+    ];
+  });
+
+  // "deb 142 · npm 51 · other 19": the meter is thin, so its values are written under it
+  protected readonly ecosystemLegend = computed(() =>
+    this.ecosystemSegments()
+      .map((x) => `${x.label} ${x.value}`)
+      .join(' · '),
+  );
+
+  // "Most depended on: openssl 3.0.11 (used by 14) · 9 without a license"
+  protected readonly sbomFacts = computed(() => {
+    const sbom = this.data()?.sbomReport;
+    if (!sbom) return '';
+
+    const hub = sbom.mostDependedOn;
+    return [
+      hub ? `Most depended on: ${hub.name}${hub.version ? ' ' + hub.version : ''} (used by ${hub.usedBy})` : '',
+      sbom.withoutLicense > 0 ? `${sbom.withoutLicense} without a license` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  // the days of the history chart, as the history page (its max age): all highlighted. A history page opened in this tab
+  // (its shared chart settings) wins over them, as on that page
+  protected readonly historyDays = computed(() => this.mainAppInit.backendSettingsDto().vrHistoryMaxAgeDays);
+
+  // ---- the vulnerability history, inferred from its snapshots (the oldest first)
+  protected readonly vrHistory = computed<ImageOverviewHistory | null>(() => {
+    const details = this.data()?.vrHistory?.details ?? [];
+    if (!details.length) return null;
+
+    const sorted = [...details].sort((a, b) => a.moment.localeCompare(b.moment));
+    const isDrift = (d: VulnerabilityReportsHistoryDetailDto) =>
+      d.addedCount.some((v) => v > 0) || d.droppedCount.some((v) => v > 0);
+    const drifts = sorted.filter(isDrift);
+    const last = drifts.at(-1);
+    const sum = (rows: number[][]) => this.severityIds.map((id) => rows.reduce((acc, row) => acc + (row[id] ?? 0), 0));
+
+    return {
+      entries: sorted.length,
+      firstSeenAt: sorted[0].moment,
+      lastDrift: last ? { moment: last.moment, drift: { added: last.addedCount, dropped: last.droppedCount } } : null,
+      drifts: drifts.length,
+      allDrifts: {
+        added: sum(drifts.map((d) => d.addedCount)),
+        dropped: sum(drifts.map((d) => d.droppedCount)),
+      },
+      chart: sorted.map((d) => ({ moment: d.moment, addedCount: d.addedCount, droppedCount: d.droppedCount })),
+    };
+  });
 
   // ---- the report cards
   protected readonly severityIds = SEVERITIES.map((x) => x.id);
@@ -158,6 +258,9 @@ export class ImageOverviewComponent {
     }),
   );
 
+  // the box of the table: at most 5 rows; the header of the table is estimated (not measured)
+  protected readonly workloadsBoxHeight = computed(() => WORKLOADS_HEADER_HEIGHT + Math.min(5, Math.max(1, this.workloadRows().length)) * WORKLOAD_ROW_HEIGHT);
+
   protected readonly namespaceCount = computed(() => new Set(this.workloadRows().map((x) => x.namespaceName)).size);
 
   protected readonly workloadColumns: TrivyTableColumn[] = [
@@ -167,17 +270,6 @@ export class ImageOverviewComponent {
     { field: 'critical', header: 'Config audit', isFilterable: false, isSortable: false, extraFields: ['high', 'medium', 'low'], style: 'width: 12rem', renderType: 'severityMultiTags' },
     { field: 'openConfigAudit', header: 'Open', isFilterable: false, isSortable: false, actionSvgIcon: 'assignment', actionTitle: 'Open the config audit report', actionDisabledField: 'isOpenDisabled', style: 'width: 5rem; text-align: center;', renderType: 'action' },
   ];
-
-  // ---- the history line: the latest entry against the previous one and against the first one
-  protected readonly historyVsPrevious = computed(() => {
-    const history = this.data()?.vrHistory;
-    return history?.previous ? this.deltas(history.latest, history.previous) : [];
-  });
-
-  protected readonly historyVsFirst = computed(() => {
-    const history = this.data()?.vrHistory;
-    return history && history.entries > 1 ? this.deltas(history.latest, history.first) : [];
-  });
 
   constructor() {
     this.imageUpdates.ensureLoaded();
@@ -209,9 +301,6 @@ export class ImageOverviewComponent {
     }
   }
 
-  protected severityLabel(severityId: number): string {
-    return SeverityUtils.getName(severityId).charAt(0);
-  }
 
   private load(digest: string): void {
     this.isLoading.set(true);
@@ -246,11 +335,5 @@ export class ImageOverviewComponent {
       color: `var(--p-${SeverityUtils.getColor(s.id)}-500)`,
       textColor: SeverityUtils.getColor(s.id) === 'yellow' ? '#222' : '#fff',
     }));
-  }
-
-  private deltas(latest: ImageSeveritiesDto, other: ImageSeveritiesDto): ImageOverviewDelta[] {
-    return SEVERITIES.map((s) => ({ severityId: s.id, label: this.severityLabel(s.id), delta: latest[s.field] - other[s.field] })).filter(
-      (x) => x.delta !== 0,
-    );
   }
 }

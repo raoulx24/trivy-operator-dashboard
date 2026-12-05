@@ -1,3 +1,5 @@
+using TrivyOperator.Dashboard.Application.History.Queries.History.Models;
+
 namespace TrivyOperator.Dashboard.Application.ImageOverview.Queries.Models;
 
 // everything the image overview dialog shows for one image digest
@@ -48,10 +50,35 @@ public sealed record ImageVulnerabilityReportDto
     public int? KnownExploited { get; init; }
 }
 
+// the SBOM of the image, reduced to a few numbers (units: components)
+// (Trivy's dependenciesCount is one entry per component, not the edges, so it is not used)
 public sealed record ImageSbomReportDto
 {
     public required int Components { get; init; }
-    public required int Dependencies { get; init; }
+
+    // the components per ecosystem (the type of their purl), the largest first; a component without a purl is in "none"
+    public required ImageSbomEcosystemDto[] Ecosystems { get; init; }
+
+    // the components without any license
+    public required int WithoutLicense { get; init; }
+
+    // the component the most other components depend on (directly); null: no component is depended on
+    public ImageSbomHubDto? MostDependedOn { get; init; }
+}
+
+public sealed record ImageSbomEcosystemDto
+{
+    public required string Name { get; init; }
+    public required int Components { get; init; }
+}
+
+public sealed record ImageSbomHubDto
+{
+    public required string Name { get; init; }
+    public string? Version { get; init; }
+
+    // the components that depend on it directly
+    public required int UsedBy { get; init; }
 }
 
 // Trivy's end of service life flag and the end of life data, side by side: they may disagree, the user judges
@@ -101,18 +128,14 @@ public sealed record ImageConfigAuditDto
     public required ImageSeveritiesDto Severities { get; init; }
 }
 
-// the vulnerability report history of the digest, reduced to what the deltas need
+// the vulnerability report history of the digest: its snapshots (the deltas, unfiltered), the oldest first; the counts of the
+// entries, the first seen moment and the drifts are inferred from them (a drift is a snapshot that added or dropped findings;
+// the first snapshot has no deltas)
 public sealed record ImageVrHistoryDto
 {
-    public required int Entries { get; init; }
-
-    // the first seen moment of the first entry
-    public required DateTime FirstSeenAt { get; init; }
-
+    // the findings of the latest snapshot
     public required ImageSeveritiesDto Latest { get; init; }
 
-    // null with a single entry
-    public ImageSeveritiesDto? Previous { get; init; }
-
-    public required ImageSeveritiesDto First { get; init; }
+    // the same shape as the vulnerability reports history page (the mini bar chart uses it as is)
+    public required VulnerabilityReportsHistoryDetailDto[] Details { get; init; }
 }
