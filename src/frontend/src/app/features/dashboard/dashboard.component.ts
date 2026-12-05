@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 
 import { HomeHistoryDriftDto } from '@api/models/home-history-drift-dto';
+import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeNewImagesDto } from '@api/models/home-new-images-dto';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
@@ -32,6 +33,7 @@ import { HomeHistoryDriftComponent } from './home-history-drift/home-history-dri
 import { HomeKnownExploitedComponent } from './home-known-exploited/home-known-exploited.component';
 import { HomeMotionService } from './home-motion/home-motion.service';
 import { HomeNewImagesComponent } from './home-new-images/home-new-images.component';
+import { HomeRebuildsComponent } from './home-rebuilds/home-rebuilds.component';
 import { HomeOldestImagesComponent } from './home-oldest-images/home-oldest-images.component';
 import { HomeNewFixesComponent } from './home-new-fixes/home-new-fixes.component';
 import { HomeNewVulnerabilitiesComponent } from './home-new-vulnerabilities/home-new-vulnerabilities.component';
@@ -81,6 +83,7 @@ import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholde
     HomeNewFixesComponent,
     HomeNewVulnerabilitiesComponent,
     HomeOldestImagesComponent,
+    HomeRebuildsComponent,
     HomeSinceLastVisitComponent,
     HomeWhereIsCheckComponent,
     HomeWhereIsLicenseComponent,
@@ -170,6 +173,8 @@ export class DashboardComponent {
   protected readonly newImagesHint = computed(
     () => `per UTC day, current state · ${this.severitiesLabel()}${this.namespacesLabel()}`,
   );
+  // the severities do not apply to the rebuilds
+  protected readonly rebuildsHint = computed(() => `per UTC day, digest lifetimes retention · all severities${this.namespacesLabel()}`);
   // the searches look at everything running now; only the namespaces filter applies to them
   protected readonly searchHint = computed(() => `now${this.namespacesLabel()}`);
 
@@ -191,11 +196,14 @@ export class DashboardComponent {
   protected readonly newImagesDays = signal<HomeDaysResult<HomeNewImagesDto> | undefined>(undefined);
   private readonly historyDriftWidget = viewChild<HomeHistoryDriftComponent>('historyDrift');
   private readonly newImagesWidget = viewChild<HomeNewImagesComponent>('newImages');
+  protected readonly rebuildsDays = signal<HomeDaysResult<HomeTagDriftDto> | undefined>(undefined);
+  private readonly rebuildsWidget = viewChild<HomeRebuildsComponent>('rebuilds');
 
   // the refresh of the strip: the two widgets whose days it shows reload too
   protected onSinceLastVisitRefresh(): void {
     this.historyDriftWidget()?.refreshWidget();
     this.newImagesWidget()?.refreshWidget();
+    this.rebuildsWidget()?.refreshWidget();
   }
 
   // a square of the strip: the widget of its lane opens on that day (the changes widgets select the first id of the day)
@@ -215,6 +223,9 @@ export class DashboardComponent {
         break;
       case 'images':
         this.newImagesWidget()?.openDay(event.day);
+        break;
+      case 'rebuilds':
+        this.rebuildsWidget()?.openDay(event.day);
         break;
     }
   }

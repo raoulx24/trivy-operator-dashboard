@@ -152,6 +152,15 @@
   &.level-4 { background: var(--tod-heatmap-level-4); }
 }
 
+// the top-left marker (emphasis3): a violet triangle, outlined like the others
+.top-left {
+  fill: var(--tod-heatmap-top-left);
+  stroke: var(--tod-heatmap-marker-outline);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .swatch-ring {
   border: 3px solid var(--tod-heatmap-ring);
   // the inner line of the two-tone ring

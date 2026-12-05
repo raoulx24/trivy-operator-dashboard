@@ -1,3 +1,4 @@
+using TrivyOperator.Dashboard.Application.DigestLifetimes.Queries.Models;
 namespace TrivyOperator.Dashboard.Application.Home.Queries.Models;
 
 // the DTOs of the home page, one per widget; each one tells whether its data sources are available
@@ -465,6 +466,8 @@ public sealed record HomeImageUpdateSeverityCountDto(int SeverityId, int Vulnera
 // TagDigestState and NewerTagState; FixPublished: the requested severities only, most severe first, zeros left out
 // Workloads / Namespaces / NamespaceNames: the reach of the digest in the requested namespaces (as for the other image
 // widgets: two tags of one digest show the same reach)
+// AwaitingRescan: rebuilt upstream, but a later build of the tag already runs here and the reports of this digest are
+// older than it (see ImageUpdateInfoDto; "running" is cluster wide)
 public sealed record HomeImageUpdateItemDto(
     string Registry,
     string Repository,
@@ -482,13 +485,15 @@ public sealed record HomeImageUpdateItemDto(
     IReadOnlyList<HomeImageUpdateSeverityCountDto> FixPublished,
     int Workloads,
     int Namespaces,
-    IReadOnlyList<string> NamespaceNames);
+    IReadOnlyList<string> NamespaceNames,
+    bool AwaitingRescan);
 
 // the images (tags of digests) of the current context in the requested namespaces, with their image update results
-// the counts are over all of them; Items: the ones with a newer patch or minor tag or rebuilt upstream, most published
+// the counts are over all of them; Items: the ones with a newer patch, minor or major tag or rebuilt upstream, most published
 // fixes first (by severity), then most workloads, then by name; capped by limit (the counts are not)
 // - WithNewerPatch: a newer patch tag; WithNewerPatchAndFix: of them, the ones with a published fix of the requested
-//   severities; WithNewerMinor: a newer minor tag; RebuiltUpstream: the tag points to another digest now
+//   severities; WithNewerMinor: a newer minor tag; RebuiltUpstream: the tag points to another digest now (the ones
+//   awaiting a rescan not counted: whether they still run is not known yet)
 // - Total = Checked + NotChecked (excluded: floating tag, digest only, registry lists) + Failed + Pending
 public sealed record HomeImageUpdatesDto(
     bool IsAvailable,
@@ -503,6 +508,59 @@ public sealed record HomeImageUpdatesDto(
     int Failed,
     int Pending,
     IReadOnlyList<HomeImageUpdateItemDto> Items);
+
+// one tag alias over time (a runway lane), with all its known builds (oldest first, as far as retention keeps them)
+// - DriftsInRange / LastDriftAt: its drifts first seen in the range (from From) / its latest drift (any time)
+// - UpstreamAhead / UpstreamDigest: the build the registry saw last does not run here (a rebuild not picked up)
+// - MixedRunning: 2+ of its builds run now (the ones awaiting a rescan not counted)
+// - AwaitingRescan: one of its builds awaits a rescan
+// - Workloads / Namespaces / NamespaceNames: the reach of its running digests in the requested namespaces
+public sealed record HomeTagDriftLaneDto(
+    string Registry,
+    string Repository,
+    string Tag,
+    bool IsFloating,
+    int DriftsInRange,
+    DateTime? LastDriftAt,
+    bool UpstreamAhead,
+    string? UpstreamDigest,
+    bool MixedRunning,
+    bool AwaitingRescan,
+    IReadOnlyList<TagBuildDto> Builds,
+    int Workloads,
+    int Namespaces,
+    IReadOnlyList<string> NamespaceNames);
+
+// the drifts of one UTC day (the drift events first seen that day, in the requested namespaces)
+public sealed record HomeTagDriftDayDto(
+    DateOnly Day,
+    int Drifts,
+    int FloatingDrifts,
+    int FoundByRegistry);
+
+// the tags running in the requested namespaces with a drift in the range, or upstream ahead, or mixed, or awaiting a
+// rescan (current states); mixed first, then upstream ahead, then awaiting a rescan, then the latest drift first; not
+// limited (one item per tag)
+// - From: the first day of the range, the later of the recording start and today minus the digest lifetimes retention
+//   (before it the inactive digests are removed, so drifts there cannot be known); the range ends today
+// - Days: the days with a drift (the others are 0)
+// - Drifts / FloatingDrifts / FoundByRegistry: the drift events in the range (a build new to its tag), the ones of a
+//   floating tag, the ones the registry saw before the cluster
+// - RecordingStartedAt: the earliest digest first seen in the cluster
+public sealed record HomeTagDriftDto(
+    bool IsAvailable,
+    string? UnavailableReason,
+    DateOnly From,
+    IReadOnlyList<HomeTagDriftDayDto> Days,
+    int Lanes,
+    int Drifts,
+    int FloatingDrifts,
+    int FoundByRegistry,
+    int UpstreamAhead,
+    int MixedRunning,
+    int AwaitingRescan,
+    DateTime? RecordingStartedAt,
+    IReadOnlyList<HomeTagDriftLaneDto> Items);
 
 // secrets of one type (the title of the rule that matched, e.g. "AWS Access Key ID") with the severity of the rule
 public sealed record HomeExposedSecretTypeCountDto(string Type, int SeverityId, int Count);

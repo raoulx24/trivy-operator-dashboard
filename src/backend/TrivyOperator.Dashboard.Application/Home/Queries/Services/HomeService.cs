@@ -1,5 +1,8 @@
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Models;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.DigestLifetimes.Models;
+using TrivyOperator.Dashboard.Application.DigestLifetimes.Queries.Models;
+using TrivyOperator.Dashboard.Application.DigestLifetimes.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
@@ -16,6 +19,8 @@ using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
 using TrivyOperator.Dashboard.Application.Shared.Jobs.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Jobs.Models;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+using TrivyOperator.Dashboard.Domain.DigestLifetimes.Stores.Abstractions;
+using TrivyOperator.Dashboard.Domain.DigestLifetimes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.EndOfLife.ValueObjects;
 using TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
@@ -35,6 +40,8 @@ public class HomeService(
     HomeAssessmentReportsLoader assessmentReportsLoader,
     HomeEnabledReports enabledReports,
     IVulnerabilityReportsHistoryService vulnerabilityReportsHistoryService,
+    IDigestLifetimeStore digestLifetimeStore,
+    ITagTimelineReader tagTimelineReader,
     ICveEnrichmentService cveEnrichmentService,
     IEndOfLifeService endOfLifeService,
     IImageUpdatesService imageUpdatesService,
@@ -44,6 +51,7 @@ public class HomeService(
 {
     private const string NoVulnerabilityReports = "Vulnerability reports are not enabled";
     private const string NoHistory = "Vulnerability reports history is not enabled";
+    private const string NoDigestLifetimes = "Digest lifetimes are not enabled (they need the distributed cache)";
     private const string NoCveEnrichment = "CVE enrichment is not enabled";
     private const string NoEndOfLife = "End of life is not enabled";
     private const string NoImageUpdates = "Image updates are not enabled";
@@ -1165,7 +1173,7 @@ public class HomeService(
     public async Task<HomeOldestImagesDto> GetOldestImages(HomeFilter filter, CancellationToken ctx = default)
     {
         string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
+            : !digestLifetimeStore.IsEnabled ? NoDigestLifetimes
             : null;
 
         if (reason is not null)
@@ -1259,6 +1267,7 @@ public class HomeService(
             .. scoped
                 .Where(x => x.Info.NewerPatch is not null ||
                             x.Info.NewerMinor is not null ||
+                            x.Info.NewerMajor is not null ||
                             x.Info.TagState == TagDigestState.Moved)
                 .Select(x =>
                 {
@@ -1293,7 +1302,8 @@ public class HomeService(
                         ],
                         Workloads: reach.Workloads.Count,
                         Namespaces: reach.Namespaces.Count,
-                        NamespaceNames: ToNamespaceNames(reach.Namespaces));
+                        NamespaceNames: ToNamespaceNames(reach.Namespaces),
+                        AwaitingRescan: x.Info.AwaitingRescan);
 
                     return (item, counts);
                 }),
@@ -1327,13 +1337,124 @@ public class HomeService(
             WithNewerPatch: scoped.Count(x => x.Info.NewerPatch is not null),
             WithNewerPatchAndFix: items.Count(x => x.Item.NewerPatch is not null && x.Counts.Any(c => c > 0)),
             WithNewerMinor: scoped.Count(x => x.Info.NewerMinor is not null),
-            RebuiltUpstream: scoped.Count(x => x.Info.TagState == TagDigestState.Moved),
+            RebuiltUpstream: scoped.Count(x => x.Info is { TagState: TagDigestState.Moved, AwaitingRescan: false, }),
             Total: scoped.Count,
             Checked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Checked),
             NotChecked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Excluded),
             Failed: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Error),
             Pending: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Pending),
             Items: [.. items.Take(filter.Limit).Select(static x => x.Item),]);
+    }
+
+    // the tag timelines of the running images (see TagTimelineBuilder), from the digest lifetimes, over the whole kept
+    // range (see HomeTagDriftDto.From); the running digests and the reach are the table's, in the requested namespaces (a
+    // build "runs" when it runs there)
+    public async Task<HomeTagDriftDto> GetTagDrift(HomeFilter filter, CancellationToken ctx = default)
+    {
+        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
+            : !tagTimelineReader.IsEnabled ? NoDigestLifetimes
+            : null;
+
+        if (reason is not null)
+        {
+            return new HomeTagDriftDto(false, reason, DateOnly.FromDateTime(DateTime.UtcNow), [], 0, 0, 0, 0, 0, 0, 0, null, []);
+        }
+
+        ActiveVulnerabilityTable table = await GetTable(ctx);
+        HomeScope scope = new(table, filter.Namespaces);
+
+        // running digest -> its images in the table (for the reach)
+        Dictionary<Digest, string[]> runningImageKeys = table.Images.Values
+            .Where(x => x.Digest is not null && scope.Contains(x))
+            .GroupBy(static x => x.Digest!.Value)
+            .ToDictionary(static g => g.Key, static g => g.Select(static x => x.Key).ToArray());
+
+        TagTimelines timelines = await tagTimelineReader.Read(runningImageKeys.Keys.ToHashSet(), ctx);
+        DateOnly from = timelines.From;
+        Timestamp since = timelines.Since;
+
+        (TagTimeline Timeline, TagBuild[] InWindow, Timestamp? LastDriftAt)[] lanes = timelines.ByTag.Values
+            .OrderBy(static x => x.Tag.ToString(), StringComparer.Ordinal)
+            .Select(timeline => (
+                Timeline: timeline,
+                InWindow: timeline.Builds.Where(x => x.IsDrift && x.FirstSeenAt >= since).ToArray(),
+                LastDriftAt: timeline.Builds.LastOrDefault(static x => x.IsDrift)?.FirstSeenAt))
+            .Where(static x => x.InWindow.Length > 0 ||
+                               x.Timeline.UpstreamAhead ||
+                               x.Timeline.MixedRunning ||
+                               x.Timeline.AwaitingRescan)
+            .OrderByDescending(static x => x.Timeline.MixedRunning)
+            .ThenByDescending(static x => x.Timeline.UpstreamAhead)
+            .ThenByDescending(static x => x.Timeline.AwaitingRescan)
+            .ThenByDescending(static x => x.LastDriftAt?.Value ?? DateTime.MinValue)
+            .ThenBy(static x => x.Timeline.Tag.ToString(), StringComparer.Ordinal)
+            .ToArray();
+
+        List<HomeTagDriftLaneDto> items =
+        [
+            .. lanes
+                .Select(lane =>
+                {
+                    TagTimeline timeline = lane.Timeline;
+                    HomeReach reach = scope.GetReach(
+                        timeline.Builds
+                            .Where(static x => x.IsRunning)
+                            .SelectMany(static x => x.ClusterDigests)
+                            .Distinct()
+                            .SelectMany(x => runningImageKeys.GetValueOrDefault(x, [])));
+
+                    return new HomeTagDriftLaneDto(
+                        Registry: timeline.Tag.Repository.Registry.Value,
+                        Repository: timeline.Tag.Repository.Repo.Value,
+                        Tag: timeline.Tag.Tag.Value,
+                        IsFloating: timeline.IsFloating,
+                        DriftsInRange: lane.InWindow.Length,
+                        LastDriftAt: lane.LastDriftAt?.Value,
+                        UpstreamAhead: timeline.UpstreamAhead,
+                        UpstreamDigest: timeline.UpstreamCurrent?.Digest.Value,
+                        MixedRunning: timeline.MixedRunning,
+                        AwaitingRescan: timeline.AwaitingRescan,
+                        Builds:
+                        [
+                            .. timeline.Builds.Select(static x => x.ToTagBuildDto()),
+                        ],
+                        Workloads: reach.Workloads.Count,
+                        Namespaces: reach.Namespaces.Count,
+                        NamespaceNames: ToNamespaceNames(reach.Namespaces));
+                }),
+        ];
+
+        (TagBuild Build, bool IsFloating)[] drifts =
+        [
+            .. lanes.SelectMany(static x => x.InWindow.Select(b => (b, x.Timeline.IsFloating))),
+        ];
+
+        List<HomeTagDriftDayDto> days =
+        [
+            .. drifts
+                .GroupBy(static x => DateOnly.FromDateTime(x.Build.FirstSeenAt.Value))
+                .OrderBy(static g => g.Key)
+                .Select(static g => new HomeTagDriftDayDto(
+                    g.Key,
+                    g.Count(),
+                    g.Count(static x => x.IsFloating),
+                    g.Count(static x => x.Build.FoundBy == DriftSource.Registry))),
+        ];
+
+        return new HomeTagDriftDto(
+            IsAvailable: true,
+            UnavailableReason: null,
+            From: from,
+            Days: days,
+            Lanes: lanes.Length,
+            Drifts: drifts.Length,
+            FloatingDrifts: drifts.Count(static x => x.IsFloating),
+            FoundByRegistry: drifts.Count(static x => x.Build.FoundBy == DriftSource.Registry),
+            UpstreamAhead: lanes.Count(static x => x.Timeline.UpstreamAhead),
+            MixedRunning: lanes.Count(static x => x.Timeline.MixedRunning),
+            AwaitingRescan: lanes.Count(static x => x.Timeline.AwaitingRescan),
+            RecordingStartedAt: timelines.RecordingStartedAt?.Value,
+            Items: items);
     }
 
     // running images with exposed secrets (reports of the namespaces asked); the secret values are never read into the dto

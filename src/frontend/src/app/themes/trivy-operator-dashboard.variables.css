@@ -128,6 +128,7 @@
   --tod-heatmap-ring-inner: var(--p-surface-0);
   --tod-heatmap-corner: var(--p-orange-500);
   --tod-heatmap-visit: var(--p-teal-500);
+  --tod-heatmap-top-left: var(--p-violet-500);
   --tod-heatmap-marker-outline: var(--p-surface-0);
 
   /* layered graph: the node (when the owner gives no color) and its text, the edges, and how far the nodes that are not
@@ -244,6 +245,8 @@
   --tod-scatter-axis: color-mix(in srgb, var(--p-text-color) 35%, transparent);
   --tod-scatter-region-fill: color-mix(in srgb, var(--p-primary-color) 16%, transparent);
   --tod-scatter-region-stroke: var(--p-primary-color);
+  /* scatter select: the hatch over the zones outside the valid range of an axis (text color of the mode: no dark value) */
+  --tod-scatter-outside-hatch: color-mix(in srgb, var(--p-text-color) 10%, transparent);
   /* scatter select: the border of the picked point (contrast with the points: text color of the mode) */
   --tod-scatter-picked-stroke: var(--p-text-color);
   --tod-span-timeline-selected: color-mix(in srgb, var(--p-primary-color) 12%, transparent);
@@ -252,6 +255,20 @@
   --tod-span-timeline-diamond: var(--p-red-400);
   --tod-span-timeline-tick: var(--p-teal-500);
   --tod-span-timeline-marker-outline: color-mix(in srgb, var(--p-surface-0) 60%, transparent);
+  /* span timeline: the stripes over a hatched segment */
+  --tod-span-timeline-hatch: color-mix(in srgb, var(--p-surface-0) 65%, transparent);
+  /* span timeline: the band of a highlighted range (e.g. the selected day), across the rows */
+  --tod-span-timeline-highlight: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+  --tod-span-timeline-highlight-border: color-mix(in srgb, var(--p-primary-color) 55%, transparent);
+  /* rebuilds runway: the builds of a tag in turn, light and dark blue (the blues of the Base OS runway, so their dark
+     mode values come with them), and the marker of a build the registry saw first */
+  --tod-rebuild-segment: var(--tod-eol-state-eoas);
+  --tod-rebuild-segment-alt: var(--tod-eol-state-supported);
+  --tod-rebuild-registry: var(--p-orange-500);
+  /* rebuilds: the pill of a kind that asks for a look (Ahead, Mixed) */
+  --tod-rebuild-pill-strong-border: color-mix(in srgb, var(--p-orange-500) 55%, transparent);
+  --tod-rebuild-pill-strong-bg: color-mix(in srgb, var(--p-orange-500) 12%, transparent);
+  --tod-rebuild-pill-strong-text: var(--p-orange-700);
 
   /* network fill: the faint nodes and links in the space a shorter home widget gets from its row */
   --tod-network-line-color: color-mix(in srgb, var(--p-primary-color) 22%, transparent);
@@ -274,6 +291,11 @@
 
 /* dark mode vars */
 :root.trivy-operator-dashboard-dark {
+  /* span timeline: darker stripes on the dark background */
+  --tod-span-timeline-hatch: color-mix(in srgb, var(--p-surface-950) 55%, transparent);
+  /* rebuilds runway: the registry marker a little lighter */
+  --tod-rebuild-registry: var(--p-orange-400);
+  --tod-rebuild-pill-strong-text: var(--p-orange-300);
   /* a button next to a select: the select's thin border, so it reads as one of the fields */
   --tod-select-side-button-border-color: var(--p-select-border-color);
 
@@ -356,6 +378,7 @@
   --tod-heatmap-ring-inner: var(--p-surface-950);
   --tod-heatmap-corner: var(--p-orange-400);
   --tod-heatmap-visit: var(--p-teal-400);
+  --tod-heatmap-top-left: var(--p-violet-400);
   --tod-heatmap-marker-outline: var(--p-surface-950);
 
   --tod-layered-graph-node: var(--p-blue-800);

@@ -37,6 +37,11 @@
     <app-scroller direction="vertical" class="block h-full">
       <div>
         <svg aria-label="Timeline" role="img" class="timeline" [style.--grow-time]="grow() + 'ms'" [attr.height]="rowsBottom()" [attr.width]="viewWidth()">
+          <defs>
+            <pattern patternUnits="userSpaceOnUse" height="6" width="6" [attr.id]="hatchId" patternTransform="rotate(45)">
+              <line y1="0" y2="6" class="hatch-line" x1="0" x2="0" />
+            </pattern>
+          </defs>
           @if (referenceX() !== null) {
             <line y1="0" class="reference" [attr.x1]="referenceX()" [attr.x2]="referenceX()" [attr.y2]="rowsBottom()" />
           }
@@ -51,6 +56,7 @@
               [attr.transform]="'translate(0,' + bar.y + ')'"
               [class.selectable]="selectable()"
               [class.selected]="bar.row.id === selectedId()"
+              [class.dimmed]="!!bar.row.dimmed"
               (keydown.enter)="onKey($event, bar.row)"
               (keydown.space)="onKey($event, bar.row)"
             >
@@ -81,16 +87,42 @@
                   [class.grows]="bar.growDelay !== null"
                   [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
                 >
-                  <rect
-                    rx="6"
-                    class="bar"
-                    [attr.height]="barHeight"
-                    [attr.width]="bar.width"
-                    [attr.x]="bar.x"
-                    [attr.y]="barY()"
-                    [class.faint]="bar.row.faint"
-                    [style.fill]="bar.color"
-                  />
+                  @if (bar.segments; as segments) {
+                    @for (segment of segments; track $index) {
+                      <rect
+                        [attr.rx]="segment.height < barHeight ? 1.5 : 3"
+                        class="bar segment"
+                        [attr.height]="segment.height"
+                        [attr.width]="segment.width"
+                        [attr.x]="segment.x"
+                        [attr.y]="barY() + segment.y"
+                        [class.faint]="bar.row.faint"
+                        [style.fill]="segment.color"
+                      />
+                      @if (segment.hatched) {
+                        <rect
+                          [attr.rx]="segment.height < barHeight ? 1.5 : 3"
+                          class="bar segment"
+                          [attr.height]="segment.height"
+                          [attr.width]="segment.width"
+                          [attr.x]="segment.x"
+                          [attr.y]="barY() + segment.y"
+                          [style.fill]="'url(#' + hatchId + ')'"
+                        />
+                      }
+                    }
+                  } @else {
+                    <rect
+                      rx="6"
+                      class="bar"
+                      [attr.height]="barHeight"
+                      [attr.width]="bar.width"
+                      [attr.x]="bar.x"
+                      [attr.y]="barY()"
+                      [class.faint]="bar.row.faint"
+                      [style.fill]="bar.color"
+                    />
+                  }
                 </g>
                 @if (bar.row.valueLabel) {
                   <text
@@ -148,6 +180,9 @@
               }
               }
             </g>
+          }
+          @if (highlightView(); as band) {
+            <rect y="1" rx="4" class="highlight" [attr.height]="rowsBottom() - 2" [attr.width]="band.width" [attr.x]="band.x" />
           }
         </svg>
       </div>

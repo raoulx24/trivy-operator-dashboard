@@ -58,6 +58,7 @@ export interface TrivyTableColumn extends Column {
   isImageUpdateTagVisible?: boolean;
   renderType:
     | 'standard'
+    // the tag of the value in tagSet; extraFields[0] (optional): a row field with a TagListItem[], tags drawn after it
     | 'tag'
     | 'severityBadge'
     | 'severityMultiTags'
@@ -87,7 +88,9 @@ export interface TrivyTableColumn extends Column {
     | 'vulnerabilityId'
     | 'tagList'
     // the field's text, after the tags of the row field named by extraFields[0] (a TagListItem[])
-    | 'tagsAndText';
+    | 'tagsAndText'
+    // a number as a tag, on the right: an info tag when above 0, a secondary "--" for 0 or none
+    | 'countTag';
     extraFields?: string[];
 }
 

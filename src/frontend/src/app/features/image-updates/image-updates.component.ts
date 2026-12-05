@@ -14,6 +14,8 @@ import { MainAppInitService } from '@core/services/main-app-init.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { SelectedDtosEvent } from '@shared/ui/trivy-table/trivy-table.types';
+import { ImageTagHistoryComponent, ImageTagHistorySubject } from './image-tag-history/image-tag-history.component';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
@@ -46,6 +48,7 @@ const UPDATES_ONLY_KEY = 'imageUpdates.updatesOnly';
   standalone: true,
   imports: [
     ConfirmDialogModule,
+    ImageTagHistoryComponent,
     PageToolbarComponent,
     PageToolbarFilterDirective,
     PillButtonComponent,
@@ -86,9 +89,9 @@ export class ImageUpdatesComponent {
   private readonly openedForDigest = !!(history.state as { digest?: string } | null)?.digest;
   readonly search = signal<string>((history.state as { digest?: string } | null)?.digest ?? '');
   // the two toggles, kept in the local storage; both off when another page opened this one for a digest (its image may
-  // be one they hide, e.g. a floating tag from the Oldest running images widget, and the table would be empty), and
+  // be one they hide, e.g. a pre-release from the Oldest running images widget, and the table would be empty), and
   // that is not saved (clearing the search brings the saved values back)
-  // - hide skipped: hides the images skipped by design (the excluded ones: floating tags, pre-releases, digest only,
+  // - hide skipped: hides the images skipped by design (the excluded ones: pre-releases, digest only,
   //   registry lists), which can show no update; keeps the checked, pending and failed ones; on by default
   // - updates only: only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt
   //   upstream (a redeploy picks it up); on by default
@@ -146,6 +149,32 @@ export class ImageUpdatesComponent {
         untracked(() => this.load());
       }
     });
+  }
+
+  // the selected row (one): its tag history below the table; the row is looked up in the current rows (a reload makes new
+  // row objects), and a row without a tag (digest only) has no history
+  protected readonly selection = signal<SelectedDtosEvent<ImageUpdateRow>>({ selectedDtos: [], source: 'user' });
+  protected readonly selectedSubject = computed<ImageTagHistorySubject | null>(() => {
+    const key = this.selection().selectedDtos[0]?.imageAndDigest;
+    const row = key ? this.rows().find((x) => x.imageAndDigest === key) : undefined;
+    return row?.tag ? { registry: row.registry, repository: row.repository, tag: row.tag, digest: row.digest } : null;
+  });
+
+  // after a load the same image is selected again (its new row object), or the selection is cleared when it is gone
+  private readonly reselect = effect(() => {
+    const rows = this.rows();
+    untracked(() => {
+      const selected = this.selection().selectedDtos[0];
+      if (!selected || rows.includes(selected)) {
+        return;
+      }
+      const row = rows.find((x) => x.imageAndDigest === selected.imageAndDigest);
+      this.selection.set({ selectedDtos: row ? [row] : [], source: 'user' });
+    });
+  });
+
+  protected clearSelection() {
+    this.selection.set({ selectedDtos: [], source: 'programmatic' });
   }
 
   // the skipped images are dimmed (seen when "Hide skipped" is off): they can show no update

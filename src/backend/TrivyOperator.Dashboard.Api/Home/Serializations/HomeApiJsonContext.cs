@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json.Serialization;
+using TrivyOperator.Dashboard.Application.DigestLifetimes.Queries.Models;
 using TrivyOperator.Dashboard.Application.Home.Queries.Models;
 
 namespace TrivyOperator.Dashboard.Api.Home.Serializations;
@@ -65,6 +66,10 @@ namespace TrivyOperator.Dashboard.Api.Home.Serializations;
 [JsonSerializable(typeof(HomeImageUpdatesDto))]
 [JsonSerializable(typeof(HomeImageUpdateItemDto))]
 [JsonSerializable(typeof(HomeImageUpdateSeverityCountDto))]
+[JsonSerializable(typeof(HomeTagDriftDto))]
+[JsonSerializable(typeof(HomeTagDriftLaneDto))]
+[JsonSerializable(typeof(TagBuildDto))]
+[JsonSerializable(typeof(HomeTagDriftDayDto))]
 [JsonSerializable(typeof(HomeExposedSecretTypeCountDto))]
 [JsonSerializable(typeof(HomeExposedSecretImageDto))]
 [JsonSerializable(typeof(HomeExposedSecretsDto))]

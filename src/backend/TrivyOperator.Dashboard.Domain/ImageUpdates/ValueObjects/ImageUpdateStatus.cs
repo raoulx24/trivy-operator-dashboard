@@ -18,10 +18,8 @@ public enum ImageExclusionReason
     RegistryDenied,
     // the allow list is not empty and the registry is not in it
     RegistryNotAllowed,
-    // a tag that is not a version (latest, main, stable, alpine-3.23): Trivy pulls such a tag again when it scans,
-    // so the report's digest may be the registry's current image, not the running one, and a comparison with the
-    // registry says nothing about the running pod; checked only when the image is pinned by digest, which the
-    // reports do not tell (so, for now, never)
+    // no longer produced: a tag that is not a version (latest, main, …) gets check A (no check B); kept so the
+    // numbers of the values in the API contract do not change
     FloatingTag,
     // referenced by digest only: there is no tag to compare with
     DigestOnly,

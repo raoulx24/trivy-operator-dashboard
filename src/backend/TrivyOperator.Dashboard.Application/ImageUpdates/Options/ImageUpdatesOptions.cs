@@ -8,6 +8,8 @@ public class ImageUpdatesOptions
     public int ProcessingIntervalInSeconds { get; init; } = 60;
     // check A (does the tag still point to the running digest)
     public int TagDigestTtlInMinutes { get; init; } = 360;
+    // check A for the tags that are not versions (latest, main, …); they have no check B
+    public int FloatingTagDigestTtlInMinutes { get; init; } = 60;
     // check B (newer tags of the same shape)
     public int TagListTtlInMinutes { get; init; } = 1440;
     public int ErrorTtlInMinutes { get; init; } = 30;

@@ -23,6 +23,12 @@
 .row {
   // the browser focus ring (the black border a click leaves on the focused row) is replaced by our own below
   outline: none;
+  transition: opacity 250ms ease-in-out;
+}
+
+// a row that does not match a filter
+.row.dimmed {
+  opacity: 0.3;
 }
 
 .row.selectable {
@@ -62,6 +68,21 @@
     stroke-width: 1;
     stroke-dasharray: 3 3;
   }
+}
+
+// the band of a highlighted range, over the rows
+.highlight {
+  fill: var(--tod-span-timeline-highlight);
+  stroke: var(--tod-span-timeline-highlight-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+// the stripes of a hatched segment
+.hatch-line {
+  stroke: var(--tod-span-timeline-hatch);
+  stroke-width: 2.5;
 }
 
 .bar.faint {
@@ -185,6 +206,8 @@
   flex-wrap: wrap;
   gap: 0.4rem 1.25rem;
   margin-top: 0.25rem;
+  // aligned with the row labels (drawn at x = 8)
+  padding-left: 8px;
 }
 
 .legend-item {

@@ -57,6 +57,9 @@
               @if (cell.emphasis2) {
                 <path class="corner" [attr.d]="cornerPath(cell)" />
               }
+              @if (cell.emphasis3) {
+                <path class="top-left" [attr.d]="topLeftPath(cell)" />
+              }
             </g>
           }
         </g>
@@ -109,6 +112,17 @@
           ><svg [attr.width]="legendSwatchSize" [attr.height]="legendSwatchSize">
             <path class="corner" [attr.d]="legendCornerPath" /></svg
         ></span>{{ emphasis2Label() }}</span
+      >
+    }
+    @if (emphasis3Label()) {
+      <span
+        class="legend-item"
+        (mouseenter)="popover.show(emphasis3Hint(), $any($event.currentTarget))"
+        (mouseleave)="popover.hide()"
+        ><span class="swatch swatch-corner"
+          ><svg [attr.width]="legendSwatchSize" [attr.height]="legendSwatchSize">
+            <path class="top-left" [attr.d]="legendTopLeftPath" /></svg
+        ></span>{{ emphasis3Label() }}</span
       >
     }
   </div>

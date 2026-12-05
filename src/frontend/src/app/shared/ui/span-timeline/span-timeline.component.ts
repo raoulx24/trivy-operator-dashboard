@@ -21,8 +21,11 @@ import { ScrollerComponent } from '../scroller/scroller.component';
 
 import {
   SpanTimelineBar,
+  SpanTimelineHighlight,
   SpanTimelineLegendItem,
   SpanTimelineMarkerKind,
+  SpanTimelineSegment,
+  SpanTimelineSegmentView,
   SpanTimelineOrigin,
   SpanTimelineRow,
   SpanTimelineScale,
@@ -47,7 +50,11 @@ const RIGHT_PAD = 20;
 const VALUE_GAP = 12;
 // the room between the text at either end of a row and the edge of the row (the selection outline)
 const EDGE_PAD = 8;
-const MAX_MARKERS = 3;
+// at least this wide, so a short piece stays visible
+const MIN_SEGMENT_WIDTH = 3;
+// at least this wide, so a band of a short range (a day on a long axis) stays visible
+const MIN_HIGHLIGHT_WIDTH = 8;
+let nextInstanceId = 0;
 // the longest a bar takes to grow (ms)
 const MAX_GROW = 600;
 // ticks closer than this to each other (or to the right end) are dropped
@@ -60,7 +67,9 @@ const LOG_TICKS = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1095, 1825, 3650];
 // - values are ages (distance back from now) in a unit of the caller; the scale is linear or log (log1p, so 0 = now works)
 // - origin left turns the axis around (0 at the left, the bars grow to the right), for values that are not ages
 // - a faint row (a value to take with care) has a faint bar on a track with a dashed outline
-// - a row can have up to 3 markers (dot, diamond, tick); they are drawn on top of the bar and have their own popover
+// - a row can have up to maxMarkers markers (dot, diamond, tick); they are drawn on top of the bar and have their own popover
+// - a row with segments draws them (each with its color, hatched or not, the whole height or a band of it) instead of its
+//   single bar
 // - selection: a click (or Enter / Space) on a row selects it, again deselects; selectedId is the two way signal
 // - the axis is drawn apart, on top; the rows are in a vertical app-scroller, as tall as they are up to maxHeight (px, the
 //   axis included; null = no limit)
@@ -94,6 +103,8 @@ export class SpanTimelineComponent {
   nowLabel = input<string>('today');
   // a dashed vertical line at this age; null = none
   referenceAt = input<number | null>(null);
+  // a rounded band across the rows over this range of ages (at least a few px wide); null = none
+  highlight = input<SpanTimelineHighlight | null>(null);
   legend = input<SpanTimelineLegendItem[]>([]);
   // css colors for the rows without their own, in turn; empty = the primary color
   colors = input<string[]>([]);
@@ -115,6 +126,11 @@ export class SpanTimelineComponent {
   replay = input<unknown>(undefined);
 
   selectable = input<boolean>(true);
+  // the most markers drawn per row (the first ones of each row)
+  maxMarkers = input<number>(3);
+
+  // the id of the stripes pattern of hatched segments: unique per control (several on a page)
+  protected readonly hatchId = `span-hatch-${++nextInstanceId}`;
   // the id of the selected row, null = none (two way: the click changes it)
   selectedId = model<string | null>(null);
 
@@ -236,9 +252,17 @@ export class SpanTimelineComponent {
       this.animationDuration(),
       this.replay(),
       this.origin(),
-      rows.map((r) => [r.id, r.start, r.end ?? 0, r.valueLabel ?? null, (r.markers ?? []).map((m) => m.at)]),
+      rows.map((r) => [
+        r.id,
+        r.start,
+        r.end ?? 0,
+        r.valueLabel ?? null,
+        (r.markers ?? []).map((m) => m.at),
+        (r.segments ?? []).map((s) => [s.start, s.end ?? 0]),
+      ]),
     ]);
     const lit = this.animate() ? this.delaysOf(rows.map((r) => r.id), dataKey) : undefined;
+    const maxMarkers = Math.max(0, this.maxMarkers());
 
     return rows.map((row, i) => {
       const end = Math.max(0, row.end ?? 0);
@@ -248,17 +272,19 @@ export class SpanTimelineComponent {
       const width = Math.max(MIN_BAR_WIDTH, Math.abs(xEnd - xStart));
       // a bar never goes past the now end
       const left = this.origin() === 'left' ? Math.min(xStart, xEnd) : Math.min(xStart, this.nowX() - width);
+      const color = row.color ?? (palette.length > 0 ? palette[i % palette.length] : 'var(--p-primary-color)');
 
       return {
         row,
         y: i * this.rowHeight(),
         x: left,
         width,
-        color: row.color ?? (palette.length > 0 ? palette[i % palette.length] : 'var(--p-primary-color)'),
+        color,
         range: `${text(start)} → ${text(end)}`,
         key: `${lit?.id ?? 0}|${row.id}`,
         growDelay: lit?.delays.get(row.id) ?? null,
-        markers: (row.markers ?? []).slice(0, MAX_MARKERS).map((m) => ({
+        segments: row.segments ? row.segments.map((s) => this.segmentView(s, color)) : null,
+        markers: (row.markers ?? []).slice(0, maxMarkers).map((m) => ({
           kind: m.kind ?? 'dot',
           x: this.x(m.at),
           color: m.color ?? null,
@@ -279,6 +305,15 @@ export class SpanTimelineComponent {
   protected readonly referenceX = computed(() => {
     const at = this.referenceAt();
     return at === null ? null : this.x(at);
+  });
+
+  protected readonly highlightView = computed(() => {
+    const range = this.highlight();
+    if (!range) return null;
+    const a = this.x(Math.max(range.start, range.end));
+    const b = this.x(Math.min(range.start, range.end));
+    const width = Math.max(MIN_HIGHLIGHT_WIDTH, Math.abs(b - a));
+    return { x: Math.min(a, b) - (width - Math.abs(b - a)) / 2, width };
   });
 
   protected readonly tickViews = computed<SpanTimelineTickView[]>(() => {
@@ -308,6 +343,20 @@ export class SpanTimelineComponent {
     const v = Math.min(Math.max(age, 0), max);
     const ratio = this.scale() === 'log' ? Math.log1p(v) / Math.log1p(max) : v / max;
     return this.barsLeft() + (this.origin() === 'left' ? ratio : 1 - ratio) * this.barsWidth();
+  }
+
+  private segmentView(segment: SpanTimelineSegment, rowColor: string): SpanTimelineSegmentView {
+    const end = Math.max(0, segment.end ?? 0);
+    const start = Math.max(end, segment.start);
+    const a = this.x(start);
+    const b = this.x(end);
+    const width = Math.max(MIN_SEGMENT_WIDTH, Math.abs(b - a));
+    // a piece never goes past the now end either
+    const left = this.origin() === 'left' ? Math.min(a, b) : Math.min(Math.min(a, b), this.nowX() - width);
+    const bands = Math.max(1, segment.bands ?? 1);
+    const band = Math.min(bands - 1, Math.max(0, segment.band ?? 0));
+    const height = BAR_HEIGHT / bands;
+    return { x: left, width, y: band * height, height, color: segment.color ?? rowColor, hatched: !!segment.hatched };
   }
 
   private autoTicks(): SpanTimelineTick[] {

@@ -21,7 +21,7 @@
           <span class="flex items-center gap-1.5" role="group" aria-label="The images shown">
             <app-pill-button
               label="Hide skipped"
-              title="Hide the images skipped by design (floating tags, pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
+              title="Hide the images skipped by design (pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
               [ripple]="true"
               [toggle]="true"
               [active]="hideSkipped()"
@@ -62,6 +62,8 @@
         [totalRowCount]="toggledRows().length"
         [externalFilterLabel]="search() ? 'Search' : null"
         [trivyTableColumns]="columns()"
+        [selectionMode]="'single'"
+        [(selectedData)]="selection"
         (refreshRequested)="load()"
         (rowActionRequested)="onRowAction($event)"
       >
@@ -76,6 +78,11 @@
         />
       </app-trivy-table>
     </div>
+
+    <!-- the history of the tag of the selected row (its rebuilds), at most a part of the height; the table keeps the rest -->
+    @if (selectedSubject(); as subject) {
+      <app-image-tag-history class="h-[22rem] max-h-[45vh] shrink-0" [subject]="subject" (closed)="clearSelection()" />
+    }
   </div>
 
   <p-confirmdialog />

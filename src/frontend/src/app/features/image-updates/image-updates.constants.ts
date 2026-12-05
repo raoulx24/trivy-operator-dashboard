@@ -7,6 +7,8 @@ const TAG_STATE_CURRENT = 1;
 export const TAG_STATE_MOVED = 2;
 const TAG_STATE_ERROR = 4;
 const NEWER_STATE_PENDING = 0;
+// a tag that is not a version (for the images not skipped: a floating tag, see isFloating)
+const NEWER_STATE_NOT_COMPARABLE = 3;
 const NEWER_STATE_ERROR = 4;
 const NEWER_STATE_INCOMPLETE = 5;
 
@@ -38,12 +40,19 @@ export interface ImageUpdateRow extends ImageUpdateInfoDto {
   namespaceNamesText: string;
   // the check: the tag state, or why the image is not checked (a value of the imageUpdateCheck tag set)
   check: string;
+  // the tags after the check: Floating for a floating tag
+  checkTags: TagListItem[];
   newerTags: TagListItem[];
   // the newest tag to scan on demand: the patch, else the minor, else the major one
   scanNewerTag?: string;
   scanNewer: string;
   isScanNewerDisabled: boolean;
 }
+
+// a floating tag (latest, main...): the newer tags check found it is not a version; a skipped image is not one (a
+// pre-release is not comparable either), and a pending one is not known yet
+export const isFloating = (dto: ImageUpdateInfoDto): boolean =>
+  Number(dto.status) !== STATUS_EXCLUDED && Number(dto.newerTagState) === NEWER_STATE_NOT_COMPARABLE;
 
 export const imageReference = (dto: ImageUpdateInfoDto, tag?: string | null): string =>
   `${dto.registry}/${dto.repository}${tag ? `:${tag}` : ''}`;
@@ -57,7 +66,7 @@ const checkLabel = (dto: ImageUpdateInfoDto): string => {
     case TAG_STATE_CURRENT:
       return 'Unchanged';
     case TAG_STATE_MOVED:
-      return 'Rebuilt upstream';
+      return dto.awaitingRescan ? 'Rescan pending' : 'Rebuilt upstream';
     case TAG_STATE_ERROR:
       return 'Error';
     default:
@@ -113,6 +122,15 @@ export const toImageUpdateRow = (dto: ImageUpdateInfoDto, isScanOnDemandEnabled:
     imageAndDigest: `${imageReference(dto, dto.tag)}|${dto.digest}`,
     namespaceNamesText: dto.namespaceNames.join(', '),
     check,
+    checkTags: isFloating(dto)
+      ? [
+          {
+            label: 'Floating',
+            isPrimary: false,
+            tooltip: 'A floating tag (not a version: latest, main...): it is expected to move, so mind its rebuilds (the Rebuilds column, the history of a selected row)',
+          },
+        ]
+      : [],
     // an excluded image has no error; its reason goes in the message column
     errorMessage: dto.errorMessage ?? exclusionTooltip,
     newerTags: newerTagItems(dto),
@@ -154,8 +172,26 @@ export const imageUpdateColumns = (isScanOnDemandEnabled: boolean): TrivyTableCo
     isFilterable: true,
     isSortable: true,
     tagSet: 'imageUpdateCheck',
-    style: 'width: 11rem; max-width: 11rem;',
+    style: 'width: 15rem; max-width: 15rem;',
     renderType: 'tag',
+    extraFields: ['checkTags'],
+  },
+  {
+    // the rebuilds of the tag in the digest lifetimes range; empty without digest lifetimes
+    field: 'rebuilds',
+    header: 'Rebuilds',
+    isFilterable: false,
+    isSortable: true,
+    style: 'width: 7rem; max-width: 7rem;',
+    renderType: 'countTag',
+  },
+  {
+    field: 'lastRebuildAt',
+    header: 'Last rebuild',
+    isFilterable: false,
+    isSortable: true,
+    style: 'width: 140px; max-width: 140px;',
+    renderType: 'dateTime',
   },
   {
     field: 'tag',

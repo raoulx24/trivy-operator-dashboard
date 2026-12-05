@@ -2007,6 +2007,31 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /api/home/tag-drift:
+    get:
+      tags:
+        - Home
+      operationId: GetHomeTagDrift
+      parameters:
+        - name: namespaces
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeTagDriftDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/home/exposed-secrets:
     get:
       tags:
@@ -2462,6 +2487,37 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ImageUpdateInfoDto'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/image-updates/tag-builds:
+    get:
+      tags:
+        - ImageUpdates
+      operationId: GetImageTagBuilds
+      parameters:
+        - name: registry
+          in: query
+          schema:
+            type: string
+        - name: repository
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageTagBuildsDto'
         '500':
           description: Internal Server Error
           content:
@@ -5813,6 +5869,8 @@ components:
           type: array
           items:
             type: string
+        awaitingRescan:
+          type: boolean
       additionalProperties: false
     HomeImageUpdateSeverityCountDto:
       type: object
@@ -6707,6 +6765,109 @@ components:
           type: integer
           format: int32
       additionalProperties: false
+    HomeTagDriftDayDto:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        drifts:
+          type: integer
+          format: int32
+        floatingDrifts:
+          type: integer
+          format: int32
+        foundByRegistry:
+          type: integer
+          format: int32
+      additionalProperties: false
+    HomeTagDriftDto:
+      type: object
+      properties:
+        isAvailable:
+          type: boolean
+        unavailableReason:
+          type: string
+          nullable: true
+        from:
+          type: string
+          format: date
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeTagDriftDayDto'
+        lanes:
+          type: integer
+          format: int32
+        drifts:
+          type: integer
+          format: int32
+        floatingDrifts:
+          type: integer
+          format: int32
+        foundByRegistry:
+          type: integer
+          format: int32
+        upstreamAhead:
+          type: integer
+          format: int32
+        mixedRunning:
+          type: integer
+          format: int32
+        awaitingRescan:
+          type: integer
+          format: int32
+        recordingStartedAt:
+          type: string
+          format: date-time
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HomeTagDriftLaneDto'
+      additionalProperties: false
+    HomeTagDriftLaneDto:
+      type: object
+      properties:
+        registry:
+          type: string
+        repository:
+          type: string
+        tag:
+          type: string
+        isFloating:
+          type: boolean
+        driftsInRange:
+          type: integer
+          format: int32
+        lastDriftAt:
+          type: string
+          format: date-time
+          nullable: true
+        upstreamAhead:
+          type: boolean
+        upstreamDigest:
+          type: string
+          nullable: true
+        mixedRunning:
+          type: boolean
+        awaitingRescan:
+          type: boolean
+        builds:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagBuildDto'
+        workloads:
+          type: integer
+          format: int32
+        namespaces:
+          type: integer
+          format: int32
+        namespaceNames:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
     HomeTotalsDto:
       type: object
       properties:
@@ -7355,6 +7516,27 @@ components:
         - 4
       type: integer
       format: int32
+    ImageTagBuildsDto:
+      type: object
+      properties:
+        isAvailable:
+          type: boolean
+        from:
+          type: string
+          format: date
+        isFloating:
+          type: boolean
+        upstreamAhead:
+          type: boolean
+        mixedRunning:
+          type: boolean
+        awaitingRescan:
+          type: boolean
+        builds:
+          type: array
+          items:
+            $ref: '#/components/schemas/TagBuildDto'
+      additionalProperties: false
     ImageUpdateInfoDto:
       type: object
       properties:
@@ -7401,6 +7583,16 @@ components:
         workloads:
           type: integer
           format: int32
+        rebuilds:
+          type: integer
+          format: int32
+          nullable: true
+        lastRebuildAt:
+          type: string
+          format: date-time
+          nullable: true
+        awaitingRescan:
+          type: boolean
       additionalProperties: false
     ImageUpdateStatus:
       enum:
@@ -7976,6 +8168,43 @@ components:
           type: string
         relatedSpdxElement:
           type: string
+      additionalProperties: false
+    TagBuildDto:
+      type: object
+      properties:
+        digest:
+          type: string
+        clusterDigests:
+          type: array
+          items:
+            type: string
+        firstSeenAt:
+          type: string
+          format: date-time
+        foundBy:
+          type: string
+        registryFirstSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        registryLastSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        clusterFirstSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        clusterLastSeenAt:
+          type: string
+          format: date-time
+          nullable: true
+        isRunning:
+          type: boolean
+        isDrift:
+          type: boolean
+        awaitingRescan:
+          type: boolean
       additionalProperties: false
     TagDigestState:
       enum:

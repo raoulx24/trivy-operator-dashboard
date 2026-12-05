@@ -79,6 +79,10 @@ public interface IHomeService : IQueryService
     // the image updates of the running images (tags of digests), joined with their vulnerabilities by digest
     Task<HomeImageUpdatesDto> GetImageUpdates(HomeFilter filter, CancellationToken ctx = default);
 
+    // the tags of the running images that drifted (registry and reports, from the digest lifetimes); since applies to
+    // the reports changed only; the severities are not used
+    Task<HomeTagDriftDto> GetTagDrift(HomeFilter filter, CancellationToken ctx = default);
+
     // running images with exposed secrets (the severities are not used: an exposed secret matters whatever the severity)
     Task<HomeExposedSecretsDto> GetExposedSecrets(HomeFilter filter, CancellationToken ctx = default);
 

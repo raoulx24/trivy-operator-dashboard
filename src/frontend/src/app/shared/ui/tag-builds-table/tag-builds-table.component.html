@@ -1,0 +1,57 @@
+<div class="absolute inset-0 overflow-auto">
+  <table class="w-full text-xs border-collapse">
+    <thead class="sticky top-0 bg-[var(--p-content-background)]">
+      <tr class="text-left tod-text-muted-color">
+        <th class="font-medium px-1.5 py-1">Build</th>
+        <th class="font-medium px-1.5 py-1">First seen</th>
+        <th class="font-medium px-1.5 py-1" title="Who saw it first: the registry (image updates) or the cluster (a report)">Found by</th>
+        <th class="font-medium px-1.5 py-1" title="How long after the registry the cluster first showed it">Lag</th>
+        <th class="font-medium px-1.5 py-1" title="From the first to the last report that showed it">In cluster</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.build.digest) {
+        <tr
+          class="border-t border-[var(--p-content-border-color)]"
+          [class.font-semibold]="row.build.isRunning && !row.build.awaitingRescan"
+          [class.tod-tag-build-current]="row.isCurrent"
+        >
+          <td class="px-1.5 py-1 whitespace-nowrap" [attr.title]="row.title">
+            {{ shortDigest(row.build.digest) }}
+            @if (row.build.awaitingRescan) {
+              <span
+                class="tod-text-muted-color font-normal"
+                title="Its last report is from before the next build: the next scan tells whether it still runs"
+              >
+                · rescan pending
+              </span>
+            } @else if (row.build.isRunning) {
+              <span class="tod-text-muted-color font-normal">· running</span>
+            }
+            @if (row.isCurrent) {
+              <span class="tod-text-muted-color font-normal" title="The build of the selected image">· this image</span>
+            }
+          </td>
+          <td class="px-1.5 py-1 whitespace-nowrap">
+            {{ row.build.firstSeenAt.substring(0, 16).replace('T', ' ') }}
+            @if (!row.build.isDrift) {
+              <span class="tod-text-muted-color font-normal" title="The first build known for the tag: not a rebuild">· first</span>
+            }
+          </td>
+          <td class="px-1.5 py-1">{{ row.build.foundBy === 'Registry' ? 'registry' : 'cluster' }}</td>
+          <td class="px-1.5 py-1 whitespace-nowrap">{{ row.lead }}</td>
+          <td class="px-1.5 py-1 whitespace-nowrap">
+            @if (row.build.clusterFirstSeenAt) {
+              {{ row.build.clusterFirstSeenAt.substring(0, 10) }} →
+              {{
+                row.build.isRunning && !row.build.awaitingRescan ? 'today' : (row.build.clusterLastSeenAt ?? '').substring(0, 10)
+              }}
+            } @else {
+              <span class="tod-text-muted-color font-normal">not in the cluster</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

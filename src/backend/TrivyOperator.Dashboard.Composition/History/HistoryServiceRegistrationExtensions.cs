@@ -31,8 +31,6 @@ using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Stores.
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 using TrivyOperator.Dashboard.Infrastructure.History.EventPipeline.BackgroundQueues;
-using TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator;
-using TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.History.Stores;
 
 namespace TrivyOperator.Dashboard.Composition.History;
@@ -59,8 +57,7 @@ public static class HistoryServiceRegistrationExtensions
                 services.AddSingleton<
                     IFixedVersionHistoryStore,
                     DistributedCacheFixedVersionHistoryNullStore>();
-                
-                services.AddSingleton<IPersistenceMigrationRunner, PersistenceMigrationNullRunner>();
+
 
                 break;
 

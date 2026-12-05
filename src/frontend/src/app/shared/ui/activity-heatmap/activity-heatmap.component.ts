@@ -39,7 +39,7 @@ const SUNDAY_REGIONS = new Set(['US', 'CA', 'MX', 'BR', 'JP', 'IL', 'IN', 'PH', 
 // - cells have a fixed size: if the blocks do not fit, they scroll horizontally (app-scroller, with its buttons)
 // - fill: quantile shading (blue) of the non-zero values; zero is empty
 // - everything comes from data, one item per day: value, emphasis1 (a triangle in the bottom-left corner), emphasis2 (a
-//   triangle in the top-right corner; both independent of the fill) and selectable (the day can be clicked, daySelected;
+//   triangle in the top-right corner), emphasis3 (a triangle in the top-left corner; all independent of the fill) and selectable (the day can be clicked, daySelected;
 //   when no day sets it, nothing is clickable)
 // - the selected day (selectedDay) has a ring around the cell
 // - animate: when new data arrives the cells with a value or a marker light on one by one, in a random order of place, all
@@ -72,12 +72,14 @@ export class ActivityHeatmapComponent {
   valueLabel = input<string>('');
   emphasis1Label = input<string>('');
   emphasis2Label = input<string>('');
+  emphasis3Label = input<string>('');
   // the caption of the selected day in the legend (shown while a day is selected)
   selectedLabel = input<string>('selected day');
   // the popover of each legend item (on hover); none for an empty text
   valueHint = input<string>('');
   emphasis1Hint = input<string>('');
   emphasis2Hint = input<string>('');
+  emphasis3Hint = input<string>('');
   selectedHint = input<string>('');
 
   // the cells light on when the data is received; the whole animation takes animationDuration ms
@@ -145,7 +147,7 @@ export class ActivityHeatmapComponent {
   private delaysOf(data: ActivityHeatmapDayDto[], key: string): { id: number; delays: Map<string, number> } {
     if (this.delayCache?.key === key) return this.delayCache;
 
-    const days = data.filter((d) => d.value > 0 || d.emphasis1 || d.emphasis2).map((d) => d.day);
+    const days = data.filter((d) => d.value > 0 || d.emphasis1 || d.emphasis2 || d.emphasis3).map((d) => d.day);
     // Fisher-Yates
     for (let i = days.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -165,7 +167,7 @@ export class ActivityHeatmapComponent {
 
     const byDay = new Map(data.map((d) => [d.day, d]));
     const interactive = data.some((d) => d.selectable !== undefined);
-    const dataKey = `${range.join('-')}|${this.animationDuration()}|${String(this.replay())}|${data.map((d) => `${d.day}:${d.value}:${d.emphasis1 ? 1 : 0}${d.emphasis2 ? 1 : 0}`).join(',')}`;
+    const dataKey = `${range.join('-')}|${this.animationDuration()}|${String(this.replay())}|${data.map((d) => `${d.day}:${d.value}:${d.emphasis1 ? 1 : 0}${d.emphasis2 ? 1 : 0}${d.emphasis3 ? 1 : 0}`).join(',')}`;
     const lit = this.animate() ? this.delaysOf(data, dataKey) : undefined;
     const selectedDay = this.selectedDay();
     const rows = this.rows();
@@ -190,6 +192,7 @@ export class ActivityHeatmapComponent {
         const value = item?.value ?? 0;
         const e1 = item?.emphasis1 ?? false;
         const e2 = item?.emphasis2 ?? false;
+        const e3 = item?.emphasis3 ?? false;
         const isSelectable = interactive && (item?.selectable ?? false);
         cells.push({
           day,
@@ -197,6 +200,7 @@ export class ActivityHeatmapComponent {
           level: this.levelOf(value),
           emphasis1: e1,
           emphasis2: e2,
+          emphasis3: e3,
           selectable: isSelectable,
           inactive: interactive && !isSelectable && value > 0,
           selected: day === selectedDay,
@@ -244,9 +248,15 @@ export class ActivityHeatmapComponent {
     return cornerMarkerPath(cell.x, cell.y, this.cellSize(), 'bottom-left');
   }
 
+  // the marker of emphasis3: the same triangle in the top-left corner
+  protected topLeftPath(cell: ActivityHeatmapCell): string {
+    return cornerMarkerPath(cell.x, cell.y, this.cellSize(), 'top-left');
+  }
+
   // the same marker for the legend swatch (a square of LEGEND_SWATCH px)
   protected readonly legendCornerPath = cornerMarkerPath(0, 0, LEGEND_SWATCH, 'top-right');
   protected readonly legendVisitPath = cornerMarkerPath(0, 0, LEGEND_SWATCH, 'bottom-left');
+  protected readonly legendTopLeftPath = cornerMarkerPath(0, 0, LEGEND_SWATCH, 'top-left');
   protected readonly legendSwatchSize = LEGEND_SWATCH;
 
   private range(data: ActivityHeatmapDayDto[]): [number, number] | undefined {

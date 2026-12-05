@@ -4,7 +4,6 @@ using TrivyOperator.Dashboard.Composition.Authentication;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.DistributedCache;
 using TrivyOperator.Dashboard.Composition.Health;
-using TrivyOperator.Dashboard.Composition.History;
 using TrivyOperator.Dashboard.Composition.Observability;
 using TrivyOperator.Dashboard.Composition.ScanOnDemand;
 using TrivyOperator.Dashboard.Composition.Shared;
@@ -69,8 +68,8 @@ TrivyOperatorDashboardLifecycle.Configure(app, logger);
 // scan on demand: reserve its namespace (before the watchers start) and check namespace, pod template and permissions
 await app.RunScanOnDemandStartupChecksAsync(configuration);
 
-// run history migrations
-await app.RunHistoryMigrationsAsync();
+// run the persistence migrations (history, digest lifetimes)
+await app.RunPersistenceMigrationsAsync();
 
 // web app configurations
 app.UseApiPipeline();

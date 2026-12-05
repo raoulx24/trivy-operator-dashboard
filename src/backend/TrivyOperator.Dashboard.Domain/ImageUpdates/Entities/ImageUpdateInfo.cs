@@ -6,7 +6,7 @@ namespace TrivyOperator.Dashboard.Domain.ImageUpdates.Entities;
 
 // the result for one subject: check A (tag digest) and check B (newer tags), each with its own state
 // UpstreamDigest is what the tag points to now (when check A has run); CheckedAt is the older of the two checks
-// that ran ("last checked at"), null when none did
+// that ran ("last checked at"), null when none did; TagCheckedAt is check A's own moment (null when it has not run)
 public sealed record ImageUpdateInfo(
     ImageUpdateSubject Subject,
     ImageUpdateStatus Status,
@@ -16,7 +16,8 @@ public sealed record ImageUpdateInfo(
     NewerTagState NewerTagState,
     NewerTags NewerTags,
     string? ErrorMessage,
-    Timestamp? CheckedAt)
+    Timestamp? CheckedAt,
+    Timestamp? TagCheckedAt)
 {
     public static ImageUpdateInfo Pending(ImageUpdateSubject subject) =>
         new(
@@ -27,6 +28,7 @@ public sealed record ImageUpdateInfo(
             null,
             NewerTagState.Pending,
             NewerTags.None,
+            null,
             null,
             null);
 
@@ -39,6 +41,7 @@ public sealed record ImageUpdateInfo(
             null,
             NewerTagState.NotComparable,
             NewerTags.None,
+            null,
             null,
             null);
 
@@ -78,6 +81,7 @@ public sealed record ImageUpdateInfo(
             newerTagState,
             newerTags,
             errorMessage,
-            checkedAt);
+            checkedAt,
+            tagCheckedAt);
     }
 }

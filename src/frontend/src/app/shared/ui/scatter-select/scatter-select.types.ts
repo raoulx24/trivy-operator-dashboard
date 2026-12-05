@@ -27,6 +27,9 @@ export interface ScatterAxis {
   // none = from the data, with some room
   min?: number;
   max?: number;
+  // the values the data can have: the axis outside them is shaded (e.g. the room above 100%, or the part the filter cuts)
+  validMin?: number;
+  validMax?: number;
   // none = compact number
   format?: (value: number) => string;
 }

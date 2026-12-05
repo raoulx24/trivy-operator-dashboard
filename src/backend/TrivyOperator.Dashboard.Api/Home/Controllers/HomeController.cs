@@ -315,6 +315,15 @@ public class HomeController(
         CancellationToken ctx) =>
         Ok(await homeService.GetImageUpdates(ToFilter(null, severities, namespaces, limit), ctx));
 
+    // the severities do not apply; the whole kept range (see HomeTagDriftDto.From), every tag (not limited)
+    [HttpGet("tag-drift", Name = "GetHomeTagDrift")]
+    [ProducesResponseType(typeof(HomeTagDriftDto), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
+    public async Task<IActionResult> GetTagDrift(
+        [FromQuery] string[]? namespaces,
+        CancellationToken ctx) =>
+        Ok(await homeService.GetTagDrift(ToFilter(null, null, namespaces, null), ctx));
+
     // the severities do not apply: an exposed secret matters whatever the severity; the limit is the number of images
     [HttpGet("exposed-secrets", Name = "GetHomeExposedSecrets")]
     [ProducesResponseType(typeof(HomeExposedSecretsDto), StatusCodes.Status200OK, "application/json")]

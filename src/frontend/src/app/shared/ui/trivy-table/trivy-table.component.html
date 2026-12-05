@@ -415,7 +415,31 @@
               }
               @case ('tag') {
                 @let tagOption = rowData[col.field] | tagOption: col.tagSet;
-                <p-tag [icon]="tagOption.icon" [rounded]="true" [style]="tagOption.style" [class]="tagOption.styleClass ?? ''" [value]="tagOption.label" />
+                @if (col.extraFields?.[0]; as extraField) {
+                  <div class="flex items-center gap-1">
+                    <p-tag class="shrink-0" [icon]="tagOption.icon" [rounded]="true" [style]="tagOption.style" [class]="tagOption.styleClass ?? ''" [value]="tagOption.label" />
+                    @for (item of rowData[extraField] ?? []; track item.label) {
+                      <p-tag
+                        rounded
+                        class="shrink-0"
+                        [attr.title]="item.tooltip ?? null"
+                        [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
+                        [value]="item.label"
+                      />
+                    }
+                  </div>
+                } @else {
+                  <p-tag [icon]="tagOption.icon" [rounded]="true" [style]="tagOption.style" [class]="tagOption.styleClass ?? ''" [value]="tagOption.label" />
+                }
+              }
+              @case ('countTag') {
+                <div class="flex justify-end items-center w-full">
+                  <p-tag
+                    [rounded]="true"
+                    [severity]="(rowData[col.field] ?? 0) > 0 ? 'info' : 'secondary'"
+                    [value]="rowData[col.field] ?? 0 | vulnerabilityCount: 'hideZeroes'"
+                  />
+                </div>
               }
               @case ('semaphore') {
                 <p-tag

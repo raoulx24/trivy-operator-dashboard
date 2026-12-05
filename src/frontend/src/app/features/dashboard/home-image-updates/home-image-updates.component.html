@@ -30,7 +30,7 @@
           <div class="flex flex-col gap-4">
             @for (item of items(); track item.digest + item.tag) {
                 <div
-                  class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] overflow-hidden shrink-0 w-full"
+                  class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
                   [style.height.px]="rowHeight"
                 >
                   <div class="flex items-center gap-x-2">
@@ -52,7 +52,7 @@
                     <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
                   </div>
 
-                  <span class="flex items-center gap-x-4 overflow-hidden">
+                  <span class="flex items-center gap-x-4">
                     <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap">
                       @if (item.newerPatch) {
                         <span class="tod-text-muted-color">patch</span>
@@ -200,6 +200,13 @@
           [active]="showMinor()"
           [toggle]="true"
           (pressed)="showMinor.set(!showMinor())"
+        />
+        <app-pill-button
+          label="Major"
+          title="The images with a newer major tag"
+          [active]="showMajor()"
+          [toggle]="true"
+          (pressed)="showMajor.set(!showMajor())"
         />
         <app-pill-button
           label="Rebuilt"

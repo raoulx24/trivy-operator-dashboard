@@ -1,0 +1,76 @@
+<!-- the history of the tag of the selected image: the pills, the runway row (left) and the builds (right, scrolling) -->
+<app-trivy-box class="h-full" [hasBackground]="true">
+  <span boxTitle>History of {{ label() }}</span>
+  <div class="flex flex-col gap-2 h-full min-h-0 text-sm">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span class="text-xs tod-text-muted-color break-all">
+        {{ subject().registry }} · this image {{ shortDigest(subject().digest) }}
+        @if (dto(); as d) {
+          · {{ rebuilds() }} {{ rebuilds() === 1 ? 'rebuild' : 'rebuilds' }} since {{ d.from }}
+        }
+      </span>
+      @if (dto(); as d) {
+        @if (d.isFloating) {
+          <span class="tod-rebuild-pill shrink-0" title="A floating tag (not a version): it is expected to move">Floating</span>
+        }
+        @if (d.upstreamAhead) {
+          <span class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0" title="The registry points the tag to a build that does not run here">Ahead</span>
+        }
+        @if (d.mixedRunning) {
+          <span class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0" title="Two builds of the tag run now (a report after the rebuild still shows the older one)">Mixed</span>
+        }
+        @if (d.awaitingRescan) {
+          <span
+            class="tod-rebuild-pill shrink-0"
+            title="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+          >
+            Rescan pending
+          </span>
+        }
+      }
+      <span class="flex-1"></span>
+      <p-button
+        class="tod-button-compact tod-icon-button inline-flex shrink-0"
+        icon="pi pi-times"
+        size="small"
+        severity="secondary"
+        ariaLabel="Close the history"
+        title="Close the history (clears the selection)"
+        [text]="true"
+        [rounded]="true"
+        (onClick)="closed.emit()"
+      />
+    </div>
+
+    @if (errorText(); as error) {
+      <span class="tod-text-muted-color">The history could not be read: {{ error }}</span>
+    } @else if (isLoading()) {
+      <span class="tod-text-muted-color">Loading…</span>
+    } @else if (dto(); as d) {
+      @if (!d.isAvailable) {
+        <span class="tod-text-muted-color">
+          No history: the digest lifetimes are not enabled (they need the distributed cache).
+        </span>
+      } @else if (d.builds.length === 0) {
+        <span class="tod-text-muted-color">No builds recorded for this tag yet.</span>
+      } @else {
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(26rem,2fr)] gap-4 flex-1 min-h-0">
+          <div class="min-w-0 overflow-auto">
+            <app-span-timeline
+              [animate]="true"
+              [replay]="d"
+              [labelWidth]="90"
+              [legend]="legend"
+              [max]="runwayMax()"
+              [maxMarkers]="200"
+              [rows]="runwayRows()"
+              [ticks]="runwayTicks()"
+              [valueWidth]="40"
+            />
+          </div>
+          <app-tag-builds-table class="min-h-[8rem]" [builds]="d.builds" [currentDigest]="subject().digest" />
+        </div>
+      }
+    }
+  </div>
+</app-trivy-box>

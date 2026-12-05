@@ -58,6 +58,7 @@
     [lastVisitDay]="lastVisitDay"
     [drift]="driftDays()"
     [images]="newImagesDays()"
+    [rebuilds]="rebuildsDays()"
     [refresh]="refreshCounter()"
     (laneClicked)="onSinceLastVisitClick($event)"
     (sourcesRefreshRequested)="onSinceLastVisitRefresh()"
@@ -126,10 +127,10 @@
       [visitDays]="visitDays"
       [refresh]="refreshCounter()"
     />
-    <app-home-base-os
-      [hint]="baseOsHint()"
+    <app-home-reach-epss
+      [hint]="stateHint()"
+      [severities]="severityIds()"
       [namespaces]="namespaces()"
-      [today]="todayUtc"
       [refresh]="refreshCounter()"
     />
   </div>
@@ -141,8 +142,33 @@
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
     />
+    <app-home-rebuilds
+      (answered)="rebuildsDays.set($event)"
+      #rebuilds
+      [hint]="rebuildsHint()"
+      [namespaces]="namespaces()"
+      [today]="todayUtc"
+      [visitDays]="visitDays"
+      [refresh]="refreshCounter()"
+    />
+    <app-home-base-os
+      [hint]="baseOsHint()"
+      [namespaces]="namespaces()"
+      [today]="todayUtc"
+      [refresh]="refreshCounter()"
+    />
     <app-home-oldest-images
       [hint]="oldestImagesHint()"
+      [severities]="severityIds()"
+      [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
+    />
+  </div>
+
+  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-4 gap-2">
+    <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
+    <app-home-failing-checks
+      [hint]="stateHint()"
       [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -154,22 +180,6 @@
       [refresh]="refreshCounter()"
     />
     <app-home-package-hotspots
-      [hint]="stateHint()"
-      [severities]="severityIds()"
-      [namespaces]="namespaces()"
-      [refresh]="refreshCounter()"
-    />
-  </div>
-
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
-    <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
-    <app-home-failing-checks
-      [hint]="stateHint()"
-      [severities]="severityIds()"
-      [namespaces]="namespaces()"
-      [refresh]="refreshCounter()"
-    />
-    <app-home-reach-epss
       [hint]="stateHint()"
       [severities]="severityIds()"
       [namespaces]="namespaces()"

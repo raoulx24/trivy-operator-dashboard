@@ -19,12 +19,12 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // Image updates: the running images with a newer patch or minor tag in their registry, the ones with the most published
-// fixes (of the selected severities) first. Expanded: a table of the same images and of the ones rebuilt upstream, with
-// the major tags too, a text filter and the kinds shown (patch, minor, rebuilt); the filters are not persisted (see the
+// fixes (of the selected severities) first. Expanded: a table of the same images and of the ones with only a newer major
+// tag or rebuilt upstream, a text filter and the kinds shown (patch, minor, major, rebuilt); the filters are not persisted (see the
 // home filters note). The image updates page has every image, also the ones not checked.
 // Units: an image is a tag of a running digest; the reach is the digest's. "Published fix": a fixed version is listed
 // for the vulnerability; it does not say that the newer tag carries it (a scan of the newer tag does, on the page).
-// The coverage line says how many images were checked: the counts mean nothing without it (floating tags, registries
+// The coverage line says how many images were checked: the counts mean nothing without it (pre-releases, registries
 // that cannot be reached).
 @Component({
   selector: 'app-home-image-updates',
@@ -73,15 +73,17 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
       `<strong>Published fix</strong>: a fixed version is listed for the vulnerability (selected severities). It does not mean the newer tag has it: scan the newer tag from the image updates page to see.`,
       `Newer tags have the <strong>same shape</strong> as the running one (1.29-alpine only compares with x.y-alpine).`,
       `<strong>Rebuilt upstream</strong>: the tag now points to another image; a redeploy picks it up.`,
-      `<strong>Floating tags</strong> (latest, main, 2019-latest...) and <strong>Pre-releases</strong> (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT) are <strong>not checked</strong>, only counted in the coverage line (see the tricky bits).`,
+      `<strong>Rescan pending</strong>: rebuilt upstream, but the newer build already runs here and the report of this image is from before it; its next scan tells whether it still runs (not counted as rebuilt until then).`,
+      `<strong>Floating tags</strong> (latest, main, 2019-latest...) are checked for <strong>rebuilds only</strong> (every hour by default, not every 6 hours): they have no versions to compare.`,
+      `<strong>Pre-releases</strong> (10.6.0-alpha.42, 2.0.0-rc1, 8.0.0-SNAPSHOT) are <strong>not checked</strong>, only counted in the coverage line.`,
     ],
     trickyBits: [
       `<strong>The "latest" problem</strong>: when an image is not pinned by digest (nginx:latest, not nginx:latest@sha256:...), Trivy pulls the tag from the registry when it scans. If the tag moved since the pod started, the report describes the registry's newest image, <strong>not the digest the workload runs</strong>: its vulnerabilities and digest drift away from what is running.`,
       `Version tags can move too (an image rebuilt for its base OS keeps its tag), only less often: a tag digest <strong>"Unchanged"</strong> means the tag still points to the scanned digest (not that the version is the newest).`,
     ],
     expanded: [
-      `A table of the images with a newer patch or minor tag, or rebuilt upstream, with the newer major tags too.`,
-      `Search for image, registry or namespace; show or hide patch, minor and rebuilt (not kept when the page is reloaded).`,
+      `A table of the images with a newer patch, minor or major tag, or rebuilt upstream.`,
+      `Search for image, registry or namespace; show or hide patch, minor, major and rebuilt (not kept when the page is reloaded).`,
     ],
     tips: [
       `The coverage line says how many images were checked, with a status; without it a zero could mean "not checked".`,
@@ -113,6 +115,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
   // the expanded table: the kinds shown and a text filter (image, registry or namespace)
   protected readonly showPatch = signal(true);
   protected readonly showMinor = signal(true);
+  protected readonly showMajor = signal(true);
   protected readonly showRebuilt = signal(true);
   protected readonly filterText = signal('');
   protected readonly expandedItems = computed(() => {
@@ -122,6 +125,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
       (x) =>
         ((this.showPatch() && !!x.newerPatch) ||
           (this.showMinor() && !!x.newerMinor) ||
+          (this.showMajor() && !!x.newerMajor) ||
           (this.showRebuilt() && x.tagState === 'Moved')) &&
         (!text ||
           `${x.registry}/${x.repository}:${x.tag}`.toLowerCase().includes(text) ||
@@ -178,7 +182,10 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
 
   // check A, as the expanded table says it: "Unchanged", not "Current" (it is about the tag's digest, not the version)
   protected tagStateLabel(item: HomeImageUpdateItemDto): string {
-    return item.tagState === 'Moved' ? 'Rebuilt upstream' : item.tagState === 'Current' ? 'Unchanged' : item.tagState;
+    if (item.tagState === 'Moved') {
+      return item.awaitingRescan ? 'Rescan pending' : 'Rebuilt upstream';
+    }
+    return item.tagState === 'Current' ? 'Unchanged' : item.tagState;
   }
 
   protected fixesText(item: HomeImageUpdateItemDto): string {

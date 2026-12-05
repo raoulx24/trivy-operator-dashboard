@@ -78,6 +78,8 @@ public static class ImageUpdatesServiceRegistrationExtensions
         services.AddSingleton<ICache<ImageTagKey, NewerTagsFetch>, Cache<ImageTagKey, NewerTagsFetch>>();
         // public - the results, consumed by the query service
         services.AddSingleton<ICache<ImageUpdateSubject, ImageUpdateInfo>, Cache<ImageUpdateSubject, ImageUpdateInfo>>();
+        // the outputs of each tick: the results above; the digest lifetimes add theirs (when persisted)
+        services.AddSingleton<IImageUpdateResultsProcessor, ImageUpdateResultsCacheProcessor>();
 
         services.AddScoped<IImageUpdatesService, ImageUpdatesService>();
 

@@ -69,6 +69,21 @@ interface Scale {
 //   (ms) in total. New data is merged by the id of the points (else their index): a point that was there stays, and glides
 //   to its new position if it moved; a new one fades in; one that is gone fades out. The axes are always there
 // - the width follows the host; the height is height
+interface ScatterShade {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fx: number;
+  fy: number;
+}
+
+// the length over which the shade grows from clear to full at each edge of a zone, px
+const SHADE_FADE = 8;
+
+// counter of the controls made, for the unique ids of their svg masks
+let scatterShadeCounter = 0;
+
 @Component({
   selector: 'app-scatter-select',
   standalone: true,
@@ -246,6 +261,31 @@ export class ScatterSelectComponent<T = unknown> {
     const x = this.xScale();
     const y = this.yScale();
     return this.regions().map((region) => region.polygon.map((v) => ({ x: x.toPx(v.x), y: y.toPx(v.y) })));
+  });
+
+  // the id of the masks of the shade outside the valid ranges (unique per control: ids are global in the document)
+  protected readonly shadeId = `scatter-shade-${scatterShadeCounter++}`;
+
+  // the zones outside axis.validMin / validMax; fx / fy: the share of the width / height where the shade grows linearly from
+  // clear to full at each edge (SHADE_FADE px, at most half), see the masks of the template
+  protected readonly shades = computed<ScatterShade[]>(() => {
+    const p = this.plot();
+    const out: ScatterShade[] = [];
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+    const zone = (left: number, top: number, right: number, bottom: number) => {
+      const w = right - left;
+      const h = bottom - top;
+      if (w > 0 && h > 0) out.push({ x: left, y: top, w, h, fx: Math.min(0.5, SHADE_FADE / w), fy: Math.min(0.5, SHADE_FADE / h) });
+    };
+    const x = this.xAxis();
+    const y = this.yAxis();
+    const xs = this.xScale();
+    const ys = this.yScale();
+    if (y.validMax !== undefined) zone(p.left, p.top, p.right, clamp(ys.toPx(y.validMax), p.top, p.bottom));
+    if (y.validMin !== undefined) zone(p.left, clamp(ys.toPx(y.validMin), p.top, p.bottom), p.right, p.bottom);
+    if (x.validMin !== undefined) zone(p.left, p.top, clamp(xs.toPx(x.validMin), p.left, p.right), p.bottom);
+    if (x.validMax !== undefined) zone(clamp(xs.toPx(x.validMax), p.left, p.right), p.top, p.right, p.bottom);
+    return out;
   });
 
   protected readonly regionPaths = computed<string[]>(() => this.regionsPx().map((polygon) => polygonPath(polygon)));

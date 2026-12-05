@@ -200,6 +200,8 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
     label: 'EPSS',
     min: Math.max(0, 1 - this.topShare() / 100 - 0.1),
     max: 1.1,
+    validMin: this.minEpss(),
+    validMax: 1,
     format: (value) => (value > 1.001 ? '' : `${Math.round(value * 100)}%`),
   }));
   protected readonly legend: ScatterLegendItem[] = [

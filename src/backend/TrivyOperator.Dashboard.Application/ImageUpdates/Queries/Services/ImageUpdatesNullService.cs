@@ -12,5 +12,12 @@ public class ImageUpdatesNullService : QueryNullService, IImageUpdatesService
     public Task<IReadOnlyList<ImageUpdateInfoDto>> GetByDigest(string digest, CancellationToken ctx = default) =>
         Task.FromResult<IReadOnlyList<ImageUpdateInfoDto>>([]);
 
+    public Task<ImageTagBuildsDto> GetTagBuilds(
+        string registry,
+        string repository,
+        string tag,
+        CancellationToken ctx = default) =>
+        Task.FromResult(new ImageTagBuildsDto(false, DateOnly.FromDateTime(DateTime.UtcNow), false, false, false, false, []));
+
     public void RequestRebuild() { }
 }

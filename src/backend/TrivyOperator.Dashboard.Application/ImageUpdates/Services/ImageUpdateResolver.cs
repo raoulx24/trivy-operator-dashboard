@@ -42,7 +42,7 @@ public static class ImageUpdateResolver
         (TagDigestState tagState, Timestamp? tagCheckedAt) = ResolveTagDigest(subject, tagDigest, indexChildren, errors);
         (NewerTagState newerState, NewerTags tags, Timestamp? newerCheckedAt) = ResolveNewerTags(tag, newerTags, tagList, errors);
 
-        return ImageUpdateInfo.FromChecks(
+        ImageUpdateInfo info = ImageUpdateInfo.FromChecks(
             subject,
             tagState,
             tagDigest?.Digest,
@@ -51,6 +51,10 @@ public static class ImageUpdateResolver
             tags,
             newerCheckedAt,
             errors.Count == 0 ? null : string.Join(" | ", errors));
+
+        // check A's own moment only when its last fetch succeeded: a failed refetch keeps the previous digest, and its
+        // moment is not a registry observation
+        return tagDigest?.Status == RegistryResultStatus.Ok ? info : info with { TagCheckedAt = null, };
     }
 
     private static (TagDigestState State, Timestamp? CheckedAt) ResolveTagDigest(

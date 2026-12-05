@@ -2423,6 +2423,32 @@ p-button.tod-neutral-button button.p-button-text {
   line-height: 1rem;
 }
 
+/* the kind of a tag in the Rebuilds widget (Floating, Ahead, Mixed): small outlined text; strong for the ones that ask
+   for a look */
+.tod-rebuild-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--p-text-muted-color) 40%, transparent);
+  border-radius: 9999px;
+  color: var(--p-text-muted-color);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.tod-rebuild-pill-strong {
+  border-color: var(--tod-rebuild-pill-strong-border);
+  background: var(--tod-rebuild-pill-strong-bg);
+  color: var(--tod-rebuild-pill-strong-text);
+}
+
+/* the build of the selected image in a builds table (app-tag-builds-table) */
+.tod-tag-build-current {
+  background: var(--p-highlight-background);
+}
+
 /* count badge floating in the top-right corner of a (position: relative) cell */
 .tod-counter-pill-corner {
   position: absolute;

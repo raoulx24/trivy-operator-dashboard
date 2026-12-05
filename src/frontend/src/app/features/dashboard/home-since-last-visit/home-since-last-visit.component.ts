@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 import { HomeHistoryDriftDto } from '@api/models/home-history-drift-dto';
 import { HomeNewImagesDto } from '@api/models/home-new-images-dto';
+import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeService } from '@api/services/home.service';
 import { LaneStripComponent } from '@shared/ui/lane-strip/lane-strip.component';
 import { LaneStripCellClick, LaneStripLane, LaneStripSelection } from '@shared/ui/lane-strip/lane-strip.types';
@@ -14,7 +15,7 @@ import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 
 // the lanes, in order; the widget the lane opens on its day is the one of the same key
-export type SinceLastVisitLane = 'vulnerabilities' | 'fixes' | 'exploited' | 'drift' | 'images';
+export type SinceLastVisitLane = 'vulnerabilities' | 'fixes' | 'exploited' | 'drift' | 'images' | 'rebuilds';
 
 export interface SinceLastVisitClick {
   lane: SinceLastVisitLane;
@@ -28,12 +29,13 @@ const LANES: { key: SinceLastVisitLane; caption: string }[] = [
   { key: 'exploited', caption: 'Newly exploited' },
   { key: 'drift', caption: 'Drift' },
   { key: 'images', caption: 'New images' },
+  { key: 'rebuilds', caption: 'Rebuilds' },
 ];
 
 // Since your last visit: one strip for the "new" kinds of the home page (always collapsed): a lane per kind, a square
 // per UTC day, the whole history range (as the days endpoints give it, the retention), not a window
-// - the days of History drift and New images are not asked again: the dashboard hands over the answers of the two widgets
-//   (one call of each endpoint per page); newly exploited is made of them, see the help
+// - the days of History drift, New images and Rebuilds are not asked again: the dashboard hands over the answers of the
+//   widgets (one call of each endpoint per page); newly exploited is made of them, see the help
 // - new vulns / new fixes / newly exploited: the summary endpoints (all per day, not limited)
 // - the teal bars under the lanes are the days the home page was opened (once per day, not per lane; a bar per run of
 //   days in a row), the orange corner a day
@@ -51,7 +53,7 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   protected readonly help: HomeWidgetHelp = {
     question: `What <strong>changed in my cluster</strong>, day by day? Spot the busy days and what came with them.`,
     goodToKnow: [
-      `One lane per kind, one square per <strong>UTC day</strong>: new vulnerabilities (by first seen), new fixes (by the day the fix appeared), drift, new images, newly exploited.`,
+      `One lane per kind, one square per <strong>UTC day</strong>: new vulnerabilities (by first seen), new fixes (by the day the fix appeared), drift, new images, newly exploited, rebuilds (a running tag seen under a new digest, floating tags included).`,
       `The <strong>bars</strong> on the dashed line under the lanes are the days you opened the home page (one bar per run of days in a row), the <strong>orange corner</strong> a day with a known exploited (KEV / EUVD) vulnerability.`,
     ],
     trickyBits: [
@@ -86,6 +88,7 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   // the answers of the History drift and the New images widgets (undefined: the widget is not there yet)
   drift = input<HomeDaysResult<HomeHistoryDriftDto> | undefined>(undefined);
   images = input<HomeDaysResult<HomeNewImagesDto> | undefined>(undefined);
+  rebuilds = input<HomeDaysResult<HomeTagDriftDto> | undefined>(undefined);
   // changes (e.g. a counter) to reload with unchanged filters
   refresh = input<number>(0);
 
@@ -100,6 +103,7 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
     const first = [
       this.drift()?.dto?.from,
       this.images()?.dto?.from,
+      this.rebuilds()?.dto?.from,
       this.newVulnerabilities.value()?.from,
       this.newFixes.value()?.from,
       this.knownExploited.value()?.from,
@@ -179,6 +183,7 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
       exploited: perDay((this.knownExploited.value()?.days ?? []).map((d) => ({ day: d.day, value: d.vulnerabilityIds }))),
       drift: perDay(driftDays.map((d) => ({ day: d.day, value: d.added }))),
       images: perDay(imageDays.map((d) => ({ day: d.day, value: d.images }))),
+      rebuilds: perDay((this.rebuilds()?.dto?.days ?? []).map((d) => ({ day: d.day, value: d.drifts }))),
     };
 
     const flagged: Partial<Record<SinceLastVisitLane, number[]>> = {
@@ -196,22 +201,23 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   protected readonly state = computed<HomeWidgetState>(() => {
     const ownError = this.newVulnerabilities.error() ?? this.newFixes.error() ?? this.knownExploited.error();
     const error =
-      this.drift()?.error ?? this.images()?.error ?? (ownError ? ((ownError as Error)?.message ?? 'request failed') : undefined);
+      this.drift()?.error ?? this.images()?.error ?? this.rebuilds()?.error ?? (ownError ? ((ownError as Error)?.message ?? 'request failed') : undefined);
     if (error) {
       return { error };
     }
 
     const drift = this.drift()?.dto;
     const images = this.images()?.dto;
+    const rebuilds = this.rebuilds()?.dto;
     const vulnerabilities = this.newVulnerabilities.value();
     const fixes = this.newFixes.value();
     const exploited = this.knownExploited.value();
-    if (!drift || !images || !vulnerabilities || !fixes || !exploited) {
+    if (!drift || !images || !rebuilds || !vulnerabilities || !fixes || !exploited) {
       return {};
     }
 
     // each lane is as available as its endpoint: an unavailable one shows no squares
-    const unavailable = [drift, images, vulnerabilities, fixes, exploited]
+    const unavailable = [drift, images, rebuilds, vulnerabilities, fixes, exploited]
       .map((x) => x.unavailableReason)
       .filter((x): x is string => !!x);
 

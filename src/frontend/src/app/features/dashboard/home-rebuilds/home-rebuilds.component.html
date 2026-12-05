@@ -1,0 +1,250 @@
+<app-home-widget-frame
+  heading="Rebuilds"
+  [canExpand]="canExpand()"
+  [expanded]="isExpanded()"
+  [fillGap]="!isExpanded()"
+  [help]="help"
+  [hideNavWhenExpanded]="true"
+  [hint]="hint()"
+  [refreshable]="true"
+  [state]="state()"
+  (expandToggle)="toggleExpand()"
+  (refreshRequested)="refreshWidget()"
+>
+  @if (dto(); as d) {
+    @if (d.isAvailable) {
+      @if (!isExpanded()) {
+        <!-- collapsed: the heatmap of the rebuilds per day, and beside it (or under it, when narrow) the first lanes -->
+        <div class="flex flex-wrap items-stretch gap-4">
+          <app-trivy-box class="max-w-full">
+            <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />
+          </app-trivy-box>
+          <div class="flex flex-col gap-3 flex-1 min-w-[18rem]">
+            @if (lanes().length === 0) {
+              <ng-container *ngTemplateOutlet="empty" />
+            } @else {
+              @for (lane of collapsedLanes(); track lane.key) {
+                <div
+                  class="flex flex-col gap-1 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] min-w-0 transition-opacity duration-250"
+                  [class.opacity-30]="isDimmed(lane)"
+                >
+                  <div class="flex items-center gap-x-2 min-w-0">
+                    <span
+                      class="font-medium truncate min-w-0"
+                      [attr.title]="lane.registry + '/' + lane.label"
+                      [class.cursor-pointer]="canExpand()"
+                      (click)="canExpand() && openLane(lane)"
+                    >
+                      {{ lane.label }}
+                    </span>
+                    <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
+                    <span class="flex-1"></span>
+                    <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
+                  </div>
+                  <span class="text-xs tod-text-muted-color truncate">
+                    {{ lane.rebuilds }} {{ lane.rebuilds === 1 ? 'rebuild' : 'rebuilds' }}
+                    @if (lane.lastRebuildAt) {
+                      · last {{ ageText(lane.lastRebuildAt) }}
+                    }
+                    @if (lane.foundByRegistry > 0) {
+                      · {{ lane.foundByRegistry }} found by the registry first
+                    }
+                    · <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
+                    {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
+                  </span>
+                </div>
+              }
+              @if (moreLanes() > 0) {
+                <span class="text-xs tod-text-muted-color px-1"
+                  >and {{ moreLanes() }} more {{ moreLanes() === 1 ? 'tag' : 'tags' }}</span
+                >
+              }
+            }
+          </div>
+        </div>
+      } @else {
+        <!-- expanded, expandedMinHeight at least: on the left the heatmap and the runway as wide as it; on the right the
+             selected tag (the rest of the width, only as tall as the left column: its table scrolls); a network fill
+             under them takes the rest of the height -->
+        <div class="flex flex-col gap-4 flex-1" [style.min-height]="expandedMinHeight">
+          <div class="grid grid-cols-[minmax(0,auto)_minmax(24rem,1fr)] gap-4">
+            <div class="flex flex-col gap-2 min-w-0 min-h-0">
+              <app-trivy-box class="max-w-full">
+                <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />
+              </app-trivy-box>
+              <span class="text-xs tod-text-muted-color">
+                {{ lanes().length }} {{ lanes().length === 1 ? 'tag' : 'tags' }}
+                @if (selectedDay()) {
+                  rebuilt on {{ selectedDay() }}
+                }
+                · {{ d.from }} → today
+              </span>
+              @if (lanes().length === 0) {
+                <ng-container *ngTemplateOutlet="empty" />
+              } @else {
+                <div class="tod-content-border py-2">
+                  <app-span-timeline
+                    [animate]="true"
+                    [highlight]="dayBand()"
+                    [labelWidth]="labelWidth"
+                    [legend]="legend"
+                    [max]="runwayMax()"
+                    [maxHeight]="480"
+                    [maxMarkers]="200"
+                    [replay]="d"
+                    [rows]="runwayRows()"
+                    [ticks]="runwayTicks()"
+                    [valueWidth]="40"
+                    [(selectedId)]="selectedKey"
+                  />
+                </div>
+              }
+            </div>
+
+            <app-trivy-box class="h-full min-w-0">
+              <span boxTitle>Selected</span>
+              @if (selected(); as lane) {
+                <div class="flex flex-col gap-2 text-sm h-full">
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span class="font-semibold break-all">{{ lane.label }}</span>
+                    <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
+                    <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
+                  </span>
+                  <span class="text-xs tod-text-muted-color break-all">
+                    {{ lane.registry }} · {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }} ·
+                    <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span>
+                    @if (lane.upstreamDigest) {
+                      · upstream <span [attr.title]="lane.upstreamDigest">{{ shortDigest(lane.upstreamDigest) }}</span>
+                    }
+                  </span>
+
+                  <!-- the builds, newest first -->
+                  <app-tag-builds-table class="flex-1" [builds]="lane.builds" />
+                </div>
+              } @else {
+                <span class="text-sm tod-text-muted-color">Click a row of the runway</span>
+              }
+            </app-trivy-box>
+          </div>
+          <app-network-fill seed="Rebuilds runway" class="flex-1 min-h-[3rem]" />
+        </div>
+      }
+    }
+  }
+</app-home-widget-frame>
+
+<!-- the heatmap of the rebuilds per day (the same in both layouts) -->
+<ng-template #heatmap let-d>
+  <app-activity-heatmap
+    emphasis1Hint="Days you opened the home page (teal corner)."
+    emphasis1Label="visits"
+    emphasis3Hint="Days with a rebuild of a floating tag (latest, main...) (violet corner, top left)."
+    emphasis3Label="floating"
+    selectedHint="The day that filters the tags. Click it again to clear."
+    selectedLabel="selected"
+    valueLabel="rebuilds"
+    [animate]="true"
+    [data]="heatmapData()"
+    [from]="d.from"
+    [replay]="d"
+    [selectedDay]="selectedDay()"
+    [to]="today()"
+    [todChartTip]="dayTip"
+    [valueHint]="valueHint()"
+    (daySelected)="onHeatmapDay($event)"
+  />
+</ng-template>
+
+<!-- the kind pills of a lane -->
+<ng-template #pills let-lane>
+  @if (lane.isFloating) {
+    <span title="A floating tag (not a version): it is expected to move" class="tod-rebuild-pill shrink-0"
+      >Floating</span
+    >
+  }
+  @if (lane.upstreamAhead) {
+    <span
+      title="The registry points the tag to a build that does not run here"
+      class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
+      >Ahead</span
+    >
+  }
+  @if (lane.mixedRunning) {
+    <span
+      title="Two builds of the tag run now (a report after the rebuild still shows the older one)"
+      class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
+      >Mixed</span
+    >
+  }
+  @if (lane.awaitingRescan) {
+    <span
+      title="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+      class="tod-rebuild-pill shrink-0"
+    >
+      Rescan pending
+    </span>
+  }
+</ng-template>
+
+<!-- the pages of a running digest of the lane (new tab) -->
+<ng-template #openButtons let-lane>
+  @if (lane.runningDigest) {
+    <p-button
+      severity="secondary"
+      size="small"
+      class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
+      [ariaLabel]="'Open the vulnerability report of ' + lane.label"
+      [attr.title]="'Open the vulnerability report of the running build'"
+      [rounded]="true"
+      [text]="true"
+      (onClick)="imageHistory.openReport(lane.runningDigest)"
+    >
+      <ng-template #icon>
+        <app-icon name="security" />
+      </ng-template>
+    </p-button>
+    @if (isImageUpdatesEnabled()) {
+      <p-button
+        severity="secondary"
+        size="small"
+        class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
+        [ariaLabel]="'Open the image updates of ' + lane.label"
+        [attr.title]="'Open the image updates of the running build'"
+        [rounded]="true"
+        [text]="true"
+        (onClick)="imageHistory.openImageUpdates(lane.runningDigest)"
+      >
+        <ng-template #icon>
+          <app-icon name="deployed_code_update" />
+        </ng-template>
+      </p-button>
+    }
+  }
+</ng-template>
+
+<!-- nothing to show -->
+<ng-template #empty>
+  <div class="flex flex-col items-center justify-center gap-1 py-6 px-2 text-center">
+    <i aria-hidden="true" class="pi pi-check-circle text-3xl tod-text-muted-color"></i>
+    <span class="text-sm font-medium">{{ selectedDay() ? 'No rebuild that day' : 'No rebuild' }}</span>
+    <span class="text-xs tod-text-muted-color"
+      >No running tag got another build in the selected namespaces{{
+        selectedDay() ? ' on ' + selectedDay() : ''
+      }}.</span
+    >
+  </div>
+</ng-template>
+
+<!-- the popover of a day of the heatmap -->
+<ng-template #dayTip let-cell>
+  <div class="tod-text-contrast-color">
+    <div class="tod-tip-title">{{ cell.day }} · {{ cell.day | weekdayName }}</div>
+    <div>{{ cell.value }} {{ cell.value === 1 ? 'rebuild' : 'rebuilds' }}</div>
+    @if (cell.emphasis1) {
+      <div class="tod-text-inverted-muted-color">You opened the home page</div>
+    }
+    @if (cell.emphasis3) {
+      <div class="tod-text-inverted-muted-color">A floating tag was rebuilt</div>
+    }
+  </div>
+</ng-template>

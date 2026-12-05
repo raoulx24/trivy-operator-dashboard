@@ -27,6 +27,13 @@
   padding: 0 0.25rem;
 }
 
+// a filled box (hasBackground): the titles fill only their lower half (inside the box); the upper half, outside the box,
+// shows what is around it
+.box.tod-content-background > .box-title,
+.box.tod-content-background > .box-title-end {
+  background: linear-gradient(to bottom, transparent 50%, var(--p-content-background) 50%);
+}
+
 // the same on the right of the top border (e.g. a tag that belongs to the box, not to its name)
 .box-title-end {
   position: absolute;

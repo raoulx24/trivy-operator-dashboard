@@ -50,6 +50,21 @@
   pointer-events: none;
 }
 
+// the zones outside the valid range of an axis (hatched, with the edges faded by masks: see shades)
+.outside-shade {
+  pointer-events: none;
+  animation: scatter-lit 250ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.outside-hatch {
+  stroke: var(--tod-scatter-outside-hatch);
+  stroke-width: 1;
+}
+
 .region {
   fill: var(--tod-scatter-region-fill);
   stroke: var(--tod-scatter-region-stroke);

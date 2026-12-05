@@ -79,6 +79,8 @@ const tagSetBuilders: Record<TagSetName, () => TagOption[]> = {
   imageUpdateCheck: () => [
     semaphoreOption('Unchanged', 'Green'),
     semaphoreOption('Rebuilt upstream', 'Yellow'),
+    // rebuilt upstream, but the newer build already runs here and the report of this one is older (the next scan tells)
+    semaphoreOption('Rescan pending', 'Yellow'),
     semaphoreOption('Error', 'Red'),
     semaphoreOption('Floating tag', 'Neutral'),
     semaphoreOption('Pre-release', 'Neutral'),

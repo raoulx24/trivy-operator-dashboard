@@ -2,6 +2,8 @@
 using TrivyOperator.Dashboard.Composition.BackendSettings;
 using TrivyOperator.Dashboard.Composition.CveEnrichment;
 using TrivyOperator.Dashboard.Composition.CveSubjects;
+using TrivyOperator.Dashboard.Composition.DigestLifetimes;
+using TrivyOperator.Dashboard.Composition.DistributedCache;
 using TrivyOperator.Dashboard.Composition.EndOfLife;
 using TrivyOperator.Dashboard.Composition.GitHub;
 using TrivyOperator.Dashboard.Composition.History;
@@ -37,6 +39,9 @@ public static class TrivyOperatorDashboardServiceRegistrationExtensions
         services.AddWatcherStateRelatedServices(configuration);
         services.AddHistoryRelatedServices(configuration);
         services.AddScanOnDemandRelatedServices(configuration);
+        services.AddDigestLifetimeRelatedServices(configuration);
         services.AddHomeRelatedServices(configuration);
+        // last: the null persistence migrations runner when no feature registered the real one
+        services.AddPersistenceMigrationNullRunner();
     }
 }

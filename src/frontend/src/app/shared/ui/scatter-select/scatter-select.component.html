@@ -61,6 +61,41 @@
       </text>
     }
 
+    <!-- the zones outside the valid range of an axis: hatched (thin lines, 16px apart), the four edges grow linearly from clear to full (two masks, one
+         per direction, each a linear gradient on the alpha; their product is the fade) -->
+    @if (shades().length > 0) {
+      <defs>
+        <pattern [attr.id]="shadeId + '-hatch'" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(45)">
+          <line class="outside-hatch" x1="0" y1="0" x2="0" y2="16" />
+        </pattern>
+      </defs>
+    }
+    @for (shade of shades(); track $index) {
+      <defs>
+        <linearGradient [attr.id]="shadeId + '-gx-' + $index" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="white" stop-opacity="0" />
+          <stop [attr.offset]="shade.fx" stop-color="white" />
+          <stop [attr.offset]="1 - shade.fx" stop-color="white" />
+          <stop offset="1" stop-color="white" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient [attr.id]="shadeId + '-gy-' + $index" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="white" stop-opacity="0" />
+          <stop [attr.offset]="shade.fy" stop-color="white" />
+          <stop [attr.offset]="1 - shade.fy" stop-color="white" />
+          <stop offset="1" stop-color="white" stop-opacity="0" />
+        </linearGradient>
+        <mask [attr.id]="shadeId + '-mx-' + $index" maskUnits="userSpaceOnUse" [attr.x]="shade.x" [attr.y]="shade.y" [attr.width]="shade.w" [attr.height]="shade.h">
+          <rect [attr.x]="shade.x" [attr.y]="shade.y" [attr.width]="shade.w" [attr.height]="shade.h" [attr.fill]="'url(#' + shadeId + '-gx-' + $index + ')'" />
+        </mask>
+        <mask [attr.id]="shadeId + '-my-' + $index" maskUnits="userSpaceOnUse" [attr.x]="shade.x" [attr.y]="shade.y" [attr.width]="shade.w" [attr.height]="shade.h">
+          <rect [attr.x]="shade.x" [attr.y]="shade.y" [attr.width]="shade.w" [attr.height]="shade.h" [attr.fill]="'url(#' + shadeId + '-gy-' + $index + ')'" />
+        </mask>
+      </defs>
+      <g [attr.mask]="'url(#' + shadeId + '-mx-' + $index + ')'">
+        <rect class="outside-shade" [attr.fill]="'url(#' + shadeId + '-hatch)'" [attr.x]="shade.x" [attr.y]="shade.y" [attr.width]="shade.w" [attr.height]="shade.h" [attr.mask]="'url(#' + shadeId + '-my-' + $index + ')'" />
+      </g>
+    }
+
     @for (path of regionPaths(); track $index) {
       <path class="region" [attr.d]="path" />
     }

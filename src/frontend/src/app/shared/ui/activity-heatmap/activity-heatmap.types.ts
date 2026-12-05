@@ -2,9 +2,10 @@
 export interface ActivityHeatmapDayDto {
   day: string;
   value: number;
-  // the corner markers (emphasis1: bottom-left, emphasis2: top-right), independent of the value
+  // the corner markers (emphasis1: bottom-left, emphasis2: top-right, emphasis3: top-left), independent of the value
   emphasis1?: boolean;
   emphasis2?: boolean;
+  emphasis3?: boolean;
   // true: the day can be clicked; false: it cannot (a day with a value is then dimmed); not set on any day: the heatmap
   // only shows (nothing is clickable, nothing is dimmed)
   selectable?: boolean;
@@ -19,6 +20,7 @@ export interface ActivityHeatmapCell {
   level: number;
   emphasis1: boolean;
   emphasis2: boolean;
+  emphasis3: boolean;
   // with selectableDays: the day can be clicked; a day with a value that cannot is inactive (dimmed)
   selectable: boolean;
   inactive: boolean;

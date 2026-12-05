@@ -20,14 +20,14 @@ namespace TrivyOperator.Dashboard.Application.ImageUpdates.Services;
 // 1. subjects: the subjects of every context's namespaced vulnerability reports; a subject no longer seen is kept for
 //    SubjectGraceInMinutes (ImageUpdateContextSubjects, read by the query service)
 // 2. exclusions: the allow / deny lists on the source registry (on the target one for a repository mapped by
-//    RepositoryMappings), the images referenced by digest only and the tags
-//    that are not versions (latest, main, …: see ImageExclusionReason.FloatingTag) or are pre-releases
-//    (10.6.0-alpha.42: ImageExclusionReason.PreRelease); excluded subjects are shown,
-//    but cause no registry call
-// 3. check A: HEAD of the due tags; then the index of a tag whose digest is not the running one, once per index
+//    RepositoryMappings), the images referenced by digest only and the pre-releases (10.6.0-alpha.42:
+//    ImageExclusionReason.PreRelease); excluded subjects are shown, but cause no registry call
+// 3. check A: HEAD of the due tags; then the index of a tag whose digest is not the running one, once per index;
+//    the tags that are not versions (latest, main, …) get check A only, every FloatingTagDigestTtlInMinutes
 // 4. check B: the tag list of the due repositories (only those with a tag that is a version); the newer tags of each
 //    tag of the repository are selected and the list is dropped
-// 5. results for every subject; the entries no subject uses anymore are removed from every cache
+// 5. results for every subject, handed to the results processors (IImageUpdateResultsProcessor: the in-memory
+//    results, the digest lifetimes); the entries no subject uses anymore are removed from every cache
 // calls: at most MaxConcurrentRequests in parallel, MaxConcurrentRequestsPerRegistry per API host and
 // MaxRequestsPerTick started per tick (A first, then the indexes, then B; the rest stays due, oldest first);
 // a rate limited host is skipped until its Retry-After (or ErrorTtlInMinutes)
@@ -45,7 +45,7 @@ public sealed class ImageUpdatesTimedHostedService(
     ICache<Digest, IndexChildrenFetch> indexChildren,
     ICache<ImageRepositoryKey, TagListFetch> tagLists,
     ICache<ImageTagKey, NewerTagsFetch> newerTags,
-    ICache<ImageUpdateSubject, ImageUpdateInfo> results,
+    IEnumerable<IImageUpdateResultsProcessor> resultsProcessors,
     IJobStatusRegistry jobs,
     ILogger<ImageUpdatesTimedHostedService> logger
 ) : BackgroundService
@@ -144,7 +144,7 @@ public sealed class ImageUpdatesTimedHostedService(
         await CheckIndexes(included, tick, ctx);
         await CheckTagLists(included, tick, ctx);
 
-        WriteResults(subjects, excluded);
+        await PublishResults(subjects, excluded, now, ctx);
         Cleanup(included);
         LogFailures(tick);
 
@@ -280,12 +280,10 @@ public sealed class ImageUpdatesTimedHostedService(
             return ImageExclusionReason.DigestOnly;
         }
 
-        if (!TagVersion.TryParse(tag.Value, out TagVersion version))
-        {
-            return ImageExclusionReason.FloatingTag;
-        }
-
-        return version.IsPreRelease ? ImageExclusionReason.PreRelease : null;
+        // a tag that is not a version (latest, main, …) is included: check A only (check B skips it)
+        return TagVersion.TryParse(tag.Value, out TagVersion version) && version.IsPreRelease
+            ? ImageExclusionReason.PreRelease
+            : null;
     }
 
     // check A
@@ -320,7 +318,7 @@ public sealed class ImageUpdatesTimedHostedService(
                         IsIndexMediaType(result.MediaType),
                         null,
                         fetchedAt,
-                        NextAfterSuccess(fetchedAt, tick.Options.TagDigestTtlInMinutes))
+                        NextAfterSuccess(fetchedAt, GetTagDigestTtlInMinutes(key, tick.Options)))
                     : new TagDigestFetch(
                         key,
                         result.Status,
@@ -510,10 +508,45 @@ public sealed class ImageUpdatesTimedHostedService(
             });
     }
 
-    private void WriteResults(
+    // the results of every kept subject, handed to every processor (in parallel, each one isolated: a failing one is
+    // logged and the others go on)
+    private async Task PublishResults(
         HashSet<ImageUpdateSubject> subjects,
-        Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded)
+        Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded,
+        Timestamp now,
+        CancellationToken ctx)
     {
+        Dictionary<Digest, IReadOnlySet<Digest>> resolvedChildren = [];
+        ImageUpdateTickResults tickResults = new(now, ResolveResults(subjects, excluded, resolvedChildren), resolvedChildren);
+
+        await Task.WhenAll(resultsProcessors.Select(async processor =>
+        {
+            try
+            {
+                await processor.Process(tickResults, ctx);
+            }
+            catch (OperationCanceledException) when (ctx.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Image updates - results processor {processor} failed: {exceptionMessage}",
+                    processor.GetType().Name,
+                    ex.Message);
+            }
+        }));
+    }
+
+    private Dictionary<ImageUpdateSubject, ImageUpdateInfo> ResolveResults(
+        HashSet<ImageUpdateSubject> subjects,
+        Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded,
+        Dictionary<Digest, IReadOnlySet<Digest>> resolvedChildren)
+    {
+        Dictionary<ImageUpdateSubject, ImageUpdateInfo> results = new(subjects.Count);
+
         foreach (ImageUpdateSubject subject in subjects)
         {
             if (excluded.TryGetValue(subject, out ImageExclusionReason reason))
@@ -535,19 +568,18 @@ public sealed class ImageUpdatesTimedHostedService(
                 if (tagDigest?.Digest is { } index)
                 {
                     children = indexChildren.GetValueOrDefault(index);
+
+                    if (children?.Children is { } fetched)
+                    {
+                        resolvedChildren[index] = fetched;
+                    }
                 }
             }
 
             results[subject] = ImageUpdateResolver.Resolve(subject, tagDigest, children, newer, tagList);
         }
 
-        foreach (ImageUpdateSubject subject in results.Keys.ToArray())
-        {
-            if (!subjects.Contains(subject))
-            {
-                results.TryRemove(subject, out _);
-            }
-        }
+        return results;
     }
 
     // removes the entries no kept subject uses anymore (the subjects carry the grace period)
@@ -596,6 +628,12 @@ public sealed class ImageUpdatesTimedHostedService(
 
     private static bool IsIndexMediaType(string? mediaType) =>
         mediaType is "application/vnd.oci.image.index.v1+json" or "application/vnd.docker.distribution.manifest.list.v2+json";
+
+    // a floating tag (not a version: latest, main, …) moves more often than a version tag: its own, shorter TTL
+    private static int GetTagDigestTtlInMinutes(ImageTagKey key, ImageUpdatesOptions currentOptions) =>
+        TagVersion.TryParse(key.Tag.Value, out _)
+            ? currentOptions.TagDigestTtlInMinutes
+            : currentOptions.FloatingTagDigestTtlInMinutes;
 
     private static Timestamp NextAfterSuccess(Timestamp fetchedAt, int ttlInMinutes) =>
         new(fetchedAt.Value.AddMinutes(Math.Max(1, ttlInMinutes) * (0.9 + (Random.Shared.NextDouble() * 0.2))));
