@@ -14,7 +14,7 @@ export interface ImageOverviewTag {
   open?: () => void;
 }
 
-// a row of the Where it runs table (flat, for the severityMultiTags render type of the trivy table)
+// a row of the Referring workloads table (flat, for the severityMultiTags render type of the trivy table)
 export interface ImageOverviewWorkloadRow {
   namespaceName: string;
   kind: string;
@@ -25,7 +25,11 @@ export interface ImageOverviewWorkloadRow {
   medium: number | null;
   low: number | null;
   configAuditUid: string | null;
-  isOpenDisabled: boolean;
+  // the reports that do not refer to the workload: their buttons are disabled
+  isVulnerabilityReportDisabled: boolean;
+  isExposedSecretReportDisabled: boolean;
+  isSbomReportDisabled: boolean;
+  isConfigAuditDisabled: boolean;
 }
 
 // the pages the overview opens (the open-trivy-rep pages)

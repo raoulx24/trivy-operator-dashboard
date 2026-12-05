@@ -48,7 +48,7 @@
     </app-page-toolbar>
   </ng-template>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+  <div appHomeWidgetGroup class="tod-home-group-side grid grid-cols-1 lg:grid-cols-2 gap-2">
   <app-home-since-last-visit
     [hint]="sinceLastVisitHint()"
     [namespaces]="namespaces()"
@@ -135,7 +135,7 @@
     />
   </div>
 
-  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-image-updates
       [hint]="stateHint()"
       [severities]="severityIds()"
@@ -165,7 +165,7 @@
     />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
     <app-home-failing-checks
       [hint]="stateHint()"

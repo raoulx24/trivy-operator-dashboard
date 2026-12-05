@@ -64,7 +64,7 @@
              selected tag (the rest of the width, only as tall as the left column: its table scrolls); a network fill
              under them takes the rest of the height -->
         <div class="flex flex-col gap-4 flex-1" [style.min-height]="expandedMinHeight">
-          <div class="grid grid-cols-[minmax(0,auto)_minmax(24rem,1fr)] gap-4">
+          <div class="grid grid-cols-[minmax(0,auto)_minmax(0,44rem)] min-[1920px]:grid-cols-[minmax(0,auto)_minmax(44rem,1fr)] gap-4">
             <div class="flex flex-col gap-2 min-w-0 min-h-0">
               <app-trivy-box class="max-w-full">
                 <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />

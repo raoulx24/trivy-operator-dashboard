@@ -7715,6 +7715,9 @@ components:
       additionalProperties: false
     ImageWorkloadDto:
       required:
+        - inExposedSecretReport
+        - inSbomReport
+        - inVulnerabilityReport
         - kind
         - name
         - namespaceName
@@ -7726,6 +7729,12 @@ components:
           type: string
         name:
           type: string
+        inVulnerabilityReport:
+          type: boolean
+        inExposedSecretReport:
+          type: boolean
+        inSbomReport:
+          type: boolean
         configAudit:
           $ref: '#/components/schemas/ImageConfigAuditDto'
       additionalProperties: false

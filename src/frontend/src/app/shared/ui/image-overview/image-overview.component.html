@@ -171,9 +171,9 @@
       </div>
     </app-trivy-box>
 
-    <!-- where it runs: the workloads, with their namespaces and config audits -->
+    <!-- the workloads the reports of the image refer to (they may not run anymore), with the reports that do and their config audits -->
     <app-trivy-box>
-      <span boxTitle>Where it runs</span>
+      <span boxTitle>Referring workloads</span>
       <span boxTitleEnd class="tod-text-muted-color">
         {{ workloadRows().length }} {{ workloadRows().length === 1 ? 'workload' : 'workloads' }} · {{ namespaceCount() }}
         {{ namespaceCount() === 1 ? 'namespace' : 'namespaces' }}
@@ -184,7 +184,7 @@
         <app-trivy-table
           extraClasses="h-full! min-h-0!"
           [dataDtos]="workloadRows()"
-          [stateKey]="'Image Overview - Where It Runs'"
+          [stateKey]="'Image Overview - Referring Workloads'"
           [trivyTableColumns]="workloadColumns"
           (rowActionRequested)="onWorkloadAction($event)"
         />

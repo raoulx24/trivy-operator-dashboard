@@ -120,8 +120,8 @@ public static class ImageOverviewMappings
         };
     }
 
-    // one row per workload (namespace, kind, name) running the image in any of the reports; the containers of a
-    // workload are one row
+    // one row per workload (namespace, kind, name) an occurrence of any of the reports names as owner, with the reports
+    // that refer to it; the containers of a workload are one row
     public static ImageWorkloadDto[] ToImageWorkloadDtos(
         this IEnumerable<IImageReport> reports,
         IReadOnlyList<ConfigAuditReport> configAuditReports,
@@ -132,20 +132,20 @@ public static class ImageOverviewMappings
         return
         [
             .. reports
-                .SelectMany(static x => x.Occurrences)
-                .Where(x => namespaceName is null || x.Metadata.NamespaceName == namespaceValue)
+                .SelectMany(static report => report.Occurrences.Select(occurrence => (Report: report, Occurrence: occurrence)))
+                .Where(x => namespaceName is null || x.Occurrence.Metadata.NamespaceName == namespaceValue)
                 .GroupBy(static x =>
                 {
-                    OwnerReference? owner = FindWorkloadOwner(x);
+                    OwnerReference? owner = FindWorkloadOwner(x.Occurrence);
 
                     return (
-                        Namespace: x.Metadata.NamespaceName.Value,
+                        Namespace: x.Occurrence.Metadata.NamespaceName.Value,
                         Kind: owner?.Kind.Value ?? "N/A",
                         Name: owner?.Name.Value ?? "N/A");
                 })
                 .Select(group =>
                 {
-                    OwnerReference? owner = FindWorkloadOwner(group.First());
+                    OwnerReference? owner = FindWorkloadOwner(group.First().Occurrence);
 
                     ConfigAuditReport? configAudit = owner is null
                         ? null
@@ -157,6 +157,9 @@ public static class ImageOverviewMappings
                         NamespaceName = group.Key.Namespace,
                         Kind = group.Key.Kind,
                         Name = group.Key.Name,
+                        InVulnerabilityReport = group.Any(static x => x.Report is VulnerabilityReport),
+                        InExposedSecretReport = group.Any(static x => x.Report is ExposedSecretReport),
+                        InSbomReport = group.Any(static x => x.Report is SbomReport),
                         ConfigAudit = configAudit is null
                             ? null
                             : new ImageConfigAuditDto

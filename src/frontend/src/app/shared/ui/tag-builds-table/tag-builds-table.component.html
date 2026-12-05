@@ -1,12 +1,12 @@
 <div class="absolute inset-0 overflow-auto">
-  <table class="w-full text-xs border-collapse">
+  <table class="w-max min-w-full text-xs border-collapse">
     <thead class="sticky top-0 bg-[var(--p-content-background)]">
       <tr class="text-left tod-text-muted-color">
-        <th class="font-medium px-1.5 py-1">Build</th>
-        <th class="font-medium px-1.5 py-1">First seen</th>
-        <th class="font-medium px-1.5 py-1" todPopover="Who saw it first: the registry (image updates) or the cluster (a report)">Found by</th>
-        <th class="font-medium px-1.5 py-1" todPopover="How long after the registry the cluster first showed it">Lag</th>
-        <th class="font-medium px-1.5 py-1" todPopover="From the first to the last report that showed it">In cluster</th>
+        <th class="font-medium px-1.5 py-1 whitespace-nowrap">Build</th>
+        <th class="font-medium px-1.5 py-1 whitespace-nowrap">First seen</th>
+        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="Who saw it first: the registry (image updates) or the cluster (a report)">Found by</th>
+        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="How long after the registry the cluster first showed it">Lag</th>
+        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="From the first to the last report that showed it">In cluster</th>
       </tr>
     </thead>
     <tbody>
@@ -38,7 +38,7 @@
               <span class="tod-text-muted-color font-normal" todPopover="The first build known for the tag: not a rebuild">· first</span>
             }
           </td>
-          <td class="px-1.5 py-1">{{ row.build.foundBy === 'Registry' ? 'registry' : 'cluster' }}</td>
+          <td class="px-1.5 py-1 whitespace-nowrap">{{ row.build.foundBy === 'Registry' ? 'registry' : 'cluster' }}</td>
           <td class="px-1.5 py-1 whitespace-nowrap">{{ row.lead }}</td>
           <td class="px-1.5 py-1 whitespace-nowrap">
             @if (row.build.clusterFirstSeenAt) {

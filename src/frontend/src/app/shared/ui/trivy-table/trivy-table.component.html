@@ -388,17 +388,18 @@
                        [style]="rowData[col.field] | severityCssStyleById: 1" />
               }
               @case ('severityMultiTags') {
+                <!-- a null count (e.g. no report) is -1: "--", grayed as the other nulls -->
                 <div style="display: flex; justify-content: space-between">
                   <p-tag
                     [rounded]="true"
-                    [style]="0 | severityCssStyleById: rowData[col.field]"
-                    [value]="rowData[col.field]"
+                    [style]="0 | severityCssStyleById: rowData[col.field] ?? -1"
+                    [value]="rowData[col.field] ?? -1 | vulnerabilityCount"
                   />
                   @for (extraField of col.extraFields; track $index) {
                     <p-tag
                       [rounded]="true"
-                      [style]="$index + 1 | severityCssStyleById: rowData[extraField]"
-                      [value]="rowData[extraField]"
+                      [style]="$index + 1 | severityCssStyleById: rowData[extraField] ?? -1"
+                      [value]="rowData[extraField] ?? -1 | vulnerabilityCount"
                     />
                   }
                 </div>

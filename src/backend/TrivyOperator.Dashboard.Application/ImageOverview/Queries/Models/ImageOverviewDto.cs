@@ -109,12 +109,18 @@ public sealed record ImageRunningDto
     public required bool IsLowerBound { get; init; }
 }
 
-// a workload running the image
+// a workload referred to by the reports of the image (an occurrence of theirs names it as owner); it may not run anymore
+// (e.g. an old ReplicaSet of a Deployment, scaled to 0, whose reports Trivy kept)
 public sealed record ImageWorkloadDto
 {
     public required string NamespaceName { get; init; }
     public required string Kind { get; init; }
     public required string Name { get; init; }
+
+    // the reports of the image that refer to it
+    public required bool InVulnerabilityReport { get; init; }
+    public required bool InExposedSecretReport { get; init; }
+    public required bool InSbomReport { get; init; }
 
     // null: the workload has no config audit report
     public ImageConfigAuditDto? ConfigAudit { get; init; }

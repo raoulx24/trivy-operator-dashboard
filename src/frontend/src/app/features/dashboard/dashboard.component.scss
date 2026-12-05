@@ -31,3 +31,28 @@
     overflow: hidden;
   }
 }
+
+// under 1536px (tailwind 2xl), the groups other than the first (two widgets, which stay side by side): the expanded widget takes the whole
+// width and the others go below it, in one row
+@media (max-width: 1535.98px) {
+  .home-group.home-group-open:not(.tod-home-group-side) {
+    grid-template-columns: repeat(var(--home-group-rows), minmax(0, 1fr));
+    grid-template-rows: auto auto;
+
+    > .home-widget-expanded {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+
+    > :not(.home-widget-expanded) {
+      grid-column: auto;
+      grid-row: 2;
+    }
+
+    // not squeezed: the others are below, not beside
+    > :not(.home-widget-expanded) {
+      contain: none;
+      overflow: visible;
+    }
+  }
+}
