@@ -79,7 +79,7 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
     if (this.queryDigest) {
       this.singleSelectDataDto = dtos.find((x) => x.digest == this.queryDigest);
       // programmatic preselection does not go through onMainTableSelectedRowChanged,
-      // but "Compare with..." and "Dependency tree" read selectedTrivyReportDto
+      // but "Compare with..." and "Image overview" read selectedTrivyReportDto
       this.selectedTrivyReportDto = this.singleSelectDataDto ?? null;
     }
 
@@ -100,7 +100,7 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
 
   protected override onMainTableMultiHeaderActionRequested(event: string) {
     switch (event) {
-      case 'Dependency tree':
+      case 'Image overview':
         this.goToDependencyTree();
         break;
 

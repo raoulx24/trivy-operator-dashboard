@@ -1,0 +1,221 @@
+@if (data(); as dto) {
+  <div class="image-overview flex flex-col gap-5 pt-3">
+    <!-- the image: its tags and the findings meters -->
+    <app-trivy-box>
+      <span boxTitle>{{ imageNameAndTag() }}</span>
+      <span boxTitleEnd class="inline-flex items-center gap-1 min-w-0">
+        <span class="image-overview-digest truncate" [todPopover]="dto.imageDigest">{{ dto.imageDigest }}</span>
+        <p-button
+          class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
+          icon="pi pi-copy"
+          size="small"
+          severity="secondary"
+          ariaLabel="Copy the digest"
+          [text]="true"
+          [rounded]="true"
+          [todPopover]="'Copy the digest'"
+          (onClick)="copyDigest()"
+        />
+      </span>
+
+      <div class="flex flex-col gap-3 text-sm">
+        <span class="tod-text-muted-color text-xs break-all">
+          {{ imageFull() }}@if (osText()) { · {{ osText() }} }
+        </span>
+
+        @if (tags().length) {
+          <div class="flex flex-wrap items-center gap-2">
+            @for (tag of tags(); track tag.label) {
+              @if (tag.open; as open) {
+                <button type="button" class="tod-pill-button" [style.color]="tag.color" [todPopover]="tag.tip" (click)="open()">
+                  {{ tag.label }}
+                  <i class="pi pi-external-link"></i>
+                </button>
+              } @else {
+                <p-tag
+                  class="tod-state-tag-inverted"
+                  styleClass="text-xs"
+                  [rounded]="true"
+                  [style]="{ background: tag.color }"
+                  [icon]="tag.isDisagreement ? 'pi pi-exclamation-triangle' : ''"
+                  [value]="tag.label"
+                  [todPopover]="tag.tip"
+                />
+              }
+            }
+          </div>
+        }
+
+        @if (dto.vulnerabilityReport) {
+          <div class="image-overview-meters">
+            <span class="tod-text-muted-color">Vulnerabilities</span>
+            <app-meter-group [animate]="true" [showValues]="true" [segments]="vulnerabilitySegments()" />
+            <span class="text-right">{{ vulnerabilityTotal() }}</span>
+
+            <span class="tod-text-muted-color">Fixable</span>
+            <app-meter-group [animate]="true" [showValues]="true" [segments]="fixableSegments()" [max]="vulnerabilityTotal()" />
+            <span class="text-right">{{ fixableTotal() }} of {{ vulnerabilityTotal() }}</span>
+          </div>
+        }
+      </div>
+    </app-trivy-box>
+
+    <!-- the reports: one card each, dimmed when the report is not available -->
+    <app-trivy-box>
+      <span boxTitle>Reports</span>
+
+      <div class="image-overview-cards">
+        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.vulnerabilityReport">
+          <span boxTitle>Vulnerability</span>
+          @if (dto.vulnerabilityReport) {
+            <p-button
+              boxTitleEnd
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
+              size="small"
+              severity="secondary"
+              ariaLabel="Open the vulnerability report"
+              [text]="true"
+              [rounded]="true"
+              [todPopover]="'Open the vulnerability report'"
+              (onClick)="openPage('vulnerability-reports')"
+            >
+              <ng-template #icon><app-icon name="security" /></ng-template>
+            </p-button>
+          }
+          @if (dto.vulnerabilityReport; as vr) {
+            <div class="flex flex-wrap gap-1">
+              <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
+            </div>
+          } @else {
+            <span class="text-sm tod-text-muted-color">Not available</span>
+          }
+        </app-trivy-box>
+
+        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.exposedSecretReport">
+          <span boxTitle>Exposed secrets</span>
+          @if (dto.exposedSecretReport) {
+            <p-button
+              boxTitleEnd
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
+              size="small"
+              severity="secondary"
+              ariaLabel="Open the exposed secret report"
+              [text]="true"
+              [rounded]="true"
+              [todPopover]="'Open the exposed secret report'"
+              (onClick)="openPage('exposed-secret-reports')"
+            >
+              <ng-template #icon><app-icon name="key_off" /></ng-template>
+            </p-button>
+          }
+          @if (dto.exposedSecretReport; as es) {
+            @if (es.critical + es.high + es.medium + es.low + es.unknown > 0) {
+              <div class="flex flex-wrap gap-1">
+                <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: es, ids: secretSeverityIds }" />
+              </div>
+            } @else {
+              <span class="text-sm"><i class="pi pi-check text-xs"></i> None found</span>
+            }
+          } @else {
+            <span class="text-sm tod-text-muted-color">Not available</span>
+          }
+        </app-trivy-box>
+
+        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.sbomReport">
+          <span boxTitle>SBOM</span>
+          @if (dto.sbomReport) {
+            <p-button
+              boxTitleEnd
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
+              size="small"
+              severity="secondary"
+              ariaLabel="Open the SBOM report"
+              [text]="true"
+              [rounded]="true"
+              [todPopover]="'Open the SBOM report'"
+              (onClick)="openPage('sbom-reports')"
+            >
+              <ng-template #icon><app-icon name="graph_3" /></ng-template>
+            </p-button>
+          }
+          @if (dto.sbomReport; as sbom) {
+            <span class="text-sm">{{ sbom.components }} components · {{ sbom.dependencies }} dependencies</span>
+          } @else {
+            <span class="text-sm tod-text-muted-color">Not available</span>
+          }
+        </app-trivy-box>
+      </div>
+    </app-trivy-box>
+
+    <!-- where it runs: the workloads, with their namespaces and config audits -->
+    <app-trivy-box>
+      <span boxTitle>Where it runs</span>
+      <span boxTitleEnd class="tod-text-muted-color">
+        {{ workloadRows().length }} {{ workloadRows().length === 1 ? 'workload' : 'workloads' }} · {{ namespaceCount() }}
+        {{ namespaceCount() === 1 ? 'namespace' : 'namespaces' }}
+      </span>
+
+      <app-trivy-table
+        extraClasses="h-auto! min-h-0!"
+        [dataDtos]="workloadRows()"
+        [isFlex]="false"
+        [stateKey]="'Image Overview - Where It Runs'"
+        [trivyTableColumns]="workloadColumns"
+        (rowActionRequested)="onWorkloadAction($event)"
+      />
+    </app-trivy-box>
+
+    <!-- the vulnerability history, in one line -->
+    @if (dto.vrHistory; as history) {
+      <app-trivy-box>
+        <span boxTitle>Vulnerability history</span>
+        <p-button
+          boxTitleEnd
+          class="text-sm tod-button-compact tod-icon-button inline-flex"
+          size="small"
+          severity="secondary"
+          ariaLabel="Open the vulnerability reports history"
+          [text]="true"
+          [rounded]="true"
+          [todPopover]="'Open the vulnerability reports history'"
+          (onClick)="openPage('vulnerability-reports-history')"
+        >
+          <ng-template #icon><app-icon name="safety_check" /></ng-template>
+        </p-button>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <span>{{ history.firstSeenAt.slice(0, 10) }} → now · {{ history.entries }} {{ history.entries === 1 ? 'entry' : 'entries' }}</span>
+          @if (history.entries > 1) {
+            <span>
+              <span class="tod-text-muted-color">vs previous</span>
+              <ng-container *ngTemplateOutlet="deltaList; context: { $implicit: historyVsPrevious() }" />
+            </span>
+            <span>
+              <span class="tod-text-muted-color">vs first</span>
+              <ng-container *ngTemplateOutlet="deltaList; context: { $implicit: historyVsFirst() }" />
+            </span>
+          }
+        </div>
+      </app-trivy-box>
+    }
+  </div>
+} @else if (isLoading()) {
+  <div class="flex justify-center p-8 tod-text-muted-color"><i class="pi pi-spin pi-spinner"></i></div>
+}
+
+<!-- the severity pills of a findings count (the ids of SeverityUtils, in order) -->
+<ng-template #severityTags let-severities let-ids="ids">
+  @for (id of ids; track id) {
+    @let count = id === 0 ? severities.critical : id === 1 ? severities.high : id === 2 ? severities.medium : id === 3 ? severities.low : severities.unknown;
+    <p-tag [rounded]="true" [style]="id | severityCssStyleById: count" [value]="'' + count" />
+  }
+</ng-template>
+
+<!-- "C +1 · H −4", or "no change" -->
+<ng-template #deltaList let-deltas>
+  @for (d of deltas; track d.severityId; let last = $last) {
+    <span [class]="d.delta > 0 ? 'image-overview-worse' : 'image-overview-better'"> {{ d.label }} {{ d.delta > 0 ? '+' : '−' }}{{ d.delta > 0 ? d.delta : -d.delta }}</span>@if (!last) {<span> ·</span>}
+  } @empty {
+    <span class="tod-text-muted-color"> no change</span>
+  }
+</ng-template>

@@ -2447,6 +2447,76 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /api/image-overview/digest:
+    get:
+      tags:
+        - ImageOverview
+      operationId: GetImageOverviewByDigestNamespace
+      parameters:
+        - name: digest
+          in: query
+          schema:
+            type: string
+        - name: namespaceName
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageOverviewDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/image-overview/digest/check:
+    get:
+      tags:
+        - ImageOverview
+      operationId: CheckIfImageOverviewExistsByDigestNamespace
+      parameters:
+        - name: digest
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/image-updates:
     get:
       tags:
@@ -3317,76 +3387,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/SeverityDto'
-        '500':
-          description: Internal Server Error
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
-  /api/trivy-report-dependencies/digest:
-    get:
-      tags:
-        - TrivyReportDependencies
-      operationId: GetTrivyReportDependencyDtoByDigestNamespace
-      parameters:
-        - name: digest
-          in: query
-          schema:
-            type: string
-        - name: namespaceName
-          in: query
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TrivyDependencyTreeDto'
-        '400':
-          description: Bad Request
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '404':
-          description: Not Found
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '500':
-          description: Internal Server Error
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
-  /api/trivy-report-dependencies/digest/check:
-    get:
-      tags:
-        - TrivyReportDependencies
-      operationId: CheckIfTrivyDependenciesExistByDigestNamespace
-      parameters:
-        - name: digest
-          in: query
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-        '400':
-          description: Bad Request
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '404':
-          description: Not Found
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetails'
         '500':
           description: Internal Server Error
           content:
@@ -4390,39 +4390,6 @@ components:
           items:
             $ref: '#/components/schemas/VulnerabilityReportDetailDto'
       additionalProperties: false
-    ConfigAuditNode:
-      required:
-        - criticalCount
-        - description
-        - highCount
-        - id
-        - lowCount
-        - mediumCount
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        type:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        description:
-          type: string
-        criticalCount:
-          type: integer
-          format: int32
-        highCount:
-          type: integer
-          format: int32
-        mediumCount:
-          type: integer
-          format: int32
-        lowCount:
-          type: integer
-          format: int32
-      additionalProperties: false
     ConfigAuditReportDenormalizedDto:
       type: object
       properties:
@@ -4709,46 +4676,6 @@ components:
           type: string
         version:
           type: string
-      additionalProperties: false
-    DigestNode:
-      required:
-        - description
-        - id
-        - imageDigest
-        - imageName
-        - imageRegistry
-        - imageTag
-        - trivyReports
-        - vrHistory
-        - workloads
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        type:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        description:
-          type: string
-        imageDigest:
-          type: string
-        imageName:
-          type: string
-        imageTag:
-          type: string
-        imageRegistry:
-          type: string
-        trivyReports:
-          type: array
-          items:
-            $ref: '#/components/schemas/TrivyReportNode'
-        workloads:
-          $ref: '#/components/schemas/WorkloadsNode'
-        vrHistory:
-          $ref: '#/components/schemas/VrHistoryNode'
       additionalProperties: false
     EolInfoDto:
       type: object
@@ -7507,6 +7434,17 @@ components:
           type: integer
           format: int32
       additionalProperties: false
+    ImageConfigAuditDto:
+      required:
+        - severities
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+        severities:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+      additionalProperties: false
     ImageExclusionReason:
       enum:
         - 0
@@ -7516,6 +7454,117 @@ components:
         - 4
       type: integer
       format: int32
+    ImageOsDto:
+      type: object
+      properties:
+        family:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        isTrivyEosl:
+          type: boolean
+          nullable: true
+        eol:
+          $ref: '#/components/schemas/ImageOsEolDto'
+      additionalProperties: false
+    ImageOsEolDto:
+      type: object
+      properties:
+        eolFrom:
+          type: string
+          format: date
+          nullable: true
+        eoasFrom:
+          type: string
+          format: date
+          nullable: true
+      additionalProperties: false
+    ImageOverviewDto:
+      required:
+        - imageDigest
+        - imageName
+        - imageRegistry
+        - imageTag
+        - workloads
+      type: object
+      properties:
+        imageDigest:
+          type: string
+        imageRegistry:
+          type: string
+        imageName:
+          type: string
+        imageTag:
+          type: string
+        os:
+          $ref: '#/components/schemas/ImageOsDto'
+        vulnerabilityReport:
+          $ref: '#/components/schemas/ImageVulnerabilityReportDto'
+        exposedSecretReport:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+        sbomReport:
+          $ref: '#/components/schemas/ImageSbomReportDto'
+        running:
+          $ref: '#/components/schemas/ImageRunningDto'
+        workloads:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImageWorkloadDto'
+        vrHistory:
+          $ref: '#/components/schemas/ImageVrHistoryDto'
+      additionalProperties: false
+    ImageRunningDto:
+      required:
+        - firstSeenAt
+        - isLowerBound
+      type: object
+      properties:
+        firstSeenAt:
+          type: string
+          format: date-time
+        isLowerBound:
+          type: boolean
+      additionalProperties: false
+    ImageSbomReportDto:
+      required:
+        - components
+        - dependencies
+      type: object
+      properties:
+        components:
+          type: integer
+          format: int32
+        dependencies:
+          type: integer
+          format: int32
+      additionalProperties: false
+    ImageSeveritiesDto:
+      required:
+        - critical
+        - high
+        - low
+        - medium
+        - unknown
+      type: object
+      properties:
+        critical:
+          type: integer
+          format: int32
+        high:
+          type: integer
+          format: int32
+        medium:
+          type: integer
+          format: int32
+        low:
+          type: integer
+          format: int32
+        unknown:
+          type: integer
+          format: int32
+      additionalProperties: false
     ImageTagBuildsDto:
       type: object
       properties:
@@ -7602,6 +7651,58 @@ components:
         - 3
       type: integer
       format: int32
+    ImageVrHistoryDto:
+      required:
+        - entries
+        - first
+        - firstSeenAt
+        - latest
+      type: object
+      properties:
+        entries:
+          type: integer
+          format: int32
+        firstSeenAt:
+          type: string
+          format: date-time
+        latest:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+        previous:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+        first:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+      additionalProperties: false
+    ImageVulnerabilityReportDto:
+      required:
+        - fixable
+        - total
+      type: object
+      properties:
+        total:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+        fixable:
+          $ref: '#/components/schemas/ImageSeveritiesDto'
+        knownExploited:
+          type: integer
+          format: int32
+          nullable: true
+      additionalProperties: false
+    ImageWorkloadDto:
+      required:
+        - kind
+        - name
+        - namespaceName
+      type: object
+      properties:
+        namespaceName:
+          type: string
+        kind:
+          type: string
+        name:
+          type: string
+        configAudit:
+          $ref: '#/components/schemas/ImageConfigAuditDto'
+      additionalProperties: false
     InfraAssessmentReportDenormalizedDto:
       type: object
       properties:
@@ -8215,14 +8316,6 @@ components:
         - 4
       type: integer
       format: int32
-    TrivyDependencyTreeDto:
-      required:
-        - digest
-      type: object
-      properties:
-        digest:
-          $ref: '#/components/schemas/DigestNode'
-      additionalProperties: false
     TrivyReportImageInfoDto:
       type: object
       properties:
@@ -8230,43 +8323,6 @@ components:
           type: string
         registry:
           type: string
-      additionalProperties: false
-    TrivyReportNode:
-      required:
-        - criticalCount
-        - description
-        - highCount
-        - id
-        - lowCount
-        - mediumCount
-        - type
-        - unknownCount
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        type:
-          type: string
-        description:
-          type: string
-        criticalCount:
-          type: integer
-          format: int32
-        highCount:
-          type: integer
-          format: int32
-        mediumCount:
-          type: integer
-          format: int32
-        lowCount:
-          type: integer
-          format: int32
-        unknownCount:
-          type: integer
-          format: int32
       additionalProperties: false
     TrivyReportResourceInfoDto:
       type: object
@@ -8279,76 +8335,6 @@ components:
           type: string
         containerName:
           type: string
-      additionalProperties: false
-    VrHistoryEntryNode:
-      required:
-        - criticalCount
-        - description
-        - firstSeenAt
-        - highCount
-        - id
-        - lastSeenAt
-        - lowCount
-        - mediumCount
-        - name
-        - unknownCount
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        type:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        description:
-          type: string
-        name:
-          type: string
-        firstSeenAt:
-          type: string
-          format: date-time
-        lastSeenAt:
-          type: string
-          format: date-time
-        criticalCount:
-          type: integer
-          format: int32
-        highCount:
-          type: integer
-          format: int32
-        mediumCount:
-          type: integer
-          format: int32
-        lowCount:
-          type: integer
-          format: int32
-        unknownCount:
-          type: integer
-          format: int32
-      additionalProperties: false
-    VrHistoryNode:
-      required:
-        - description
-        - entries
-        - id
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        type:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        description:
-          type: string
-        entries:
-          type: array
-          items:
-            $ref: '#/components/schemas/VrHistoryEntryNode'
       additionalProperties: false
     VulnerabilityReportDenormalizedDto:
       type: object
@@ -8845,59 +8831,6 @@ components:
           type: integer
           format: int64
       additionalProperties: false
-    WorkloadNode:
-      required:
-        - configAudits
-        - description
-        - id
-        - namespaceName
-        - resourceKind
-        - resourceName
-        - type
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        type:
-          type: string
-        description:
-          type: string
-        namespaceName:
-          type: string
-        resourceKind:
-          type: string
-        resourceName:
-          type: string
-        configAudits:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConfigAuditNode'
-      additionalProperties: false
-    WorkloadsNode:
-      required:
-        - description
-        - id
-        - workloads
-      type: object
-      properties:
-        code:
-          type: string
-          readOnly: true
-        type:
-          type: string
-          readOnly: true
-        id:
-          type: string
-        description:
-          type: string
-        workloads:
-          type: array
-          items:
-            $ref: '#/components/schemas/WorkloadNode'
-      additionalProperties: false
 tags:
   - name: Alerts
   - name: AppVersions
@@ -8915,6 +8848,7 @@ tags:
   - name: EndOfLife
   - name: ExposedSecretReports
   - name: Home
+  - name: ImageOverview
   - name: ImageUpdates
   - name: InfraAssessmentReport
   - name: KubernetesContexts
@@ -8923,7 +8857,6 @@ tags:
   - name: SbomReport
   - name: ScanOnDemand
   - name: Severities
-  - name: TrivyReportDependencies
   - name: VulnerabilityReports
   - name: VulnerabilityReportsHistory
   - name: WatcherStatus

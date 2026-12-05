@@ -104,6 +104,10 @@
   --tod-eol-state-risky: var(--p-orange-300);
   --tod-eol-state-eol: var(--p-red-300);
 
+  /* image overview: the history deltas, more findings (worse) and fewer (better) */
+  --tod-delta-worse-color: var(--p-red-600);
+  --tod-delta-better-color: var(--p-green-600);
+
   /* radar chart (the fill follows the stroke, so only the stroke is switched per mode) */
   --tod-radar-grid-color: color-mix(in srgb, var(--p-text-color) 14%, transparent);
   --tod-radar-stroke-color: var(--p-red-700);
@@ -417,6 +421,9 @@
   --tod-eol-state-eoas: var(--p-blue-500);
   --tod-eol-state-risky: var(--p-orange-500);
   --tod-eol-state-eol: var(--p-red-500);
+
+  --tod-delta-worse-color: var(--p-red-400);
+  --tod-delta-better-color: var(--p-green-400);
 
   /* the fill is the selection tint (--p-highlight-background, set in the preset); only the shadow differs */
   --tod-menu-item-active-shadow:

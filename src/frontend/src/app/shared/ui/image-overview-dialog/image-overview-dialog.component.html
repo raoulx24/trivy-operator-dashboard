@@ -10,5 +10,5 @@
             [style]="{ width: '95vw' }"
             [visible]="isVisible()"
             (visibleChange)="isVisible.set($event)" >
-    <app-trivy-dependency [trivyImageDigest]="digest()" />
+    <app-image-overview [imageDigest]="digest()" />
   </p-dialog>

@@ -21,7 +21,7 @@
       ],
     },
     { id: 'Compare with...', label: 'Compare with...', icon: 'pi pi-copy' },
-    { id: 'Dependency tree', label: 'Dependency tree', icon: 'pi pi-sitemap' },
+    { id: 'Image overview', label: 'Image overview', icon: 'pi pi-id-card' },
   ]"
   [selectedImageId]="selectedImageId"
   [stateKey]="'SBOM Reports'"
@@ -184,7 +184,7 @@
 }
 
 @if (isDependencyTreeViewVisible()) {
-  <app-trivy-dependency-dialog
+  <app-image-overview-dialog
     [(isVisible)]="isDependencyTreeViewVisible"
     [digest]="fullSbomDataDto?.digest"
     [imageNameAndTag]="fullSbomDataDto?.lastImageNameAndTag ?? 'N/A'" />

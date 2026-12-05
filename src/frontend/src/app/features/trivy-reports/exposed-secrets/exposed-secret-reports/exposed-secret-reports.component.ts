@@ -22,7 +22,7 @@ import { namespacedArrayColumns } from '@shared/constants/generic.constants';
 import { TrivyImageUsageDialogComponent } from '@shared/ui/trivy-image-usage-dialog/trivy-image-usage-dialog.component';
 
 import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
-import { TrivyDependencyDialogComponent } from '@shared/ui/trivy-dependency-dialog/trivy-dependency-dialog.component';
+import { ImageOverviewDialogComponent } from '@shared/ui/image-overview-dialog/image-overview-dialog.component';
 import { NamespacedAggregateTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { ExposedSecretReportDetailDto } from '@api/models/exposed-secret-report-detail-dto';
 import {
@@ -47,7 +47,7 @@ type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
     PageToolbarComponent,
     ToolbarDirective,
     TrivyImageUsageDialogComponent,
-    TrivyDependencyDialogComponent,
+    ImageOverviewDialogComponent,
     TrivyReportsCompareDialogComponent,
   ],
   templateUrl: './exposed-secret-reports.component.html',

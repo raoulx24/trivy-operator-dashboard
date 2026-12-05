@@ -1,0 +1,33 @@
+// the meters of the image box: label, meter, count
+.image-overview-meters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.image-overview-digest {
+  max-width: 24rem;
+  font-family: monospace;
+}
+
+// the report cards, side by side (stacked on a narrow screen)
+.image-overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+// a card whose report is not available
+.image-overview-dimmed {
+  opacity: 0.45;
+}
+
+.image-overview-worse {
+  color: var(--tod-delta-worse-color);
+}
+
+.image-overview-better {
+  color: var(--tod-delta-better-color);
+}

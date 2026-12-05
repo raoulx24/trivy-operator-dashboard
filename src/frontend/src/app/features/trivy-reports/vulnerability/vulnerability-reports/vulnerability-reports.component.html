@@ -56,11 +56,11 @@
       (pressed)="onMainTableMultiHeaderActionRequested('Compare with...')"
     />
     <app-pill-button
-      leadingIcon="pi-sitemap"
-      label="Dependency tree"
+      leadingIcon="pi-id-card"
+      label="Image overview"
       [disabled]="!selectedTrivyReportDto"
       [ripple]="true"
-      (pressed)="onMainTableMultiHeaderActionRequested('Dependency tree')"
+      (pressed)="onMainTableMultiHeaderActionRequested('Image overview')"
     />
   </div>
 </app-generic-master-detail>
@@ -80,7 +80,7 @@
 />
 
 @if (isDependencyTreeViewVisible()) {
-  <app-trivy-dependency-dialog
+  <app-image-overview-dialog
     [(isVisible)]="isDependencyTreeViewVisible"
     [digest]="selectedTrivyReportDto?.digest"
     [imageNameAndTag]="selectedTrivyReportDto?.lastImageNameAndTag ?? 'N/A'"

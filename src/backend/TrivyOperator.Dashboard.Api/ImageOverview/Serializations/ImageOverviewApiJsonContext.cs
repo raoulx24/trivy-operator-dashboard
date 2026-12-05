@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Text.Json.Serialization;
-using TrivyOperator.Dashboard.Application.TrivyDependencies.Queries.Models;
+using TrivyOperator.Dashboard.Application.ImageOverview.Queries.Models;
 
-namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
+namespace TrivyOperator.Dashboard.Api.ImageOverview.Serializations;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -12,6 +12,6 @@ namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
 
-[JsonSerializable(typeof(TrivyDependencyTreeDto))]
+[JsonSerializable(typeof(ImageOverviewDto))]
 
-public partial class TrivyReportDependenciesApiJsonContext : JsonSerializerContext;
+public partial class ImageOverviewApiJsonContext : JsonSerializerContext;

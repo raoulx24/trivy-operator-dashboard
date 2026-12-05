@@ -9,6 +9,7 @@ using TrivyOperator.Dashboard.Api.Authentication.Serializations;
 using TrivyOperator.Dashboard.Api.BackendSettings.Serializations;
 using TrivyOperator.Dashboard.Api.CveEnrichment.Serializations;
 using TrivyOperator.Dashboard.Api.EndOfLife.Serializations;
+using TrivyOperator.Dashboard.Api.ImageOverview.Serializations;
 using TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 using TrivyOperator.Dashboard.Api.History.Serializations;
 using TrivyOperator.Dashboard.Api.Home.Serializations;
@@ -187,7 +188,7 @@ public static class ApiServiceRegistrationExtensions
         options.TypeInfoResolverChain.Add(RbacAssessmentReportApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(SbomReportApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(SeveritiesApiJsonContext.Default);
-        options.TypeInfoResolverChain.Add(TrivyReportDependenciesApiJsonContext.Default);
+        options.TypeInfoResolverChain.Add(ImageOverviewApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(VulnerabilityReportsApiJsonContext.Default);
 
         options.Converters.Add(new DateTimeJsonConverter());

@@ -21,7 +21,7 @@ import { TagModule } from 'primeng/tag';
 import { TreeTableModule } from 'primeng/treetable';
 
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
-import { TrivyDependencyDialogComponent } from '@shared/ui/trivy-dependency-dialog/trivy-dependency-dialog.component';
+import { ImageOverviewDialogComponent } from '@shared/ui/image-overview-dialog/image-overview-dialog.component';
 
 @Component({
   selector: 'app-sbom-reports',
@@ -35,7 +35,7 @@ import { TrivyDependencyDialogComponent } from '@shared/ui/trivy-dependency-dial
     TableModule,
     TagModule,
     TreeTableModule,
-    TrivyDependencyDialogComponent,
+    ImageOverviewDialogComponent,
   ],
   templateUrl: './sbom-reports.component.html',
   styleUrl: './sbom-reports.component.scss',
@@ -175,7 +175,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
       case 'Export SPDX':
         this.exportSbom('spdx', 'json');
         break;
-      case 'Dependency tree':
+      case 'Image overview':
         this.goToDependencyTree();
         break;
       default:
