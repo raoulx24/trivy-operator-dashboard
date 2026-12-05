@@ -187,7 +187,7 @@
                             class="flex items-center gap-2 text-xs text-left rounded px-1 cursor-pointer"
                             [class.tod-selected-item]="p.packageKey === selectedPackage()?.packageKey"
                             [attr.aria-pressed]="p.packageKey === selectedPackage()?.packageKey"
-                            [attr.title]="'Show the images of ' + p.packageKey"
+                            [todPopover]="'Show the images of ' + p.packageKey"
                             (click)="togglePackage(p.packageKey)"
                           >
                             <span class="min-w-0 truncate">{{ p.packageName }}</span>
@@ -217,7 +217,7 @@
           <app-trivy-box class="h-full">
             <span boxTitle>Images ({{ imagesCountLabel() }})</span>
             @if (selectedPackage(); as p) {
-              <span boxTitleEnd class="font-normal tod-text-muted-color truncate" [attr.title]="p.packageKey">
+              <span boxTitleEnd class="font-normal tod-text-muted-color truncate" [todPopover]="p.packageKey">
                 of {{ p.packageName }}
               </span>
             }

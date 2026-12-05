@@ -24,7 +24,7 @@
           >
           @if (undatedIds() > 0) {
             <span
-              title="Ids whose rows have no fix date (no history): left out of the buckets"
+              todPopover="Ids whose rows have no fix date (no history): left out of the buckets"
               class="text-xs tod-text-muted-color"
               >· {{ undatedIds() }} without date</span
             >
@@ -149,7 +149,7 @@
                     }
                   </span>
                   @if (g.rows[0]?.title; as title) {
-                    <span class="text-xs tod-text-muted-color line-clamp-3" [attr.title]="title">{{ title }}</span>
+                    <span class="text-xs tod-text-muted-color line-clamp-3" [todPopover]="title">{{ title }}</span>
                   }
                 }
                 @case ('package') {

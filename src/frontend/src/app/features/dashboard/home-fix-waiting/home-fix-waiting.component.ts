@@ -42,6 +42,7 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type GroupBy = 'id' | 'package' | 'image';
 type SortBy = 'wait' | 'reach';
@@ -117,7 +118,7 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-fix-waiting',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     ChartTipDirective,
     HomeExploitTagComponent,
     HomeImageLinksComponent,

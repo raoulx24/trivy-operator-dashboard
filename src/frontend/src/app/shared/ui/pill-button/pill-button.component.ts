@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 import { Ripple } from 'primeng/ripple';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+
 // the pill button (.tod-pill-button, the look of the CVSS / EPSS tag): outlined in the color of the text around it, small,
 // raised at rest. One look for the small actions and toggles of the home page.
 // - label, and optionally a dot (dotColor: any css color) and an icon (leadingIcon) before it and an icon (a pi class, e.g.
@@ -14,7 +16,7 @@ import { Ripple } from 'primeng/ripple';
 @Component({
   selector: 'app-pill-button',
   standalone: true,
-  imports: [NgTemplateOutlet, Ripple],
+  imports: [NgTemplateOutlet, Ripple, PopoverDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'inline-flex' },
   template: `
@@ -44,7 +46,7 @@ import { Ripple } from 'primeng/ripple';
         [class.tod-pill-button-disabled]="disabled()"
         [disabled]="disabled()"
         [attr.aria-pressed]="toggle() ? active() : null"
-        [attr.title]="title() || null"
+        [todPopover]="title() || null"
         [style.background]="filledColor()"
         [style.border-color]="filledColor()"
         [style.color]="filledColor() ? activeTextColor() : null"
@@ -62,7 +64,7 @@ import { Ripple } from 'primeng/ripple';
         [class.tod-pill-button-disabled]="disabled()"
         [disabled]="disabled()"
         [attr.aria-pressed]="toggle() ? active() : null"
-        [attr.title]="title() || null"
+        [todPopover]="title() || null"
         [style.background]="filledColor()"
         [style.border-color]="filledColor()"
         [style.color]="filledColor() ? activeTextColor() : null"

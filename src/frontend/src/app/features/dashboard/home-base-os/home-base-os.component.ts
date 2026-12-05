@@ -34,6 +34,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the states of a cycle, with the colors, labels and order of the runway (and its legend)
 const stateOptions = EOL_STATE_ORDER.map((value) => ({
@@ -56,7 +57,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
 @Component({
   selector: 'app-home-base-os',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     HomeImageLinksComponent,
     IconComponent,
     HomeWidgetFrameComponent,

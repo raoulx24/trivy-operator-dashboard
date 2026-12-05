@@ -12,7 +12,7 @@
           [text]="true"
           [rounded]="true"
           [ariaLabel]="'Help for ' + heading()"
-          [attr.title]="'Help'"
+          [todPopover]="'Help'"
           (onClick)="isHelpVisible.set(true)"
         />
       }
@@ -34,7 +34,7 @@
         [text]="true"
         [rounded]="true"
         [ariaLabel]="'Refresh ' + heading()"
-        [attr.title]="'Refresh'"
+        [todPopover]="'Refresh'"
         (onClick)="refreshRequested.emit()"
       />
     }
@@ -75,7 +75,7 @@
         [rounded]="true"
         [ariaLabel]="expanded() ? 'Collapse ' + heading() : 'Expand ' + heading()"
         [attr.aria-expanded]="expanded()"
-        [attr.title]="expanded() ? 'Collapse' : 'Expand'"
+        [todPopover]="expanded() ? 'Collapse' : 'Expand'"
         (onClick)="expandToggle.emit()"
       />
     } @else if (!expanded()) {

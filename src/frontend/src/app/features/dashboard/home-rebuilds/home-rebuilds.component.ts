@@ -30,6 +30,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { RebuildLaneView } from './home-rebuilds.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the lanes seen in the collapsed list (the others are scrolled to)
 const COLLAPSED_VISIBLE_LANES = 3;
@@ -53,7 +54,7 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-rebuilds',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     ActivityHeatmapComponent,
     ButtonModule,
     ChartTipDirective,

@@ -37,6 +37,7 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type SortBy = 'severity' | 'share';
 
@@ -107,7 +108,7 @@ interface NamespaceGroup {
 @Component({
   selector: 'app-home-failing-checks',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     NetworkFillComponent,
     ChartTipDirective,
     IconComponent,

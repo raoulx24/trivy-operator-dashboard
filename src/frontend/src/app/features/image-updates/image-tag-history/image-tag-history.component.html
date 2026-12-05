@@ -11,18 +11,37 @@
       </span>
       @if (dto(); as d) {
         @if (d.isFloating) {
-          <span class="tod-rebuild-pill shrink-0" title="A floating tag (not a version): it is expected to move">Floating</span>
+          <span
+            class="tod-rebuild-pill shrink-0"
+            todPopover="A floating tag (not a version): it is expected to move"
+            [todPopoverOptions]="{ maxWidth: '20rem' }"
+          >
+            Floating
+          </span>
         }
         @if (d.upstreamAhead) {
-          <span class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0" title="The registry points the tag to a build that does not run here">Ahead</span>
+          <span
+            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
+            todPopover="The registry points the tag to a build that does not run here"
+            [todPopoverOptions]="{ maxWidth: '20rem' }"
+          >
+            Ahead
+          </span>
         }
         @if (d.mixedRunning) {
-          <span class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0" title="Two builds of the tag run now (a report after the rebuild still shows the older one)">Mixed</span>
+          <span
+            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
+            todPopover="Two builds of the tag run now (a report after the rebuild still shows the older one)"
+            [todPopoverOptions]="{ maxWidth: '20rem' }"
+          >
+            Mixed
+          </span>
         }
         @if (d.awaitingRescan) {
           <span
             class="tod-rebuild-pill shrink-0"
-            title="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+            todPopover="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+            [todPopoverOptions]="{ maxWidth: '20rem' }"
           >
             Rescan pending
           </span>

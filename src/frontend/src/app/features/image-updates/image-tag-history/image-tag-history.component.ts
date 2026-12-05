@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ButtonModule } from 'primeng/button';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TagBuildsTableComponent } from '@shared/ui/tag-builds-table/tag-builds-table.component';
@@ -29,7 +30,7 @@ export interface ImageTagHistorySubject {
 @Component({
   selector: 'app-image-tag-history',
   standalone: true,
-  imports: [ButtonModule, SpanTimelineComponent, TagBuildsTableComponent, TrivyBoxComponent],
+  imports: [ButtonModule, PopoverDirective, SpanTimelineComponent, TagBuildsTableComponent, TrivyBoxComponent],
   templateUrl: './image-tag-history.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-h-0' },

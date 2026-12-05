@@ -17,6 +17,7 @@ import { SeverityUtils } from '@shared/utils/severity.utils';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 interface ShownControls {
   uid: string;
@@ -34,7 +35,7 @@ interface ShownControls {
 @Component({
   selector: 'app-home-compliance',
   standalone: true,
-  imports: [HomeWidgetFrameComponent, ButtonModule, IconComponent, NetworkFillComponent, RingGaugeComponent, TrivyBoxComponent, SeverityNameByIdPipe],
+  imports: [PopoverDirective, HomeWidgetFrameComponent, ButtonModule, IconComponent, NetworkFillComponent, RingGaugeComponent, TrivyBoxComponent, SeverityNameByIdPipe],
   templateUrl: './home-compliance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },

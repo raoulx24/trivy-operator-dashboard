@@ -48,6 +48,7 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the versions of a package whose vulnerability ids are read (the most widespread first)
 const MAX_VERSIONS_WITH_IDS = 8;
@@ -98,7 +99,7 @@ interface PackageDetail {
 @Component({
   selector: 'app-home-package-hotspots',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     ChartTipDirective,
     HomeExploitTagComponent,
     HomeSearchBoxComponent,

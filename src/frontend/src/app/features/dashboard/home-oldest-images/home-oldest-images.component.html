@@ -101,7 +101,7 @@
                 <span class="font-semibold break-all">{{ s.name }}</span>
                 @if (s.item.highestSeverityId !== undefined && s.item.highestSeverityId !== null) {
                   <p-tag
-                    title="The highest severity of its vulnerability ids"
+                    todPopover="The highest severity of its vulnerability ids"
                     class="text-xs"
                     [rounded]="true"
                     [style]="s.item.highestSeverityId | severityCssStyleById: 1"
@@ -115,7 +115,7 @@
                   [text]="true"
                   [rounded]="true"
                   [ariaLabel]="'Open the vulnerability report of ' + s.name"
-                  [attr.title]="'Open the vulnerability report'"
+                  [todPopover]="'Open the vulnerability report'"
                   (onClick)="imageHistory.openReport(s.item.digest)"
                 >
                   <ng-template #icon>
@@ -130,7 +130,7 @@
                     [text]="true"
                     [rounded]="true"
                     [ariaLabel]="'Open the image updates of ' + s.name"
-                    [attr.title]="'Open the image updates of this image'"
+                    [todPopover]="'Open the image updates of this image'"
                     (onClick)="imageHistory.openImageUpdates(s.item.digest)"
                   >
                     <ng-template #icon>
@@ -139,7 +139,7 @@
                   </p-button>
                 }
               </span>
-              <span class="text-xs tod-text-muted-color break-all" [attr.title]="s.item.digest">
+              <span class="text-xs tod-text-muted-color break-all" [todPopover]="s.item.digest">
                 {{ s.item.registry }} · {{ shortDigest(s.item.digest) }}
               </span>
               <span>
@@ -150,7 +150,7 @@
                 <span>
                   {{ s.item.osFamily }} {{ s.item.osName }}
                   @if (s.item.isOsEndOfLife) {
-                    <span title="The base OS is end of life" class="font-medium">· EOL</span>
+                    <span todPopover="The base OS is end of life" class="font-medium">· EOL</span>
                   }
                 </span>
               }

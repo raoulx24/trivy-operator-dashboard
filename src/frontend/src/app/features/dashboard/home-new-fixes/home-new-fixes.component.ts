@@ -73,6 +73,7 @@ import {
   openHomeVulnerabilityRowReport,
   toHomeVulnerabilityTableRows,
 } from '../home-vulnerability-rows/home-vulnerability-rows';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 
 // Fixes now available: the (vulnerability id, package) rows whose fix appeared in the window of the page
@@ -85,7 +86,7 @@ import {
 @Component({
   selector: 'app-home-new-fixes',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
     ScrollerResizeDirective,

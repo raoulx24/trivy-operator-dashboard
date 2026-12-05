@@ -130,7 +130,7 @@
                   [text]="true"
                   [rounded]="true"
                   [ariaLabel]="'Open the vulnerability report of ' + image.imageNameAndTag"
-                  [attr.title]="'Open the vulnerability report'"
+                  [todPopover]="'Open the vulnerability report'"
                   (onClick)="openReport(image.imageDigest)"
                 >
                   <ng-template #icon>

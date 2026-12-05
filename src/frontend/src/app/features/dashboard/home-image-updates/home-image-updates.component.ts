@@ -18,6 +18,7 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // Image updates: the running images with a newer patch or minor tag in their registry, the ones with the most published
 // fixes (of the selected severities) first. Expanded: a table of the same images and of the ones with only a newer major
@@ -30,7 +31,7 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
 @Component({
   selector: 'app-home-image-updates',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     ButtonModule,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,

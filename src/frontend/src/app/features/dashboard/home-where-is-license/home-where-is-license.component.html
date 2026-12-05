@@ -58,12 +58,12 @@
 <ng-template #rowBody let-item let-inList="inList">
   <div class="flex flex-col gap-1.5 px-1 text-sm">
     @if (inList) {
-      <span class="break-all line-clamp-2 font-medium" [attr.title]="item.license">{{ item.license }}</span>
+      <span class="break-all line-clamp-2 font-medium" [todPopover]="item.license">{{ item.license }}</span>
     } @else {
       <button
         type="button"
         class="break-all text-left cursor-pointer font-medium"
-        [attr.title]="item.license"
+        [todPopover]="item.license"
         [attr.aria-label]="'Show where ' + item.license + ' runs'"
         (click)="select(item)"
       >
@@ -72,7 +72,7 @@
     }
 
     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-      <span class="tod-text-muted-color" [attr.title]="'Package versions: a purl with its version'">
+      <span class="tod-text-muted-color" [todPopover]="'Package versions: a purl with its version'">
         {{ item.packages }} {{ item.packages === 1 ? 'package' : 'packages' }}
       </span>
       <span class="tod-text-muted-color">{{ item.images }} {{ item.images === 1 ? 'image' : 'images' }}</span>

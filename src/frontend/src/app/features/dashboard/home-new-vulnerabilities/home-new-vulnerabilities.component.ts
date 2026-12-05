@@ -77,6 +77,7 @@ import {
   toHomeVulnerabilityTableRows,
 } from '../home-vulnerability-rows/home-vulnerability-rows';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 
 // New active vulnerabilities: the (vulnerability id, package) rows first seen in the window of the page
@@ -90,7 +91,7 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 @Component({
   selector: 'app-home-new-vulnerabilities',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     IconComponent,
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,

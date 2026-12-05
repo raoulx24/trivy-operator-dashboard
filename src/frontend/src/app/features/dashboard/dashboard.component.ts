@@ -48,6 +48,7 @@ import { HomeWhereIsVulnerabilityComponent } from './home-where-is-vulnerability
 import { HomeWidgetExpansionService } from './home-widget-group/home-widget-expansion.service';
 import { HomeWidgetGroupDirective } from './home-widget-group/home-widget-group.directive';
 import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the home page: a filter bar and a fixed layout of widgets, each one fed by its own api/home endpoint (each loads and
 // fails alone); for now every widget is a placeholder that shows what it will display and a summary of what it got
@@ -60,7 +61,7 @@ import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholde
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     FormsModule,
     SelectModule,
     ToggleSwitchModule,

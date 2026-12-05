@@ -36,6 +36,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the ids listed when nothing is selected on the plot: the top by risk
 const TOP_COUNT = 30;
@@ -62,7 +63,7 @@ function jitter(id: string): number {
 @Component({
   selector: 'app-home-reach-epss',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     ChartTipDirective,
     DecimalPipe,
     HomeExploitTagComponent,

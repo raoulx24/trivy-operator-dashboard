@@ -18,6 +18,7 @@ import { NavBarVisibilityService } from '@core/services/nav-bar-visibility.servi
 import { NetworkFillComponent } from '../../../shared/ui/network-fill/network-fill.component';
 
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the help of a widget, always in the same shape (the frame renders it): short, plain sentences; the texts may have
 // <strong> and <em> (Angular sanitizes them)
@@ -45,7 +46,7 @@ export interface HomeWidgetHelp {
 @Component({
   selector: 'app-home-widget-frame',
   standalone: true,
-  imports: [ButtonModule, DialogModule, NetworkFillComponent, NgTemplateOutlet],
+  imports: [PopoverDirective, ButtonModule, DialogModule, NetworkFillComponent, NgTemplateOutlet],
   templateUrl: './home-widget-frame.component.html',
   styleUrl: './home-widget-frame.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

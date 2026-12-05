@@ -39,12 +39,12 @@
                       <span class="flex items-center gap-x-2 min-w-0 flex-1">
                         <span
                           class="font-medium truncate min-w-0 cursor-pointer"
-                          [attr.title]="item.registry + '/' + imageName(item) + '@' + item.digest"
+                          [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest"
                           (click)="canExpand() && toggleExpand()"
                         >
                           {{ imageName(item) }}
                         </span>
-                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap" [attr.title]="item.namespaceNames.join(', ')">
+                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap" [todPopover]="item.namespaceNames.join(', ')">
                           · {{ namespacesText(item) }}
                         </span>
                         <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap">
@@ -65,7 +65,7 @@
                           <span class="font-medium">{{ item.newerMinor }}</span>
                         }
                       </span>
-                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap" [attr.title]="fixesText(item)">
+                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap" [todPopover]="fixesText(item)">
                         @if (item.fixPublished.length > 0) {
                           <span class="tod-text-muted-color">published fixes</span>
                           <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
@@ -111,7 +111,7 @@
                       <th
                         class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
                         rowspan="2"
-                        title="Does the tag still point to the running digest (unchanged), or to another one (rebuilt upstream)?"
+                        todPopover="Does the tag still point to the running digest (unchanged), or to another one (rebuilt upstream)?"
                       >
                         Tag digest
                       </th>
@@ -121,20 +121,20 @@
                       <th
                         class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
                         rowspan="2"
-                        title="Vulnerabilities with a published fix (selected severities)"
+                        todPopover="Vulnerabilities with a published fix (selected severities)"
                       >
                         Published fixes
                       </th>
-                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="2" title="The namespaces and workloads running the digest">
+                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="2" todPopover="The namespaces and workloads running the digest">
                         <span class="block border-b border-[var(--p-content-border-color)] pb-1">Reach</span>
                       </th>
                       <th class="px-2 py-1.5" rowspan="2"></th>
                     </tr>
                     <tr class="text-left text-xs tod-text-muted-color">
-                      <th class="font-medium px-2 pb-1.5 w-28" title="The running tag">Current</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with the same major and minor">Patch</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with the same major">Minor</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" title="The newest tag with a greater major">Major</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The running tag">Current</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with the same major and minor">Patch</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with the same major">Minor</th>
+                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with a greater major">Major</th>
                       <th class="font-medium px-2 pb-1.5">Namespaces</th>
                       <th class="font-medium px-2 pb-1.5 text-right">Workloads</th>
                     </tr>
@@ -143,7 +143,7 @@
                     @for (item of expandedItems(); track item.digest + item.tag) {
                       <tr class="border-t border-[var(--p-content-border-color)] align-top">
                         <td class="px-2 py-1.5 min-w-0">
-                          <span class="font-medium break-all" [attr.title]="item.registry + '/' + imageName(item) + '@' + item.digest">
+                          <span class="font-medium break-all" [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest">
                             {{ imageName(item) }}
                           </span>
                           <br />
@@ -155,7 +155,7 @@
                         <td class="px-2 py-1.5 w-28 break-all font-medium">{{ item.newerPatch ?? '–' }}</td>
                         <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMinor ?? '–' }}</td>
                         <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMajor ?? '–' }}</td>
-                        <td class="px-2 py-1.5 whitespace-nowrap" [attr.title]="fixesText(item)">
+                        <td class="px-2 py-1.5 whitespace-nowrap" [todPopover]="fixesText(item)">
                           @if (item.fixPublished.length > 0) {
                             <span class="inline-flex items-center gap-1">
                               <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
@@ -259,7 +259,7 @@
       [rounded]="true"
       [style]="fix.severityId | severityCssStyleById: 1"
       [value]="'' + fix.vulnerabilityIds"
-      [attr.title]="fix.severityId | severityNameById"
+      [todPopover]="fix.severityId | severityNameById"
     />
   }
 </ng-template>
@@ -272,7 +272,7 @@
     [text]="true"
     [rounded]="true"
     [ariaLabel]="'Open the image updates of ' + imageName(item)"
-    [attr.title]="'Open the image updates of this image'"
+    [todPopover]="'Open the image updates of this image'"
     (onClick)="openPage(item)"
   >
     <ng-template #icon>

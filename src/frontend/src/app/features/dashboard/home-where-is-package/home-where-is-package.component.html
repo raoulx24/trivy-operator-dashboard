@@ -40,7 +40,7 @@
 <!-- the licenses of the selected purl (the SBOM has them): one line, wrapped inside its box, the full text in the tooltip -->
 <ng-template #licenses let-d>
   @let text = d.licenses.length > 0 ? 'License: ' + d.licenses.join(', ') : 'No license data';
-  <span class="line-clamp-1 break-all tod-text-muted-color min-w-0" [attr.title]="text">{{ text }}</span>
+  <span class="line-clamp-1 break-all tod-text-muted-color min-w-0" [todPopover]="text">{{ text }}</span>
 </ng-template>
 
 <!-- the selected purl, split as in the list (name, version, type, distro, severity), and the button that copies it -->
@@ -48,13 +48,13 @@
   @let headParts = head.purl | purlParts;
   <div class="tod-content-border flex items-start gap-2 px-2 py-1.5">
     <span class="flex-1 min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      <span class="break-all" [attr.title]="head.purl">
+      <span class="break-all" [todPopover]="head.purl">
         <ng-container *ngTemplateOutlet="purlText; context: { $implicit: headParts, purl: head.purl }" />
       </span>
       @if (headParts) {
-        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.type" [attr.title]="'Package type'" />
+        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.type" [todPopover]="'Package type'" />
         @if (headParts.distro) {
-          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.distro" [attr.title]="'Distro'" />
+          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.distro" [todPopover]="'Distro'" />
         }
       }
       @if (head.maxSeverityId !== null && head.maxSeverityId !== undefined) {
@@ -63,7 +63,7 @@
           [rounded]="true"
           [style]="head.maxSeverityId | severityCssStyleById: 1"
           [value]="head.maxSeverityId | severityNameById"
-          [attr.title]="'The highest severity of its vulnerabilities'"
+          [todPopover]="'The highest severity of its vulnerabilities'"
         />
       }
     </span>
@@ -76,7 +76,7 @@
       [raised]="true"
       [rounded]="true"
       [ariaLabel]="'Copy purl'"
-      [attr.title]="'Copy purl'"
+      [todPopover]="'Copy purl'"
       (onClick)="copyPurl(head.purl, $event)"
     />
   </div>
@@ -90,14 +90,14 @@
     <!-- the name and the version (the purl itself is the title, and what the button copies) -->
     <span class="flex items-start gap-1">
       @if (inList) {
-        <span class="flex-1 min-w-0 break-all line-clamp-2" [attr.title]="item.purl">
+        <span class="flex-1 min-w-0 break-all line-clamp-2" [todPopover]="item.purl">
           <ng-container *ngTemplateOutlet="purlText; context: { $implicit: parts, purl: item.purl }" />
         </span>
       } @else {
         <button
           type="button"
           class="flex-1 min-w-0 break-all text-left cursor-pointer"
-          [attr.title]="item.purl"
+          [todPopover]="item.purl"
           [attr.aria-label]="'Show where ' + item.purl + ' runs'"
           (click)="select(item)"
         >
@@ -113,16 +113,16 @@
         [raised]="true"
         [rounded]="true"
         [ariaLabel]="'Copy purl'"
-        [attr.title]="'Copy purl'"
+        [todPopover]="'Copy purl'"
         (onClick)="copyPurl(item.purl, $event)"
       />
     </span>
 
     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
       @if (parts) {
-        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.type" [attr.title]="'Package type'" />
+        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.type" [todPopover]="'Package type'" />
         @if (parts.distro) {
-          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.distro" [attr.title]="'Distro'" />
+          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.distro" [todPopover]="'Distro'" />
         }
       }
       @if (item.maxSeverityId !== null && item.maxSeverityId !== undefined) {
@@ -131,7 +131,7 @@
           [rounded]="true"
           [style]="item.maxSeverityId | severityCssStyleById: 1"
           [value]="item.maxSeverityId | severityNameById"
-          [attr.title]="'The highest severity of its vulnerabilities'"
+          [todPopover]="'The highest severity of its vulnerabilities'"
         />
       }
     </span>

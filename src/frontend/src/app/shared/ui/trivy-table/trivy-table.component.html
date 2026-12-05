@@ -422,7 +422,8 @@
                       <p-tag
                         rounded
                         class="shrink-0"
-                        [attr.title]="item.tooltip ?? null"
+                        [todPopover]="item.tooltip ?? null"
+                        [todPopoverOptions]="{ maxWidth: '20rem' }"
                         [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                         [value]="item.label"
                       />
@@ -681,7 +682,8 @@
                     <p-tag
                       rounded
                       class="shrink-0"
-                      [attr.title]="item.tooltip ?? null"
+                      [todPopover]="item.tooltip ?? null"
+                      [todPopoverOptions]="{ maxWidth: '20rem' }"
                       [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [value]="item.label"
                     />
@@ -694,7 +696,8 @@
                     <p-tag
                       rounded
                       class="shrink-0"
-                      [attr.title]="item.tooltip ?? null"
+                      [todPopover]="item.tooltip ?? null"
+                      [todPopoverOptions]="{ maxWidth: '20rem' }"
                       [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [value]="item.label"
                     />

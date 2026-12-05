@@ -35,6 +35,7 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type SortBy = 'age' | 'severity' | 'ids' | 'reach';
 
@@ -64,7 +65,7 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-oldest-images',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     NetworkFillComponent,
     ButtonModule,
     HomeWidgetFrameComponent,

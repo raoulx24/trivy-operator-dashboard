@@ -34,6 +34,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { ScrollerResizeDirective } from '../../../shared/ui/scroller-resize/scroller-resize.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // a failing resource of the selected check: namespace and resource denormalized (one row each)
 interface ResourceRow {
@@ -58,7 +59,7 @@ interface CheckKey {
 @Component({
   selector: 'app-home-where-is-check',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
     NgTemplateOutlet,

@@ -21,6 +21,7 @@ import { HomeSelectedNodesComponent, SelectedImage, SelectedNamespace, SelectedP
 import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
 import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
 import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // Where is... package: a package (a name, or a purl prefix) and where each of its versions runs
 // - one row per package version, i.e. per purl with its version
@@ -30,7 +31,7 @@ import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component
 @Component({
   selector: 'app-home-where-is-package',
   standalone: true,
-  imports: [
+  imports: [PopoverDirective, 
     HomeWhereIsShellComponent,
     ButtonModule,
     NgTemplateOutlet,

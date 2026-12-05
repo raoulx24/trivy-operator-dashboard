@@ -15,6 +15,7 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // Exposed secrets: the running images with secrets found in them (an access key in a file, a token...), the worst first.
 // Collapsed only. It loads by itself (a change of a filter, or of refresh, reloads it); only the namespaces filter
@@ -23,7 +24,7 @@ import { HomeImageLinksComponent } from '../home-pivot/home-image-links.componen
 @Component({
   selector: 'app-home-exposed-secrets',
   standalone: true,
-  imports: [HomeImageLinksComponent, IconComponent, HomeWidgetFrameComponent, ButtonModule, ScrollerComponent, TagModule, SeverityCssStyleByIdPipe, SeverityNameByIdPipe],
+  imports: [PopoverDirective, HomeImageLinksComponent, IconComponent, HomeWidgetFrameComponent, ButtonModule, ScrollerComponent, TagModule, SeverityCssStyleByIdPipe, SeverityNameByIdPipe],
   templateUrl: './home-exposed-secrets.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // a grid cell: wide content must wrap, not widen the cell

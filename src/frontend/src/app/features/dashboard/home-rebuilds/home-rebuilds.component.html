@@ -32,7 +32,7 @@
                     <div class="flex items-center gap-x-2 min-w-0">
                       <span
                         class="font-medium truncate min-w-0"
-                        [attr.title]="lane.registry + '/' + lane.label"
+                        [todPopover]="lane.registry + '/' + lane.label"
                         [class.cursor-pointer]="canExpand()"
                         (click)="canExpand() && openLane(lane)"
                       >
@@ -50,7 +50,7 @@
                       @if (lane.foundByRegistry > 0) {
                         · {{ lane.foundByRegistry }} found by the registry first
                       }
-                      · <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
+                      · <span [todPopover]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
                       {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
                     </span>
                   </div>
@@ -109,9 +109,9 @@
                   </span>
                   <span class="text-xs tod-text-muted-color break-all">
                     {{ lane.registry }} · {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }} ·
-                    <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span>
+                    <span [todPopover]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span>
                     @if (lane.upstreamDigest) {
-                      · upstream <span [attr.title]="lane.upstreamDigest">{{ shortDigest(lane.upstreamDigest) }}</span>
+                      · upstream <span [todPopover]="lane.upstreamDigest">{{ shortDigest(lane.upstreamDigest) }}</span>
                     }
                   </span>
 
@@ -155,27 +155,27 @@
 <!-- the kind pills of a lane -->
 <ng-template #pills let-lane>
   @if (lane.isFloating) {
-    <span title="A floating tag (not a version): it is expected to move" class="tod-rebuild-pill shrink-0"
+    <span todPopover="A floating tag (not a version): it is expected to move" class="tod-rebuild-pill shrink-0"
       >Floating</span
     >
   }
   @if (lane.upstreamAhead) {
     <span
-      title="The registry points the tag to a build that does not run here"
+      todPopover="The registry points the tag to a build that does not run here"
       class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
       >Ahead</span
     >
   }
   @if (lane.mixedRunning) {
     <span
-      title="Two builds of the tag run now (a report after the rebuild still shows the older one)"
+      todPopover="Two builds of the tag run now (a report after the rebuild still shows the older one)"
       class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
       >Mixed</span
     >
   }
   @if (lane.awaitingRescan) {
     <span
-      title="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+      todPopover="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
       class="tod-rebuild-pill shrink-0"
     >
       Rescan pending
@@ -191,7 +191,7 @@
       size="small"
       class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
       [ariaLabel]="'Open the vulnerability report of ' + lane.label"
-      [attr.title]="'Open the vulnerability report of the running build'"
+      [todPopover]="'Open the vulnerability report of the running build'"
       [rounded]="true"
       [text]="true"
       (onClick)="imageHistory.openReport(lane.runningDigest)"
@@ -206,7 +206,7 @@
         size="small"
         class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
         [ariaLabel]="'Open the image updates of ' + lane.label"
-        [attr.title]="'Open the image updates of the running build'"
+        [todPopover]="'Open the image updates of the running build'"
         [rounded]="true"
         [text]="true"
         (onClick)="imageHistory.openImageUpdates(lane.runningDigest)"

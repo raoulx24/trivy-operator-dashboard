@@ -14,6 +14,7 @@ import { NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
 import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
 import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
 import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 interface PackageRow {
   // the place of the package version in the package versions of the detail
@@ -33,7 +34,7 @@ interface PackageRow {
 @Component({
   selector: 'app-home-where-is-license',
   standalone: true,
-  imports: [HomeWhereIsShellComponent, TrivyBoxComponent, TrivyTableComponent],
+  imports: [PopoverDirective, HomeWhereIsShellComponent, TrivyBoxComponent, TrivyTableComponent],
   templateUrl: './home-where-is-license.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // a grid cell: wide content must not widen the cell
