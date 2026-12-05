@@ -16,6 +16,7 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWhereIsBase } from './home-where-is.base';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { HomeImageLinkKind, HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 
 // the layout of the "where is" widgets that search something and show where each result runs (package, license); the
@@ -32,19 +33,20 @@ import { HomeImageLinkKind, HomeImageLinksComponent } from '../home-pivot/home-i
   selector: 'app-home-where-is-shell',
   standalone: true,
   imports: [
-    HomeImageLinksComponent,
-    ChartTipDirective,
-    HomeWidgetFrameComponent,
-    HomeSearchBoxComponent,
     ButtonModule,
+    ChartTipDirective,
+    HomeImageLinksComponent,
+    HomeNodeFiltersComponent,
+    HomeSearchBoxComponent,
+    HomeWidgetFrameComponent,
+    LayeredGraphComponent,
     NgTemplateOutlet,
+    PillButtonComponent,
+    RowScrollerComponent,
     ScrollerModule,
     ScrollerResizeDirective,
     TrivyBoxComponent,
-    LayeredGraphComponent,
-    PillButtonComponent,
     TrivyTableDialogComponent,
-    HomeNodeFiltersComponent,
   ],
   templateUrl: './home-where-is-shell.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

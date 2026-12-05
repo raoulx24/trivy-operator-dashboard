@@ -703,6 +703,22 @@
                 </div>
               }
 
+              @case ('selectionChevron') {
+                @let isSelected = selectedRowSet().has(rowData);
+                <p-button
+                  size="small"
+                  class="tod-pill-row-button"
+                  [ariaLabel]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
+                  [attr.title]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
+                  [disabled]="(col.actionDisabledField ? !!rowData[col.actionDisabledField] : false) || (isRowDimmed && !dimmedRowsSelectable())"
+                  [icon]="isSelected ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                  [raised]="true"
+                  [rounded]="true"
+                  [text]="true"
+                  (onClick)="onSelectionChevron(rowData)"
+                />
+              }
+
               @case ('vulnerabilityId') {
                 <app-vulnerability-id-cell [link]="rowData[col.extraFields?.[0] ?? '']" [vulnerabilityId]="rowData[col.field]" />
               }

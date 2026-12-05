@@ -40,6 +40,7 @@ import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 
 type GroupBy = 'id' | 'package' | 'image';
@@ -117,22 +118,23 @@ const LABEL_PADDING = 16;
   selector: 'app-home-fix-waiting',
   standalone: true,
   imports: [
-    HomeImageLinksComponent,
-    NetworkFillComponent,
-    IconComponent,
-    HomeWidgetFrameComponent,
-    HomeSearchBoxComponent,
-    NgTemplateOutlet,
-    MeterGroupComponent,
     ChartTipDirective,
+    HomeExploitTagComponent,
+    HomeImageLinksComponent,
+    HomeSearchBoxComponent,
+    HomeWidgetFrameComponent,
+    IconComponent,
+    MeterGroupComponent,
+    NetworkFillComponent,
+    NgTemplateOutlet,
     PillButtonComponent,
+    RowScrollerComponent,
+    SeverityCssStyleByIdPipe,
+    SeverityNameByIdPipe,
     SpanTimelineComponent,
     TagModule,
     TrivyBoxComponent,
-    HomeExploitTagComponent,
     VulnerabilityScoreTagComponent,
-    SeverityCssStyleByIdPipe,
-    SeverityNameByIdPipe,
   ],
   templateUrl: './home-fix-waiting.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,7 +144,10 @@ const LABEL_PADDING = 16;
 export class HomeFixWaitingComponent extends HomeWidgetBase {
   // the server allows 500; the collapsed widget needs all the rows too (the meter and the longest wait are of all of them)
   private static readonly fetchLimit = 500;
-  private static readonly collapsedLimit = 3;
+  // the collapsed list: the ids that wait the longest, up to collapsedListLimit, collapsedVisibleRows seen and the others
+  // scrolled to
+  private static readonly collapsedListLimit = 100;
+  protected readonly collapsedVisibleRows = 3;
 
   // the help dialog of the frame (html): short, the important parts in bold
   protected readonly help: HomeWidgetHelp = {
@@ -214,7 +219,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   // ---- the collapsed widget: the ids (all the rows), the longest wait first
   private readonly idGroups = computed(() => this.sortGroups(this.toGroups(this.allItems(), 'id'), 'wait'));
   protected readonly idCount = computed(() => this.idGroups().length);
-  protected readonly topGroups = computed(() => this.idGroups().slice(0, HomeFixWaitingComponent.collapsedLimit));
+  protected readonly topGroups = computed(() => this.idGroups().slice(0, HomeFixWaitingComponent.collapsedListLimit));
   protected readonly longestDays = computed(() => this.idGroups()[0]?.days ?? null);
   protected readonly undatedIds = computed(() => this.idGroups().filter((x) => x.days === null).length);
 

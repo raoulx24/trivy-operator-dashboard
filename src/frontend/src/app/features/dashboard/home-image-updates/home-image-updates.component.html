@@ -26,54 +26,57 @@
         @if (items().length === 0) {
           <ng-container *ngTemplateOutlet="allCurrent" />
         } @else {
-          <!-- the first rows only (the others are in the expanded widget) -->
-          <div class="flex flex-col gap-4">
-            @for (item of items(); track item.digest + item.tag) {
-                <div
-                  class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
-                  [style.height.px]="rowHeight"
-                >
-                  <div class="flex items-center gap-x-2">
-                    <span class="flex items-center gap-x-2 min-w-0 flex-1">
-                      <span
-                        class="font-medium truncate min-w-0 cursor-pointer"
-                        [attr.title]="item.registry + '/' + imageName(item) + '@' + item.digest"
-                        (click)="canExpand() && toggleExpand()"
-                      >
-                        {{ imageName(item) }}
+          <!-- the images with a newer patch or minor: maxVisibleImages seen, the others scrolled to (all of them in the expanded
+               widget) -->
+          <div>
+            <app-row-scroller [visibleRows]="maxVisibleImages">
+              @for (item of items(); track item.digest + item.tag) {
+                  <div
+                    class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
+                    [style.height.px]="rowHeight"
+                  >
+                    <div class="flex items-center gap-x-2">
+                      <span class="flex items-center gap-x-2 min-w-0 flex-1">
+                        <span
+                          class="font-medium truncate min-w-0 cursor-pointer"
+                          [attr.title]="item.registry + '/' + imageName(item) + '@' + item.digest"
+                          (click)="canExpand() && toggleExpand()"
+                        >
+                          {{ imageName(item) }}
+                        </span>
+                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap" [attr.title]="item.namespaceNames.join(', ')">
+                          · {{ namespacesText(item) }}
+                        </span>
+                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap">
+                          · {{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}
+                        </span>
                       </span>
-                      <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap" [attr.title]="item.namespaceNames.join(', ')">
-                        · {{ namespacesText(item) }}
-                      </span>
-                      <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap">
-                        · {{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}
-                      </span>
-                    </span>
-                    <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
-                  </div>
+                      <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
+                    </div>
 
-                  <span class="flex items-center gap-x-4">
-                    <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap">
-                      @if (item.newerPatch) {
-                        <span class="tod-text-muted-color">patch</span>
-                        <span class="font-medium">{{ item.newerPatch }}</span>
-                      }
-                      @if (item.newerMinor) {
-                        <span class="tod-text-muted-color">minor</span>
-                        <span class="font-medium">{{ item.newerMinor }}</span>
-                      }
+                    <span class="flex items-center gap-x-4">
+                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap">
+                        @if (item.newerPatch) {
+                          <span class="tod-text-muted-color">patch</span>
+                          <span class="font-medium">{{ item.newerPatch }}</span>
+                        }
+                        @if (item.newerMinor) {
+                          <span class="tod-text-muted-color">minor</span>
+                          <span class="font-medium">{{ item.newerMinor }}</span>
+                        }
+                      </span>
+                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap" [attr.title]="fixesText(item)">
+                        @if (item.fixPublished.length > 0) {
+                          <span class="tod-text-muted-color">published fixes</span>
+                          <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
+                        } @else {
+                          <span class="tod-text-muted-color">no published fix</span>
+                        }
+                      </span>
                     </span>
-                    <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap" [attr.title]="fixesText(item)">
-                      @if (item.fixPublished.length > 0) {
-                        <span class="tod-text-muted-color">published fixes</span>
-                        <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
-                      } @else {
-                        <span class="tod-text-muted-color">no published fix</span>
-                      }
-                    </span>
-                  </span>
-                </div>
-              }
+                  </div>
+                }
+            </app-row-scroller>
           </div>
         }
 

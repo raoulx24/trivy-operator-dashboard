@@ -258,6 +258,8 @@ export class TrivyTableComponent<TData> implements OnInit {
   // the sort before the last click, to tell the third click (descending -> ascending) from the others
   private lastSortMeta: SortMeta[] = [];
   protected isTableRowsSelected = computed(() => this.selectedData().selectedDtos.length > 0);
+  // the selected rows, for the 'selectionChevron' cells
+  protected readonly selectedRowSet = computed(() => new Set<TData>(this.selectedData().selectedDtos));
 
   // custom back overlay
   protected overlayVisible = signal(false);
@@ -423,6 +425,20 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected onRefreshData() {
     this.onTableCollapseAll();
     this.refreshRequested.emit();
+  }
+
+  // the 'selectionChevron' button: PrimeNG ignores the clicks on buttons for the row selection, so it toggles the row itself
+  // (single: the row or nothing; multiple: the row joins or leaves the selection)
+  protected onSelectionChevron(row: TData) {
+    const selected = this.selectedData().selectedDtos;
+    const isSelected = selected.includes(row);
+    let value: TData[];
+    if (this.selectionMode() === 'multiple') {
+      value = isSelected ? selected.filter((x) => x !== row) : [...selected, row];
+    } else {
+      value = isSelected ? [] : [row];
+    }
+    this.selectedData.set({ selectedDtos: value, source: 'user' });
   }
 
   protected onSelectionChange(event: any): void {

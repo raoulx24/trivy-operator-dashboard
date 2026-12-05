@@ -26,6 +26,7 @@ import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-t
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 
 import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortLabelOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
@@ -58,18 +59,19 @@ interface CheckKey {
   selector: 'app-home-where-is-check',
   standalone: true,
   imports: [
-    HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
-    ScrollerResizeDirective,
+    HomeWidgetFrameComponent,
     NgTemplateOutlet,
+    PillButtonComponent,
+    RowScrollerComponent,
     ScrollerModule,
+    ScrollerResizeDirective,
+    SeverityCssStyleByIdPipe,
+    SeverityNameByIdPipe,
     TagModule,
     TrivyBoxComponent,
     TrivyTableComponent,
-    PillButtonComponent,
     TrivyTableDialogComponent,
-    SeverityCssStyleByIdPipe,
-    SeverityNameByIdPipe,
   ],
   templateUrl: './home-where-is-check.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

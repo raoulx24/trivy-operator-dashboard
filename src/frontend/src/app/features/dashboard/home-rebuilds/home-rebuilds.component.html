@@ -23,42 +23,39 @@
             @if (lanes().length === 0) {
               <ng-container *ngTemplateOutlet="empty" />
             } @else {
-              @for (lane of collapsedLanes(); track lane.key) {
-                <div
-                  class="flex flex-col gap-1 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] min-w-0 transition-opacity duration-250"
-                  [class.opacity-30]="isDimmed(lane)"
-                >
-                  <div class="flex items-center gap-x-2 min-w-0">
-                    <span
-                      class="font-medium truncate min-w-0"
-                      [attr.title]="lane.registry + '/' + lane.label"
-                      [class.cursor-pointer]="canExpand()"
-                      (click)="canExpand() && openLane(lane)"
-                    >
-                      {{ lane.label }}
+              <app-row-scroller [visibleRows]="collapsedVisibleRows">
+                @for (lane of collapsedLanes(); track lane.key) {
+                  <div
+                    class="flex flex-col gap-1 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] min-w-0 transition-opacity duration-250"
+                    [class.opacity-30]="isDimmed(lane)"
+                  >
+                    <div class="flex items-center gap-x-2 min-w-0">
+                      <span
+                        class="font-medium truncate min-w-0"
+                        [attr.title]="lane.registry + '/' + lane.label"
+                        [class.cursor-pointer]="canExpand()"
+                        (click)="canExpand() && openLane(lane)"
+                      >
+                        {{ lane.label }}
+                      </span>
+                      <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
+                      <span class="flex-1"></span>
+                      <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
+                    </div>
+                    <span class="text-xs tod-text-muted-color truncate">
+                      {{ lane.rebuilds }} {{ lane.rebuilds === 1 ? 'rebuild' : 'rebuilds' }}
+                      @if (lane.lastRebuildAt) {
+                        · last {{ ageText(lane.lastRebuildAt) }}
+                      }
+                      @if (lane.foundByRegistry > 0) {
+                        · {{ lane.foundByRegistry }} found by the registry first
+                      }
+                      · <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
+                      {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
                     </span>
-                    <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
-                    <span class="flex-1"></span>
-                    <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
                   </div>
-                  <span class="text-xs tod-text-muted-color truncate">
-                    {{ lane.rebuilds }} {{ lane.rebuilds === 1 ? 'rebuild' : 'rebuilds' }}
-                    @if (lane.lastRebuildAt) {
-                      · last {{ ageText(lane.lastRebuildAt) }}
-                    }
-                    @if (lane.foundByRegistry > 0) {
-                      · {{ lane.foundByRegistry }} found by the registry first
-                    }
-                    · <span [attr.title]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
-                    {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
-                  </span>
-                </div>
-              }
-              @if (moreLanes() > 0) {
-                <span class="text-xs tod-text-muted-color px-1"
-                  >and {{ moreLanes() }} more {{ moreLanes() === 1 ? 'tag' : 'tags' }}</span
-                >
-              }
+                }
+              </app-row-scroller>
             }
           </div>
         </div>

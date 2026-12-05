@@ -48,7 +48,7 @@ export interface TrivyTableColumn extends Column {
   actionSvgIcon?: string;
   // 'action' only: the tooltip (title) of the button, e.g. "Open the vulnerability report"
   actionTitle?: string;
-  // 'action' only: the boolean row field that disables that row's button
+  // 'action' and 'selectionChevron': the boolean row field that disables that row's button
   actionDisabledField?: string;
   // 'imageNameTag' only: the boolean field of the row that adds the EOSL tag
   eoslField?: string;
@@ -90,7 +90,10 @@ export interface TrivyTableColumn extends Column {
     // the field's text, after the tags of the row field named by extraFields[0] (a TagListItem[])
     | 'tagsAndText'
     // a number as a tag, on the right: an info tag when above 0, a secondary "--" for 0 or none
-    | 'countTag';
+    | 'countTag'
+    // a raised chevron button telling whether the row is selected (down: not selected, up: selected), for a page that
+    // shows more of the selected row below the table; a click on it toggles the selection of the row, like a click on the row
+    | 'selectionChevron';
     extraFields?: string[];
 }
 

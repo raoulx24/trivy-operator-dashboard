@@ -37,6 +37,7 @@ import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
@@ -98,14 +99,15 @@ interface PackageDetail {
   selector: 'app-home-package-hotspots',
   standalone: true,
   imports: [
-    NetworkFillComponent,
+    ChartTipDirective,
     HomeExploitTagComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
     MeterGroupComponent,
-    ChartTipDirective,
+    NetworkFillComponent,
     NgTemplateOutlet,
     PillButtonComponent,
+    RowScrollerComponent,
     ScrollerComponent,
     ScrollerModule,
     ScrollerResizeDirective,

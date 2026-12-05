@@ -23,22 +23,24 @@
           >
         </div>
       }
-      @for (row of rows(); track row.item.packageKey) {
-        <button
-          type="button"
-          class="tod-home-pick-row flex flex-col gap-1 text-sm text-left"
-          [attr.aria-label]="'Expand on ' + row.item.packageName"
-          (click)="select(row.item)"
-        >
-          <span class="flex items-baseline justify-between gap-2 min-w-0">
-            <span class="truncate" [title]="row.item.packageKey">{{ row.item.packageName }}</span>
-            <span class="shrink-0 tabular-nums" title="Images with this package"
-              >{{ row.item.images }} {{ row.item.images === 1 ? 'image' : 'images' }}</span
-            >
-          </span>
-          <app-meter-group [animate]="true" [todChartTip]="idsMeterTip" [max]="maxIds()" [segments]="row.segments" />
-        </button>
-      }
+      <app-row-scroller [visibleRows]="3">
+        @for (row of rows(); track row.item.packageKey) {
+          <button
+            type="button"
+            class="tod-home-pick-row flex flex-col gap-1 text-sm text-left"
+            [attr.aria-label]="'Expand on ' + row.item.packageName"
+            (click)="select(row.item)"
+          >
+            <span class="flex items-baseline justify-between gap-2 min-w-0">
+              <span class="truncate" [title]="row.item.packageKey">{{ row.item.packageName }}</span>
+              <span class="shrink-0 tabular-nums" title="Images with this package"
+                >{{ row.item.images }} {{ row.item.images === 1 ? 'image' : 'images' }}</span
+              >
+            </span>
+            <app-meter-group [animate]="true" [todChartTip]="idsMeterTip" [max]="maxIds()" [segments]="row.segments" />
+          </button>
+        }
+      </app-row-scroller>
       <ng-container *ngTemplateOutlet="legend; context: { withImages: false }" />
     </div>
   } @else {

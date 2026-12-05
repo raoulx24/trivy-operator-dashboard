@@ -2337,6 +2337,12 @@ p-button.tod-neutral-button button.p-button-text {
   display: none; /* Chrome, Safari */
 }
 
+/* app-row-scroller: the rows take the whole width (a vertical app-scroller centers its content, as wide as its widest
+   row), less the px-2 of the scroller */
+.tod-row-scroller .tod-scrollbar-hide {
+  width: 100%;
+}
+
 .tod-scroll-btn {
   z-index: 10;
   background: var(--p-content-background);

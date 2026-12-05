@@ -43,27 +43,29 @@
 
         <!-- the ids that wait the longest; a click expands the widget on the id -->
         <div class="flex flex-col gap-2">
-          @for (g of topGroups(); track g.key; let i = $index) {
-            <button
-              type="button"
-              class="flex flex-col gap-1 text-left text-sm cursor-pointer"
-              [attr.aria-label]="'Show ' + g.name + ' on the timeline'"
-              (click)="select(g)"
-            >
-              <span class="flex items-baseline justify-between gap-2">
-                <span class="break-all">{{ rowLabel(g) }}</span>
-                <span class="shrink-0 tabular-nums">{{ daysLabel(g.days) }}</span>
-              </span>
-              <span class="tod-fix-waiting-track">
-                <span
-                  class="tod-fix-waiting-bar"
-                  [style.background]="bucketColor(g.days)"
-                  [style.--tod-grow-delay]="i * 150 + 'ms'"
-                  [style.width.%]="barPercent(g.days)"
-                ></span>
-              </span>
-            </button>
-          }
+          <app-row-scroller [visibleRows]="collapsedVisibleRows">
+            @for (g of topGroups(); track g.key; let i = $index) {
+              <button
+                type="button"
+                class="flex flex-col gap-1 text-left text-sm cursor-pointer"
+                [attr.aria-label]="'Show ' + g.name + ' on the timeline'"
+                (click)="select(g)"
+              >
+                <span class="flex items-baseline justify-between gap-2">
+                  <span class="break-all">{{ rowLabel(g) }}</span>
+                  <span class="shrink-0 tabular-nums">{{ daysLabel(g.days) }}</span>
+                </span>
+                <span class="tod-fix-waiting-track">
+                  <span
+                    class="tod-fix-waiting-bar"
+                    [style.background]="bucketColor(g.days)"
+                    [style.--tod-grow-delay]="(i < 3 ? i : 3) * 150 + 'ms'"
+                    [style.width.%]="barPercent(g.days)"
+                  ></span>
+                </span>
+              </button>
+            }
+          </app-row-scroller>
         </div>
 
         @if (partialLabel()) {

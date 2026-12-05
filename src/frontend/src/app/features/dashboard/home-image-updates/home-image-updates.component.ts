@@ -11,6 +11,7 @@ import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
@@ -30,16 +31,17 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
   selector: 'app-home-image-updates',
   standalone: true,
   imports: [
-    NgTemplateOutlet,
-    IconComponent,
-    NetworkFillComponent,
+    ButtonModule,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
-    ButtonModule,
+    IconComponent,
+    NetworkFillComponent,
+    NgTemplateOutlet,
     PillButtonComponent,
-    TagModule,
+    RowScrollerComponent,
     SeverityCssStyleByIdPipe,
     SeverityNameByIdPipe,
+    TagModule,
   ],
   templateUrl: './home-image-updates.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,9 +49,9 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
   host: { class: 'block min-w-0' },
 })
 export class HomeImageUpdatesComponent extends HomeWidgetBase {
-  // images asked for (the server allows 500); the collapsed widget shows the first maxVisibleImages (the expanded one, all); the counts are the real ones
+  // images asked for (the server allows 500); the collapsed widget shows maxVisibleImages and scrolls to the others (the expanded one, all); the counts are the real ones
   private static readonly limit = 500;
-  private static readonly maxVisibleImages = 3;
+  protected readonly maxVisibleImages = 3;
 
   // the height of an image row (the same for all, so the viewport is known): the name line and the tags line
   protected readonly rowHeight = 64;
@@ -109,7 +111,7 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
 
   protected readonly dto = computed(() => this.data.value());
   // the collapsed list: the images with a newer patch or minor tag (the server ranks them)
-  protected readonly items = computed(() => (this.dto()?.items ?? []).filter((x) => !!x.newerPatch || !!x.newerMinor).slice(0, HomeImageUpdatesComponent.maxVisibleImages));
+  protected readonly items = computed(() => (this.dto()?.items ?? []).filter((x) => !!x.newerPatch || !!x.newerMinor));
   protected readonly hasChecked = computed(() => (this.dto()?.checked ?? 0) > 0);
 
   // the expanded table: the kinds shown and a text filter (image, registry or namespace)

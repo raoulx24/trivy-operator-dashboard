@@ -11,6 +11,7 @@ import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-h
 import { ActivityHeatmapDayDto } from '@shared/ui/activity-heatmap/activity-heatmap.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineHighlight, SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
@@ -30,8 +31,8 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { RebuildLaneView } from './home-rebuilds.types';
 
-// the lanes of the collapsed list
-const COLLAPSED_LANES = 6;
+// the lanes seen in the collapsed list (the others are scrolled to)
+const COLLAPSED_VISIBLE_LANES = 3;
 // the room of a character of a runway label (px, a rough size), to cut a label that does not fit
 const LABEL_CHAR_WIDTH = 7;
 const LABEL_PADDING = 16;
@@ -60,6 +61,7 @@ const LABEL_PADDING = 16;
     IconComponent,
     NetworkFillComponent,
     NgTemplateOutlet,
+    RowScrollerComponent,
     SpanTimelineComponent,
     TagBuildsTableComponent,
     TrivyBoxComponent,
@@ -194,8 +196,9 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
     return this.selectedDay() ? [...lanes.filter((x) => !this.isDimmed(x)), ...lanes.filter((x) => this.isDimmed(x))] : lanes;
   });
 
-  protected readonly collapsedLanes = computed(() => this.dayFirstLanes().slice(0, COLLAPSED_LANES));
-  protected readonly moreLanes = computed(() => Math.max(0, this.lanes().length - COLLAPSED_LANES));
+  // the collapsed list: every lane, COLLAPSED_VISIBLE_LANES seen, the others scrolled to
+  protected readonly collapsedLanes = this.dayFirstLanes;
+  protected readonly collapsedVisibleRows = COLLAPSED_VISIBLE_LANES;
 
   protected readonly selectedKey = signal<string | null>(null);
   protected readonly selected = computed(() => this.allLanes().find((x) => x.key === this.selectedKey()) ?? null);

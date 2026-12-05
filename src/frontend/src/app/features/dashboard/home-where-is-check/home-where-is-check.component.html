@@ -23,9 +23,11 @@
     }
 
     <div class="flex flex-col gap-4 pt-2">
-      @for (item of items(); track item.family + item.checkId) {
-        <ng-container *ngTemplateOutlet="rowBody; context: { $implicit: item, inList: false }" />
-      }
+      <app-row-scroller [visibleRows]="3">
+        @for (item of items(); track item.family + item.checkId) {
+          <ng-container *ngTemplateOutlet="rowBody; context: { $implicit: item, inList: false }" />
+        }
+      </app-row-scroller>
       @if (more() > 0) {
         <span class="text-xs tod-text-muted-color px-1">+{{ more() }} more</span>
       }

@@ -47,6 +47,8 @@ export interface ImageUpdateRow extends ImageUpdateInfoDto {
   scanNewerTag?: string;
   scanNewer: string;
   isScanNewerDisabled: boolean;
+  // no tag (digest only): no history of the tag below the table, so the More info chevron is disabled
+  isHistoryUnavailable: boolean;
 }
 
 // a floating tag (latest, main...): the newer tags check found it is not a version; a skipped image is not one (a
@@ -137,6 +139,7 @@ export const toImageUpdateRow = (dto: ImageUpdateInfoDto, isScanOnDemandEnabled:
     scanNewerTag,
     scanNewer: '',
     isScanNewerDisabled: !isScanOnDemandEnabled || !scanNewerTag,
+    isHistoryUnavailable: !dto.tag,
   };
 };
 
@@ -224,6 +227,16 @@ export const imageUpdateColumns = (isScanOnDemandEnabled: boolean): TrivyTableCo
     isSortable: false,
     style: 'white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 12rem;',
     renderType: 'standard',
+  },
+  {
+    // whether the history of the tag is shown below the table (the row selected); the click on the row toggles it
+    field: 'moreInfo',
+    header: 'More info',
+    isFilterable: false,
+    isSortable: false,
+    actionDisabledField: 'isHistoryUnavailable',
+    style: 'width: 6.5rem; max-width: 6.5rem; text-align: center;',
+    renderType: 'selectionChevron',
   },
   ...(isScanOnDemandEnabled
     ? [
