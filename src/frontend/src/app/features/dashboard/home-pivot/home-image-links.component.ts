@@ -3,6 +3,7 @@ import { ButtonModule } from 'primeng/button';
 
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 import { HomeImageHistoryService } from './home-image-history.service';
 
@@ -22,7 +23,7 @@ const LINKS: Record<HomeImageLinkKind, { icon: string; title: string }> = {
 @Component({
   selector: 'app-home-image-links',
   standalone: true,
-  imports: [ButtonModule, IconComponent],
+  imports: [PopoverDirective, ButtonModule, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'inline-flex flex-wrap items-center gap-x-0.5 shrink-0' },
   template: `
@@ -36,7 +37,7 @@ const LINKS: Record<HomeImageLinkKind, { icon: string; title: string }> = {
           [text]="true"
           [rounded]="true"
           [ariaLabel]="title(kind, digest)"
-          [attr.title]="title(kind, digest)"
+          [todPopover]="title(kind, digest)"
           (onClick)="open(kind, digest)"
         >
           <ng-template #icon>

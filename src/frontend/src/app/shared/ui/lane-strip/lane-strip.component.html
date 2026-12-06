@@ -1,10 +1,10 @@
 <div class="lane-strip flex items-start" [style.--lane-cell]="cellSize() + 'px'" [style.--lane-gap]="cellGap() + 'px'" [style.--lit-fade]="fade() + 'ms'">
   <div class="lane-captions tod-text-muted-color">
     @for (row of rows(); track $index) {
-      <div class="lane-caption" [title]="row.lane.caption">{{ row.lane.caption }}</div>
+      <div class="lane-caption" [todPopover]="row.lane.caption">{{ row.lane.caption }}</div>
     }
     @if (hasMarks() && rows().length > 0) {
-      <div class="mark-caption" [style.height.px]="markRowHeight" [style.margin-top.px]="markOffset" [title]="marksCaption() + (marksNote() ? ' ' + marksNote() : '')">
+      <div class="mark-caption" [style.height.px]="markRowHeight" [style.margin-top.px]="markOffset" [todPopover]="marksCaption() + (marksNote() ? ' ' + marksNote() : '')">
         {{ marksCaption() }}
         @if (marksNote()) {
           <span class="mark-note">{{ marksNote() }}</span>

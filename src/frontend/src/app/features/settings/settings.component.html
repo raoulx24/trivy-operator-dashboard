@@ -1,33 +1,33 @@
 <div class="grid grid-cols-12 gap-2 items-start md:items-stretch">
-  <div class="col-span-12 md:col-span-6">
+  <div class="col-span-12 md:col-span-6 min-w-0">
     <p-panel header="Table States" class="h-full">
-      <p-table class="p-datatable-sm text-sm" [tableStyle]="" [value]="clearTablesOptions()">
+      <p-table class="p-datatable-sm text-sm" [value]="clearTablesOptions()">
         <ng-template pTemplate="header">
           <tr>
-            <th style="width: 200px; min-width: 200px">Table Name</th>
-            <th style="width: 60px; min-width: 60px">Sort</th>
-            <th style="width: 60px; min-width: 60px">Filters</th>
-            <th style="width: 60px; min-width: 60px">Widths</th>
-            <th style="width: 60px; min-width: 60px">Order</th>
-            <th style="width: 60px; min-width: 60px">All</th>
+            <th>Table Name</th>
+            <th class="text-center">Sort</th>
+            <th class="text-center">Filters</th>
+            <th class="text-center">Widths</th>
+            <th class="text-center">Order</th>
+            <th class="text-center">All</th>
           </tr>
         </ng-template>
         <ng-template let-item pTemplate="body">
           <tr>
-            <td style="width: 200px; min-width: 200px">{{ item.description }}</td>
-            <td style="width: 60px; min-width: 60px">
+            <td class="break-words">{{ item.description }}</td>
+            <td class="text-center">
               <p-checkbox binary="true" [(ngModel)]="item.sort"></p-checkbox>
             </td>
-            <td style="width: 60px; min-width: 60px">
+            <td class="text-center">
               <p-checkbox binary="true" [(ngModel)]="item.filters"></p-checkbox>
             </td>
-            <td style="width: 60px; min-width: 60px">
+            <td class="text-center">
               <p-checkbox binary="true" [(ngModel)]="item.columnWidths"></p-checkbox>
             </td>
-            <td style="width: 60px; min-width: 60px">
+            <td class="text-center">
               <p-checkbox binary="true" [(ngModel)]="item.columnOrder"></p-checkbox>
             </td>
-            <td style="width: 60px; min-width: 60px">
+            <td class="text-center">
               <p-checkbox binary="true" [(ngModel)]="item.all"></p-checkbox>
             </td>
           </tr>

@@ -17,7 +17,7 @@
       @if (top(); as t) {
         <div class="flex items-baseline gap-2 pb-1 min-w-0">
           <span class="text-3xl font-semibold">{{ t.vulnerabilityIds }}</span>
-          <span class="tod-text-muted-color truncate" [title]="t.packageKey"
+          <span class="tod-text-muted-color truncate" [todPopover]="t.packageKey"
             >ids in the top package, <span class="tod-headline-num">{{ t.packageName }}</span> on
             <span class="tod-headline-num">{{ t.images }}</span> {{ t.images === 1 ? 'image' : 'images' }}</span
           >
@@ -32,7 +32,7 @@
             (click)="select(row.item)"
           >
             <span class="flex items-baseline justify-between gap-2 min-w-0">
-              <span class="truncate" [title]="row.item.packageKey">{{ row.item.packageName }}</span>
+              <span class="truncate" [todPopover]="row.item.packageKey">{{ row.item.packageName }}</span>
               <span class="shrink-0 tabular-nums" todPopover="Images with this package"
                 >{{ row.item.images }} {{ row.item.images === 1 ? 'image' : 'images' }}</span
               >
@@ -83,7 +83,7 @@
                           [class.selected]="row.item.packageKey === selected()?.packageKey"
                           (click)="select(row.item)"
                         >
-                          <span class="truncate" [title]="row.item.packageKey">{{ row.item.packageName }}</span>
+                          <span class="truncate" [todPopover]="row.item.packageKey">{{ row.item.packageName }}</span>
                           <app-meter-group [animate]="animateMeters()" [todChartTip]="idsMeterTip" [max]="maxIds()" [segments]="row.segments" />
                           <span class="text-right tabular-nums">{{ row.item.images }}</span>
                           <span class="text-right tabular-nums tod-text-muted-color">{{ row.item.namespaces }}</span>
@@ -121,7 +121,7 @@
                   <span class="font-semibold">Versions · {{ d.versions.length }}</span>
                   @for (v of d.versions; track v.version) {
                     <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem] items-center gap-x-3">
-                      <span class="truncate font-mono text-xs" [title]="v.version">{{ v.version }}</span>
+                      <span class="truncate font-mono text-xs" [todPopover]="v.version">{{ v.version }}</span>
                       <app-meter-group [animate]="true" [todChartTip]="imagesMeterTip" [max]="maxVersionImages()" [segments]="v.segments" />
                       <span class="text-right tabular-nums text-xs">{{ v.images }} img</span>
                     </div>

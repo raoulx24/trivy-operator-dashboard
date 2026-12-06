@@ -16,6 +16,9 @@ import { MultiHeaderAction, TrivyTableColumn } from '../trivy-table/trivy-table.
   standalone: true,
   imports: [DialogModule, NgTemplateOutlet, TrivyTableComponent],
   templateUrl: './trivy-table-dialog.component.html',
+  // title="..." on <app-trivy-table-dialog> is the header (the input below); as a native attribute on the host it would
+  // also be a tooltip over the whole dialog, which sits inside the host
+  host: { '[attr.title]': 'null' },
 })
 export class TrivyTableDialogComponent<TData> {
   readonly isVisible = model(false);

@@ -17,6 +17,7 @@ import { map, Observable } from 'rxjs';
 
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';
@@ -134,6 +135,7 @@ const repositoryName = (image: string): string =>
     FormsModule,
     SelectModule,
     TagModule,
+    PopoverDirective,
     PageToolbarComponent,
     PageToolbarSubjectDirective,
     ToolbarDirective,

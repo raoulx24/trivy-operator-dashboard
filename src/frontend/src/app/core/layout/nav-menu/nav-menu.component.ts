@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   HostListener,
   inject,
@@ -96,6 +97,17 @@ export class NavMenuComponent {
   isToolbarPanelOpen = this.toolbar.isPanelOpen;
   private readonly panelHost = viewChild<ElementRef<HTMLElement>>('panelHost');
   private readonly panelToggle = viewChild('panelToggle', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    // the panel opens at the left of the toolbar zone: it may not run past the right edge of the screen (it wraps instead)
+    effect(() => {
+      const panel = this.panelHost()?.nativeElement;
+      if (!panel) return;
+      const available = Math.max(0, window.innerWidth - panel.getBoundingClientRect().left - 16);
+      panel.style.maxWidth = available + 'px';
+      panel.style.minWidth = Math.min(512, available) + 'px';
+    });
+  }
   // matched against MenuItem.id (= NavEntry.route) in the template
   activeRoute = this.currentPageService.route;
 

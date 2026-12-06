@@ -231,7 +231,7 @@
           (ngModelChange)="setViewMode($event)"
         >
           <ng-template #item let-item>
-            <span [attr.aria-label]="item.label" [class]="item.icon" [title]="item.label"></span>
+            <span [attr.aria-label]="item.label" [class]="item.icon" [todPopover]="item.label"></span>
           </ng-template>
         </p-selectbutton>
       </div>

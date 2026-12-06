@@ -4,7 +4,7 @@
   <div class="tod-home-filter-group tod-home-filter-group-grow">
     <span class="text-xs leading-none tod-text-muted-color">Compare</span>
     @if (fixedFirstLabel(); as label) {
-      <span class="tod-compare-fixed-side" [title]="label">
+      <span class="tod-compare-fixed-side" [todPopover]="label">
         <i class="pi pi-lock text-xs"></i>
         <span class="truncate">{{ label }}</span>
       </span>

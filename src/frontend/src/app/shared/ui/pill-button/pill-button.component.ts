@@ -18,7 +18,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
   standalone: true,
   imports: [NgTemplateOutlet, Ripple, PopoverDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'inline-flex' },
+  // title="..." on <app-pill-button> is the input below; without the null it stays a native attribute too (a second tooltip)
+  host: { class: 'inline-flex', '[attr.title]': 'null' },
   template: `
     <ng-template #content>
       @if (leadingIcon()) {

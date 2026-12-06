@@ -10,6 +10,7 @@ import {
 import { cornerMarkerPath } from '../corner-marker/corner-marker-path';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
 import { ScrollerComponent } from '../scroller/scroller.component';
+import { PopoverDirective } from '../popover/popover.directive';
 
 import { LaneStripCell, LaneStripCellClick, LaneStripLane, LaneStripRow, LaneStripSelection, LaneStripTipContext } from './lane-strip.types';
 
@@ -42,7 +43,7 @@ const MARK_WIDTH = 0.8;
 @Component({
   selector: 'app-lane-strip',
   standalone: true,
-  imports: [ScrollerComponent],
+  imports: [PopoverDirective, ScrollerComponent],
   templateUrl: './lane-strip.component.html',
   styleUrl: './lane-strip.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 import { HomeImageHistoryService } from './home-image-history.service';
 import { HomeImageLinksComponent } from './home-image-links.component';
@@ -12,7 +13,7 @@ import { PivotImage } from './home-pivot.types';
 @Component({
   selector: 'app-home-pivot-image-fields',
   standalone: true,
-  imports: [ButtonModule, HomeImageLinksComponent, IconComponent],
+  imports: [PopoverDirective, ButtonModule, HomeImageLinksComponent, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
@@ -32,7 +33,7 @@ import { PivotImage } from './home-pivot.types';
               [text]="true"
               [rounded]="true"
               [ariaLabel]="'Open the vulnerability reports history of ' + image.name"
-              [attr.title]="'Open the vulnerability reports history'"
+              [todPopover]="'Open the vulnerability reports history'"
               (onClick)="imageHistory.open(image.digest)"
             >
               <ng-template #icon>
@@ -48,7 +49,7 @@ import { PivotImage } from './home-pivot.types';
               [text]="true"
               [rounded]="true"
               [ariaLabel]="'Open the vulnerability report of ' + image.name"
-              [attr.title]="'Open the vulnerability report'"
+              [todPopover]="'Open the vulnerability report'"
               (onClick)="imageHistory.openReport(image.digest)"
             >
               <ng-template #icon>

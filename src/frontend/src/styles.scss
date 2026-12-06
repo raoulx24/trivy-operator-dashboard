@@ -1034,12 +1034,13 @@ p-menubar.tod-nav-toolbar-wide {
 }
 
 // the panel of the page (ToolbarPanelDirective): under the toolbar zone, over the page (the bar keeps its height); as
-// wide as the zone at least
+// as wide as its content needs, and 32rem at least (the zone can be narrow, collapsed), never wider than the screen
 .tod-toolbar-panel {
   position: absolute;
   top: calc(100% + 0.5rem);
   left: 0;
-  min-width: 100%;
+  width: max-content;
+  min-width: min(32rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
   padding: 0.75rem 1rem;
   border: 1px solid var(--tod-toolbar-zone-border-color);

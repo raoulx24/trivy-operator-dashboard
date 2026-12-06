@@ -191,7 +191,7 @@
                             (click)="togglePackage(p.packageKey)"
                           >
                             <span class="min-w-0 truncate">{{ p.packageName }}</span>
-                            <span class="flex-1 min-w-0 truncate text-right tod-text-muted-color" [title]="p.installedVersions.join(', ')">
+                            <span class="flex-1 min-w-0 truncate text-right tod-text-muted-color" [todPopover]="p.installedVersions.join(', ')">
                               {{ p.installedVersions.join(', ') }} → {{ p.fixedVersion ?? 'no fix yet' }}
                             </span>
                             <span class="tabular-nums">{{ p.images }} img</span>

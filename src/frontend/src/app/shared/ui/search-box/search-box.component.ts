@@ -14,6 +14,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
   imports: [PopoverDirective, FormsModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './search-box.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // title="..." on <app-search-box> is the input below; without this it stays a native attribute too (a second tooltip)
+  host: { '[attr.title]': 'null' },
 })
 export class SearchBoxComponent {
   // the applied search, trimmed; set from outside, the box shows it
