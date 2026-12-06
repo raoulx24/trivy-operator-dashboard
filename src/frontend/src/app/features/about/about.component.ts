@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
 import { CardModule } from 'primeng/card';
@@ -9,21 +10,47 @@ import { TagModule } from 'primeng/tag';
 import { AppVersion } from '@api/models/app-version';
 import { ReleaseDto } from '@api/models/release-dto';
 import { AppVersionsService } from '@api/services/app-versions.service';
+import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';
 import { VersionUtils } from '@shared/utils/version.utils';
 import { AboutCredits } from './about.types';
 
 import { injectLogger } from '@core/logging/inject-logger';
+import { findNavEntry } from '@core/layout/nav-menu/nav-menu.items';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 export interface BackendFeature {
   feature: string;
   enabled: boolean;
 }
 
+// a report the about page lists as supported: its label, and the route of its page (the menu entry gives the icon)
+export interface ReportFeature {
+  label: string;
+  route: string;
+  icon: string;
+}
+
+const reportFeature = (label: string, route: string): ReportFeature => ({
+  label,
+  route,
+  icon: findNavEntry(route)?.icon ?? '',
+});
+
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, MarkdownModule, CardModule, PanelModule, TagModule],
+  imports: [
+    AppWordmarkComponent,
+    CommonModule,
+    MarkdownModule,
+    CardModule,
+    PanelModule,
+    TagModule,
+    IconComponent,
+    PopoverDirective,
+  ],
   providers: [provideMarkdown()],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',
@@ -37,21 +64,21 @@ export class AboutComponent implements OnInit {
   experimentalVersion = signal<boolean>(false);
   backendFeatures = signal<BackendFeature[]>([]);
 
-  clusterFeatures: string[] = [
-    'Compliance',
-    'Config Audit',
-    'Infra Assessment',
-    'RBAC Assessment',
-    'SBOM',
-    'Vulnerability',
+  clusterFeatures: ReportFeature[] = [
+    reportFeature('Compliance', 'cluster-compliance-reports'),
+    reportFeature('Config Audit', 'cluster-config-audit-reports'),
+    reportFeature('Infra Assessment', 'cluster-infra-assessment-reports'),
+    reportFeature('RBAC Assessment', 'cluster-rbac-assessment-reports'),
+    reportFeature('SBOM', 'cluster-sbom-reports'),
+    reportFeature('Vulnerability', 'cluster-vulnerability-reports'),
   ];
-  namespacedFeatures: string[] = [
-    'Config Audit',
-    'Infra Assessment',
-    'Exposed Secret',
-    'RBAC Assessment',
-    'SBOM',
-    'Vulnerability',
+  namespacedFeatures: ReportFeature[] = [
+    reportFeature('Config Audit', 'config-audit-reports'),
+    reportFeature('Infra Assessment', 'infra-assessment-reports'),
+    reportFeature('Exposed Secret', 'exposed-secret-reports'),
+    reportFeature('RBAC Assessment', 'rbac-assessment-reports'),
+    reportFeature('SBOM', 'sbom-reports'),
+    reportFeature('Vulnerability', 'vulnerability-reports'),
   ];
 
   credits: AboutCredits[] = [
@@ -109,6 +136,12 @@ export class AboutComponent implements OnInit {
   private readonly log = injectLogger('About');
   private readonly appVersionsService = inject(AppVersionsService);
   private readonly mainAppInitService = inject(MainAppInitService);
+  private readonly router = inject(Router);
+
+  // the report opens in a new tab: this page stays as it is
+  openReport(route: string): void {
+    window.open(this.router.serializeUrl(this.router.createUrlTree([`/${route}`])), '_blank');
+  }
 
   constructor() {
     effect(() => {

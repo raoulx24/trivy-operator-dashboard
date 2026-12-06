@@ -111,6 +111,10 @@ export const createDrawerNavigator =
     setTimeout((() => isDrawerVisible.set(false)), 300 );
   };
 
+/** The nav entry (label, icon) of a route, if the route is in the menu: the icon of a report is the one of its menu entry. */
+export const findNavEntry = (route: string): NavEntry | undefined =>
+  NAV_SECTIONS.flatMap((section) => section.entries).find((e) => e.route === route);
+
 /** Id (= label) of the section that holds the entry for the given route, if any. Home belongs to no section. */
 export const findSectionIdForRoute = (route: string | null): string | undefined =>
   route === null ? undefined : NAV_SECTIONS.find((section) => section.entries.some((e) => e.route === route))?.label;

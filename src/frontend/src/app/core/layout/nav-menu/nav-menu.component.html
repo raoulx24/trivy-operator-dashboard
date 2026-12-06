@@ -2,16 +2,10 @@
   <ng-template pTemplate="start">
     <div class="flex items-center gap-4" appToolbarFit>
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
-      <!-- the logo always stays (it goes home; its tooltip is the full name of the app) -->
-      <img
-        alt="Trivy Operator Dashboard"
-        todPopover="Trivy Operator Dashboard"
-        src="assets/logo_AL.ico"
-        style="cursor: pointer; height: 45px"
-        (click)="router.navigate(['/'])"
-      />
+      <!-- the logo always stays (it goes home; hovered, or the wordmark hovered, its shield comes out) -->
+      <app-logo style="cursor: pointer" [active]="isWordmarkHovered()" (click)="router.navigate(['/'])" />
       <!-- the name of the app as a wordmark in two lines: Trivy Operator (the product it is for, not ours) smaller and
-           muted, and under it, at full size, Dashboard (the app itself). With a toolbar the page name is in the toolbar zone, and the wordmark is the
+           muted, and under it, at full size, Dashboard (the app itself), animated (see AppWordmarkComponent). With a toolbar the page name is in the toolbar zone, and the wordmark is the
            first to give way when the toolbar does not fit (see ToolbarService); without, the page name follows it here -->
       @if (toolbarTemplate()) {
         @if (!isWordmarkHidden()) {
@@ -20,15 +14,13 @@
             aria-label="Trivy Operator Dashboard"
             data-toolbar-section="wordmark"
           >
-            <span class="tod-app-wordmark-context">Trivy Operator</span>
-            <span>Dashboard</span>
+            <app-wordmark (hoveredChange)="isWordmarkHovered.set($event)" />
           </h4>
         }
       } @else {
         <div class="flex items-center gap-4">
           <h4 class="tod-app-wordmark no-margins font-semibold hidden sm:flex" aria-label="Trivy Operator Dashboard">
-            <span class="tod-app-wordmark-context">Trivy Operator</span>
-            <span>Dashboard</span>
+            <app-wordmark (hoveredChange)="isWordmarkHovered.set($event)" />
           </h4>
           <h4 class="tod-app-page-title no-margins font-semibold">{{ activePageTitle() }}</h4>
         </div>

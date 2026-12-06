@@ -11,7 +11,10 @@
           class="w-[220px] flex-none"
         />
         <div class="flex-1">
-          <h2 class="text-2xl font-bold m-0">Trivy Operator Dashboard</h2>
+          <!-- the wordmark, as in the nav bar (see AppWordmarkComponent): animated on hover -->
+          <h2 class="tod-app-wordmark text-[2rem] font-bold m-0 inline-flex" aria-label="Trivy Operator Dashboard">
+            <app-wordmark [oneLine]="true" />
+          </h2>
           <p class="tod-text-muted-color mt-1 mb-4">Kubernetes security posture, at a glance.</p>
           <p class="pb-2">
             A security management tool for Kubernetes, built on top of the <b>Trivy Operator</b> from
@@ -40,14 +43,30 @@
         <p class="text-lg font-semibold mb-2">Features</p>
         <p class="text-sm font-semibold tod-text-muted-color mb-2">Cluster-wide reports</p>
         <div class="flex flex-wrap gap-2 mb-4">
-          @for (feature of clusterFeatures; track feature) {
-            <p-tag severity="secondary" [rounded]="true" [value]="feature" />
+          @for (feature of clusterFeatures; track feature.route) {
+            <button
+              type="button"
+              class="tod-score-tag text-sm!"
+              [todPopover]="'Open the ' + feature.label + ' report in a new page'"
+              (click)="openReport(feature.route)"
+            >
+              <app-icon [name]="feature.icon" />
+              <span>{{ feature.label }}</span>
+            </button>
           }
         </div>
         <p class="text-sm font-semibold tod-text-muted-color mb-2">Namespaced reports</p>
         <div class="flex flex-wrap gap-2">
-          @for (feature of namespacedFeatures; track feature) {
-            <p-tag severity="secondary" [rounded]="true" [value]="feature" />
+          @for (feature of namespacedFeatures; track feature.route) {
+            <button
+              type="button"
+              class="tod-score-tag text-sm!"
+              [todPopover]="'Open the ' + feature.label + ' report in a new page'"
+              (click)="openReport(feature.route)"
+            >
+              <app-icon [name]="feature.icon" />
+              <span>{{ feature.label }}</span>
+            </button>
           }
         </div>
       </div>

@@ -1,0 +1,112 @@
+// the logo: an inline svg as tall as the host; the shield, when it comes out as a badge, draws past the right edge of the svg
+// (into the gap next to it), so nothing around the logo moves
+:host {
+  display: inline-block;
+  height: 45px;
+  line-height: 0;
+}
+
+.logo {
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+.face-top {
+  fill: var(--tod-logo-face-top);
+}
+
+.face-left {
+  fill: var(--tod-logo-face-left);
+}
+
+.face-right {
+  fill: var(--tod-logo-face-right);
+}
+
+.accent {
+  fill: var(--tod-logo-accent);
+}
+
+.accent-stroke {
+  stroke: var(--tod-logo-accent);
+}
+
+.backing {
+  fill: var(--tod-logo-badge-backing);
+}
+
+// the parts the hover moves: their transforms are in the svg's user units, from its origin, like the svg transform attribute
+.shield-move,
+.shadow-move {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 400ms ease-out;
+}
+
+.shadow,
+.backing,
+.glow {
+  transition: opacity 400ms ease-out;
+}
+
+// at rest: the shield lies on the right face (the face's skew, composed with the fitting of the 960 icon into the face)
+.shield-move,
+.shadow-move {
+  transform: matrix(0.033566, -0.01938, 0, 0.035, 41.2124, 79.3);
+}
+
+.shadow,
+.backing,
+.glow {
+  opacity: 0;
+}
+
+// hovered: the shield in front of the cube's lower right, upright and larger; its backing fills the hollow quarters (so the
+// cube doesn't show through them) and its shadow falls on the cube, a little to the left and down. Nothing moves for those
+// who asked for reduced motion: the logo stays the plain cube.
+@media (prefers-reduced-motion: no-preference) {
+  :host(.tod-logo-animated:hover),
+  :host(.tod-logo-animated.tod-logo-active) {
+    .shield-move {
+      transform: matrix(0.084375, 0, 0, 0.084375, 30.5, 92.25);
+    }
+
+    .shadow-move {
+      transform: matrix(0.084375, 0, 0, 0.084375, 26, 94.25);
+    }
+
+    .shadow {
+      opacity: 0.35;
+    }
+
+    .backing {
+      opacity: 1;
+    }
+
+    // the glow comes up once the shield is mostly out (and fades with no delay when it goes back); while out, it breathes
+    .glow {
+      opacity: 1;
+      transition-delay: 200ms;
+    }
+
+    .glow-pulse {
+      animation: tod-logo-glow-pulse 1800ms ease-in-out 200ms infinite alternate;
+    }
+  }
+}
+
+// the glow's own strength (its group fades it in and out): the resting value is where the pulse starts
+.glow-pulse {
+  opacity: 0.8;
+}
+
+@keyframes tod-logo-glow-pulse {
+  from {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}

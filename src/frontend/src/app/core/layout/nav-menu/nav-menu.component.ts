@@ -30,6 +30,8 @@ import { Ripple } from 'primeng/ripple';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 
+import { AppLogoComponent } from '@shared/ui/app-logo/app-logo.component';
+import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { ThemeSwitcherComponent } from '@shared/ui/theme-switcher/theme-switcher.component';
 import { UserSwitcherComponent } from '@shared/ui/user-switcher/user-switcher.component';
@@ -49,6 +51,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
     TagModule,
     BadgeModule,
     SelectModule,
+    AppLogoComponent,
+    AppWordmarkComponent,
     IconComponent,
     ThemeSwitcherComponent,
     ToolbarFitDirective,
@@ -69,6 +73,8 @@ export class NavMenuComponent {
   protected k8sContextState = inject(KubernetesContextStateService);
 
   isDrawerVisible = signal(false);
+  // hovering the wordmark brings the logo's shield out too (not the other way round: the logo is the home button)
+  isWordmarkHovered = signal(false);
   private navigateAndClose = createDrawerNavigator(this.router, this.isDrawerVisible);
 
   // --- Signals from services ---

@@ -1,0 +1,56 @@
+<!-- the cube, corner-on: top (40,4), left corners x = 5.36, front edge x = 40, right corners x = 74.64, bottom (40,84). Each face
+     is a 100x100 box laid on the face by a matrix (left: from the upper-left corner, x to the front edge; top: from the left
+     corner, x to the top corner, y to the front corner; right: from the front corner, x to the right corner) -->
+<svg class="logo" viewBox="1 0 78 88" role="img" aria-label="Trivy Operator Dashboard">
+  <defs>
+    <clipPath id="tod-logo-cube-clip"><path d="M40 2 L76.6 23 L76.6 65 L40 86 L3.4 65 L3.4 23 Z" /></clipPath>
+    <filter id="tod-logo-soft" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="1.8" /></filter>
+    <!-- the glow, in the shield's 960 grid (x 0.084 once the shield is out: 100 there is ~8.4 units of the logo). The shield
+         is first grown (it sits under the opaque backing, so only what goes past its edge shows), then blurred -->
+    <filter id="tod-logo-glow" x="-70%" y="-70%" width="240%" height="240%">
+      <feMorphology operator="dilate" radius="45" />
+      <feGaussianBlur stdDeviation="70" />
+    </filter>
+  </defs>
+
+  <!-- the faces (colors from the theme): top the faintest (it carries the table), then right, then left -->
+  <path class="face-top" d="M40 4 L74.64 24 L40 44 L5.36 24 Z" />
+  <path class="face-left" d="M5.36 24 L40 44 L40 84 L5.36 64 Z" />
+  <path class="face-right" d="M40 44 L74.64 24 L74.64 64 L40 84 Z" />
+
+  <!-- left face: four bars of uneven heights -->
+  <g class="accent" transform="matrix(.3464 .2 0 .4 5.36 24)">
+    <rect x="13" y="40" width="12" height="48" />
+    <rect x="32" y="62" width="12" height="26" />
+    <rect x="51" y="20" width="12" height="68" />
+    <rect x="70" y="50" width="12" height="38" />
+  </g>
+
+  <!-- top face: a table (frame, filled header row, two row lines, one column line) -->
+  <g transform="matrix(.3464 -.2 .3464 .2 5.36 24)">
+    <rect class="accent" x="18" y="18" width="64" height="16" />
+    <g class="accent-stroke" fill="none" stroke-width="7" stroke-linejoin="round">
+      <rect x="18" y="18" width="64" height="64" />
+      <path d="M18 50 H82 M18 66 H82 M42 34 V82" />
+    </g>
+  </g>
+
+  <!-- the shield's shadow, only on the cube; shown when the shield is out -->
+  <g clip-path="url(#tod-logo-cube-clip)">
+    <g class="shadow" filter="url(#tod-logo-soft)">
+      <g class="shadow-move">
+        <path fill="#000" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+      </g>
+    </g>
+  </g>
+
+  <!-- the shield (assets/icons/security.svg, in its 960 grid): on the right face at rest, in front as a badge when out; its
+       backing fills the hollow quarters once it is out, and a faint glow in the accent rises around it -->
+  <g class="shield-move">
+    <g class="glow">
+      <path class="accent glow-pulse" filter="url(#tod-logo-glow)" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+    </g>
+    <path class="backing" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+    <path class="accent" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q97-30 162-118.5T718-480H480v-315l-240 90v207q0 7 2 18h238v316Z" />
+  </g>
+</svg>

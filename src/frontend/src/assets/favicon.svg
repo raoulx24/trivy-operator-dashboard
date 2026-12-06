@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 0 78 88">
+  <!-- the app icon (as app-logo at rest): the cube with the bars (left face), the table (top) and the vulnerability shield
+       (right face). A favicon can't read the app's theme, so it follows the browser / OS color scheme; the faces are stronger
+       than in the app, so they still read at 16 px. -->
+  <style>
+    .face { fill: #18181b; }
+    .accent { fill: #0284c7; }
+    .accent-stroke { stroke: #0284c7; }
+    @media (prefers-color-scheme: dark) {
+      .face { fill: #f4f4f5; }
+      .accent { fill: #38bdf8; }
+      .accent-stroke { stroke: #38bdf8; }
+    }
+  </style>
+  <path class="face" d="M40 4 L74.64 24 L40 44 L5.36 24 Z" opacity=".25" />
+  <path class="face" d="M5.36 24 L40 44 L40 84 L5.36 64 Z" opacity=".6" />
+  <path class="face" d="M40 44 L74.64 24 L74.64 64 L40 84 Z" opacity=".45" />
+  <g class="accent" transform="matrix(.3464 .2 0 .4 5.36 24)">
+    <rect x="13" y="40" width="12" height="48" />
+    <rect x="32" y="62" width="12" height="26" />
+    <rect x="51" y="20" width="12" height="68" />
+    <rect x="70" y="50" width="12" height="38" />
+  </g>
+  <g transform="matrix(.3464 -.2 .3464 .2 5.36 24)">
+    <rect class="accent" x="18" y="18" width="64" height="16" />
+    <g class="accent-stroke" fill="none" stroke-width="7" stroke-linejoin="round">
+      <rect x="18" y="18" width="64" height="64" />
+      <path d="M18 50 H82 M18 66 H82 M42 34 V82" />
+    </g>
+  </g>
+  <path class="accent" transform="matrix(.033566 -.01938 0 .035 41.2124 79.3)" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q97-30 162-118.5T718-480H480v-315l-240 90v207q0 7 2 18h238v316Z" />
+</svg>

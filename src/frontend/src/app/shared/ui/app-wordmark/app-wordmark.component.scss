@@ -1,0 +1,179 @@
+// the wordmark: two lines (its parent, .tod-app-wordmark, sets the line height and the no-wrap)
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+// on one line: Trivy Operator, then Dashboard, on the same baseline
+:host(.tod-wordmark-one-line) {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.3em;
+
+  // as big as Dashboard (stacked, it is smaller so that both lines come out as wide); still a brush faded
+  .tod-app-wordmark-context {
+    font-size: 1em;
+  }
+}
+
+// the second line: the prompt and the final state in the same grid cell, one faded in, the other out
+.second-line {
+  display: grid;
+  // the two states on the same baseline: the prompt (smaller, monospace) stands on the line of Dashboard, not higher
+  align-items: baseline;
+}
+
+.layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: baseline;
+  transition: opacity 250ms ease-out;
+}
+
+.layer-final {
+  opacity: 0;
+  // first in order: the grid takes its baseline from its first item, and on one line Trivy Operator must sit on the baseline
+  // of Dashboard, not on that of the (smaller, monospace) prompt
+  order: -1;
+}
+
+// to the final state: one after the other, not a crossfade (the cursor of an empty prompt would sit over the "D" while both
+// show): the prompt goes out quickly, then "Dashboard" comes in
+:host(.tod-wordmark-final) {
+  .layer-prompt {
+    opacity: 0;
+    transition-duration: 100ms;
+  }
+
+  .layer-final {
+    opacity: 1;
+    transition-duration: 200ms;
+    transition-delay: 100ms;
+  }
+}
+
+// the rollback on hover: a quick fade
+:host(.tod-wordmark-fast) .layer {
+  transition-duration: 120ms;
+}
+
+// --- the prompt: > dashboard, monospace, with a block cursor in the accent ---
+.layer-prompt {
+  font-family: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+.prompt-sign {
+  color: var(--tod-logo-accent);
+  margin-right: 0.35em;
+}
+
+.untyped {
+  visibility: hidden;
+}
+
+.cursor {
+  align-self: center;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.05em;
+  background: var(--tod-logo-accent);
+}
+
+:host(.tod-wordmark-blinking) .cursor {
+  animation: tod-wordmark-blink 400ms steps(1) infinite;
+}
+
+@keyframes tod-wordmark-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+// --- the chart after Dashboard: three bars as tall as the capitals, in the accent ---
+.chart {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.72em;
+  margin-left: 0.3em;
+
+  i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--tod-logo-accent);
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 120ms ease-in;
+  }
+}
+
+// shown: the bars bounce like a spectrum analyzer for a moment, then settle at their heights (the animation starts over
+// each time the final state comes back)
+:host(.tod-wordmark-final) .chart i {
+  &:nth-child(1) {
+    transform: scaleY(0.55);
+    animation: tod-wordmark-spectrum-1 700ms ease-out 100ms backwards;
+  }
+
+  &:nth-child(2) {
+    transform: scaleY(1);
+    animation: tod-wordmark-spectrum-2 700ms ease-out 100ms backwards;
+  }
+
+  &:nth-child(3) {
+    transform: scaleY(0.72);
+    animation: tod-wordmark-spectrum-3 700ms ease-out 100ms backwards;
+  }
+}
+
+@keyframes tod-wordmark-spectrum-1 {
+  0% { transform: scaleY(0); }
+  15% { transform: scaleY(0.9); }
+  30% { transform: scaleY(0.3); }
+  45% { transform: scaleY(0.8); }
+  60% { transform: scaleY(0.35); }
+  80% { transform: scaleY(0.65); }
+  100% { transform: scaleY(0.55); }
+}
+
+@keyframes tod-wordmark-spectrum-2 {
+  0% { transform: scaleY(0); }
+  15% { transform: scaleY(0.5); }
+  30% { transform: scaleY(1); }
+  45% { transform: scaleY(0.6); }
+  60% { transform: scaleY(0.95); }
+  80% { transform: scaleY(0.75); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes tod-wordmark-spectrum-3 {
+  0% { transform: scaleY(0); }
+  15% { transform: scaleY(1); }
+  30% { transform: scaleY(0.45); }
+  45% { transform: scaleY(0.85); }
+  60% { transform: scaleY(0.3); }
+  80% { transform: scaleY(0.8); }
+  100% { transform: scaleY(0.72); }
+}
+
+// the final state at once (a page other than home), and reduced motion: no fades, no blinking, no bouncing
+:host(.tod-wordmark-still) {
+  .layer,
+  .chart i {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .chart i,
+  :host(.tod-wordmark-blinking) .cursor,
+  :host(.tod-wordmark-final) .chart i {
+    transition: none;
+    animation: none;
+  }
+}
