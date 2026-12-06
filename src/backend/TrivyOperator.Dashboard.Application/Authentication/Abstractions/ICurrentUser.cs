@@ -10,6 +10,8 @@ public interface ICurrentUser
     string? Id { get; }
     // the name claim (per preset), e.g. preferred_username
     string? Name { get; }
+    // the "name" claim: first name and surname, for display only (not unique, not stable)
+    string? DisplayName { get; }
     // the RoleClaimType claims (Entra app roles; Keycloak needs the flat "roles" mapper)
     IReadOnlyList<string> Roles { get; }
     // the GroupsClaimType claims; empty when the provider does not send groups (e.g. Entra with app roles)

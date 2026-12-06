@@ -12,6 +12,7 @@ public class CurrentUserService(ICurrentUser currentUser) : ICurrentUserService
             IsAuthenticationEnabled = currentUser.IsAuthenticationEnabled,
             IsAuthenticated = currentUser.IsAuthenticated,
             Name = currentUser.Name,
+            DisplayName = currentUser.DisplayName,
             Roles = [.. currentUser.Roles],
         };
 }

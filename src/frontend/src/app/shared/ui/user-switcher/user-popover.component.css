@@ -27,6 +27,38 @@
   min-width: 0;
 }
 
+.tod-user-popover-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* app-icon is 1.5em square: the font size sets its size (0.7rem -> about 1.05rem), centered on the name line */
+.tod-user-popover-upn {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--p-text-muted-color);
+  padding: 3px;
+  /* a small raised chip (like the counter pill, not a button): says it can be hovered */
+  background: var(--tod-namespace-count-bg);
+  border: 1px solid color-mix(in srgb, var(--p-text-muted-color) 30%, transparent);
+  border-radius: var(--tod-app-border-radius-sm);
+  box-shadow: var(--tod-box-shadow);
+  /* it can be hovered (the sign-in name): the normal arrow cursor, and it lights up */
+  cursor: default;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.tod-user-popover-upn:hover,
+.tod-user-popover-upn:focus-visible {
+  color: var(--p-text-color);
+  border-color: color-mix(in srgb, var(--p-text-muted-color) 60%, transparent);
+}
+
 .tod-user-popover-name {
   font-weight: 600;
   overflow: hidden;
@@ -35,8 +67,18 @@
 }
 
 .tod-user-popover-roles {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   font-size: 0.8rem;
   color: var(--p-text-muted-color);
+}
+
+.tod-user-popover-roles .tod-counter-pill {
+  flex: none;
+}
+
+.tod-user-popover-roles-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

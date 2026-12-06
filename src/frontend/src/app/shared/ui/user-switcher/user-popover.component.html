@@ -2,9 +2,19 @@
   <div class="tod-user-popover-info">
     <app-icon name="person" class="tod-user-popover-icon" />
     <div class="tod-user-popover-text">
-      <span class="tod-user-popover-name">{{ user()?.name || 'Signed in' }}</span>
-      @if (user()?.roles?.length) {
-        <span class="tod-user-popover-roles">{{ user()?.roles?.join(', ') }}</span>
+      <span class="tod-user-popover-name-row">
+        <span class="tod-user-popover-name">{{ user()?.displayName || user()?.name || 'Signed in' }}</span>
+        @if (user()?.name) {
+          <app-icon name="badge" class="tod-user-popover-upn" tabindex="0" aria-label="Show the sign-in name" [todPopover]="'UPN: ' + user()?.name" />
+        }
+      </span>
+      @if (roles().length) {
+        <span class="tod-user-popover-roles">
+          <span class="tod-user-popover-roles-text">{{ shownRoles().join(', ') }}</span>
+          @if (hiddenRoles() > 0) {
+            <span class="tod-counter-pill" [todPopover]="rolesTip" [todPopoverContext]="roles()">+{{ hiddenRoles() }}</span>
+          }
+        </span>
       }
     </div>
   </div>
@@ -13,3 +23,9 @@
     <span>Log out</span>
   </button>
 </div>
+
+<ng-template #rolesTip let-roles>
+  @for (role of roles; track role) {
+    <div>{{ role }}</div>
+  }
+</ng-template>

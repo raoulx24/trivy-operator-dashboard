@@ -9,6 +9,7 @@ public class AnonymousCurrentUser : ICurrentUser
     public bool IsAuthenticated => false;
     public string? Id => null;
     public string? Name => null;
+    public string? DisplayName => null;
     public IReadOnlyList<string> Roles => [];
     public IReadOnlyList<string> Groups => [];
 }

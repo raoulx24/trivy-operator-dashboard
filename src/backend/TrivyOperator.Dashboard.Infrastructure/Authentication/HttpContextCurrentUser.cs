@@ -19,6 +19,8 @@ public class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor, Oi
 
     public string? Name => Principal?.Identity?.Name;
 
+    public string? DisplayName => Principal?.FindFirst("name")?.Value;
+
     public IReadOnlyList<string> Roles => GetValues(claimSettings.RoleClaimType);
 
     public IReadOnlyList<string> Groups => GetValues(claimSettings.GroupsClaimType);
