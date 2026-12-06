@@ -298,14 +298,15 @@
   /* a button next to a select, as tall as it (e.g. generic-sbom's images filter): no border in light mode */
   --tod-select-side-button-border-color: transparent;
 
-  /* the app logo (app-logo): the color of the bars, the table and the shield; the backing of the shield when it comes out as
-     a badge is the nav bar's background, so the cube doesn't show through the shield's hollow quarters */
+  /* the app logo (app-logo): the color of the bars, the table and the shield; the bars on the shield are in the nav bar's
+     background, so they read as cut out of it */
   --tod-logo-accent: var(--p-sky-600);
   --tod-logo-badge-backing: var(--p-menubar-background);
-  /* the cube's faces: in light mode shades of the text color (the top the faintest, it carries the table) */
+  /* the cube's faces: in light mode shades of the text color (the top the faintest, it carries the table); no edges */
   --tod-logo-face-top: color-mix(in srgb, currentColor 10%, transparent);
   --tod-logo-face-right: color-mix(in srgb, currentColor 20%, transparent);
   --tod-logo-face-left: color-mix(in srgb, currentColor 30%, transparent);
+  --tod-logo-edge: transparent;
 }
 
 /* dark mode vars */
@@ -317,13 +318,15 @@
   --tod-rebuild-pill-strong-text: var(--p-orange-300);
   /* a button next to a select: the select's thin border, so it reads as one of the fields */
   --tod-select-side-button-border-color: var(--p-select-border-color);
-  /* the app logo: a lighter accent on the dark nav bar (a petrol mix toward the surfaces was tried, and looked washed out);
-     the faces from the blue-gray dark surfaces, shaded as lit from above: the top the lightest, the left half a step darker,
-     the right a step darker */
+  /* the app logo: a lighter accent on the dark nav bar (a petrol mix toward the surfaces was tried, and looked washed out).
+     The faces darker than the surfaces 600/700 (those were washed out too) and further apart, shaded as lit from above: the
+     top the lightest, then the left, the right about as dark as the nav bar; a faint edge (surface-400) keeps the cube from
+     sinking into the bar (near-black faces were tried: too black, and the shading was lost) */
   --tod-logo-accent: var(--p-sky-400);
-  --tod-logo-face-top: var(--p-surface-600);
-  --tod-logo-face-left: color-mix(in srgb, var(--p-surface-600) 50%, var(--p-surface-700));
-  --tod-logo-face-right: var(--p-surface-700);
+  --tod-logo-face-top: #46556f;
+  --tod-logo-face-left: #38445a;
+  --tod-logo-face-right: #2b3446;
+  --tod-logo-edge: color-mix(in srgb, var(--p-surface-400) 45%, transparent);
 
   /* widget help dialog: the tip card a surface step up from the dialog */
   --tod-help-tip-bg: var(--p-surface-800);

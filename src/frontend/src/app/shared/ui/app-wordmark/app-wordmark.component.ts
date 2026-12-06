@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
 
-// the two states of the second line: the prompt (> dashboard, monospace, with a cursor) or the final one (Dashboard and a
-// small bar chart)
+// the two states: the prompt (> dashboard, monospace, with a cursor, on the second line) or the final one (Dashboard, and the
+// mark next to the name: the logo's shield with its three bars)
 type WordmarkPhase = 'prompt' | 'final';
 
 const WORD = 'dashboard';
@@ -20,13 +20,15 @@ const ERASE_PAUSE_MS = 120; // the empty prompt shows a moment before "Dashboard
 let introPending = true;
 
 /**
- * The name of the app in the nav bar: "Trivy Operator" (small) and, under it, "Dashboard" followed by a small bar chart.
+ * The name of the app in the nav bar: "Trivy Operator" (small) and, under it, "Dashboard"; next to them, as tall as both, the
+ * mark: the logo's shield with its three bars.
  *
  * - On load, on the home page only: an empty prompt, "dashboard" typed char by char, the cursor blinks twice, then the prompt
- *   turns into "Dashboard" and the cursor into the chart, whose bars bounce like a spectrum analyzer before they settle.
+ *   turns into "Dashboard", the mark's bars come up and bounce like a spectrum analyzer in the accent, and then the shield
+ *   comes out of the dark around them while they turn to the nav bar's color (cut out of it, as on the logo).
  * - Hovered (any page): a fast rollback to the empty prompt, then the typing again, and the cursor keeps blinking while
- *   hovered. Leaving: what is typed is erased as with backspace, then the empty prompt turns into "Dashboard" and the
- *   chart, as at the end of the intro.
+ *   hovered (the mark vanishes at once). Leaving: what is typed is erased as with backspace, then the empty prompt turns into
+ *   "Dashboard" and the mark comes as at the end of the intro.
  *
  * The two states are stacked in the same place, so the width never changes while it animates (the nav bar's toolbar fit
  * measures it). With reduced motion: no intro, no typing, no blinking, no bouncing; hover only swaps the two states.
@@ -162,7 +164,7 @@ export class AppWordmarkComponent implements OnInit {
   }
 
   // leaving: what is typed is erased char by char, as with backspace (the cursor stays lit), and once the prompt is empty,
-  // "Dashboard" and the chart come
+  // "Dashboard" and the mark come
   private erasePrompt(): void {
     this.clearTimers();
     const typed = this.typedCount();

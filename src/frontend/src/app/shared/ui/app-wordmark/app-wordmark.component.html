@@ -6,6 +6,16 @@
   </span>
   <span class="layer layer-final">
     <span>Dashboard</span>
-    <span class="chart" aria-hidden="true"><i></i><i></i><i></i></span>
+    <!-- the mark, right after Dashboard and as tall as both lines (it rises from this line beside Trivy Operator): the logo's
+         shield (in its 100 x 120 box) and its three bars. The bars bounce in the accent, then the shield comes out of the
+         dark around them while they turn to the nav bar's color (cut out) -->
+    <span class="mark-slot">
+      <svg class="mark" viewBox="0 0 100 120" aria-hidden="true">
+        <path class="shield" d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z" />
+        <rect class="bar bar-1" x="27" y="52" width="12" height="34" rx="1" />
+        <rect class="bar bar-2" x="44" y="34" width="12" height="52" rx="1" />
+        <rect class="bar bar-3" x="61" y="62" width="12" height="24" rx="1" />
+      </svg>
+    </span>
   </span>
 </span>

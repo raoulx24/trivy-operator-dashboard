@@ -5,11 +5,11 @@
   <defs>
     <clipPath id="tod-logo-cube-clip"><path d="M40 2 L76.6 23 L76.6 65 L40 86 L3.4 65 L3.4 23 Z" /></clipPath>
     <filter id="tod-logo-soft" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="1.8" /></filter>
-    <!-- the glow, in the shield's 960 grid (x 0.084 once the shield is out: 100 there is ~8.4 units of the logo). The shield
-         is first grown (it sits under the opaque backing, so only what goes past its edge shows), then blurred -->
+    <!-- the glow, in the shield's 100 x 120 box (x 0.54 once the shield is out: 10 there is 5.4 units of the logo). The
+         shield is first grown (it sits under the shield itself, so only what goes past its edge shows), then blurred -->
     <filter id="tod-logo-glow" x="-70%" y="-70%" width="240%" height="240%">
-      <feMorphology operator="dilate" radius="45" />
-      <feGaussianBlur stdDeviation="70" />
+      <feMorphology operator="dilate" radius="7" />
+      <feGaussianBlur stdDeviation="11" />
     </filter>
   </defs>
 
@@ -17,6 +17,14 @@
   <path class="face-top" d="M40 4 L74.64 24 L40 44 L5.36 24 Z" />
   <path class="face-left" d="M5.36 24 L40 44 L40 84 L5.36 64 Z" />
   <path class="face-right" d="M40 44 L74.64 24 L74.64 64 L40 84 Z" />
+  <!-- the cube's edges: only in dark mode (transparent in light), so the darker faces don't sink into the nav bar -->
+  <path
+    class="edge"
+    d="M40 4 L74.64 24 L74.64 64 L40 84 L5.36 64 L5.36 24 Z M5.36 24 L40 44 L74.64 24 M40 44 L40 84"
+    fill="none"
+    stroke-width=".7"
+    stroke-linejoin="round"
+  />
 
   <!-- left face: four bars of uneven heights -->
   <g class="accent" transform="matrix(.3464 .2 0 .4 5.36 24)">
@@ -39,18 +47,27 @@
   <g clip-path="url(#tod-logo-cube-clip)">
     <g class="shadow" filter="url(#tod-logo-soft)">
       <g class="shadow-move">
-        <path fill="#000" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+        <path fill="#000" d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z" />
       </g>
     </g>
   </g>
 
-  <!-- the shield (assets/icons/security.svg, in its 960 grid): on the right face at rest, in front as a badge when out; its
-       backing fills the hollow quarters once it is out, and a faint glow in the accent rises around it -->
+  <!-- the shield, in a 100 x 120 box: three points on top (the corners and the middle) with the edges sagging between them,
+       straight sides curving into the point. On the right face at rest, in front as a badge when out, with a faint glow in the
+       accent around it. On it, three bars in the nav bar's color (they read as cut out), as on the favicon -->
   <g class="shield-move">
     <g class="glow">
-      <path class="accent glow-pulse" filter="url(#tod-logo-glow)" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
+      <path
+        class="accent glow-pulse"
+        filter="url(#tod-logo-glow)"
+        d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z"
+      />
     </g>
-    <path class="backing" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Z" />
-    <path class="accent" d="M480-80q-139-35-229.5-159.5T160-516v-244l320-120 320 120v244q0 152-90.5 276.5T480-80Zm0-84q97-30 162-118.5T718-480H480v-315l-240 90v207q0 7 2 18h238v316Z" />
+    <path class="accent" d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z" />
+    <g class="cut-out">
+      <rect x="27" y="52" width="12" height="34" rx="1" />
+      <rect x="44" y="34" width="12" height="52" rx="1" />
+      <rect x="61" y="62" width="12" height="24" rx="1" />
+    </g>
   </g>
 </svg>

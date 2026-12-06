@@ -24,6 +24,10 @@
   fill: var(--tod-logo-face-right);
 }
 
+.edge {
+  stroke: var(--tod-logo-edge);
+}
+
 .accent {
   fill: var(--tod-logo-accent);
 }
@@ -32,7 +36,8 @@
   stroke: var(--tod-logo-accent);
 }
 
-.backing {
+// the bars on the shield, in the nav bar's color (they read as cut out of the shield)
+.cut-out {
   fill: var(--tod-logo-badge-backing);
 }
 
@@ -45,43 +50,37 @@
 }
 
 .shadow,
-.backing,
 .glow {
   transition: opacity 400ms ease-out;
 }
 
-// at rest: the shield lies on the right face (the face's skew, composed with the fitting of the 960 icon into the face)
+// at rest: the shield lies on the right face (the face's skew, composed with the fitting of the shield's 100 x 120 box into
+// the face: scaled 0.62, moved 19, 13)
 .shield-move,
 .shadow-move {
-  transform: matrix(0.033566, -0.01938, 0, 0.035, 41.2124, 79.3);
+  transform: matrix(0.214768, -0.124, 0, 0.248, 46.5816, 45.4);
 }
 
 .shadow,
-.backing,
 .glow {
   opacity: 0;
 }
 
-// hovered: the shield in front of the cube's lower right, upright and larger; its backing fills the hollow quarters (so the
-// cube doesn't show through them) and its shadow falls on the cube, a little to the left and down. Nothing moves for those
-// who asked for reduced motion: the logo stays the plain cube.
+// hovered: the shield in front of the cube's lower right, upright and larger (scaled 0.54), and its shadow on the cube, a
+// little to the left and down. Nothing moves for those who asked for reduced motion: the logo stays the plain cube.
 @media (prefers-reduced-motion: no-preference) {
   :host(.tod-logo-animated:hover),
   :host(.tod-logo-animated.tod-logo-active) {
     .shield-move {
-      transform: matrix(0.084375, 0, 0, 0.084375, 30.5, 92.25);
+      transform: matrix(0.54, 0, 0, 0.54, 44, 19);
     }
 
     .shadow-move {
-      transform: matrix(0.084375, 0, 0, 0.084375, 26, 94.25);
+      transform: matrix(0.54, 0, 0, 0.54, 39.5, 21);
     }
 
     .shadow {
       opacity: 0.35;
-    }
-
-    .backing {
-      opacity: 1;
     }
 
     // the glow comes up once the shield is mostly out (and fades with no delay when it goes back); while out, it breathes

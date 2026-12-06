@@ -4,13 +4,13 @@
   flex-direction: column;
 }
 
-// on one line: Trivy Operator, then Dashboard, on the same baseline
+// on one line: Trivy Operator, then Dashboard, on the same baseline; Trivy Operator as big as Dashboard (stacked, it is
+// smaller so that both lines come out as wide), still a brush faded
 :host(.tod-wordmark-one-line) {
   flex-direction: row;
   align-items: baseline;
   gap: 0.3em;
 
-  // as big as Dashboard (stacked, it is smaller so that both lines come out as wide); still a brush faded
   .tod-app-wordmark-context {
     font-size: 1em;
   }
@@ -90,79 +90,133 @@
   }
 }
 
-// --- the chart after Dashboard: three bars as tall as the capitals, in the accent ---
-.chart {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 0.72em;
-  margin-left: 0.3em;
+// --- the mark: the logo's shield and its three bars ---
+// its place after Dashboard: as wide as the mark and the gap before it, as tall as the line; the mark stands on the bottom
+// of the line, as tall as the two lines of the name (0.78em and 1em, at a line height of 1.1), so it rises beside the first
+// (shield 100 x 120: 1.96em tall is 1.63em wide)
+.mark-slot {
+  position: relative;
+  align-self: stretch;
+  width: 1.98em;
+}
 
-  i {
-    display: block;
-    width: 3px;
-    height: 100%;
-    border-radius: 1px;
-    background: var(--tod-logo-accent);
-    transform-origin: bottom;
-    transform: scaleY(0);
-    transition: transform 120ms ease-in;
+// a faint static glow in the accent around it
+.mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 1.96em;
+  width: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.12em color-mix(in srgb, var(--tod-logo-accent) 50%, transparent));
+}
+
+// on one line: as tall as the line
+:host(.tod-wordmark-one-line) {
+  .mark-slot {
+    width: 1.22em;
+  }
+
+  .mark {
+    height: 1.1em;
   }
 }
 
-// shown: the bars bounce like a spectrum analyzer for a moment, then settle at their heights (the animation starts over
-// each time the final state comes back)
-:host(.tod-wordmark-final) .chart i {
-  &:nth-child(1) {
-    transform: scaleY(0.55);
-    animation: tod-wordmark-spectrum-1 700ms ease-out 100ms backwards;
+// not shown (the prompt): nothing, at once (no bars, no shield)
+.shield {
+  fill: var(--tod-logo-accent);
+  opacity: 0;
+}
+
+.bar {
+  fill: var(--tod-logo-accent);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+
+// shown (the animations start over each time the final state comes back): the bars come up and bounce like a spectrum
+// analyzer, in the accent (700 ms); then the shield comes out of the dark around them, linearly (700 ms), and in its last
+// 200 ms the bars turn to the nav bar's color, so they end cut out of it, as on the logo (turning all along, they would
+// match the half-faded shield halfway and vanish for a moment)
+:host(.tod-wordmark-final) {
+  .bar {
+    transform: none;
+    fill: var(--tod-logo-badge-backing);
+    animation-duration: 700ms, 200ms;
+    animation-timing-function: ease-out, linear;
+    animation-delay: 100ms, 1300ms;
+    animation-fill-mode: backwards;
   }
 
-  &:nth-child(2) {
-    transform: scaleY(1);
-    animation: tod-wordmark-spectrum-2 700ms ease-out 100ms backwards;
+  .bar-1 {
+    animation-name: tod-wordmark-spectrum-1, tod-wordmark-bar-cut;
   }
 
-  &:nth-child(3) {
-    transform: scaleY(0.72);
-    animation: tod-wordmark-spectrum-3 700ms ease-out 100ms backwards;
+  .bar-2 {
+    animation-name: tod-wordmark-spectrum-2, tod-wordmark-bar-cut;
+  }
+
+  .bar-3 {
+    animation-name: tod-wordmark-spectrum-3, tod-wordmark-bar-cut;
+  }
+
+  .shield {
+    opacity: 1;
+    animation: tod-wordmark-shield-in 700ms linear 800ms backwards;
   }
 }
 
+// (from only: each ends on the value the final state gives it)
+@keyframes tod-wordmark-bar-cut {
+  from {
+    fill: var(--tod-logo-accent);
+  }
+}
+
+@keyframes tod-wordmark-shield-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// the bounces, relative to each bar's own height (1 = where it settles)
 @keyframes tod-wordmark-spectrum-1 {
   0% { transform: scaleY(0); }
-  15% { transform: scaleY(0.9); }
-  30% { transform: scaleY(0.3); }
-  45% { transform: scaleY(0.8); }
-  60% { transform: scaleY(0.35); }
-  80% { transform: scaleY(0.65); }
-  100% { transform: scaleY(0.55); }
+  15% { transform: scaleY(1.5); }
+  30% { transform: scaleY(0.55); }
+  45% { transform: scaleY(1.35); }
+  60% { transform: scaleY(0.65); }
+  80% { transform: scaleY(1.15); }
+  100% { transform: scaleY(1); }
 }
 
 @keyframes tod-wordmark-spectrum-2 {
   0% { transform: scaleY(0); }
   15% { transform: scaleY(0.5); }
-  30% { transform: scaleY(1); }
+  30% { transform: scaleY(1.1); }
   45% { transform: scaleY(0.6); }
-  60% { transform: scaleY(0.95); }
-  80% { transform: scaleY(0.75); }
+  60% { transform: scaleY(1.05); }
+  80% { transform: scaleY(0.8); }
   100% { transform: scaleY(1); }
 }
 
 @keyframes tod-wordmark-spectrum-3 {
   0% { transform: scaleY(0); }
-  15% { transform: scaleY(1); }
-  30% { transform: scaleY(0.45); }
-  45% { transform: scaleY(0.85); }
-  60% { transform: scaleY(0.3); }
-  80% { transform: scaleY(0.8); }
-  100% { transform: scaleY(0.72); }
+  15% { transform: scaleY(2); }
+  30% { transform: scaleY(0.6); }
+  45% { transform: scaleY(1.6); }
+  60% { transform: scaleY(0.5); }
+  80% { transform: scaleY(1.3); }
+  100% { transform: scaleY(1); }
 }
 
-// the final state at once (a page other than home), and reduced motion: no fades, no blinking, no bouncing
+// the final state at once (a page other than home), and reduced motion: no fades, no blinking, no bouncing (the mark is
+// there at once, as it ends)
 :host(.tod-wordmark-still) {
   .layer,
-  .chart i {
+  .bar,
+  .shield {
     transition: none;
     animation: none;
   }
@@ -170,9 +224,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layer,
-  .chart i,
   :host(.tod-wordmark-blinking) .cursor,
-  :host(.tod-wordmark-final) .chart i {
+  :host(.tod-wordmark-final) .bar,
+  :host(.tod-wordmark-final) .shield {
     transition: none;
     animation: none;
   }
