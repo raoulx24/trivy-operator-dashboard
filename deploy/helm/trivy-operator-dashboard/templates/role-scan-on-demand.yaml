@@ -1,0 +1,30 @@
+{{- if and .Values.scanOnDemand.enabled .Values.scanOnDemand.rbac.create -}}
+# the scan pods live in the reserved namespace only; the ClusterRole already reads the reports everywhere
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "trivy-operator-dashboard.fullname" . }}-scan
+  namespace: {{ .Values.scanOnDemand.namespaceName }}
+  labels:
+    {{- include "trivy-operator-dashboard.labels" . | nindent 4 }}
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["create", "get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "trivy-operator-dashboard.fullname" . }}-scan
+  namespace: {{ .Values.scanOnDemand.namespaceName }}
+  labels:
+    {{- include "trivy-operator-dashboard.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "trivy-operator-dashboard.fullname" . }}-scan
+subjects:
+- kind: ServiceAccount
+  name: {{ include "trivy-operator-dashboard.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+{{- end }}

@@ -9,19 +9,22 @@ kubernetes:
   useDefaultContext: true                                 # if true, default context will be used and cache will be active
   namespaceList: ""                                       # a list of namespaces, comma delimited
   excludedNamespaceList: ""                               # namespaces to ignore, comma delimited
-  # trivyUseXyzReport true, false - if the reports are active in TOD or not
-  trivyUseClusterComplianceReport: true
-  trivyUseClusterInfraAssessmentReport: true
-  trivyUseClusterRbacAssessmentReport: true
-  trivyUseClusterSbomReport: true
-  trivyUseClusterVulnerabilityReport: true
-  trivyUseConfigAuditReport: true
-  trivyUseInfraAssessmentReport: true
-  trivyUseExposedSecretReport: true
-  trivyUseRbacAssessmentReport: true
-  trivyUseSbomReport: true
-  trivyUseVulnerabilityReport: true
-  
+
+# which Trivy report kinds are active in TOD (true, false)
+# replaces kubernetes.trivyUse*Report of 1.9, which 2.0 ignores
+enabledTrivyReports:
+  clusterComplianceReport: true
+  clusterConfigAuditReport: true
+  clusterInfraAssessmentReport: true
+  clusterRbacAssessmentReport: true
+  clusterSbomReport: true
+  clusterVulnerabilityReport: true
+  configAuditReport: true
+  exposedSecretReport: true
+  infraAssessmentReport: true
+  rbacAssessmentReport: true
+  sbomReport: true
+  vulnerabilityReport: true
 
 fileRepository:
   enabled: false                                          # true, false
@@ -31,6 +34,7 @@ fileRepository:
   pvcName: "trivy-operator-pvc"                           # the pvc name of trivy operator
   basePath: "/var/lib/trivy-operator"                     # where the pcv will be mounted and consumed by TOD
   clusterComplianceReportCrSubpath: "cluster_compliance_report"
+  clusterConfigAuditReportCrSubpath: ""
   clusterInfraAssessmentReportCrSubpath: ""
   clusterRbacAssessmentReportCrSubpath: ""
   clusterSbomReportCrSubpath: "cluster_sbom_reports"
@@ -121,11 +125,126 @@ openTelemetry:
   prometheusExporterPort:  # 8901
 
 imageUpdates:
+  enabled: true
+  processingIntervalInSeconds: 60
+  tagDigestTtlInMinutes: 360
+  floatingTagDigestTtlInMinutes: 60
+  tagListTtlInMinutes: 1440
+  errorTtlInMinutes: 30
+  requestTimeoutInSeconds: 30
+  maxConcurrentRequests: 4
+  maxConcurrentRequestsPerRegistry: 2
+  maxTagsPerRepository: 10000
+  maxRequestsPerTick: 200
+  subjectGraceInMinutes: 120
+  registryAllowList: ""                                   # registry hosts, comma delimited; empty: all
+  registryDenyList: ""                                    # wins over the allow list
   registriesPath: /opt/tod/registries                     # the configmap with the mappings file (mappings.json) is mounted here
   credentialsPath: /opt/tod/creds                         # the secret below is mounted here; every file in it is read as a .dockerconfigjson
   credentialsSecretName: regcred                          # existing secret (kubernetes.io/dockerconfigjson); not mounted when empty; the pod starts without it
   registryMappings: {}                                    # source registry -> target (host[/path prefix]), e.g. docker.io: harbor.local/v2/dockerhub-proxy
   repositoryMappings: {}                                  # name -> { Source, Target }, added to / overriding the built-in ones
+
+# end-of-life info of the products behind the images, from endoflife.date
+endOfLife:
+  enabled: true
+  baseUrl: https://endoflife.date/api/v1
+  processingIntervalInSeconds: 60
+  productTtlInMinutes: 1440
+  notFoundTtlInMinutes: 1440
+  errorTtlInMinutes: 15
+  requestTimeoutInSeconds: 30
+
+# KEV / EPSS / EUVD enrichment of the CVEs
+cveEnrichment:
+  enabled: true
+  housekeepingIntervalInSeconds: 300
+  kev:
+    enabled: true
+    url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+    processingIntervalInSeconds: 60
+    refreshIntervalInMinutes: 360
+    errorTtlInMinutes: 15
+    requestTimeoutInSeconds: 60
+  epss:
+    enabled: true
+    baseUrl: https://api.first.org/data/v1
+    processingIntervalInSeconds: 60
+    entryTtlInMinutes: 1440
+    batchSize: 100
+    errorTtlInMinutes: 15
+    requestTimeoutInSeconds: 30
+  euvd:
+    enabled: true
+    baseUrl: https://euvdservices.enisa.europa.eu/api
+    processingIntervalInSeconds: 60
+    refreshIntervalInMinutes: 360
+    pageSize: 100
+    errorTtlInMinutes: 15
+    requestTimeoutInSeconds: 30
+
+# the CVE details dialog
+cveDetails:
+  enabled: true
+  provider: CveOrg                                        # CveOrg, Nvd
+  allowAnyCve: true
+  cveOrg:
+    baseUrl: https://cveawg.mitre.org/api/cve
+    requestTimeoutInSeconds: 30
+  nvd:
+    baseUrl: https://services.nvd.nist.gov/rest/json/cves/2.0
+    apiKey: ""                                            # optional; stored in the chart secret; ignored when existingSecret is set
+    existingSecret: ""                                    # recommended: an existing secret with the API key
+    existingSecretKey: api-key                            # the key of the API key in existingSecret
+    requestTimeoutInSeconds: 30
+
+# scan an image on demand with a Trivy pod in a reserved namespace
+# the namespace is NOT created by the chart: create it first (and the service account / pull secret, if used)
+scanOnDemand:
+  enabled: false
+  namespaceName: trivy-scans
+  serviceAccountName: ""                                  # empty: the default one of the namespace
+  imagePullSecretName: ""                                 # must exist in the namespace
+  initContainerImage: registry.k8s.io/pause:3.10
+  initContainerCommand: []                                # empty for pause; e.g. ["tail", "-f", "/dev/null"] for alpine
+  allowedReportTypes: "VulnerabilityReport,ExposedSecretReport,SbomReport"
+  registryAllowList: ""                                   # comma delimited; empty: all
+  registryDenyList: ""                                    # wins over the allow list
+  scanTimeoutSeconds: 900
+  reportsGracePeriodSeconds: 30
+  resultTtlHours: 168
+  maxConcurrentScans: 3
+  maxQueuedScans: 20
+  pollIntervalSeconds: 5
+  rbac:
+    create: true                                          # a Role + RoleBinding in namespaceName: pods create, get, list, delete
+
+# watchers of the Trivy reports
+watchers:
+  watchTimeoutInSeconds: 600
+  filterWatchersWithNoActivity: true
+  maxConcurrentInitialLists: 2
+  resourceListPageSize: 100
+  resourceListPageSizes:                                  # per report type, for the ones with large objects
+    SbomReport: 20
+  retryBaseDelaySeconds: 1
+  retryMaxDelaySeconds: 60
+  permanentFailureRetrySeconds: 300
+  redAfterConsecutiveFailures: 5
+  redAfterSeconds: 300
+
+digestLifetimes:
+  retentionInDays: 60
+  retentionRunIntervalInMinutes: 60
+
+queues:
+  capacity: 100
+
+inMemoryCache:
+  expireInMinutes: 10
+
+fileExport:
+  tempFolder: ""                                          # empty: the default
 
 # if needed extra environment values can be provided here
 extraEnvValues: []

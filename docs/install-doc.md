@@ -55,7 +55,15 @@ In Helm values file, the following sections are app related
 | kubeConfigSecretName            | the secret that holds the kubeconfig content | 
 | namespaceList                   | comma-separated list of namespaces. Providing this disables the namespaces watcher |
 | useDefaultContext               | if `true`, only the default context is used and watchers are enabled. <br>if `false`, all contexts are used, but watchers are disabled
-| trivyUse*TrivyReportName*Report | enables or disables the specific *Trivy Report* module - for brevity, the full list is not provided here; in Helm values they are fully provided |
+
+### `enabledTrivyReports` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| *trivyReportName*Report         | `true` or `false`; enables or disables the specific *Trivy Report* module (e.g. `vulnerabilityReport`, `clusterConfigAuditReport`) - for brevity, the full list is not provided here; in Helm values they are fully provided |
+
+> **Note: upgrading from 1.9**  
+> The `kubernetes.trivyUse*Report` values of 1.9 are replaced by this section and are ignored by 2.0 (every report kind would stay on). Move them to `enabledTrivyReports.*`
 
 ### `history` section
 | key name                        | description |
@@ -115,6 +123,143 @@ In Helm values file, the following sections are app related
 | runtimeInstrumentationEnabled       | enables or disables runtime instrumentation |
 | prometheusExporterPort              | port for Prometheus metrics export. **Experimental**; prefer using OpenTelemetry for Prometheus metrics |
 
+### `logging` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| level                           | minimum log level: `Debug`, `Information`, `Warning`, `Error`. More on [Logging - Serilog](#logging---serilog) |
+
+### `publicBaseUrl`, `cors` and `forwardedHeaders` sections
+
+They apply with authentication on or off.
+
+| key name                        | description |
+| --------------------------------|-------------|
+| publicBaseUrl                   | the address the browser uses, e.g. `https://trivy.example.com` or, under an ingress path, `https://example.com/my-path`. Empty: taken from the `X-Forwarded-Proto/-Host/-Prefix` headers set by the ingress. Recommended to set with authentication |
+| cors.allowedOrigins             | comma-separated origins allowed to call the API from another origin. Empty: same origin only (the usual case) |
+| forwardedHeaders.knownNetworks  | comma-separated CIDRs of who may set the `X-Forwarded-*` headers (the ingress controller), e.g. `10.244.0.0/16` |
+| forwardedHeaders.knownProxies   | the same, as comma-separated IPs. Both empty: anybody |
+
+> **Note: forwarded headers**  
+> With both lists empty, anyone who reaches the pod directly (from inside the cluster, past the ingress) can fake the client IP, scheme, host and path prefix. With authentication on, set `knownNetworks` to the pod CIDR of the ingress controller
+
+### `authentication` section
+
+Sign-in with an OpenID Connect identity provider (Entra ID, ADFS, Keycloak or any standard one). It is **authentication only**: a signed-in user sees everything. Disabled by default (everything is anonymous). The provider setup, with samples, is in the [OIDC authentication guide](./work/oidc-authentication.md)
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables authentication |
+| oidc.preset                     | `Generic`, `Entra`, `Adfs` or `Keycloak`; the defaults of the claim settings below |
+| oidc.authority                  | **required** when enabled. The issuer, e.g. `https://login.microsoftonline.com/<tenant>/v2.0` |
+| oidc.clientId                   | **required** when enabled |
+| oidc.clientSecret               | stored in the chart secret. Ignored when `existingSecret` is set |
+| oidc.existingSecret             | recommended: an existing secret holding the client secret |
+| oidc.existingSecretKey          | the key of the client secret in `existingSecret` (default `client-secret`) |
+| oidc.scopes                     | space-separated scopes |
+| oidc.nameClaimType, roleClaimType, groupsClaimType | empty: taken from the preset |
+| oidc.getClaimsFromUserInfoEndpoint | `""`, `"true"` or `"false"`; empty: taken from the preset |
+| oidc.requireHttpsMetadata       | the discovery document must be HTTPS (default `true`) |
+| session.idleTimeoutMinutes      | sliding timeout |
+| session.absoluteTimeoutHours    | timeout counted from the sign-in |
+
+> **Note: authentication**  
+
+1. The chart refuses to install when `enabled` is `true` without an authority, a client id, and a client secret (`clientSecret` or `existingSecret`)
+2. Register `<public base url>/signin-oidc` and `<public base url>/signout-callback-oidc` at the provider
+3. The sign-in cookie is encrypted with keys kept in an `emptyDir`, and sessions are in memory: the app runs as a single instance, and a new pod signs the users out (usually silently, through the provider's own session)
+4. The backend listens on HTTP; TLS ends at the ingress
+
+### `scanOnDemand` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables scanning an image on demand. Needs the default context, no file repository, and history (Redis/Valkey) enabled. If the startup checks fail, the feature is turned off with a reason |
+| namespaceName                   | the reserved namespace where the scan pods run. **Not created by the chart**: create it first |
+| serviceAccountName              | service account of the scan pods (its `imagePullSecrets` are used by Trivy). Empty: the `default` one of the namespace. Must exist |
+| imagePullSecretName             | a pull secret put on the scan pods. Must exist in `namespaceName` |
+| initContainerImage              | the init container that blocks forever, so the scanned image never runs |
+| initContainerCommand            | a list; empty for `pause`, e.g. `["tail", "-f", "/dev/null"]` for an image like alpine |
+| allowedReportTypes              | comma-separated report types the user can choose from |
+| registryAllowList               | comma-separated registry hosts (exact or `*.azurecr.io`). Empty: all |
+| registryDenyList                | same format; wins over the allow list |
+| scanTimeoutSeconds              | no selected report by then: the scan times out |
+| reportsGracePeriodSeconds       | after the first selected report, how long to wait for the other ones |
+| resultTtlHours                  | how long a scan result is kept |
+| maxConcurrentScans              | scan pods at the same time |
+| maxQueuedScans                  | pending and running scans; a submit beyond it is refused |
+| pollIntervalSeconds             | how often the runner checks the scans |
+| rbac.create                     | creates a Role and a RoleBinding in `namespaceName` (pods: `create`, `get`, `list`, `delete`) for the dashboard service account. Only when `enabled` is `true` |
+
+More on [Tips & Tricks](./tips-and-tricks.md). `PodTemplateFile` is not a chart value; it can be set with `extraEnvValues` (`SCANONDEMAND__PODTEMPLATEFILE`)
+
+### `cveDetails` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables the CVE details dialog |
+| provider                        | `CveOrg` or `Nvd` |
+| allowAnyCve                     | allows looking up CVEs that are not in the reports |
+| cveOrg / nvd                    | `baseUrl` and `requestTimeoutInSeconds` of each provider |
+| nvd.apiKey                      | optional NVD API key, stored in the chart secret. Ignored when `existingSecret` is set |
+| nvd.existingSecret              | recommended: an existing secret holding the API key |
+| nvd.existingSecretKey           | the key of the API key in `existingSecret` |
+
+### `cveEnrichment` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables the enrichment of CVEs |
+| housekeepingIntervalInSeconds   | interval of the cleanup of the enrichment data |
+| kev / epss / euvd               | one subsection per source (CISA KEV, FIRST EPSS, ENISA EUVD), each with `enabled`, its url, intervals, TTLs, timeout (and `batchSize` / `pageSize`) |
+
+### `endOfLife` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables the end-of-life information, taken from endoflife.date |
+| baseUrl                         | the API address |
+| processingIntervalInSeconds     | how often the pending products are processed |
+| productTtlInMinutes, notFoundTtlInMinutes, errorTtlInMinutes | how long a found, not found or failed lookup is cached |
+| requestTimeoutInSeconds         | timeout of one request |
+
+### `imageUpdates` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables the check for newer images |
+| tagDigestTtlInMinutes, floatingTagDigestTtlInMinutes, tagListTtlInMinutes, errorTtlInMinutes | cache lifetimes of the registry answers |
+| maxConcurrentRequests, maxConcurrentRequestsPerRegistry, maxRequestsPerTick, maxTagsPerRepository | limits on the registry calls |
+| registryAllowList, registryDenyList | comma-separated registry hosts; empty allow list: all; the deny list wins |
+| registryMappings, repositoryMappings | mappings of source registries / repositories to the ones actually reachable (mirrors, proxies). Rendered in a ConfigMap and reloaded on change |
+| credentialsSecretName           | an existing `kubernetes.io/dockerconfigjson` secret, mounted at `credentialsPath`. Not mounted when empty |
+
+The other keys (`processingIntervalInSeconds`, `requestTimeoutInSeconds`, `subjectGraceInMinutes`, `registriesPath`, `credentialsPath`) are described in the Helm values
+
+### `watchers` section
+
+| key name                        | description |
+| --------------------------------|-------------|
+| watchTimeoutInSeconds           | timeout of one watch request |
+| filterWatchersWithNoActivity    | hides the watchers with no activity |
+| maxConcurrentInitialLists       | how many initial lists run at the same time |
+| resourceListPageSize            | page size of the initial list |
+| resourceListPageSizes           | a map: page size per report type, for the ones with large objects (e.g. `SbomReport`) |
+| retryBaseDelaySeconds, retryMaxDelaySeconds, permanentFailureRetrySeconds | retry delays after a failure |
+| redAfterConsecutiveFailures, redAfterSeconds | when a watcher turns red |
+
+### Other sections
+
+| key name                        | description |
+| --------------------------------|-------------|
+| digestLifetimes                 | `retentionInDays` and `retentionRunIntervalInMinutes` of the digest bookkeeping |
+| queues.capacity                 | capacity of the internal queues |
+| inMemoryCache.expireInMinutes   | expiry of the in-memory cache |
+| fileExport.tempFolder           | temp folder for exported files. Empty: the default |
+
+> **Note: outbound calls**  
+> By default the pod calls `api.github.com`, `endoflife.date`, `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` and `cveawg.mitre.org`. For air-gapped clusters, turn off `gitHub.serverCheckForUpdates`, `endOfLife.enabled`, `cveEnrichment.enabled` and `cveDetails.enabled`
+
 > **Note: kube config file**  
 
 1. **Important:** This feature is experimental. If the user provides a kubeconfig, it must be one where all defined connections are actually usable - meaning the authentication plugins work (kubelogin, aws-iam-authenticator, gcloud, OIDC, Vault etc.), the clusters are reachable and with proper RBAC, certificates are valid, and no session or token has expired
@@ -167,7 +312,7 @@ If set to `true`, only default context will be used and watchers are activated. 
 > **Note: file repository**
 
 1. **Important:** the feature is experimental (as the feature from trivy Operator is not mature)
-2. **Important:** if activated, all parameters from `kubernetes`, except `trivyUse*TrivyReportName*Report` ones, are ignored. And no RBAC is needed
+2. **Important:** if activated, all parameters from `kubernetes`, except the `enabledTrivyReports` ones (outside `kubernetes`), are ignored. And no RBAC is needed
 3. Minimal additional values that must be set:
 
    ```yaml

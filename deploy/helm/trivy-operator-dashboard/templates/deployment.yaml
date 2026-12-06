@@ -47,33 +47,37 @@ spec:
           value: {{ .Values.kubernetes.namespaceList | quote }}
         - name: KUBERNETES__EXCLUDEDNAMESPACELIST
           value: {{ .Values.kubernetes.excludedNamespaceList | quote }}
-        - name: KUBERNETES__TRIVYUSECLUSTERCOMPLIANCEREPORT
-          value: {{ .Values.kubernetes.trivyUseClusterComplianceReport | quote }}
-        - name: KUBERNETES__TRIVYUSECLUSTERINFRAASSESSMENTREPORT
-          value: {{ .Values.kubernetes.trivyUseClusterInfraAssessmentReport | quote }}
-        - name: KUBERNETES__TRIVYUSECLUSTERRBACASSESSMENTREPORT
-          value: {{ .Values.kubernetes.trivyUseClusterRbacAssessmentReport | quote }}
-        - name: KUBERNETES__TRIVYUSECLUSTERSBOMREPORT
-          value: {{ .Values.kubernetes.trivyUseClusterSbomReport | quote }}
-        - name: KUBERNETES__TRIVYUSECLUSTERVULNERABILITYREPORT
-          value: {{ .Values.kubernetes.trivyUseClusterVulnerabilityReport | quote }}
-        - name: KUBERNETES__TRIVYUSECONFIGAUDITREPORT
-          value: {{ .Values.kubernetes.trivyUseConfigAuditReport | quote }}
-        - name: KUBERNETES__TRIVYUSEINFRAASSESSMENTREPORT
-          value: {{ .Values.kubernetes.trivyUseInfraAssessmentReport | quote }}
-        - name: KUBERNETES__TRIVYUSEEXPOSEDSECRETREPORT
-          value: {{ .Values.kubernetes.trivyUseExposedSecretReport | quote }}
-        - name: KUBERNETES__TRIVYUSERBACASSESSMENTREPORT
-          value: {{ .Values.kubernetes.trivyUseRbacAssessmentReport | quote }}
-        - name: KUBERNETES__TRIVYUSESBOMREPORT
-          value: {{ .Values.kubernetes.trivyUseSbomReport | quote }}
-        - name: KUBERNETES__TRIVYUSEVULNERABILITYREPORT
-          value: {{ .Values.kubernetes.trivyUseVulnerabilityReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERCOMPLIANCEREPORT
+          value: {{ .Values.enabledTrivyReports.clusterComplianceReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERCONFIGAUDITREPORT
+          value: {{ .Values.enabledTrivyReports.clusterConfigAuditReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERINFRAASSESSMENTREPORT
+          value: {{ .Values.enabledTrivyReports.clusterInfraAssessmentReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERRBACASSESSMENTREPORT
+          value: {{ .Values.enabledTrivyReports.clusterRbacAssessmentReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERSBOMREPORT
+          value: {{ .Values.enabledTrivyReports.clusterSbomReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CLUSTERVULNERABILITYREPORT
+          value: {{ .Values.enabledTrivyReports.clusterVulnerabilityReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__CONFIGAUDITREPORT
+          value: {{ .Values.enabledTrivyReports.configAuditReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__EXPOSEDSECRETREPORT
+          value: {{ .Values.enabledTrivyReports.exposedSecretReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__INFRAASSESSMENTREPORT
+          value: {{ .Values.enabledTrivyReports.infraAssessmentReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__RBACASSESSMENTREPORT
+          value: {{ .Values.enabledTrivyReports.rbacAssessmentReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__SBOMREPORT
+          value: {{ .Values.enabledTrivyReports.sbomReport | quote }}
+        - name: ENABLEDTRIVYREPORTS__VULNERABILITYREPORT
+          value: {{ .Values.enabledTrivyReports.vulnerabilityReport | quote }}
         - name: FILEREPOSITORY__BASEPATH
           value: {{ if include "trivy-operator-dashboard.fileRepositoryAllValuesSet" . }}{{ .Values.fileRepository.basePath | quote }}{{ else }}""{{ end }}
         {{- if include "trivy-operator-dashboard.fileRepositoryAllValuesSet" . }}
         - name: FILEREPOSITORY__CLUSTERCOMPLIANCEREPORTCRSUBPATH
           value: {{ .Values.fileRepository.clusterComplianceReportCrSubpath | quote }}
+        - name: FILEREPOSITORY__CLUSTERCONFIGAUDITREPORTCRSUBPATH
+          value: {{ .Values.fileRepository.clusterConfigAuditReportCrSubpath | quote }}
         - name: FILEREPOSITORY__CLUSTERINFRAASSESSMENTREPORTCRSUBPATH
           value: {{ .Values.fileRepository.clusterInfraAssessmentReportCrSubpath | quote }}
         - name: FILEREPOSITORY__CLUSTERRBACASSESSMENTREPORTCRSUBPATH
@@ -201,6 +205,183 @@ spec:
         {{- if .Values.imageUpdates.credentialsSecretName }}
         - name: IMAGEUPDATES__CREDENTIALSFOLDER
           value: {{ .Values.imageUpdates.credentialsPath }}
+        {{- end }}
+        - name: IMAGEUPDATES__ENABLED
+          value: {{ .Values.imageUpdates.enabled | quote }}
+        - name: IMAGEUPDATES__PROCESSINGINTERVALINSECONDS
+          value: {{ .Values.imageUpdates.processingIntervalInSeconds | quote }}
+        - name: IMAGEUPDATES__TAGDIGESTTTLINMINUTES
+          value: {{ .Values.imageUpdates.tagDigestTtlInMinutes | quote }}
+        - name: IMAGEUPDATES__FLOATINGTAGDIGESTTTLINMINUTES
+          value: {{ .Values.imageUpdates.floatingTagDigestTtlInMinutes | quote }}
+        - name: IMAGEUPDATES__TAGLISTTTLINMINUTES
+          value: {{ .Values.imageUpdates.tagListTtlInMinutes | quote }}
+        - name: IMAGEUPDATES__ERRORTTLINMINUTES
+          value: {{ .Values.imageUpdates.errorTtlInMinutes | quote }}
+        - name: IMAGEUPDATES__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.imageUpdates.requestTimeoutInSeconds | quote }}
+        - name: IMAGEUPDATES__MAXCONCURRENTREQUESTS
+          value: {{ .Values.imageUpdates.maxConcurrentRequests | quote }}
+        - name: IMAGEUPDATES__MAXCONCURRENTREQUESTSPERREGISTRY
+          value: {{ .Values.imageUpdates.maxConcurrentRequestsPerRegistry | quote }}
+        - name: IMAGEUPDATES__MAXTAGSPERREPOSITORY
+          value: {{ .Values.imageUpdates.maxTagsPerRepository | quote }}
+        - name: IMAGEUPDATES__MAXREQUESTSPERTICK
+          value: {{ .Values.imageUpdates.maxRequestsPerTick | quote }}
+        - name: IMAGEUPDATES__SUBJECTGRACEINMINUTES
+          value: {{ .Values.imageUpdates.subjectGraceInMinutes | quote }}
+        - name: IMAGEUPDATES__REGISTRYALLOWLIST
+          value: {{ .Values.imageUpdates.registryAllowList | quote }}
+        - name: IMAGEUPDATES__REGISTRYDENYLIST
+          value: {{ .Values.imageUpdates.registryDenyList | quote }}
+        - name: ENDOFLIFE__ENABLED
+          value: {{ .Values.endOfLife.enabled | quote }}
+        - name: ENDOFLIFE__BASEURL
+          value: {{ .Values.endOfLife.baseUrl | quote }}
+        - name: ENDOFLIFE__PROCESSINGINTERVALINSECONDS
+          value: {{ .Values.endOfLife.processingIntervalInSeconds | quote }}
+        - name: ENDOFLIFE__PRODUCTTTLINMINUTES
+          value: {{ .Values.endOfLife.productTtlInMinutes | quote }}
+        - name: ENDOFLIFE__NOTFOUNDTTLINMINUTES
+          value: {{ .Values.endOfLife.notFoundTtlInMinutes | quote }}
+        - name: ENDOFLIFE__ERRORTTLINMINUTES
+          value: {{ .Values.endOfLife.errorTtlInMinutes | quote }}
+        - name: ENDOFLIFE__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.endOfLife.requestTimeoutInSeconds | quote }}
+        - name: CVEENRICHMENT__ENABLED
+          value: {{ .Values.cveEnrichment.enabled | quote }}
+        - name: CVEENRICHMENT__HOUSEKEEPINGINTERVALINSECONDS
+          value: {{ .Values.cveEnrichment.housekeepingIntervalInSeconds | quote }}
+        - name: CVEENRICHMENT__KEV__ENABLED
+          value: {{ .Values.cveEnrichment.kev.enabled | quote }}
+        - name: CVEENRICHMENT__KEV__URL
+          value: {{ .Values.cveEnrichment.kev.url | quote }}
+        - name: CVEENRICHMENT__KEV__PROCESSINGINTERVALINSECONDS
+          value: {{ .Values.cveEnrichment.kev.processingIntervalInSeconds | quote }}
+        - name: CVEENRICHMENT__KEV__REFRESHINTERVALINMINUTES
+          value: {{ .Values.cveEnrichment.kev.refreshIntervalInMinutes | quote }}
+        - name: CVEENRICHMENT__KEV__ERRORTTLINMINUTES
+          value: {{ .Values.cveEnrichment.kev.errorTtlInMinutes | quote }}
+        - name: CVEENRICHMENT__KEV__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.cveEnrichment.kev.requestTimeoutInSeconds | quote }}
+        - name: CVEENRICHMENT__EPSS__ENABLED
+          value: {{ .Values.cveEnrichment.epss.enabled | quote }}
+        - name: CVEENRICHMENT__EPSS__BASEURL
+          value: {{ .Values.cveEnrichment.epss.baseUrl | quote }}
+        - name: CVEENRICHMENT__EPSS__PROCESSINGINTERVALINSECONDS
+          value: {{ .Values.cveEnrichment.epss.processingIntervalInSeconds | quote }}
+        - name: CVEENRICHMENT__EPSS__ENTRYTTLINMINUTES
+          value: {{ .Values.cveEnrichment.epss.entryTtlInMinutes | quote }}
+        - name: CVEENRICHMENT__EPSS__BATCHSIZE
+          value: {{ .Values.cveEnrichment.epss.batchSize | quote }}
+        - name: CVEENRICHMENT__EPSS__ERRORTTLINMINUTES
+          value: {{ .Values.cveEnrichment.epss.errorTtlInMinutes | quote }}
+        - name: CVEENRICHMENT__EPSS__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.cveEnrichment.epss.requestTimeoutInSeconds | quote }}
+        - name: CVEENRICHMENT__EUVD__ENABLED
+          value: {{ .Values.cveEnrichment.euvd.enabled | quote }}
+        - name: CVEENRICHMENT__EUVD__BASEURL
+          value: {{ .Values.cveEnrichment.euvd.baseUrl | quote }}
+        - name: CVEENRICHMENT__EUVD__PROCESSINGINTERVALINSECONDS
+          value: {{ .Values.cveEnrichment.euvd.processingIntervalInSeconds | quote }}
+        - name: CVEENRICHMENT__EUVD__REFRESHINTERVALINMINUTES
+          value: {{ .Values.cveEnrichment.euvd.refreshIntervalInMinutes | quote }}
+        - name: CVEENRICHMENT__EUVD__PAGESIZE
+          value: {{ .Values.cveEnrichment.euvd.pageSize | quote }}
+        - name: CVEENRICHMENT__EUVD__ERRORTTLINMINUTES
+          value: {{ .Values.cveEnrichment.euvd.errorTtlInMinutes | quote }}
+        - name: CVEENRICHMENT__EUVD__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.cveEnrichment.euvd.requestTimeoutInSeconds | quote }}
+        - name: CVEDETAILS__ENABLED
+          value: {{ .Values.cveDetails.enabled | quote }}
+        - name: CVEDETAILS__PROVIDER
+          value: {{ .Values.cveDetails.provider | quote }}
+        - name: CVEDETAILS__ALLOWANYCVE
+          value: {{ .Values.cveDetails.allowAnyCve | quote }}
+        - name: CVEDETAILS__CVEORG__BASEURL
+          value: {{ .Values.cveDetails.cveOrg.baseUrl | quote }}
+        - name: CVEDETAILS__CVEORG__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.cveDetails.cveOrg.requestTimeoutInSeconds | quote }}
+        - name: CVEDETAILS__NVD__BASEURL
+          value: {{ .Values.cveDetails.nvd.baseUrl | quote }}
+        - name: CVEDETAILS__NVD__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.cveDetails.nvd.requestTimeoutInSeconds | quote }}
+        {{- with .Values.cveDetails.nvd }}
+        {{- if or .apiKey .existingSecret }}
+        - name: CVEDETAILS__NVD__APIKEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ .existingSecret | default (include "trivy-operator-dashboard.fullname" $) }}
+              key: {{ ternary .existingSecretKey "NVD_API_KEY" (not (empty .existingSecret)) }}
+        {{- end }}
+        {{- end }}
+        - name: WATCHERS__WATCHTIMEOUTINSECONDS
+          value: {{ .Values.watchers.watchTimeoutInSeconds | quote }}
+        - name: WATCHERS__FILTERWATCHERSWITHNOACTIVITY
+          value: {{ .Values.watchers.filterWatchersWithNoActivity | quote }}
+        - name: WATCHERS__MAXCONCURRENTINITIALLISTS
+          value: {{ .Values.watchers.maxConcurrentInitialLists | quote }}
+        - name: WATCHERS__RESOURCELISTPAGESIZE
+          value: {{ .Values.watchers.resourceListPageSize | quote }}
+        - name: WATCHERS__RETRYBASEDELAYSECONDS
+          value: {{ .Values.watchers.retryBaseDelaySeconds | quote }}
+        - name: WATCHERS__RETRYMAXDELAYSECONDS
+          value: {{ .Values.watchers.retryMaxDelaySeconds | quote }}
+        - name: WATCHERS__PERMANENTFAILURERETRYSECONDS
+          value: {{ .Values.watchers.permanentFailureRetrySeconds | quote }}
+        - name: WATCHERS__REDAFTERCONSECUTIVEFAILURES
+          value: {{ .Values.watchers.redAfterConsecutiveFailures | quote }}
+        - name: WATCHERS__REDAFTERSECONDS
+          value: {{ .Values.watchers.redAfterSeconds | quote }}
+        {{- range $type, $size := .Values.watchers.resourceListPageSizes }}
+        - name: WATCHERS__RESOURCELISTPAGESIZES__{{ upper $type }}
+          value: {{ $size | quote }}
+        {{- end }}
+        - name: DIGESTLIFETIMES__RETENTIONINDAYS
+          value: {{ .Values.digestLifetimes.retentionInDays | quote }}
+        - name: DIGESTLIFETIMES__RETENTIONRUNINTERVALINMINUTES
+          value: {{ .Values.digestLifetimes.retentionRunIntervalInMinutes | quote }}
+        - name: QUEUES__CAPACITY
+          value: {{ .Values.queues.capacity | quote }}
+        - name: INMEMORYCACHE__EXPIREINMINUTES
+          value: {{ .Values.inMemoryCache.expireInMinutes | quote }}
+        {{- if .Values.fileExport.tempFolder }}
+        - name: FILEEXPORT__TEMPFOLDER
+          value: {{ .Values.fileExport.tempFolder | quote }}
+        {{- end }}
+        - name: SCANONDEMAND__ENABLED
+          value: {{ .Values.scanOnDemand.enabled | quote }}
+        {{- if .Values.scanOnDemand.enabled }}
+        - name: SCANONDEMAND__NAMESPACENAME
+          value: {{ .Values.scanOnDemand.namespaceName | quote }}
+        - name: SCANONDEMAND__SERVICEACCOUNTNAME
+          value: {{ .Values.scanOnDemand.serviceAccountName | quote }}
+        - name: SCANONDEMAND__IMAGEPULLSECRETNAME
+          value: {{ .Values.scanOnDemand.imagePullSecretName | quote }}
+        - name: SCANONDEMAND__INITCONTAINERIMAGE
+          value: {{ .Values.scanOnDemand.initContainerImage | quote }}
+        - name: SCANONDEMAND__ALLOWEDREPORTTYPES
+          value: {{ .Values.scanOnDemand.allowedReportTypes | quote }}
+        - name: SCANONDEMAND__REGISTRYALLOWLIST
+          value: {{ .Values.scanOnDemand.registryAllowList | quote }}
+        - name: SCANONDEMAND__REGISTRYDENYLIST
+          value: {{ .Values.scanOnDemand.registryDenyList | quote }}
+        - name: SCANONDEMAND__SCANTIMEOUTSECONDS
+          value: {{ .Values.scanOnDemand.scanTimeoutSeconds | quote }}
+        - name: SCANONDEMAND__REPORTSGRACEPERIODSECONDS
+          value: {{ .Values.scanOnDemand.reportsGracePeriodSeconds | quote }}
+        - name: SCANONDEMAND__RESULTTTLHOURS
+          value: {{ .Values.scanOnDemand.resultTtlHours | quote }}
+        - name: SCANONDEMAND__MAXCONCURRENTSCANS
+          value: {{ .Values.scanOnDemand.maxConcurrentScans | quote }}
+        - name: SCANONDEMAND__MAXQUEUEDSCANS
+          value: {{ .Values.scanOnDemand.maxQueuedScans | quote }}
+        - name: SCANONDEMAND__POLLINTERVALSECONDS
+          value: {{ .Values.scanOnDemand.pollIntervalSeconds | quote }}
+        {{- range $i, $c := .Values.scanOnDemand.initContainerCommand }}
+        - name: SCANONDEMAND__INITCONTAINERCOMMAND__{{ $i }}
+          value: {{ $c | quote }}
+        {{- end }}
         {{- end }}
         # mounted files are reloaded on change only with polling (the volumes are symlinks, no inotify)
         - name: DOTNET_USE_POLLING_FILE_WATCHER
