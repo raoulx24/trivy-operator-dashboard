@@ -69,7 +69,7 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
   protected readonly noun = 'licenses';
 
   // as the other widgets: the body is as tall as theirs, and the list is as thin (a part of the collapsed width)
-  protected readonly expandedHeight = '56rem';
+  protected readonly expandedHeight = '50.5rem';
   protected readonly listRatio = 0.525;
 
   // the list sorts by name (a license has no severity)

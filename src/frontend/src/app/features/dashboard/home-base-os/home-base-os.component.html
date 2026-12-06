@@ -39,7 +39,7 @@
           <app-eol-runway [todChartTip]="runwayTip" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
         </app-trivy-box>
       } @else {
-        <app-eol-runway [todChartTip]="runwayTip" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
+        <app-eol-runway [todChartTip]="runwayTip" [maxHeight]="runwayMaxHeight" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
       }
     </div>
 

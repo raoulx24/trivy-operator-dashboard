@@ -10,7 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { HomeBaseOsImageRowDto } from '@api/models/home-base-os-image-row-dto';
 import { HomeBaseOsItemDto } from '@api/models/home-base-os-item-dto';
 import { HomeService } from '@api/services/home.service';
-import { EolRunwayComponent } from '@shared/ui/eol-runway/eol-runway.component';
+import { EolRunwayComponent, eolRunwayHeight } from '@shared/ui/eol-runway/eol-runway.component';
 import {
   EOL_RISK_DAYS,
   EOL_STATE_COLORS,
@@ -241,6 +241,8 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
   // a new drawing on every creation of the widget (e.g. every visit of the home page), the same while it lives
   private readonly createdAt = new Date().toISOString();
   protected readonly fillSeedBoxes = `Base OS boxes ${this.createdAt}`;
+  // the collapsed runway shows this many OS versions, the others scroll (the expanded one shows all of them)
+  protected readonly runwayMaxHeight = eolRunwayHeight(9);
   protected readonly fillSeedRunway = `Base OS runway ${this.createdAt}`;
 
   protected readonly state = computed<HomeWidgetState>(() => {

@@ -104,7 +104,7 @@ export class HomeWhereIsCheckComponent extends HomeWidgetBase {
   // the height of a row of the list (a scroller needs the same for all): the id, two lines of title, the counts
   protected readonly rowHeight = 110;
   // the height of the expanded widget body (it needs a fixed one: the list and the table scroll in it)
-  protected readonly expandedHeight = '56rem';
+  protected readonly expandedHeight = '50.5rem';
 
   private readonly homeService = inject(HomeService);
 

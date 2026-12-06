@@ -148,7 +148,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   // the collapsed list: the ids that wait the longest, up to collapsedListLimit, collapsedVisibleRows seen and the others
   // scrolled to
   private static readonly collapsedListLimit = 100;
-  protected readonly collapsedVisibleRows = 3;
+  protected readonly collapsedVisibleRows = 4;
 
   // the help dialog of the frame (html): short, the important parts in bold
   protected readonly help: HomeWidgetHelp = {

@@ -33,7 +33,7 @@ import { RebuildLaneView } from './home-rebuilds.types';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the lanes seen in the collapsed list (the others are scrolled to)
-const COLLAPSED_VISIBLE_LANES = 3;
+const COLLAPSED_VISIBLE_LANES = 2;
 // the room of a character of a runway label (px, a rough size), to cut a label that does not fit
 const LABEL_CHAR_WIDTH = 7;
 const LABEL_PADDING = 16;

@@ -73,7 +73,7 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
   protected readonly rowHeight = 104;
 
   // as the other widgets: the body is as tall as theirs, and the list is as thin (a part of the collapsed width)
-  protected readonly expandedHeight = '56rem';
+  protected readonly expandedHeight = '50.5rem';
   protected readonly listRatio = 0.525;
 
   protected readonly noun = 'purls';

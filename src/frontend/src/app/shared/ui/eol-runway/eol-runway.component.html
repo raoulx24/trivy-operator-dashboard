@@ -1,5 +1,17 @@
 @if (bars().length > 0) {
-  <svg class="runway" [style.--grow-time]="grow() + 'ms'" [attr.width]="viewWidth()" [attr.height]="height()" role="img" aria-label="EOL runway">
+  <!-- the top ("today") and the bottom (the years) are drawings of their own, so they stay in place while the rows scroll
+       (the padding is the one of the scroller) -->
+  <div class="px-2">
+    <svg class="runway" aria-hidden="true" [attr.width]="viewWidth()" [attr.height]="top">
+      <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="todayX()" y="7" text-anchor="middle" dominant-baseline="central">today</text>
+    </svg>
+  </div>
+
+  <!-- the rows, in a vertical scroller as tall as they are, up to maxHeight (with the top and the axis) -->
+  <div [style.height.px]="rowsViewHeight()">
+    <app-scroller direction="vertical" class="block h-full">
+      <div>
+  <svg class="runway" [style.--grow-time]="grow() + 'ms'" [attr.width]="viewWidth()" [attr.height]="rowsHeight()" role="img" aria-label="EOL runway">
     <defs>
       <!-- the overdue part of an end of life row: diagonal lines in the end of life color -->
       <pattern [attr.id]="hatchId" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -83,17 +95,24 @@
       </g>
     }
 
-    <line class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" y1="22" [attr.y2]="rowsBottom()" />
-    <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="todayX()" y="7" text-anchor="middle" dominant-baseline="central">today</text>
-    @for (tick of ticks(); track tick.label) {
-      <line class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" [attr.y1]="rowsBottom()" [attr.y2]="rowsBottom() + 4" />
-      <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="tick.x" [attr.y]="rowsBottom() + 14" text-anchor="middle" dominant-baseline="central">
-        {{ tick.label }}
-      </text>
-    }
+    <line class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" y1="0" [attr.y2]="rowsHeight()" />
   </svg>
+      </div>
+    </app-scroller>
+  </div>
 
-  <div class="legend tod-chart-legend tod-text-muted-color">
+  <div class="px-2">
+    <svg class="runway" aria-hidden="true" [attr.width]="viewWidth()" [attr.height]="axisHeight">
+      @for (tick of ticks(); track tick.label) {
+        <line class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" y1="0" y2="4" />
+        <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="tick.x" y="14" text-anchor="middle" dominant-baseline="central">
+          {{ tick.label }}
+        </text>
+      }
+    </svg>
+  </div>
+
+  <div class="legend tod-chart-legend tod-text-muted-color px-2">
     <!-- the labels and the order of the state select button of the base os widget; the popover says what a state means -->
     @for (item of legend(); track item.state) {
       <span

@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { ScrollerComponent } from '../scroller/scroller.component';
 import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
 
@@ -44,6 +45,13 @@ const AXIS_HEIGHT = 22;
 const MIN_BAR_WIDTH = 6;
 // the longest a bar takes to grow (ms)
 const MAX_GROW = 600;
+// the padding of the box of the rows (the one of app-scroller, kept on the top and the axis drawings too), left and right
+const SIDE_PADDING = 8;
+
+// the height (px) of a runway with this many rows, the top and the axis included: the maxHeight that shows them all
+export function eolRunwayHeight(rows: number): number {
+  return TOP_HEIGHT + rows * ROW_HEIGHT + AXIS_HEIGHT;
+}
 
 // the runway of OS cycles: one bar per cycle, from the left edge of the axis to its end of life, with today marked
 // - the axis shows monthsBefore months before today and yearsAfter years after; a later end is a bar to the axis end, then a dashed line and an arrow
@@ -53,10 +61,13 @@ const MAX_GROW = 600;
 // - "today" is above the chart, the years below it, so they never overlap
 // - animate: the runway starts clear and when the data arrives the bars grow from the left, one after the other in a random
 //   order of rows, all within animationDuration (ms) in total; the same data does not play again (a resize does not)
+// - the top ("today") and the axis (the years) are drawn apart, the rows are in a vertical app-scroller, as tall as they are up to
+//   maxHeight (px, the top and the axis included): more rows scroll; null = all the rows are shown
 // - dates are "yyyy-MM-dd" (UTC); items are drawn sorted by end of life
 @Component({
   selector: 'app-eol-runway',
   standalone: true,
+  imports: [ScrollerComponent],
   templateUrl: './eol-runway.component.html',
   styleUrl: './eol-runway.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,16 +82,20 @@ export class EolRunwayComponent {
   // an end of life in less than this many days is risky: it has its own color, whatever the support phase
   riskDays = input<number>(EOL_RISK_DAYS);
   animate = input<boolean>(false);
+  maxHeight = input<number | null>(null);
   animationDuration = input<number>(1000);
   protected readonly barHeight = BAR_HEIGHT;
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly top = TOP_HEIGHT;
+  protected readonly axisHeight = AXIS_HEIGHT;
   protected readonly barsLeft = LABEL_WIDTH;
   protected readonly iconSize = ICON_SIZE;
   protected readonly iconX = LABEL_WIDTH - ICON_GUTTER;
   protected readonly hatchId = `eol-runway-hatch-${nextHatchId++}`;
 
-  protected readonly viewWidth = signal(DEFAULT_WIDTH);
+  private readonly hostWidth = signal(DEFAULT_WIDTH);
+  // the width of the drawings: the host without the padding at its sides
+  protected readonly viewWidth = computed(() => Math.max(0, this.hostWidth() - 2 * SIDE_PADDING));
   // how long one bar takes to grow (the last one starts at animationDuration minus this, so everything is done within
   // animationDuration)
   protected readonly grow = computed(() => Math.min(MAX_GROW, Math.max(0, this.animationDuration())));
@@ -134,7 +149,7 @@ export class EolRunwayComponent {
     afterNextRender(() => {
       const observer = new ResizeObserver(() => {
         const width = Math.floor(host.clientWidth);
-        if (width > 0) this.viewWidth.set(width);
+        if (width > 0) this.hostWidth.set(width);
       });
       observer.observe(host);
       destroyRef.onDestroy(() => observer.disconnect());
@@ -177,7 +192,7 @@ export class EolRunwayComponent {
         return {
           label: item.label,
           state,
-          y: TOP_HEIGHT + i * ROW_HEIGHT,
+          y: i * ROW_HEIGHT,
           width,
           clipped: eol > end,
           overdueWidth: state === 'eol' ? Math.max(0, this.scale(today, start, end) - width) : 0,
@@ -214,8 +229,14 @@ export class EolRunwayComponent {
     return ticks;
   });
 
-  protected readonly rowsBottom = computed(() => TOP_HEIGHT + this.bars().length * ROW_HEIGHT);
-  protected readonly height = computed(() => this.rowsBottom() + AXIS_HEIGHT);
+  protected readonly rowsHeight = computed(() => this.bars().length * ROW_HEIGHT);
+  // the height of the scroller of the rows: all of them, or what maxHeight leaves after the top and the axis (one row at least)
+  protected readonly rowsViewHeight = computed(() => {
+    const max = this.maxHeight();
+    return max === null
+      ? this.rowsHeight()
+      : Math.min(this.rowsHeight(), Math.max(ROW_HEIGHT, max - TOP_HEIGHT - AXIS_HEIGHT));
+  });
 
   private scale(ms: number, start: number, end: number): number {
     return ((ms - start) / (end - start)) * this.barsWidth();

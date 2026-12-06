@@ -165,7 +165,7 @@
     />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
     <app-home-failing-checks
       [hint]="stateHint()"

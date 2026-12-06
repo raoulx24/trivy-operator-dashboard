@@ -148,7 +148,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   // the height of a row of the list (a scroller needs the same for all): the id, three lines of title, the tags
   protected readonly rowHeight = 130;
   // the height of the expanded widget body (it needs a fixed one: the list and the graph scroll in it)
-  protected readonly expandedHeight = '56rem';
+  protected readonly expandedHeight = '50.5rem';
 
   private readonly homeService = inject(HomeService);
   private readonly mainAppInitService = inject(MainAppInitService);

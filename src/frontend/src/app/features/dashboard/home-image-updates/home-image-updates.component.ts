@@ -52,7 +52,7 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 export class HomeImageUpdatesComponent extends HomeWidgetBase {
   // images asked for (the server allows 500); the collapsed widget shows maxVisibleImages and scrolls to the others (the expanded one, all); the counts are the real ones
   private static readonly limit = 500;
-  protected readonly maxVisibleImages = 3;
+  protected readonly maxVisibleImages = 2;
 
   // the height of an image row (the same for all, so the viewport is known): the name line and the tags line
   protected readonly rowHeight = 64;
