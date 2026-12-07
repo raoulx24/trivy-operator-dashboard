@@ -21,6 +21,7 @@ using TrivyOperator.Dashboard.Application.Hosting.Options;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Infrastructure.Shared.JsonConverters;
+using TrivyOperator.Dashboard.Infrastructure.StaticFiles;
 using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 using JsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 using IPNetwork = System.Net.IPNetwork;
@@ -59,6 +60,7 @@ public static class ApiServiceRegistrationExtensions
         services.AddCrossOriginProtection(configuration);
 
         services.AddSingleton<SecurityHeadersMiddleware>();
+        services.AddSingleton<PrecompressedStaticFilesMiddleware>();
 
         if (!environment.IsProduction())
         {

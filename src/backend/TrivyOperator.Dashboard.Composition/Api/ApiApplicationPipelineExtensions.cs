@@ -2,6 +2,7 @@
 using Serilog.Events;
 using System.Text.RegularExpressions;
 using TrivyOperator.Dashboard.Infrastructure.Authentication;
+using TrivyOperator.Dashboard.Infrastructure.StaticFiles;
 using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 
 namespace TrivyOperator.Dashboard.Composition.Api;
@@ -29,11 +30,16 @@ public static partial class ApiPipelineExtensions
 
         // index.html is served only by the fallback endpoint (MapApiEndpoints), so it goes through authorization when
         // authentication is on; the static file middleware runs before routing and would skip it. The bundles stay
-        // public (no data in them). No UseDefaultFiles: "/" reaches the fallback too
+        // public (no data in them). No UseDefaultFiles: "/" reaches the fallback too. The precompressed copies (.br/.gz)
+        // of the bundles are picked right before the static files (index.html stays uncompressed, from the fallback)
         StaticFileOptions staticFileOptions = CreateStaticFileOptions();
         app.UseWhen(
             context => !IsIndexHtml(context.Request.Path),
-            branch => branch.UseStaticFiles(staticFileOptions));
+            branch =>
+            {
+                branch.UseMiddleware<PrecompressedStaticFilesMiddleware>();
+                branch.UseStaticFiles(staticFileOptions);
+            });
 
         app.MapStaticAssets();
 
@@ -94,14 +100,22 @@ public static partial class ApiPipelineExtensions
     //   the content, so they are kept for good without asking;
     // - the rest, with names that stay when the content changes (assets/*, favicon.ico): kept, but checked on each use
     //   (no-cache): the browser sends back the ETag / Last-Modified the static file middleware gave it, and gets a 304 with no
-    //   body while the file is unchanged
+    //   body while the file is unchanged.
+    // The precompressed copies (main-X.js.br, picked by PrecompressedStaticFilesMiddleware) get the content type of the
+    // original, their Content-Encoding, and the caching rule of the original name
     internal static StaticFileOptions CreateStaticFileOptions() =>
         new()
         {
+            ContentTypeProvider = new PrecompressedContentTypeProvider(),
             OnPrepareResponse = ctx =>
             {
                 IHeaderDictionary headers = ctx.Context.Response.Headers;
                 string? path = ctx.File.PhysicalPath;
+
+                if (PrecompressedContentTypeProvider.GetContentEncoding(ctx.File.Name) is { } contentEncoding)
+                {
+                    headers.ContentEncoding = contentEncoding;
+                }
 
                 if (path?.EndsWith("index.html") ?? false)
                 {
@@ -112,7 +126,7 @@ public static partial class ApiPipelineExtensions
                     headers.Append("Pragma", "no-cache");
                     headers.Append("Expires", "0");
                 }
-                else if (HashedFileNameRegex().IsMatch(ctx.File.Name))
+                else if (HashedFileNameRegex().IsMatch(PrecompressedContentTypeProvider.StripCompressionExtension(ctx.File.Name)))
                 {
                     headers.Append(
                         "Cache-Control",
