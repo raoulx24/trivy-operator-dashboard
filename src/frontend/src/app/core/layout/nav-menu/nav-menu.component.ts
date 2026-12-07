@@ -97,15 +97,42 @@ export class NavMenuComponent {
   private readonly panelToggle = viewChild('panelToggle', { read: ElementRef<HTMLElement> });
 
   constructor() {
-    // the panel opens at the left of the toolbar zone: it may not run past the right edge of the screen (it wraps instead)
-    effect(() => {
+    // the panel opens at the left of the toolbar zone, or centered when the toolbar is collapsed; it never runs past the
+    // edges of the screen (it wraps instead). It is placed again whenever its size changes (its content may come after it
+    // is opened) and when the window is resized
+    effect((onCleanup) => {
       const panel = this.panelHost()?.nativeElement;
       if (!panel) return;
-      const available = Math.max(0, window.innerWidth - panel.getBoundingClientRect().left - 16);
-      panel.style.maxWidth = available + 'px';
-      panel.style.minWidth = Math.min(512, available) + 'px';
+      const collapsed = this.toolbarCompact();
+      const place = () => this.placePanel(panel, collapsed);
+      place();
+      const observer = new ResizeObserver(place);
+      observer.observe(panel);
+      window.addEventListener('resize', place);
+      onCleanup(() => {
+        observer.disconnect();
+        window.removeEventListener('resize', place);
+      });
     });
   }
+
+  private placePanel(panel: HTMLElement, collapsed: boolean) {
+    const margin = 16;
+    const screen = document.documentElement.clientWidth; // without the scrollbar
+    panel.style.left = '0'; // its container is the toolbar zone: at left 0 the panel starts at the zone
+    const zoneLeft = panel.getBoundingClientRect().left;
+    // never wider than 90vw
+    const available = Math.min(0.9 * screen, collapsed ? screen - 2 * margin : screen - zoneLeft - margin);
+    panel.style.maxWidth = Math.max(0, available) + 'px';
+    panel.style.minWidth = Math.min(512, Math.max(0, available)) + 'px';
+    if (collapsed) {
+      // the zone is narrow and sits at the left: the panel is centered on the screen instead
+      const width = panel.getBoundingClientRect().width;
+      const left = Math.min(Math.max((screen - width) / 2, margin), Math.max(margin, screen - width - margin));
+      panel.style.left = left - zoneLeft + 'px';
+    }
+  }
+
   // matched against MenuItem.id (= NavEntry.route) in the template
   activeRoute = this.currentPageService.route;
 

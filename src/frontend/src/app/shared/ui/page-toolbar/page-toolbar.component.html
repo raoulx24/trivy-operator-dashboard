@@ -184,7 +184,7 @@
       />
     </div>
   </div>
-  <p-popover #allPopover appendTo="body" [dismissable]="false">
+  <p-popover #allPopover appendTo="body" [dismissable]="false" (onShow)="keepInScreen(allPopover)">
     <div class="tod-home-filter-popover">
       <ng-container *ngTemplateOutlet="subjectGroup; context: { $implicit: 'inline' }" />
       <ng-container *ngTemplateOutlet="filterGroups" />
@@ -213,7 +213,7 @@
               (onClick)="subjectPopover.toggle($event)"
             />
           </div>
-          <p-popover #subjectPopover appendTo="body" [dismissable]="false">
+          <p-popover #subjectPopover appendTo="body" [dismissable]="false" (onShow)="keepInScreen(subjectPopover)">
             <ng-container *ngTemplateOutlet="subjectGroup; context: { $implicit: 'inline' }" />
           </p-popover>
         } @else {
@@ -242,7 +242,7 @@
               (onClick)="filtersPopover.toggle($event)"
             />
           </div>
-          <p-popover #filtersPopover appendTo="body" [dismissable]="false">
+          <p-popover #filtersPopover appendTo="body" [dismissable]="false" (onShow)="keepInScreen(filtersPopover)">
             <div class="tod-home-filter-popover">
               <ng-container *ngTemplateOutlet="filterGroups" />
             </div>

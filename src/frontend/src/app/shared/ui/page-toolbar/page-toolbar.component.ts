@@ -259,6 +259,27 @@ export class PageToolbarComponent {
   }
 
   // the refresh of the popover below md: the popover closes, as the page reloads
+  // PrimeNG places a popover under its button and keeps it only just inside the screen: it is kept a margin (the one of
+  // the panel of the toolbar) away from the left and right edges. Its arrow points at the left edge of the button (and
+  // wanders off the button when the popover is moved): it is put at the center of the button
+  protected keepInScreen(popover: Popover) {
+    const element = popover.container;
+    if (!element) return;
+    const margin = 16;
+    const screen = document.documentElement.clientWidth;
+    const width = element.offsetWidth;
+    const left = Math.min(Math.max(element.offsetLeft, margin), Math.max(margin, screen - width - margin));
+    element.style.left = left + 'px';
+
+    const target = popover.target as HTMLElement | null | undefined;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const center = rect.left + window.scrollX + rect.width / 2;
+    const arrow = Math.min(Math.max(center - left, margin), Math.max(margin, width - margin));
+    // the arrow is placed at (offset + this): the offset is a token of the theme
+    element.style.setProperty('--p-popover-arrow-left', 'calc(' + arrow + 'px - var(--p-popover-arrow-offset))');
+  }
+
   protected onRefreshInPopover() {
     this.allPopover()?.hide();
     this.refresh.emit();

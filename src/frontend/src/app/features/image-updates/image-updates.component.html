@@ -42,7 +42,7 @@
 
     <!-- the panel of the toolbar (the chevron): the counts of the images -->
     <ng-template appToolbarPanel>
-      <span class="text-sm whitespace-nowrap">
+      <span class="text-sm">
         @for (part of summary(); track part.label; let first = $first) {
           @if (!first) {
             <span class="tod-text-muted-color"> · </span>

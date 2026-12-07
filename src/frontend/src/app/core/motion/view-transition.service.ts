@@ -37,6 +37,11 @@ export class ViewTransitionService {
         }),
     );
 
+    // `ready` and `updateCallbackDone` reject too when the transition is skipped or aborted (e.g. the viewport size
+    // changed while it was starting); left unhandled they reach the global error handler as an "Unexpected error"
+    transition.ready.catch(() => undefined);
+    transition.updateCallbackDone.catch(() => undefined);
+
     return transition.finished
       .catch(() => undefined) // skipped (e.g. tab hidden, or replaced by another): the change is made, only the animation is lost
       .then(() => {

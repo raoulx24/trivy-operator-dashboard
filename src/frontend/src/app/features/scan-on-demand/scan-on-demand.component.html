@@ -17,7 +17,9 @@
           (refresh)="loadScans()"
         >
           <ng-template appToolbarSubject caption="What to scan" icon="pi pi-search" let-mode>
-            <span class="tod-toolbar-field tod-sod-image-field" [class.tod-sod-image-field-compact]="mode === 'compact'">
+            <span class="tod-toolbar-field tod-sod-image-field" [class.tod-sod-image-field-compact]="mode === 'compact'"
+              [class.tod-sod-image-field-inline]="mode === 'inline'"
+            >
               <input
                 pInputText
                 id="sod-image"

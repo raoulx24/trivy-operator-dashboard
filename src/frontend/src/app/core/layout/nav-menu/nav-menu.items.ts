@@ -49,32 +49,6 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'Namespaced - Detailed',
-    icon: 'dynamic_feed',
-    expanded: false,
-    entries: [
-      { label: 'Vulnerabilities', icon: 'security', route: 'vulnerability-reports-detailed', reportId: 'vr' },
-      { label: 'Vulnerabilities History', icon: 'safety_check', route: 'vulnerability-reports-history-detailed', reportId: 'vrh' },
-      { label: 'SBOMs', icon: 'graph_3', route: 'sbom-reports-detailed', reportId: 'sr' },
-      { label: 'Config Audits', icon: 'assignment', route: 'config-audit-reports-detailed', reportId: 'car' },
-      { label: 'Exposed Secrets', icon: 'key_off', route: 'exposed-secret-reports-detailed', reportId: 'esr' },
-      { label: 'RBAC Assessments', icon: 'admin_panel_settings', route: 'rbac-assessment-reports-detailed', reportId: 'rar' },
-      { label: 'Infra Assessments', icon: 'host', route: 'infra-assessment-reports-detailed', reportId: 'iar' },
-    ],
-  },
-  {
-    label: 'Cluster Level - Detailed',
-    icon: 'storage',
-    expanded: false,
-    entries: [
-      { label: 'Vulnerabilities', icon: 'security', route: 'cluster-vulnerability-reports-detailed', reportId: 'cvr' },
-      { label: 'RBAC Assessments', icon: 'admin_panel_settings', route: 'cluster-rbac-assessment-reports-detailed', reportId: 'crar' },
-      { label: 'Compliance', icon: 'policy', route: 'cluster-compliance-reports-detailed', reportId: 'ccr' },
-      { label: 'Config Audits', icon: 'assignment', route: 'cluster-config-audit-reports-detailed', reportId: 'ccar' },
-      { label: 'Infra Assessments', icon: 'host', route: 'cluster-infra-assessment-reports-detailed', reportId: 'ciar' },
-    ],
-  },
-  {
     label: 'Tools',
     icon: 'construction',
     expanded: true,

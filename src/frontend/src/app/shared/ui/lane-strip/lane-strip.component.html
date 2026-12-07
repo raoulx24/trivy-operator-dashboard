@@ -14,7 +14,10 @@
   </div>
 
   <app-scroller class="block min-w-0 flex-1" startAt="end">
-    <svg class="lane-grid" [attr.width]="width()" [attr.height]="height()" role="img">
+    <svg class="lane-grid" [attr.width]="width() + 2 * edgePad" [attr.height]="height()" role="img">
+      <!-- the strip is inset by edgePad: the scroller clips what is outside the svg, and the first and last columns grow
+           (hover, selection ring) -->
+      <g [attr.transform]="'translate(' + edgePad + ' 0)'">
       <!-- a lane with new values is re-created, so that its animation runs again when the data is received -->
       @for (row of rows(); track row.key; let laneIndex = $index) {
         @for (cell of row.cells; track cell.columnIndex) {
@@ -99,6 +102,7 @@
           />
         }
       }
+      </g>
     </svg>
   </app-scroller>
 

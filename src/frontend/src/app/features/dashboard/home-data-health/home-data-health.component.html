@@ -11,7 +11,7 @@
   (refreshRequested)="refreshWidget()"
 >
   @if (dto(); as d) {
-    <div class="flex flex-col gap-3 pt-1">
+    <div class="@container flex flex-col gap-3 pt-1">
       <!-- the headline: the watchers ring and the verdict at the left, where the history and the fix tracking begin at the right (collapsed and expanded) -->
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div [class.cursor-pointer]="canExpand() && !isExpanded()" (click)="expandOnClick()">
@@ -45,8 +45,9 @@
           </div>
         </div>
         <!-- where the history and the fix tracking begin -->
-        <div class="flex flex-col items-end ml-auto">
-         <div class="flex flex-col gap-0.5 text-right text-xs tod-text-muted-color">
+        <!-- (narrow widget: it is a row of its own, centered; wide: at the right) -->
+        <div class="flex flex-col items-center w-full @min-[42rem]:w-auto @min-[42rem]:items-end @min-[42rem]:ml-auto">
+         <div class="flex flex-col gap-0.5 text-center @min-[42rem]:text-right text-xs tod-text-muted-color">
           <span>
             History
             @if (d.isVrHistoryEnabled) {

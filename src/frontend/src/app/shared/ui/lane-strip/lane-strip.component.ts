@@ -90,6 +90,8 @@ export class LaneStripComponent {
     return count === 0 ? 0 : count * this.step() - this.cellGap();
   });
 
+  // room at both ends of the strip for what grows past its first and last cells (hover scale 1.12, the ring)
+  protected readonly edgePad = 4;
   protected readonly markRowHeight = MARK_ROW_HEIGHT;
   protected readonly markOffset = MARK_OFFSET;
   protected readonly markRadius = MARK_RADIUS;

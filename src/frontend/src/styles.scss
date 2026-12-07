@@ -1040,8 +1040,9 @@ p-menubar.tod-nav-toolbar-wide {
   top: calc(100% + 0.5rem);
   left: 0;
   width: max-content;
+  white-space: normal; // the bar around it does not wrap: without this the content inherits that and runs out of the box
   min-width: min(32rem, calc(100vw - 2rem));
-  max-width: calc(100vw - 2rem);
+  max-width: min(90vw, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
   border: 1px solid var(--tod-toolbar-zone-border-color);
   border-radius: 0.75rem;
@@ -1341,6 +1342,8 @@ p-menubar.tod-nav-toolbar-wide {
 // the image selector drawn in place inside a popover of the toolbar (the subject in mode 'inline'): as wide as the popover
 // allows, its two selects stacked (paired-options-selector is a 12-column grid: one column, each select a full row)
 .tod-image-picker-inline {
+  // the gap of the groups of the popover (0.75rem) under the caption of the subject, which has 0.2rem
+  margin-top: 0.55rem;
   width: 28rem;
   max-width: 100%;
 
@@ -1365,6 +1368,11 @@ p-menubar.tod-nav-toolbar-wide {
   // the compact toolbar (ToolbarService: the subject compact)
   &.tod-sod-image-field-compact {
     width: 12rem;
+  }
+
+  // in the popover of the collapsed toolbar: it may not be wider than the screen (the popover is as wide as its content)
+  &.tod-sod-image-field-inline {
+    max-width: calc(100vw - 4rem);
   }
 }
 
