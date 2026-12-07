@@ -17,7 +17,8 @@ import { ToolbarMeasure, ToolbarSectionId } from './toolbar.types';
 // them to ToolbarService.fit, which picks how far the toolbar of the page collapses.
 // - room: from the start to the right edge of the bar, minus the end of the bar (alerts, user, theme) and a gap;
 // - need: from the start to the right edge of the toolbar zone (the zone does not shrink, so this is its full width);
-// - the sections: the elements with data-toolbar-section="<id>" (the wordmark with the gap after it).
+// - the sections: the elements with data-toolbar-section="<id>" (the wordmark with the gap after it; when the wordmark is
+//   hidden, the logo that stands in for it).
 // Measured when the bar, the start, the end or the zone change size, and after each render that changed the level.
 @Directive({
   selector: '[appToolbarFit]',
@@ -81,9 +82,11 @@ export class ToolbarFitDirective {
       bar.getBoundingClientRect().right - parseFloat(barStyle.paddingRight) - parseFloat(barStyle.borderRightWidth);
 
     const sections: ToolbarMeasure['sections'] = {};
+    // only what is shown; a section may have more than one element (the logo stands in for the wordmark when it is hidden)
     this.host.querySelectorAll<HTMLElement>('[data-toolbar-section]').forEach((element) => {
+      if (element.offsetWidth === 0) return;
       const id = element.dataset['toolbarSection'] as ToolbarSectionId;
-      sections[id] = element.offsetWidth + (id === 'wordmark' ? ToolbarFitDirective.gap : 0);
+      sections[id] = (sections[id] ?? 0) + element.offsetWidth + (id === 'wordmark' ? ToolbarFitDirective.gap : 0);
     });
 
     const measure: ToolbarMeasure = {

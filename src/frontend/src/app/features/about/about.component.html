@@ -6,21 +6,21 @@
         <img
           alt="Trivy Operator Dashboard Logo"
           height="512"
-          src="assets/logo.blurred.png"
+          src="assets/logo.blurred.laliver.png"
           width="512"
           class="w-[220px] flex-none"
         />
         <div class="flex-1">
           <!-- the wordmark, as in the nav bar (see AppWordmarkComponent): animated on hover -->
-          <h2 class="tod-app-wordmark text-[2rem] font-bold m-0 inline-flex" aria-label="Trivy Operator Dashboard">
+          <h2 aria-label="Trivy Operator Dashboard" class="tod-app-wordmark text-[2rem] font-bold m-0 inline-flex">
             <app-wordmark [oneLine]="true" />
           </h2>
           <p class="tod-text-muted-color mt-1 mb-4">Kubernetes security posture, at a glance.</p>
           <p class="pb-2">
             A security management tool for Kubernetes, built on top of the <b>Trivy Operator</b> from
             <b>Aqua Security</b>. It turns the operator's scan results into clear insights on your cluster's security
-            posture: vulnerabilities, misconfigurations, exposed secrets, RBAC and infrastructure assessments, SBOMs
-            and compliance.
+            posture: vulnerabilities, misconfigurations, exposed secrets, RBAC and infrastructure assessments, SBOMs and
+            compliance.
           </p>
           <p class="pb-4">
             Every report type comes with a dashboard for a quick overview, tables to browse and inspect findings (with
@@ -28,8 +28,8 @@
           </p>
           <a
             href="https://github.com/raoulx24/trivy-operator-dashboard"
-            target="_blank"
             rel="noopener"
+            target="_blank"
             class="inline-flex items-center gap-2 font-semibold"
           >
             <i class="pi pi-github"></i>
@@ -76,28 +76,48 @@
         <p class="text-lg font-semibold mb-2">Version Info</p>
         @let localCurrentVersion = currentVersion();
         @let localLatestVersion = latestVersion();
-        <div class="grid grid-cols-2 gap-3">
+        <!-- the two versions side by side, the second mirrored (aligned right), and the app's icon in the middle, raised
+             over their inner edges (solid, with a shadow); the cards keep room for it on their inner side. The cube: its
+             shield comes out once when the page opens, and on hover (see AppLogoComponent) -->
+        <div class="relative grid grid-cols-2 gap-3">
           <div
-            class="rounded-lg border px-3 py-2 flex flex-col"
-            [ngClass]="experimentalVersion() ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]' : 'border-[var(--p-content-border-color)]'"
+            class="rounded-lg border py-2 pl-3 pr-9 flex flex-col"
+            [ngClass]="
+              experimentalVersion()
+                ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]'
+                : 'border-[var(--p-content-border-color)]'
+            "
           >
             <div class="text-xs uppercase tracking-wide tod-text-muted-color">Installed</div>
-            <div class="text-2xl font-bold">{{ localCurrentVersion?.fileVersion ?? 'n/a' }}</div>
+            <div class="text-2xl font-bold">{{ installedVersion() ?? 'n/a' }}</div>
             <div class="text-xs mt-1 min-h-4">
               @if (experimentalVersion()) {
                 <span class="inline-flex items-center gap-1 font-semibold text-[var(--p-primary-color)]">
                   <i class="pi pi-flask text-xs"></i>Ahead of latest release
                 </span>
-              } @else if (localCurrentVersion && localLatestVersion && !newVersionAvailable()) {
+              } @else if (newVersionAvailable()) {
+                <span class="inline-flex items-center gap-1 tod-text-muted-color">
+                  <i class="pi pi-history text-xs"></i>Outdated
+                </span>
+              } @else if (localCurrentVersion && localLatestVersion) {
                 <span class="inline-flex items-center gap-1 tod-text-muted-color">
                   <i class="pi pi-check text-xs"></i>Up to date
                 </span>
               }
             </div>
           </div>
+          <app-logo
+            style="height: 60px"
+            class="tod-logo-raised absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-1"
+            [solid]="true"
+          />
           <div
-            class="rounded-lg border px-3 py-2 flex flex-col"
-            [ngClass]="newVersionAvailable() ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]' : 'border-[var(--p-content-border-color)]'"
+            class="rounded-lg border py-2 pl-9 pr-3 flex flex-col items-end text-right"
+            [ngClass]="
+              newVersionAvailable()
+                ? 'border-[var(--p-primary-color)] bg-[color-mix(in_srgb,var(--p-primary-color)_8%,transparent)]'
+                : 'border-[var(--p-content-border-color)]'
+            "
           >
             <div class="text-xs uppercase tracking-wide tod-text-muted-color">Latest</div>
             <div class="text-2xl font-bold">{{ localLatestVersion ?? 'n/a' }}</div>

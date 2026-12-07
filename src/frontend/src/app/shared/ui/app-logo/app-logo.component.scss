@@ -12,6 +12,15 @@
   overflow: visible;
 }
 
+.underlay {
+  display: none;
+  fill: var(--tod-logo-underlay);
+}
+
+:host(.tod-logo-solid) .underlay {
+  display: inline;
+}
+
 .face-top {
   fill: var(--tod-logo-face-top);
 }
@@ -66,11 +75,12 @@
   opacity: 0;
 }
 
-// hovered: the shield in front of the cube's lower right, upright and larger (scaled 0.54), and its shadow on the cube, a
-// little to the left and down. Nothing moves for those who asked for reduced motion: the logo stays the plain cube.
+// hovered (or presented, when it comes on screen): the shield in front of the cube's lower right, upright and larger (scaled
+// 0.54), and its shadow on the cube, a little to the left and down. Nothing moves for those who asked for reduced motion: the
+// logo stays the plain cube.
 @media (prefers-reduced-motion: no-preference) {
   :host(.tod-logo-animated:hover),
-  :host(.tod-logo-animated.tod-logo-active) {
+  :host(.tod-logo-animated.tod-logo-present) {
     .shield-move {
       transform: matrix(0.54, 0, 0, 0.54, 44, 19);
     }

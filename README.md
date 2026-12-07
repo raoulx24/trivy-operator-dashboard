@@ -1,7 +1,7 @@
 # Trivy Operator Dashboard
 
 <div align="center">
-  <img src="docs/imgs/logo.blurred.png" width="500">
+  <img src="docs/imgs/logo.blurred.laliver.png" width="500">
 </div>
 
 ## Intro

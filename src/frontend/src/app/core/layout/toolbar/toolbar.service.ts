@@ -101,7 +101,9 @@ export class ToolbarService {
       now.set(id, width ?? 0);
       this.widths.set(ToolbarService.key(id, level), width ?? 0);
     }
-    this.widths.set(ToolbarService.key('wordmark', ToolbarCollapseLevel.Wordmark), 0);
+    // the wordmark hidden: the logo stands in for it (measured once it is seen); until then, counted as nothing
+    const hiddenWordmark = ToolbarService.key('wordmark', ToolbarCollapseLevel.Wordmark);
+    if (!this.widths.has(hiddenWordmark)) this.widths.set(hiddenWordmark, 0);
 
     const needAt = (target: ToolbarCollapseLevel, unknownAsZero: boolean) => {
       let need = measure.need;

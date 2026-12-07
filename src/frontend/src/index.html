@@ -5,8 +5,9 @@
     <title>TrivyOperator.Dashboard</title>
     <base href="./" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <!-- the app icon: the svg (it follows the browser's light / dark scheme); the .ico for browsers without svg favicons -->
-    <link href="favicon.ico" rel="icon" sizes="any" />
+    <!-- the app icon: the svg (it follows the browser's light / dark scheme); the .ico (from the backend's wwwroot) for browsers
+         without svg favicons. The .ico says 32x32, not "any": with "any", Chrome picks the .ico over the svg -->
+    <link href="favicon.ico" rel="icon" sizes="32x32" />
     <link href="assets/favicon.svg" rel="icon" type="image/svg+xml" />
     <style>
       /* boot screen, shown until bootstrap replaces the content of <app-root>; currentColor follows the theme */

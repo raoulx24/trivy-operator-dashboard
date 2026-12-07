@@ -307,6 +307,10 @@
   --tod-logo-face-right: color-mix(in srgb, currentColor 20%, transparent);
   --tod-logo-face-left: color-mix(in srgb, currentColor 30%, transparent);
   --tod-logo-edge: transparent;
+  /* a solid logo (laid over other things, e.g. the version cards in About): its underlay is the content's background, and its
+     raised shadow (tod-logo-raised) */
+  --tod-logo-underlay: var(--p-content-background);
+  --tod-logo-raised-shadow: rgba(0, 0, 0, 0.25);
 }
 
 /* dark mode vars */
@@ -327,6 +331,8 @@
   --tod-logo-face-left: #38445a;
   --tod-logo-face-right: #2b3446;
   --tod-logo-edge: color-mix(in srgb, var(--p-surface-400) 45%, transparent);
+  /* the raised shadow darker, to show on the dark background */
+  --tod-logo-raised-shadow: rgba(0, 0, 0, 0.6);
 
   /* widget help dialog: the tip card a surface step up from the dialog */
   --tod-help-tip-bg: var(--p-surface-800);

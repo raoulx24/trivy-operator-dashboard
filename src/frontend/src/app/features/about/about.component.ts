@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
@@ -10,6 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { AppVersion } from '@api/models/app-version';
 import { ReleaseDto } from '@api/models/release-dto';
 import { AppVersionsService } from '@api/services/app-versions.service';
+import { AppLogoComponent } from '@shared/ui/app-logo/app-logo.component';
 import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';
 import { VersionUtils } from '@shared/utils/version.utils';
 import { AboutCredits } from './about.types';
@@ -42,6 +43,7 @@ const reportFeature = (label: string, route: string): ReportFeature => ({
   selector: 'app-about',
   standalone: true,
   imports: [
+    AppLogoComponent,
     AppWordmarkComponent,
     CommonModule,
     MarkdownModule,
@@ -62,6 +64,13 @@ export class AboutComponent implements OnInit {
   latestVersion = signal<string | undefined>(undefined);
   newVersionAvailable = signal<boolean>(false);
   experimentalVersion = signal<boolean>(false);
+  // the installed version as the releases are named (1.9.0, 2.0.0-beta.1): the informational version (the SemVer the build
+  // was given) without its build metadata (+commit); the file version has four parts (1.9.0.0), unlike the release tags
+  installedVersion = computed(() => {
+    const version = this.currentVersion();
+    if (!version) return undefined;
+    return version.informationalVersion?.split('+')[0] || version.fileVersion;
+  });
   backendFeatures = signal<BackendFeature[]>([]);
 
   clusterFeatures: ReportFeature[] = [

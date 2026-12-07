@@ -1,0 +1,38 @@
+# Static files: browser caching
+
+**Where:** `ApiPipelineExtensions.CreateStaticFileOptions` (`TrivyOperator.Dashboard.Composition/Api/ApiApplicationPipelineExtensions.cs`), used by the static file middleware and by the `index.html` fallback.
+
+## The rule
+
+The backend serves the Angular build from `wwwroot` and sets `Cache-Control` by the kind of file:
+
+| Files | `Cache-Control` | Why |
+|---|---|---|
+| `index.html` | `no-cache, no-store, must-revalidate` (plus `Pragma: no-cache`, `Expires: 0`) | never stored: a new release must be picked up at once |
+| hashed build outputs: `main-*.js`, `polyfills-*.js`, `styles-*.css`, `chunk-*.js`, `media/primeicons-*` | `public,max-age=2592000,immutable` (30 days, no check) | the name changes when the content does (`name-XXXXXXXX.ext`, 8 upper case letters / digits), so a cached copy is never stale |
+| everything else: `assets/*` (icons, favicon.svg, images), `favicon.ico` | `no-cache` | the name stays when the content changes |
+
+A file counts as hashed when its name matches `-[A-Z0-9]{8}\.[a-z0-9]+$` (the names the Angular build gives its outputs).
+
+## How `no-cache` works
+
+`no-cache` does not mean "not cached". The browser keeps the file, but asks the server before each use whether it changed. The static file middleware already sends an `ETag` (a fingerprint of the file) and a `Last-Modified` with each file; the browser sends them back (`If-None-Match` / `If-Modified-Since`), and the server answers `304 Not Modified` with no body while the file is unchanged, or the new file otherwise.
+
+Cost: one small request (a 304) per such file on a full page load, a few dozen at most (the icons). The app is a single-page app, so this happens on load and reload, not on navigation.
+
+## Why it changed
+
+Before, every file except `index.html` got `public,max-age=2592000,immutable`. For the files whose names do not change (the favicon, the icons, the images in `assets/`), a change could take up to 30 days to reach a browser that had them cached, and a reload did not help (`immutable`). Found when the new favicon did not show in prod.
+
+## Overriding it
+
+The headers are set by the app, so an ingress controller (or any reverse proxy in front of it) can override them, e.g. to cache the `assets/` files for a while instead of revalidating them:
+
+- ingress-nginx: a `configuration-snippet` / `server-snippet` with `more_set_headers "Cache-Control: public, max-age=86400";` for a `location` (the snippet annotations must be allowed in the controller);
+- Traefik: a `headers` middleware with `customResponseHeaders`.
+
+Only override the files without a hash in their name: caching `index.html` or the unhashed files for long brings back the stale files problem.
+
+## Not covered
+
+The Docker build pre-compresses `.js`, `.css`, `.html` and `.svg` into `.gz` and `.br` files next to them, but `UseStaticFiles` does not serve pre-compressed files, so they are unused (only extra size in the image).

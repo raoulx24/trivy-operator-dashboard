@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, take } from 'rxjs';
@@ -51,11 +51,6 @@ let introPending = true;
 export class AppWordmarkComponent implements OnInit {
   // true: "Trivy Operator" before "Dashboard" on the same line (the About page), instead of above it (the nav bar)
   readonly oneLine = input<boolean>(false);
-  // true while hovered (the nav bar brings the logo's shield out with it); false again on leave, or if it is removed while
-  // hovered (the nav bar swaps its wordmark when a page toolbar comes or goes)
-  readonly hoveredChange = output<boolean>();
-  private hovered = false;
-
   protected readonly phase = signal<WordmarkPhase>('final');
   // how many characters of "dashboard" are typed; the rest is laid out but hidden, so the width stays
   protected readonly typedCount = signal(WORD.length);
@@ -76,9 +71,6 @@ export class AppWordmarkComponent implements OnInit {
   constructor() {
     this.destroyRef.onDestroy(() => {
       this.clearTimers();
-      if (this.hovered) {
-        this.hoveredChange.emit(false);
-      }
     });
   }
 
@@ -106,19 +98,13 @@ export class AppWordmarkComponent implements OnInit {
   protected onMouseEnter(): void {
     // a hover ends the intro: what follows is the hover's
     introPending = false;
-    this.setHovered(true);
     this.playPrompt(true);
   }
 
   protected onMouseLeave(): void {
-    this.setHovered(false);
     this.erasePrompt();
   }
 
-  private setHovered(hovered: boolean): void {
-    this.hovered = hovered;
-    this.hoveredChange.emit(hovered);
-  }
 
   private decideIntro(url: string): void {
     if (!introPending) {

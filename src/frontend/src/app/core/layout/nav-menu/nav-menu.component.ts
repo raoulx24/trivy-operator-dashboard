@@ -74,8 +74,6 @@ export class NavMenuComponent {
   protected k8sContextState = inject(KubernetesContextStateService);
 
   isDrawerVisible = signal(false);
-  // hovering the wordmark brings the logo's shield out too (not the other way round: the logo is the home button)
-  isWordmarkHovered = signal(false);
   private navigateAndClose = createDrawerNavigator(this.router, this.isDrawerVisible);
 
   // --- Signals from services ---

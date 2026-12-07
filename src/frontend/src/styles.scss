@@ -1101,6 +1101,11 @@ p-menubar.tod-nav-toolbar-wide {
 
 // the name of the app in the nav bar: a wordmark in two lines (Trivy Operator, the product it is for, at 60%, muted; under
 // it Dashboard, the app itself, at the size of the title)
+// the logo raised over what it lies on (with [solid], so nothing shows through it), e.g. over the version cards in About
+.tod-logo-raised {
+  filter: drop-shadow(0 3px 5px var(--tod-logo-raised-shadow));
+}
+
 .tod-app-wordmark {
   flex-direction: column;
   justify-content: center;

@@ -2,25 +2,42 @@
   <ng-template pTemplate="start">
     <div class="flex items-center gap-4" appToolbarFit>
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
-      <!-- the logo always stays (it goes home; hovered, or the wordmark hovered, its shield comes out) -->
-      <app-logo style="cursor: pointer" [active]="isWordmarkHovered()" (click)="router.navigate(['/'])" />
+      <!-- the logo: only when the wordmark is not shown (the wordmark ends in the same shield); both go home. Hidden by
+           its wrapper (the logo's own display would win over a class on it). With a toolbar it stands in for the wordmark
+           when the wordmark gives way, so it is measured as the wordmark's section then (see ToolbarFitDirective); without,
+           it is there below sm, where the wordmark is hidden -->
+      <span
+        data-toolbar-section="wordmark"
+        [class.hidden]="!!toolbarTemplate() && !isWordmarkHidden()"
+        [class.sm:hidden]="!toolbarTemplate()"
+      >
+        <app-logo style="cursor: pointer" (click)="router.navigate(['/'])" />
+      </span>
       <!-- the name of the app as a wordmark in two lines: Trivy Operator (the product it is for, not ours) smaller and
-           muted, and under it, at full size, Dashboard (the app itself), animated (see AppWordmarkComponent). With a toolbar the page name is in the toolbar zone, and the wordmark is the
-           first to give way when the toolbar does not fit (see ToolbarService); without, the page name follows it here -->
+           muted, and under it, at full size, Dashboard (the app itself), animated, with the shield after it (see
+           AppWordmarkComponent). With a toolbar the page name is in the toolbar zone, and the wordmark is the first to give
+           way when the toolbar does not fit (see ToolbarService); without, the page name follows it here -->
       @if (toolbarTemplate()) {
         @if (!isWordmarkHidden()) {
           <h4
             class="tod-app-wordmark no-margins font-semibold flex"
+            style="cursor: pointer"
             aria-label="Trivy Operator Dashboard"
             data-toolbar-section="wordmark"
+            (click)="router.navigate(['/'])"
           >
-            <app-wordmark (hoveredChange)="isWordmarkHovered.set($event)" />
+            <app-wordmark />
           </h4>
         }
       } @else {
         <div class="flex items-center gap-4">
-          <h4 class="tod-app-wordmark no-margins font-semibold hidden sm:flex" aria-label="Trivy Operator Dashboard">
-            <app-wordmark (hoveredChange)="isWordmarkHovered.set($event)" />
+          <h4
+            class="tod-app-wordmark no-margins font-semibold hidden sm:flex"
+            style="cursor: pointer"
+            aria-label="Trivy Operator Dashboard"
+            (click)="router.navigate(['/'])"
+          >
+            <app-wordmark />
           </h4>
           <h4 class="tod-app-page-title no-margins font-semibold">{{ activePageTitle() }}</h4>
         </div>
