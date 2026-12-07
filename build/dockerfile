@@ -5,16 +5,13 @@ WORKDIR /src
 RUN npm install
 RUN npm run build -- --configuration production --base-href ./ --deploy-url ./
 
+# precompressed copies next to the files (x.js.gz, x.js.br), served by PrecompressedStaticFilesMiddleware (keep its
+# file types in step with these). Done once, so the best levels (brotli -Z = 11). No .html: index.html is only served
+# by the fallback, uncompressed
 RUN apt-get update && apt-get install -y brotli gzip
 WORKDIR /src/dist
-RUN find . -type f -name "*.js" -exec gzip -k -1 {} \;
-RUN find . -type f -name "*.css" -exec gzip -k -1 {} \;
-RUN find . -type f -name "*.html" -exec gzip -k -1 {} \;
-RUN find . -type f -name "*.svg" -exec gzip -k -1 {} \;
-RUN find . -type f -name "*.js" -exec brotli -k -4 {} \;
-RUN find . -type f -name "*.css" -exec brotli -k -4 {} \;
-RUN find . -type f -name "*.html" -exec brotli -k -4 {} \;
-RUN find . -type f -name "*.svg" -exec brotli -k -4 {} \;
+RUN find . -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -exec gzip -k -n -9 {} \;
+RUN find . -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -exec brotli -k -Z {} \;
 
 # Stage 2 - dotnet publish
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-dotnet

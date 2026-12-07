@@ -33,6 +33,15 @@ The headers are set by the app, so an ingress controller (or any reverse proxy i
 
 Only override the files without a hash in their name: caching `index.html` or the unhashed files for long brings back the stale files problem.
 
-## Not covered
+## Compression
 
-The Docker build pre-compresses `.js`, `.css`, `.html` and `.svg` into `.gz` and `.br` files next to them, but `UseStaticFiles` does not serve pre-compressed files, so they are unused (only extra size in the image).
+The Docker build writes compressed copies next to the `.js`, `.css` and `.svg` files (`main-X.js.br`, `main-X.js.gz`; gzip -9, brotli 11: done once at build, so the best levels). The app serves them, no compression at runtime:
+
+- `PrecompressedStaticFilesMiddleware` (`TrivyOperator.Dashboard.Infrastructure.StaticFiles`) runs right before `UseStaticFiles`, GET/HEAD only: when the browser's `Accept-Encoding` allows `br` (else `gzip`) and the copy exists, the request is pointed at it;
+- the static file middleware serves the copy with the content type of the original (`PrecompressedContentTypeProvider`), `Content-Encoding: br` / `gzip`, and the caching rule above for the original name (`main-X.js.br` is a hashed file);
+- every file that has a copy gets `Vary: Accept-Encoding`, whichever version is sent, so a shared cache keeps them apart;
+- each copy is a file of its own, so it has its own `ETag`: a cached br copy and an uncompressed one never mix.
+
+`index.html` is not compressed: it is served only by the fallback (authorization), and it is small. In a local run `wwwroot` has no copies, so the middleware never kicks in.
+
+The file types are listed twice, in the Dockerfile and in the middleware (so the API requests skip the file system check): keep them in step. An ingress that compresses itself (ingress-nginx `use-gzip`, Traefik `compress`) leaves an already encoded response alone.
