@@ -26,6 +26,7 @@ export class PopoverDirective {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private timer?: ReturnType<typeof setTimeout>;
   private visible = false;
+  private dismissed = false;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.close());
@@ -39,6 +40,23 @@ export class PopoverDirective {
   @HostListener('focusin')
   protected onFocus(): void {
     this.open();
+  }
+
+  /**
+   * Like a native tooltip: pressing the host (or something inside it, e.g. a textbox or a button), typing in it, or
+   * pressing Escape anywhere dismisses the hover popover. It stays dismissed until the pointer leaves / focus moves out,
+   * so the focus that follows a click does not bring it back.
+   */
+  @HostListener('pointerdown')
+  @HostListener('keydown')
+  protected dismiss(): void {
+    this.dismissed = true;
+    this.close();
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.visible) this.dismiss();
   }
 
   @HostListener('click')
@@ -60,7 +78,12 @@ export class PopoverDirective {
 
   @HostListener('mouseleave')
   @HostListener('focusout')
-  protected close(): void {
+  protected leave(): void {
+    this.dismissed = false;
+    this.close();
+  }
+
+  private close(): void {
     clearTimeout(this.timer);
     if (this.visible) {
       this.visible = false;
@@ -70,7 +93,7 @@ export class PopoverDirective {
 
   private open(event?: MouseEvent): void {
     const content = this.content();
-    if (content === null || content === undefined) return;
+    if (content === null || content === undefined || this.dismissed) return;
 
     // a point is captured now: the mouse may move during the delay
     const at = this.mode() === 'follow' && event ? { clientX: event.clientX, clientY: event.clientY } : this.host;
