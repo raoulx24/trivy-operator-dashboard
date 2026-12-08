@@ -91,21 +91,22 @@
 }
 
 // --- the mark: the logo's shield and its three bars ---
-// its place after Dashboard: as wide as the mark and the gap before it, as tall as the line; the mark stands on the bottom
-// of the line, as tall as the two lines of the name (0.78em and 1em, at a line height of 1.1), so it rises beside the first
-// (shield 100 x 120: 1.96em tall is 1.63em wide)
+// its place after Dashboard: as wide as the mark and the gap before it, as tall as the line; the mark is 80% as tall as the
+// two lines of the name (0.78em and 1em, at a line height of 1.1 = 1.96em), centered on the letters (cap top of the first line
+// to the baseline of the second; not on the line boxes, their space above the caps and below the baseline differ): measured,
+// 0.135em above the bottom of the line (shield 100 x 120: 1.57em tall is 1.31em wide; 0.35em gap)
 .mark-slot {
   position: relative;
   align-self: stretch;
-  width: 1.98em;
+  width: 1.66em;
 }
 
 // a faint static glow in the accent around it
 .mark {
   position: absolute;
   right: 0;
-  bottom: 0;
-  height: 1.96em;
+  bottom: 0.135em;
+  height: 1.57em;
   width: auto;
   overflow: visible;
   filter: drop-shadow(0 0 0.12em color-mix(in srgb, var(--tod-logo-accent) 50%, transparent));
@@ -118,11 +119,13 @@
   }
 
   .mark {
+    bottom: 0;
     height: 1.1em;
   }
 }
 
-// not shown (the prompt): nothing, at once (no bars, no shield)
+// not shown (the prompt): nothing, at once (no bars, no shield). The shield has the bars as real holes (in its path), so
+// they show whatever is behind it (the nav bar, the About panel)
 .shield {
   fill: var(--tod-logo-accent);
   opacity: 0;
@@ -136,44 +139,50 @@
 }
 
 // shown (the animations start over each time the final state comes back): the bars come up and bounce like a spectrum
-// analyzer, in the accent (700 ms); then the shield comes out of the dark around them, linearly (700 ms), and in its last
-// 200 ms the bars turn to the nav bar's color, so they end cut out of it, as on the logo (turning all along, they would
-// match the half-faded shield halfway and vanish for a moment)
+// analyzer, in the accent (700 ms); then they fade to half (200 ms), and the shield, with the same bars as holes, comes
+// out of the dark (500 ms) while the bars go on fading, from half to nothing, in the same 500 ms: the bars turn into its
+// cut-outs, like a negative, and the mark is never empty. Around a third into the shield's fade the half-faded bars match
+// the faint shield (they cross: bluer than it before, holes after), at a low contrast. (Tried: the bars out first, then
+// the shield in - no crossing at all, but an empty moment between)
 :host(.tod-wordmark-final) {
   .bar {
     transform: none;
-    fill: var(--tod-logo-badge-backing);
-    animation-duration: 700ms, 200ms;
+    opacity: 0;
+    animation-duration: 700ms, 700ms;
     animation-timing-function: ease-out, linear;
-    animation-delay: 100ms, 1300ms;
+    animation-delay: 100ms, 800ms;
     animation-fill-mode: backwards;
   }
 
   .bar-1 {
-    animation-name: tod-wordmark-spectrum-1, tod-wordmark-bar-cut;
+    animation-name: tod-wordmark-spectrum-1, tod-wordmark-bar-out;
   }
 
   .bar-2 {
-    animation-name: tod-wordmark-spectrum-2, tod-wordmark-bar-cut;
+    animation-name: tod-wordmark-spectrum-2, tod-wordmark-bar-out;
   }
 
   .bar-3 {
-    animation-name: tod-wordmark-spectrum-3, tod-wordmark-bar-cut;
+    animation-name: tod-wordmark-spectrum-3, tod-wordmark-bar-out;
   }
 
   .shield {
     opacity: 1;
-    animation: tod-wordmark-shield-in 700ms linear 800ms backwards;
+    animation: tod-wordmark-shield-in 500ms linear 1000ms backwards;
   }
 }
 
-// (from only: each ends on the value the final state gives it)
-@keyframes tod-wordmark-bar-cut {
-  from {
-    fill: var(--tod-logo-accent);
+// to half in the first 200 ms, then to nothing along with the shield's 500 ms (ends on the opacity the final state gives)
+@keyframes tod-wordmark-bar-out {
+  0% {
+    opacity: 1;
+  }
+  28.57% {
+    opacity: 0.5;
   }
 }
 
+// (from only: ends on the opacity the final state gives)
 @keyframes tod-wordmark-shield-in {
   from {
     opacity: 0;

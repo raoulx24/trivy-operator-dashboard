@@ -78,8 +78,12 @@
         @let localLatestVersion = latestVersion();
         <!-- the two versions side by side, the second mirrored (aligned right), and the app's icon in the middle, raised
              over their inner edges (solid, with a shadow); the cards keep room for it on their inner side. The cube: its
-             shield comes out once when the page opens, and on hover (see AppLogoComponent) -->
-        <div class="relative grid grid-cols-2 gap-3">
+             shield comes out once when the page opens, and while the cards (or the cube) are hovered -->
+        <div
+          class="relative grid grid-cols-2 gap-3"
+          (mouseenter)="versionInfoHovered.set(true)"
+          (mouseleave)="versionInfoHovered.set(false)"
+        >
           <div
             class="rounded-lg border py-2 pl-3 pr-9 flex flex-col"
             [ngClass]="
@@ -110,6 +114,7 @@
             style="height: 60px"
             class="tod-logo-raised absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-1"
             [solid]="true"
+            [shieldOut]="versionInfoHovered()"
           />
           <div
             class="rounded-lg border py-2 pl-9 pr-3 flex flex-col items-end text-right"

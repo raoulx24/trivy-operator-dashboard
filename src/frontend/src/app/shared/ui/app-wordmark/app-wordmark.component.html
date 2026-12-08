@@ -7,12 +7,16 @@
   </span>
   <span class="layer layer-final">
     <span>Dashboard</span>
-    <!-- the mark, right after Dashboard and as tall as both lines (it rises from this line beside Trivy Operator): the logo's
-         shield (in its 100 x 120 box) and its three bars. The bars bounce in the accent, then the shield comes out of the
-         dark around them while they turn to the nav bar's color (cut out) -->
+    <!-- the mark, right after Dashboard and beside both lines (it rises from this line beside Trivy Operator): the logo's
+         shield (in its 100 x 120 box) and its three bars. The bars bounce in the accent and fade out, then the shield comes
+         out of the dark with the same bars as holes (subpaths of its path, even-odd: no mask, no ids) -->
     <span class="mark-slot">
       <svg aria-hidden="true" viewBox="0 0 100 120" class="mark">
-        <path d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z" class="shield" />
+        <path
+          d="M8 8 Q30 20 50 4 Q70 20 92 8 L92 54 C92 86 73 105 50 116 C27 105 8 86 8 54 Z M28 52 h10 a1 1 0 0 1 1 1 v32 a1 1 0 0 1 -1 1 h-10 a1 1 0 0 1 -1 -1 v-32 a1 1 0 0 1 1 -1 Z M45 34 h10 a1 1 0 0 1 1 1 v50 a1 1 0 0 1 -1 1 h-10 a1 1 0 0 1 -1 -1 v-50 a1 1 0 0 1 1 -1 Z M62 62 h10 a1 1 0 0 1 1 1 v22 a1 1 0 0 1 -1 1 h-10 a1 1 0 0 1 -1 -1 v-22 a1 1 0 0 1 1 -1 Z"
+          fill-rule="evenodd"
+          class="shield"
+        />
         <rect height="34" rx="1" width="12" x="27" y="52" class="bar bar-1" />
         <rect height="52" rx="1" width="12" x="44" y="34" class="bar bar-2" />
         <rect height="24" rx="1" width="12" x="61" y="62" class="bar bar-3" />

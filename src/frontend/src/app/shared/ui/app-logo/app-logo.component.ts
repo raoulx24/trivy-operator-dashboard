@@ -32,7 +32,7 @@ const PRESENT_HOLD_MS = 700;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.tod-logo-animated]': 'animated()',
-    '[class.tod-logo-present]': 'presenting()',
+    '[class.tod-logo-present]': 'presenting() || shieldOut()',
     '[class.tod-logo-solid]': 'solid()',
   },
 })
@@ -42,6 +42,9 @@ export class AppLogoComponent {
   // true: opaque (an underlay in the background's color), for a cube laid over other things (in light mode the faces are
   // see-through)
   readonly solid = input<boolean>(false);
+  // true: the shield out as if hovered, for as long as it stays true (when animated), e.g. while the things around the cube
+  // are hovered (About: the two Version Info cards it sits on)
+  readonly shieldOut = input<boolean>(false);
 
   // the shield out as if hovered, for a moment after the logo comes on screen
   protected readonly presenting = signal(false);

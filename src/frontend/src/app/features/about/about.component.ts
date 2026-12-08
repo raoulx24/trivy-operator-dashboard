@@ -63,6 +63,8 @@ export class AboutComponent implements OnInit {
   currentVersion = signal<AppVersion | undefined>(undefined);
   latestVersion = signal<string | undefined>(undefined);
   newVersionAvailable = signal<boolean>(false);
+  // the Version Info cards (with the cube on them) hovered: the cube's shield out
+  protected readonly versionInfoHovered = signal(false);
   experimentalVersion = signal<boolean>(false);
   // the installed version as the releases are named (1.9.0, 2.0.0-beta.1): the informational version (the SemVer the build
   // was given) without its build metadata (+commit); the file version has four parts (1.9.0.0), unlike the release tags
