@@ -20,7 +20,8 @@ public interface IHomeService : IQueryService
     Task<HomeNewVulnerabilityDetailDto> GetNewVulnerabilityDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     Task<HomeNewFixesDto> GetNewFixes(HomeFilter filter, CancellationToken ctx = default);
 
@@ -29,7 +30,8 @@ public interface IHomeService : IQueryService
     Task<HomeNewFixDetailDto> GetNewFixDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // the severities are not used: being exploited matters whatever the severity
     Task<HomeKnownExploitedDto> GetKnownExploited(HomeFilter filter, CancellationToken ctx = default);
@@ -39,16 +41,21 @@ public interface IHomeService : IQueryService
     Task<HomeKnownExploitedDetailDto> GetKnownExploitedDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // the same data as the new vulnerabilities, flat: one row per (vulnerability id, package, image); not limited
-    Task<HomeVulnerabilityRowsDto> GetNewVulnerabilitiesDenormalized(HomeFilter filter, CancellationToken ctx = default);
+    Task<HomeVulnerabilityRowsDto> GetNewVulnerabilitiesDenormalized(
+        HomeFilter filter,
+        CancellationToken ctx = default
+    );
 
     // the same data as the new fixes, flat; not limited
     Task<HomeVulnerabilityRowsDto> GetNewFixesDenormalized(HomeFilter filter, CancellationToken ctx = default);
 
     // the same data as the known exploited ones, flat; not limited, the severities are not used
     Task<HomeVulnerabilityRowsDto> GetKnownExploitedDenormalized(HomeFilter filter, CancellationToken ctx = default);
+
     // the queries about the current state do not use the window (Since)
     Task<HomeBaseOsDto> GetBaseOs(HomeFilter filter, CancellationToken ctx = default);
 
@@ -62,7 +69,8 @@ public interface IHomeService : IQueryService
     Task<HomeFixWaitingDetailDto> GetFixWaitingDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     Task<HomeFailingChecksDto> GetFailingChecks(HomeFilter filter, CancellationToken ctx = default);
 
@@ -72,7 +80,8 @@ public interface IHomeService : IQueryService
         string family,
         string checkId,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     Task<HomeOldestImagesDto> GetOldestImages(HomeFilter filter, CancellationToken ctx = default);
 
@@ -98,5 +107,6 @@ public interface IHomeService : IQueryService
     Task<HomeComplianceWorstControlsDto> GetComplianceWorstControls(
         string reportUid,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

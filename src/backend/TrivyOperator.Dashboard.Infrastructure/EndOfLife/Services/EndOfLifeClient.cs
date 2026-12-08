@@ -1,7 +1,7 @@
-﻿using System.Net;
+﻿using Microsoft.Extensions.Options;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.EndOfLife.Abstractions;
 using TrivyOperator.Dashboard.Application.EndOfLife.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Options;
@@ -18,13 +18,15 @@ namespace TrivyOperator.Dashboard.Infrastructure.EndOfLife.Services;
 public class EndOfLifeClient(
     HttpClient httpClient,
     IOptionsMonitor<EndOfLifeOptions> options,
-    ILogger<EndOfLifeClient> logger) : IEndOfLifeProvider
+    ILogger<EndOfLifeClient> logger
+) : IEndOfLifeProvider
 {
     public async Task<EolProviderResult> GetProduct(
         string baseUrl,
         ProductId id,
         string? eTag,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string url = $"{baseUrl.TrimEnd('/')}/products/{Uri.EscapeDataString(id.Value)}";
 
@@ -61,11 +63,11 @@ public class EndOfLifeClient(
             EndOfLifeProductResponse? productResponse = await JsonSerializer.DeserializeAsync(
                 content,
                 EndOfLifeJsonContext.Default.EndOfLifeProductResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
             EolProduct? product = productResponse?.ToDomain(id);
 
-            return product is null
-                ? EolProviderResult.Error($"{url} returned an empty or unexpected response")
+            return product is null ? EolProviderResult.Error($"{url} returned an empty or unexpected response")
                 : EolProviderResult.Ok(product, response.Headers.ETag?.ToString());
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)

@@ -6,43 +6,37 @@ namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 
 public static class ClusterInfraAssessmentReportMappings
 {
-    public static ClusterInfraAssessmentReportDto ToDto(
-        this ClusterInfraAssessmentReport report) =>
+    public static ClusterInfraAssessmentReportDto ToDto(this ClusterInfraAssessmentReport report) =>
         report.ToDto(TrivyReportFilter.None);
 
     // filter: only the details of its severities (see TrivyReportFilter)
-    public static ClusterInfraAssessmentReportDto ToDto(
-        this ClusterInfraAssessmentReport report,
-        TrivyReportFilter filter)
-    {
-        return new ClusterInfraAssessmentReportDto(
-            Uid: report.Metadata.Uid.Value,
-            ResourceName: report.Metadata.GetResourceName().Value,
-            ResourceKind: report.Metadata.GetResourceKind().Value,
-            CriticalCount: filter.Count(0, report.SeverityCounters.CriticalCount),
-            HighCount: filter.Count(1, report.SeverityCounters.HighCount),
-            MediumCount: filter.Count(2, report.SeverityCounters.MediumCount),
-            LowCount: filter.Count(3, report.SeverityCounters.LowCount),
-            UpdateTimestamp: report.LastSeenAt.Value,
-            Details: [.. report.Checks.ToDetailDtos().Where(x => filter.IncludesSeverity(x.SeverityId)),]
-        );
-    }
+    public static ClusterInfraAssessmentReportDto
+        ToDto(this ClusterInfraAssessmentReport report, TrivyReportFilter filter) => new(
+        report.Metadata.Uid.Value,
+        report.Metadata.GetResourceName().Value,
+        report.Metadata.GetResourceKind().Value,
+        filter.Count(0, report.SeverityCounters.CriticalCount),
+        filter.Count(1, report.SeverityCounters.HighCount),
+        filter.Count(2, report.SeverityCounters.MediumCount),
+        filter.Count(3, report.SeverityCounters.LowCount),
+        report.LastSeenAt.Value,
+        [.. report.Checks.ToDetailDtos().Where(x => filter.IncludesSeverity(x.SeverityId)),]
+    );
 
-    public static IEnumerable<ClusterInfraAssessmentReportDenormalizedDto> ToDenormalizedDtos(
-        this ClusterInfraAssessmentReport report)
-    {
-        return report.Checks.ToDetailDtos().Select(detail => new ClusterInfraAssessmentReportDenormalizedDto(
-            Uid: report.Metadata.Uid.Value,
-            ResourceName: report.Metadata.GetResourceName().Value,
-            ResourceKind: report.Metadata.GetResourceKind().Value,
-            UpdateTimestamp: report.LastSeenAt.Value,
-            Category: detail.Category,
-            CheckId: detail.CheckId,
-            Description: detail.Description,
-            Remediation: detail.Remediation,
-            SeverityId: detail.SeverityId,
-            Title: detail.Title,
-            Count: detail.Count
-        ));
-    }
+    public static IEnumerable<ClusterInfraAssessmentReportDenormalizedDto>
+        ToDenormalizedDtos(this ClusterInfraAssessmentReport report) => report.Checks.ToDetailDtos()
+        .Select(detail => new ClusterInfraAssessmentReportDenormalizedDto(
+                report.Metadata.Uid.Value,
+                report.Metadata.GetResourceName().Value,
+                report.Metadata.GetResourceKind().Value,
+                report.LastSeenAt.Value,
+                detail.Category,
+                detail.CheckId,
+                detail.Description,
+                detail.Remediation,
+                detail.SeverityId,
+                detail.Title,
+                detail.Count
+            )
+        );
 }

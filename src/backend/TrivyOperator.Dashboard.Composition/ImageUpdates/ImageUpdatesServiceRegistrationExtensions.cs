@@ -45,14 +45,16 @@ public static class ImageUpdatesServiceRegistrationExtensions
 
             case ImageUpdatesCompositionMode.NoVulnerabilityReports:
                 CompositionLogger.Logger?.LogInformation(
-                    "Image updates related services are disabled - vulnerability reports are not enabled");
+                    "Image updates related services are disabled - vulnerability reports are not enabled"
+                );
                 services.AddScoped<IImageUpdatesService, ImageUpdatesNullService>();
                 return;
 
             case ImageUpdatesCompositionMode.NoDefaultContext:
                 CompositionLogger.Logger?.LogInformation(
                     "Image updates related services are disabled - vulnerability reports are not watched " +
-                    "(file repository or not the default context)");
+                    "(file repository or not the default context)"
+                );
                 services.AddScoped<IImageUpdatesService, ImageUpdatesNullService>();
                 return;
 
@@ -70,14 +72,17 @@ public static class ImageUpdatesServiceRegistrationExtensions
     private static void AddImageUpdatesServices(this IServiceCollection services, IConfiguration configuration)
     {
         // the subjects per context, with their last seen moment (grace period) - read by the query service
-        services.AddSingleton<ICache<ContextName, ImageUpdateContextSubjects>, Cache<ContextName, ImageUpdateContextSubjects>>();
+        services
+            .AddSingleton<ICache<ContextName, ImageUpdateContextSubjects>,
+                Cache<ContextName, ImageUpdateContextSubjects>>();
         // internal - registry data
         services.AddSingleton<ICache<ImageTagKey, TagDigestFetch>, Cache<ImageTagKey, TagDigestFetch>>();
         services.AddSingleton<ICache<Digest, IndexChildrenFetch>, Cache<Digest, IndexChildrenFetch>>();
         services.AddSingleton<ICache<ImageRepositoryKey, TagListFetch>, Cache<ImageRepositoryKey, TagListFetch>>();
         services.AddSingleton<ICache<ImageTagKey, NewerTagsFetch>, Cache<ImageTagKey, NewerTagsFetch>>();
         // public - the results, consumed by the query service
-        services.AddSingleton<ICache<ImageUpdateSubject, ImageUpdateInfo>, Cache<ImageUpdateSubject, ImageUpdateInfo>>();
+        services
+            .AddSingleton<ICache<ImageUpdateSubject, ImageUpdateInfo>, Cache<ImageUpdateSubject, ImageUpdateInfo>>();
         // the outputs of each tick: the results above; the digest lifetimes add theirs (when persisted)
         services.AddSingleton<IImageUpdateResultsProcessor, ImageUpdateResultsCacheProcessor>();
 
@@ -91,21 +96,27 @@ public static class ImageUpdatesServiceRegistrationExtensions
         // the subjects: every occurrence of the namespaced vulnerability reports in the slim report cache
         services.AddSingleton<IDetailReferenceProvider<ImageUpdateSubject>>(sp =>
             new InMemoryImageUpdateSubjectReferenceProvider(
-                sp.GetRequiredService<IResourceDictionaryCache<Digest, CacheEntry<VulnerabilityReportSlim, Digest>>>()));
+                sp.GetRequiredService<IResourceDictionaryCache<Digest, CacheEntry<VulnerabilityReportSlim, Digest>>>()
+            )
+        );
 
         services.AddHttpClient<IRegistryClient, RegistryClient>(client =>
-            {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
-            })
+                {
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
+                }
+            )
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                PooledConnectionLifetime = PooledConnectionLifetime,
-            });
+                {
+                    PooledConnectionLifetime = PooledConnectionLifetime,
+                }
+            );
 
         services.AddHostedService<ImageUpdatesTimedHostedService>();
         // logs the loads and reloads of MappingsFile (the configuration root built by the configuration reader)
         services.AddHostedService(sp => new ImageUpdatesMappingsFileWatcher(
-            configuration,
-            sp.GetRequiredService<ILogger<ImageUpdatesMappingsFileWatcher>>()));
+                configuration,
+                sp.GetRequiredService<ILogger<ImageUpdatesMappingsFileWatcher>>()
+            )
+        );
     }
 }

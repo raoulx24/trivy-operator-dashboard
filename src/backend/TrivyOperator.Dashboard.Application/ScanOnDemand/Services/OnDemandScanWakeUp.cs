@@ -7,6 +7,8 @@ public sealed class OnDemandScanWakeUp : IOnDemandScanWakeUp, IDisposable
 {
     private readonly SemaphoreSlim signal = new(0, 1);
 
+    public void Dispose() => signal.Dispose();
+
     public void Signal()
     {
         try
@@ -20,6 +22,4 @@ public sealed class OnDemandScanWakeUp : IOnDemandScanWakeUp, IDisposable
     }
 
     public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken ctx = default) => signal.WaitAsync(timeout, ctx);
-
-    public void Dispose() => signal.Dispose();
 }

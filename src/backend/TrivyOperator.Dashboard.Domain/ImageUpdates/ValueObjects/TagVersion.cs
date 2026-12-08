@@ -13,6 +13,16 @@ public readonly partial record struct TagVersion
     private const int MaxComponents = 8;
     private const string Latest = "latest";
 
+    private static readonly char[] SuffixSeparators = ['-', '.', '_', '+',];
+
+    private TagVersion(string prefix, long[] components, string suffix, string tag)
+    {
+        Prefix = prefix;
+        Components = components;
+        Suffix = suffix;
+        Tag = tag;
+    }
+
     public string Prefix { get; }
     public IReadOnlyList<long> Components { get; }
     public string Suffix { get; }
@@ -23,17 +33,11 @@ public readonly partial record struct TagVersion
     // a bare number (0.2.1-10, a build revision) is not one, nor is a distro (8.3.17-noble, 1.29-alpine)
     public bool IsPreRelease =>
         !string.IsNullOrEmpty(Suffix) &&
-        Suffix.Split(SuffixSeparators, StringSplitOptions.RemoveEmptyEntries).Any(static x => PreReleaseRegex().IsMatch(x));
+        Suffix.Split(SuffixSeparators, StringSplitOptions.RemoveEmptyEntries)
+            .Any(static x => PreReleaseRegex().IsMatch(x));
 
-    private static readonly char[] SuffixSeparators = ['-', '.', '_', '+'];
-
-    private TagVersion(string prefix, long[] components, string suffix, string tag)
-    {
-        Prefix = prefix;
-        Components = components;
-        Suffix = suffix;
-        Tag = tag;
-    }
+    // equality by the tag text (Components is a list, so the generated equality would compare references)
+    public bool Equals(TagVersion other) => string.Equals(Tag, other.Tag, StringComparison.Ordinal);
 
     public static bool TryParse(string? tag, out TagVersion version)
     {
@@ -82,9 +86,7 @@ public readonly partial record struct TagVersion
     }
 
     public bool HasSameShape(TagVersion other) =>
-        Prefix == other.Prefix &&
-        Components.Count == other.Components.Count &&
-        Suffix == other.Suffix;
+        Prefix == other.Prefix && Components.Count == other.Components.Count && Suffix == other.Suffix;
 
     // by components, left to right; meaningful only for versions with the same shape
     public int CompareTo(TagVersion other)
@@ -103,9 +105,6 @@ public readonly partial record struct TagVersion
 
         return Components.Count.CompareTo(other.Components.Count);
     }
-
-    // equality by the tag text (Components is a list, so the generated equality would compare references)
-    public bool Equals(TagVersion other) => string.Equals(Tag, other.Tag, StringComparison.Ordinal);
 
     public override int GetHashCode() => Tag?.GetHashCode(StringComparison.Ordinal) ?? 0;
 

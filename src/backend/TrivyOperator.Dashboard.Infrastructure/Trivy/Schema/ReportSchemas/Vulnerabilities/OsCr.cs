@@ -6,7 +6,7 @@ public class OsCr
 {
     [JsonPropertyName("eosl")]
     public bool? Eosl { get; init; }
-    
+
     [JsonPropertyName("family")]
     public string? Family { get; init; }
 

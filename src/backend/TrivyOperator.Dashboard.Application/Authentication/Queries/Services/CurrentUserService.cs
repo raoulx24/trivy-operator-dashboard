@@ -13,6 +13,6 @@ public class CurrentUserService(ICurrentUser currentUser) : ICurrentUserService
             IsAuthenticated = currentUser.IsAuthenticated,
             Name = currentUser.Name,
             DisplayName = currentUser.DisplayName,
-            Roles = [.. currentUser.Roles],
+            Roles = [.. currentUser.Roles,],
         };
 }

@@ -11,18 +11,13 @@ public sealed record ClusterConfigAuditReport(
     Scanner Scanner,
     SeverityCounters SeverityCounters,
     Timestamp LastSeenAt,
-    IReadOnlyList<Check> Checks)
-    : IResourceReport<ClusterConfigAuditReport>, ISecurityAssessmentReport<ClusterConfigAuditReport, Uid>, ISlimmable<ClusterConfigAuditReportSlim>,IHasSeverityCounters, IClusterScopedTrivyReport
+    IReadOnlyList<Check> Checks
+) : IResourceReport<ClusterConfigAuditReport>, ISecurityAssessmentReport<ClusterConfigAuditReport, Uid>,
+    ISlimmable<ClusterConfigAuditReportSlim>, IHasSeverityCounters, IClusterScopedTrivyReport
 {
     public Uid Id => Metadata.Uid;
     public bool HasNamespaceName(NamespaceName namespaceName) => Metadata.NamespaceName == namespaceName;
 
-    public ClusterConfigAuditReportSlim ToSlim()
-        => new(Metadata, Scanner, SeverityCounters, LastSeenAt, [.. Checks.Select(static x => x.CheckId),]);
-
-    public ClusterConfigAuditReport WithChecks(IReadOnlyList<Check> checks)
-        => this with { Checks = checks, };
-    
     public ClusterConfigAuditReport MergeFrom(ClusterConfigAuditReport other)
     {
         bool otherIsNewer = IsOtherNewer(other);
@@ -36,7 +31,19 @@ public sealed record ClusterConfigAuditReport(
             Checks = otherIsNewer ? other.Checks : Checks,
         };
     }
-    
-    public bool IsOtherNewer(ClusterConfigAuditReport other)
-        => other.LastSeenAt >= LastSeenAt;
+
+    public bool IsOtherNewer(ClusterConfigAuditReport other) => other.LastSeenAt >= LastSeenAt;
+
+    public ClusterConfigAuditReport WithChecks(IReadOnlyList<Check> checks) => this with
+    {
+        Checks = checks,
+    };
+
+    public ClusterConfigAuditReportSlim ToSlim() => new(
+        Metadata,
+        Scanner,
+        SeverityCounters,
+        LastSeenAt,
+        [.. Checks.Select(static x => x.CheckId),]
+    );
 }

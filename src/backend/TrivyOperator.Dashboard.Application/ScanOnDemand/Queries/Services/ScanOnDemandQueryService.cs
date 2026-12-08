@@ -21,13 +21,14 @@ public sealed class ScanOnDemandQueryService(
 
     public string? UnavailableReason => availability.Reason;
 
-    public IReadOnlyList<string> AllowedReportTypes
-        => IsEnabled ? [.. validator.AllowedReportTypes.Order().Select(static x => x.ToString()),] : [];
+    public IReadOnlyList<string> AllowedReportTypes =>
+        IsEnabled ? [.. validator.AllowedReportTypes.Order().Select(static x => x.ToString()),] : [];
 
     public Task<ScanSubmitResult> SubmitAsync(
         ScanSubmitRequestDto request,
         string? requestedBy,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         List<ScanReportType> types = [];
         List<string> errors = [];
@@ -44,13 +45,14 @@ public sealed class ScanOnDemandQueryService(
             }
         }
 
-        return errors.Count > 0
-            ? Task.FromResult(new ScanSubmitResult(null, errors))
+        return errors.Count > 0 ? Task.FromResult(new ScanSubmitResult(null, errors))
             : service.SubmitAsync(request.Image, types, requestedBy, ctx);
     }
 
-    public async Task<IReadOnlyList<OnDemandScanDto>> GetScansAsync(CancellationToken ctx = default)
-        => [.. (await service.GetScansAsync(ctx)).OrderByDescending(static x => x.CreatedAt).Select(static x => x.ToDto()),];
+    public async Task<IReadOnlyList<OnDemandScanDto>> GetScansAsync(CancellationToken ctx = default) =>
+    [
+        .. (await service.GetScansAsync(ctx)).OrderByDescending(static x => x.CreatedAt).Select(static x => x.ToDto()),
+    ];
 
     public async Task<OnDemandScanDto?> GetScanAsync(string id, CancellationToken ctx = default)
     {

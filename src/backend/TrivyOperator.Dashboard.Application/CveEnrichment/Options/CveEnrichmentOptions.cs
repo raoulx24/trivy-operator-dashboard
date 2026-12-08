@@ -17,6 +17,7 @@ public class CveEnrichmentOptions
 public class KevOptions
 {
     public bool Enabled { get; init; } = true;
+
     public string Url { get; init; } =
         "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 

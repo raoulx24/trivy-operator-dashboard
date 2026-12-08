@@ -14,13 +14,15 @@ public sealed record VulnerabilityReportHeaderPersistenceModel(
     string OsFamily,
     string OsName,
     bool? OsIsEndOfLife,
-    int[] SeverityCounters);
+    int[] SeverityCounters
+);
 
 public sealed record ExposedSecretReportHeaderPersistenceModel(
     string ImageDigest,
     DateTime LastSeenAt,
     ScannerPersistenceModel Scanner,
-    int[] SeverityCounters);
+    int[] SeverityCounters
+);
 
 public sealed record SbomReportHeaderPersistenceModel(
     string ImageDigest,
@@ -37,4 +39,5 @@ public sealed record SbomReportHeaderPersistenceModel(
     int? RootComponentIndex,
     // used only when RootComponentIndex is null
     string RootNodeBomRef,
-    ImageLayerPersistenceModel[] Layers);
+    ImageLayerPersistenceModel[] Layers
+);

@@ -18,7 +18,8 @@ public static class FixedVersionRecorder
         FixedVersionEntry incoming,
         FixedVersionState? state,
         Timestamp now,
-        TimeSpan touchRefresh)
+        TimeSpan touchRefresh
+    )
     {
         if (state is null)
         {
@@ -31,7 +32,6 @@ public static class FixedVersionRecorder
         }
 
         return now.Value - state.TouchedAt.Value >= touchRefresh
-            ? new FixedVersionWrite(FixedVersionWriteKind.Touch, key, null, now)
-            : null;
+            ? new FixedVersionWrite(FixedVersionWriteKind.Touch, key, null, now) : null;
     }
 }

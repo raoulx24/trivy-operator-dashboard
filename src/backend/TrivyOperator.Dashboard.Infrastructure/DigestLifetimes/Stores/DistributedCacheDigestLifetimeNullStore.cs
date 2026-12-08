@@ -9,12 +9,12 @@ public sealed class DistributedCacheDigestLifetimeNullStore : IDigestLifetimeSto
 {
     public bool IsEnabled => false;
 
-    public Task<IReadOnlyDictionary<Digest, DigestLifetime>> GetAllAsync(CancellationToken ctx = default)
-        => Task.FromResult<IReadOnlyDictionary<Digest, DigestLifetime>>(new Dictionary<Digest, DigestLifetime>());
+    public Task<IReadOnlyDictionary<Digest, DigestLifetime>> GetAllAsync(CancellationToken ctx = default) =>
+        Task.FromResult<IReadOnlyDictionary<Digest, DigestLifetime>>(new Dictionary<Digest, DigestLifetime>());
 
-    public Task MergeAsync(IReadOnlyCollection<DigestLifetime> lifetimes, CancellationToken ctx = default)
-        => Task.CompletedTask;
+    public Task MergeAsync(IReadOnlyCollection<DigestLifetime> lifetimes, CancellationToken ctx = default) =>
+        Task.CompletedTask;
 
-    public Task<int> DeleteAsync(IReadOnlyCollection<Digest> digests, CancellationToken ctx = default)
-        => Task.FromResult(0);
+    public Task<int> DeleteAsync(IReadOnlyCollection<Digest> digests, CancellationToken ctx = default) =>
+        Task.FromResult(0);
 }

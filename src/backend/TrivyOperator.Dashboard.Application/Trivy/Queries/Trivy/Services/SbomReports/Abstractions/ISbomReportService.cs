@@ -1,7 +1,5 @@
-﻿using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
-
-using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.SbomReports.Abstractions;
 
@@ -18,6 +16,6 @@ public interface ISbomReportService : IQueryService
         string fileType = "json",
         CancellationToken ctx = default
     );
-    
+
     Task<string[]> GetActiveNamespaces(CancellationToken ctx = default);
 }

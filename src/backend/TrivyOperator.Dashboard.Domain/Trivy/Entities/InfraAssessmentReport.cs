@@ -11,18 +11,13 @@ public sealed record InfraAssessmentReport(
     Scanner Scanner,
     SeverityCounters SeverityCounters,
     Timestamp LastSeenAt,
-    IReadOnlyList<Check> Checks)
-    : IResourceReport<InfraAssessmentReport>, ISecurityAssessmentReport<InfraAssessmentReport, Uid>, ISlimmable<InfraAssessmentReportSlim>,IHasSeverityCounters, INamespacedTrivyReport
+    IReadOnlyList<Check> Checks
+) : IResourceReport<InfraAssessmentReport>, ISecurityAssessmentReport<InfraAssessmentReport, Uid>,
+    ISlimmable<InfraAssessmentReportSlim>, IHasSeverityCounters, INamespacedTrivyReport
 {
     public Uid Id => Metadata.Uid;
     public bool HasNamespaceName(NamespaceName namespaceName) => Metadata.NamespaceName == namespaceName;
 
-    public InfraAssessmentReportSlim ToSlim()
-        => new(Metadata, Scanner, SeverityCounters, LastSeenAt, [.. Checks.Select(static x => x.CheckId),]);
-
-    public InfraAssessmentReport WithChecks(IReadOnlyList<Check> checks)
-        => this with { Checks = checks, };
-    
     public InfraAssessmentReport MergeFrom(InfraAssessmentReport other)
     {
         bool otherIsNewer = IsOtherNewer(other);
@@ -36,7 +31,19 @@ public sealed record InfraAssessmentReport(
             Checks = otherIsNewer ? other.Checks : Checks,
         };
     }
-    
-    public bool IsOtherNewer(InfraAssessmentReport other)
-        => other.LastSeenAt >= LastSeenAt;
+
+    public bool IsOtherNewer(InfraAssessmentReport other) => other.LastSeenAt >= LastSeenAt;
+
+    public InfraAssessmentReport WithChecks(IReadOnlyList<Check> checks) => this with
+    {
+        Checks = checks,
+    };
+
+    public InfraAssessmentReportSlim ToSlim() => new(
+        Metadata,
+        Scanner,
+        SeverityCounters,
+        LastSeenAt,
+        [.. Checks.Select(static x => x.CheckId),]
+    );
 }

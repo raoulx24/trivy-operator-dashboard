@@ -54,11 +54,11 @@ public sealed class ImageUpdatesTimedHostedService(
 
     // API host -> until when it is skipped (rate limited); kept across ticks
     private readonly ConcurrentDictionary<string, Timestamp> hostBackoff = new(StringComparer.Ordinal);
+    private RegistryPatternList allowList = RegistryPatternList.Parse(null);
 
     private string? allowListText;
-    private string? denyListText;
-    private RegistryPatternList allowList = RegistryPatternList.Parse(null);
     private RegistryPatternList denyList = RegistryPatternList.Parse(null);
+    private string? denyListText;
     private string? mappingsFingerprint;
 
     public override async Task StopAsync(CancellationToken ctx)
@@ -103,7 +103,8 @@ public sealed class ImageUpdatesTimedHostedService(
         }
     }
 
-    private TimeSpan GetInterval() => TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.ProcessingIntervalInSeconds));
+    private TimeSpan GetInterval() =>
+        TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.ProcessingIntervalInSeconds));
 
     private async Task ProcessAsync(bool rebuild, CancellationToken ctx)
     {
@@ -149,7 +150,8 @@ public sealed class ImageUpdatesTimedHostedService(
         LogFailures(tick);
 
         string summary = $"{subjects.Count} images, {tick.Requests} requests, {tick.FailureCount} failed" +
-                         (tick.BudgetReached ? ", request budget reached (the rest goes in the next runs)" : string.Empty);
+                         (tick.BudgetReached ? ", request budget reached (the rest goes in the next runs)"
+                             : string.Empty);
 
         jobs.Succeeded(JobName, summary, DateTime.UtcNow + GetInterval());
     }
@@ -182,7 +184,9 @@ public sealed class ImageUpdatesTimedHostedService(
 
         if (mappingsFingerprint is not null && mappingsFingerprint != fingerprint)
         {
-            logger.LogInformation("Image updates - the mappings changed; the registry data is dropped and fetched again.");
+            logger.LogInformation(
+                "Image updates - the mappings changed; the registry data is dropped and fetched again."
+            );
 
             tagDigests.Clear();
             indexChildren.Clear();
@@ -198,7 +202,8 @@ public sealed class ImageUpdatesTimedHostedService(
     private async Task<HashSet<ImageUpdateSubject>> UpdateContextSubjects(
         Timestamp now,
         ImageUpdatesOptions currentOptions,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         IReadOnlyDictionary<ContextName, IReadOnlySet<ImageUpdateSubject>> current =
             await subjectProvider.GetReferencedIds(ctx);
@@ -261,8 +266,7 @@ public sealed class ImageUpdatesTimedHostedService(
     private ImageExclusionReason? GetExclusion(ImageUpdateSubject subject)
     {
         RegistryEndpoint endpoint = endpointResolver.Resolve(subject.Repository);
-        ImageRegistry registry = endpoint.IsRepositoryMapped
-            ? new ImageRegistry(endpoint.Registry)
+        ImageRegistry registry = endpoint.IsRepositoryMapped ? new ImageRegistry(endpoint.Registry)
             : subject.Repository.Registry;
 
         if (denyList.Matches(registry))
@@ -282,8 +286,7 @@ public sealed class ImageUpdatesTimedHostedService(
 
         // a tag that is not a version (latest, main, …) is included: check A only (check B skips it)
         return TagVersion.TryParse(tag.Value, out TagVersion version) && version.IsPreRelease
-            ? ImageExclusionReason.PreRelease
-            : null;
+            ? ImageExclusionReason.PreRelease : null;
     }
 
     // check A
@@ -291,8 +294,7 @@ public sealed class ImageUpdatesTimedHostedService(
     {
         ImageTagKey[] due =
         [
-            .. included
-                .Select(static x => x.TagKey)
+            .. included.Select(static x => x.TagKey)
                 .OfType<ImageTagKey>()
                 .Distinct()
                 .Select(key => (Key: key, Fetch: tagDigests.GetValueOrDefault(key)))
@@ -318,22 +320,23 @@ public sealed class ImageUpdatesTimedHostedService(
                         IsIndexMediaType(result.MediaType),
                         null,
                         fetchedAt,
-                        NextAfterSuccess(fetchedAt, GetTagDigestTtlInMinutes(key, tick.Options)))
-                    : new TagDigestFetch(
+                        NextAfterSuccess(fetchedAt, GetTagDigestTtlInMinutes(key, tick.Options))
+                    ) : new TagDigestFetch(
                         key,
                         result.Status,
                         previous?.Digest,
                         previous?.IsIndex ?? false,
-                        result.Status == RegistryResultStatus.NotFound
-                            ? $"Tag {key} was not found in the registry"
+                        result.Status == RegistryResultStatus.NotFound ? $"Tag {key} was not found in the registry"
                             : result.ErrorMessage ?? $"Unexpected {result.Status} response",
                         fetchedAt,
-                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter));
+                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter)
+                    );
 
                 return new RequestOutcome(1, result.Status, result.ErrorMessage, result.RetryAfter);
             },
             tick,
-            ctx);
+            ctx
+        );
     }
 
     // check A, second step: the platform manifests of the indexes the running digests were not found as
@@ -367,17 +370,18 @@ public sealed class ImageUpdatesTimedHostedService(
                 Timestamp fetchedAt = Timestamp.Now();
 
                 indexChildren[item.Key] = result.Status == RegistryResultStatus.Ok
-                    ? new IndexChildrenFetch(item.Key, result.Children, null, fetchedAt)
-                    : new IndexChildrenFetch(
+                    ? new IndexChildrenFetch(item.Key, result.Children, null, fetchedAt) : new IndexChildrenFetch(
                         item.Key,
                         null,
                         result.ErrorMessage ?? $"Unexpected {result.Status} response",
-                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter));
+                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter)
+                    );
 
                 return new RequestOutcome(1, result.Status, result.ErrorMessage, result.RetryAfter);
             },
             tick,
-            ctx);
+            ctx
+        );
     }
 
     // check B
@@ -403,11 +407,12 @@ public sealed class ImageUpdatesTimedHostedService(
 
         (ImageRepositoryKey Key, Dictionary<ImageTagKey, TagVersion> Versions)[] due =
         [
-            .. versionsByRepository
-                .Select(x => (x.Key, Versions: x.Value, Fetch: tagLists.GetValueOrDefault(x.Key)))
+            .. versionsByRepository.Select(x => (x.Key, Versions: x.Value, Fetch: tagLists.GetValueOrDefault(x.Key)))
                 .Where(x => x.Fetch is null ||
                             x.Fetch.IsDue(tick.Now) ||
-                            (x.Fetch.Status == RegistryResultStatus.Ok && x.Versions.Keys.Any(key => !newerTags.ContainsKey(key))))
+                            (x.Fetch.Status == RegistryResultStatus.Ok &&
+                             x.Versions.Keys.Any(key => !newerTags.ContainsKey(key)))
+                )
                 .OrderBy(static x => x.Fetch?.NextFetchAt.Value ?? DateTime.MinValue)
                 .Select(static x => (x.Key, x.Versions)),
         ];
@@ -417,7 +422,11 @@ public sealed class ImageUpdatesTimedHostedService(
             static x => x.Key,
             async (item, endpoint, token) =>
             {
-                TagListResult result = await client.GetTags(endpoint, Math.Max(1, tick.Options.MaxTagsPerRepository), token);
+                TagListResult result = await client.GetTags(
+                    endpoint,
+                    Math.Max(1, tick.Options.MaxTagsPerRepository),
+                    token
+                );
                 tagLists.TryGetValue(item.Key, out TagListFetch? previous);
                 Timestamp fetchedAt = Timestamp.Now();
 
@@ -429,11 +438,11 @@ public sealed class ImageUpdatesTimedHostedService(
 
                         newerTags[key] = new NewerTagsFetch(
                             key,
-                            selected.Any
-                                ? NewerTagState.Available
-                                : result.Truncated ? NewerTagState.Incomplete : NewerTagState.None,
+                            selected.Any ? NewerTagState.Available : result.Truncated ? NewerTagState.Incomplete
+                            : NewerTagState.None,
                             selected,
-                            fetchedAt);
+                            fetchedAt
+                        );
                     }
 
                     tagLists[item.Key] = new TagListFetch(
@@ -442,7 +451,8 @@ public sealed class ImageUpdatesTimedHostedService(
                         result.Truncated,
                         null,
                         fetchedAt,
-                        NextAfterSuccess(fetchedAt, tick.Options.TagListTtlInMinutes));
+                        NextAfterSuccess(fetchedAt, tick.Options.TagListTtlInMinutes)
+                    );
                 }
                 else
                 {
@@ -452,13 +462,20 @@ public sealed class ImageUpdatesTimedHostedService(
                         previous?.Truncated ?? false,
                         result.ErrorMessage ?? $"Unexpected {result.Status} response",
                         fetchedAt,
-                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter));
+                        NextAfterFailure(fetchedAt, tick.Options, result.RetryAfter)
+                    );
                 }
 
-                return new RequestOutcome(Math.Max(1, result.Pages), result.Status, result.ErrorMessage, result.RetryAfter);
+                return new RequestOutcome(
+                    Math.Max(1, result.Pages),
+                    result.Status,
+                    result.ErrorMessage,
+                    result.RetryAfter
+                );
             },
             tick,
-            ctx);
+            ctx
+        );
     }
 
     // runs the items with the concurrency limits and the request budget; an item that is not started stays due
@@ -467,7 +484,8 @@ public sealed class ImageUpdatesTimedHostedService(
         Func<TItem, ImageRepositoryKey> repositoryOf,
         Func<TItem, RegistryEndpoint, CancellationToken, Task<RequestOutcome>> work,
         Tick tick,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         if (items.Count == 0 || tick.BudgetReached)
         {
@@ -505,7 +523,8 @@ public sealed class ImageUpdatesTimedHostedService(
                 {
                     hostGate.Release();
                 }
-            });
+            }
+        );
     }
 
     // the results of every kept subject, handed to every processor (in parallel, each one isolated: a failing one is
@@ -514,36 +533,46 @@ public sealed class ImageUpdatesTimedHostedService(
         HashSet<ImageUpdateSubject> subjects,
         Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded,
         Timestamp now,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         Dictionary<Digest, IReadOnlySet<Digest>> resolvedChildren = [];
-        ImageUpdateTickResults tickResults = new(now, ResolveResults(subjects, excluded, resolvedChildren), resolvedChildren);
+        ImageUpdateTickResults tickResults = new(
+            now,
+            ResolveResults(subjects, excluded, resolvedChildren),
+            resolvedChildren
+        );
 
-        await Task.WhenAll(resultsProcessors.Select(async processor =>
-        {
-            try
-            {
-                await processor.Process(tickResults, ctx);
-            }
-            catch (OperationCanceledException) when (ctx.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(
-                    ex,
-                    "Image updates - results processor {processor} failed: {exceptionMessage}",
-                    processor.GetType().Name,
-                    ex.Message);
-            }
-        }));
+        await Task.WhenAll(
+            resultsProcessors.Select(async processor =>
+                {
+                    try
+                    {
+                        await processor.Process(tickResults, ctx);
+                    }
+                    catch (OperationCanceledException) when (ctx.IsCancellationRequested)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(
+                            ex,
+                            "Image updates - results processor {processor} failed: {exceptionMessage}",
+                            processor.GetType().Name,
+                            ex.Message
+                        );
+                    }
+                }
+            )
+        );
     }
 
     private Dictionary<ImageUpdateSubject, ImageUpdateInfo> ResolveResults(
         HashSet<ImageUpdateSubject> subjects,
         Dictionary<ImageUpdateSubject, ImageExclusionReason> excluded,
-        Dictionary<Digest, IReadOnlySet<Digest>> resolvedChildren)
+        Dictionary<Digest, IReadOnlySet<Digest>> resolvedChildren
+    )
     {
         Dictionary<ImageUpdateSubject, ImageUpdateInfo> results = new(subjects.Count);
 
@@ -591,7 +620,8 @@ public sealed class ImageUpdatesTimedHostedService(
 
         foreach (ImageTagKey key in tagKeys)
         {
-            if (tagDigests.TryGetValue(key, out TagDigestFetch? fetch) && fetch is { IsIndex: true, Digest: { } index, })
+            if (tagDigests.TryGetValue(key, out TagDigestFetch? fetch) &&
+                fetch is { IsIndex: true, Digest: { } index, })
             {
                 indexes.Add(index);
             }
@@ -622,38 +652,52 @@ public sealed class ImageUpdatesTimedHostedService(
                 "Image updates - {count} calls to {host} failed, e.g. {sample}. They are retried after the error TTL.",
                 count,
                 host,
-                sample);
+                sample
+            );
         }
     }
 
     private static bool IsIndexMediaType(string? mediaType) =>
-        mediaType is "application/vnd.oci.image.index.v1+json" or "application/vnd.docker.distribution.manifest.list.v2+json";
+        mediaType is "application/vnd.oci.image.index.v1+json"
+            or "application/vnd.docker.distribution.manifest.list.v2+json";
 
     // a floating tag (not a version: latest, main, …) moves more often than a version tag: its own, shorter TTL
     private static int GetTagDigestTtlInMinutes(ImageTagKey key, ImageUpdatesOptions currentOptions) =>
-        TagVersion.TryParse(key.Tag.Value, out _)
-            ? currentOptions.TagDigestTtlInMinutes
+        TagVersion.TryParse(key.Tag.Value, out _) ? currentOptions.TagDigestTtlInMinutes
             : currentOptions.FloatingTagDigestTtlInMinutes;
 
     private static Timestamp NextAfterSuccess(Timestamp fetchedAt, int ttlInMinutes) =>
         new(fetchedAt.Value.AddMinutes(Math.Max(1, ttlInMinutes) * (0.9 + (Random.Shared.NextDouble() * 0.2))));
 
-    private static Timestamp NextAfterFailure(Timestamp fetchedAt, ImageUpdatesOptions currentOptions, TimeSpan? retryAfter) =>
+    private static Timestamp NextAfterFailure(
+        Timestamp fetchedAt,
+        ImageUpdatesOptions currentOptions,
+        TimeSpan? retryAfter
+    ) =>
         new(fetchedAt.Value.Add(retryAfter ?? TimeSpan.FromMinutes(Math.Max(1, currentOptions.ErrorTtlInMinutes))));
 
-    private sealed record RequestOutcome(int Requests, RegistryResultStatus Status, string? ErrorMessage, TimeSpan? RetryAfter);
+    private sealed record RequestOutcome(
+        int Requests,
+        RegistryResultStatus Status,
+        string? ErrorMessage,
+        TimeSpan? RetryAfter
+    );
 
     // the state of one tick: options, budget, host gates, backoff and failures
     private sealed class Tick(
         ImageUpdatesOptions options,
         ConcurrentDictionary<string, Timestamp> hostBackoff,
-        Timestamp now) : IDisposable
+        Timestamp now
+    ) : IDisposable
     {
+        private readonly ConcurrentDictionary<string, (int Count, string? Sample)> failures = new(
+            StringComparer.Ordinal
+        );
+
         private readonly ConcurrentDictionary<string, SemaphoreSlim> hostGates = new(StringComparer.Ordinal);
-        private readonly ConcurrentDictionary<string, (int Count, string? Sample)> failures = new(StringComparer.Ordinal);
+        private int failureCount;
         private int remaining = Math.Max(1, options.MaxRequestsPerTick);
         private int requests;
-        private int failureCount;
 
         public ImageUpdatesOptions Options { get; } = options;
         public Timestamp Now { get; } = now;
@@ -661,6 +705,14 @@ public sealed class ImageUpdatesTimedHostedService(
         public int FailureCount => Volatile.Read(ref failureCount);
         public bool BudgetReached => Volatile.Read(ref remaining) <= 0;
         public IReadOnlyDictionary<string, (int Count, string? Sample)> Failures => failures;
+
+        public void Dispose()
+        {
+            foreach (SemaphoreSlim gate in hostGates.Values)
+            {
+                gate.Dispose();
+            }
+        }
 
         public SemaphoreSlim GetHostGate(string host) =>
             hostGates.GetOrAdd(host, _ => new SemaphoreSlim(Math.Max(1, Options.MaxConcurrentRequestsPerRegistry)));
@@ -721,7 +773,8 @@ public sealed class ImageUpdatesTimedHostedService(
                         logger.LogWarning(
                             "Image updates - {host} is rate limiting; it is skipped until {until}.",
                             host,
-                            until);
+                            until
+                        );
                     }
 
                     break;
@@ -731,15 +784,8 @@ public sealed class ImageUpdatesTimedHostedService(
             failures.AddOrUpdate(
                 host,
                 _ => (1, outcome.ErrorMessage),
-                (_, previous) => (previous.Count + 1, previous.Sample ?? outcome.ErrorMessage));
-        }
-
-        public void Dispose()
-        {
-            foreach (SemaphoreSlim gate in hostGates.Values)
-            {
-                gate.Dispose();
-            }
+                (_, previous) => (previous.Count + 1, previous.Sample ?? outcome.ErrorMessage)
+            );
         }
     }
 }

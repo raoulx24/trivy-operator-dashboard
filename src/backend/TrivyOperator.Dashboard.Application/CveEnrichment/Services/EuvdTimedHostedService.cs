@@ -23,7 +23,10 @@ public sealed class EuvdTimedHostedService(
 ) : CveCatalogTimedHostedService<EuvdEntry>(trigger, subjects, infos, jobs, logger)
 {
     protected override CveSource Source => CveSources.Euvd;
-    protected override TimeSpan ProcessingInterval => FromSeconds(options.CurrentValue.Euvd.ProcessingIntervalInSeconds);
+
+    protected override TimeSpan ProcessingInterval =>
+        FromSeconds(options.CurrentValue.Euvd.ProcessingIntervalInSeconds);
+
     protected override TimeSpan RefreshInterval => FromMinutes(options.CurrentValue.Euvd.RefreshIntervalInMinutes);
     protected override TimeSpan ErrorTtl => FromMinutes(options.CurrentValue.Euvd.ErrorTtlInMinutes);
 
@@ -34,5 +37,8 @@ public sealed class EuvdTimedHostedService(
 
     protected override CveSourceResult<EuvdEntry>? GetPart(CveInfo info) => info.Euvd;
 
-    protected override CveInfo WithPart(CveInfo info, CveSourceResult<EuvdEntry> part) => info with { Euvd = part, };
+    protected override CveInfo WithPart(CveInfo info, CveSourceResult<EuvdEntry> part) => info with
+    {
+        Euvd = part,
+    };
 }

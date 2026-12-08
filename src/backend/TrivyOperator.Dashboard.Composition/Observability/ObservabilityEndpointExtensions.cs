@@ -4,9 +4,7 @@ namespace TrivyOperator.Dashboard.Composition.Observability;
 
 public static class ObservabilityEndpointExtensions
 {
-    public static void MapObservabilityEndpoints(
-        this WebApplication app,
-        IConfiguration configuration)
+    public static void MapObservabilityEndpoints(this WebApplication app, IConfiguration configuration)
     {
         if (app.Environment.IsProduction())
         {
@@ -16,10 +14,9 @@ public static class ObservabilityEndpointExtensions
             {
                 int metricsPort = configuration.GetPort("OpenTelemetry:PrometheusExporterPort", 8901);
 
-                app.UseOpenTelemetryPrometheusScrapingEndpoint(
-                    context =>
-                        context.Request.Path == "/metrics" &&
-                        context.Connection.LocalPort == metricsPort);
+                app.UseOpenTelemetryPrometheusScrapingEndpoint(context =>
+                    context.Request.Path == "/metrics" && context.Connection.LocalPort == metricsPort
+                );
             }
         }
         else

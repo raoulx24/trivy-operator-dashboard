@@ -41,8 +41,8 @@ public sealed class KubernetesEventPublisher<TKubernetesObject, TResource, TKey>
 
         // last guard of the namespace policy (watchers of excluded namespaces are not started, and cluster wide
         // watches filter them on the server); events without a resource are about the watcher and always pass
-        if ((kubernetesObject is not null || malformed is not null)
-            && !namespacePolicyProvider.Get(scope.ContextName).IsAllowed(location.NamespaceName))
+        if ((kubernetesObject is not null || malformed is not null) &&
+            !namespacePolicyProvider.Get(scope.ContextName).IsAllowed(location.NamespaceName))
         {
             logger.LogDebug(
                 "Dropped - {kubernetesObjectType} - {watcherEventType} - {scope} - namespace {namespace} is not allowed",
@@ -67,13 +67,13 @@ public sealed class KubernetesEventPublisher<TKubernetesObject, TResource, TKey>
         try
         {
             KubernetesEvent<TResource, TKey> kubernetesEvent = new(
-                Scope: scope,
-                Location: location,
-                PipelineEventType: eventType,
-                Resource: resource,
-                ResourceId: resourceId,
-                Failure: failure,
-                Malformed: malformed
+                scope,
+                location,
+                eventType,
+                resource,
+                resourceId,
+                failure,
+                malformed
             );
 
             await backgroundQueue.QueueBackgroundWorkItemAsync(kubernetesEvent, ctx);
@@ -96,11 +96,15 @@ public sealed class KubernetesEventPublisher<TKubernetesObject, TResource, TKey>
     private static ResourceLocation GetLocation(
         WatcherScope scope,
         TKubernetesObject? kubernetesObject,
-        MalformedObject? malformed)
+        MalformedObject? malformed
+    )
     {
         if (kubernetesObject is not null)
         {
-            return new ResourceLocation(scope.ContextName, new NamespaceName(kubernetesObject.Metadata?.NamespaceProperty));
+            return new ResourceLocation(
+                scope.ContextName,
+                new NamespaceName(kubernetesObject.Metadata?.NamespaceProperty)
+            );
         }
 
         if (malformed is not null)

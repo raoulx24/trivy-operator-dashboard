@@ -20,10 +20,6 @@ public sealed record ClusterSbomReport(
     public bool HasNamespaceName(NamespaceName namespaceName) => Occurrence.Metadata.NamespaceName == namespaceName;
 
     public ReportMetadata Metadata => Occurrence.Metadata;
-    public ClusterSbomReport WithComponents(IReadOnlyList<Component> components)
-        => this with { Components = components, };
-    public ClusterSbomReport WithRootNodeBomRef(ComponentId rootNodeBomRef)
-        => this with { RootNodeBomRef = rootNodeBomRef, };
 
     public ClusterSbomReport MergeFrom(ClusterSbomReport other)
     {
@@ -40,7 +36,16 @@ public sealed record ClusterSbomReport(
             Components = otherIsNewer ? other.Components : Components,
         };
     }
-    
-    public bool IsOtherNewer(ClusterSbomReport other)
-        => other.LastSeenAt >= LastSeenAt;
+
+    public bool IsOtherNewer(ClusterSbomReport other) => other.LastSeenAt >= LastSeenAt;
+
+    public ClusterSbomReport WithComponents(IReadOnlyList<Component> components) => this with
+    {
+        Components = components,
+    };
+
+    public ClusterSbomReport WithRootNodeBomRef(ComponentId rootNodeBomRef) => this with
+    {
+        RootNodeBomRef = rootNodeBomRef,
+    };
 }

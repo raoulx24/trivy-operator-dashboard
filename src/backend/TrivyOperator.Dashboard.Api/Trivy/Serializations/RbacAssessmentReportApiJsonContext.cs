@@ -11,9 +11,7 @@ namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<RbacAssessmentReportDto>))]
 [JsonSerializable(typeof(RbacAssessmentReportDto))]
 [JsonSerializable(typeof(IEnumerable<RbacAssessmentReportDenormalizedDto>))]
-
 public partial class RbacAssessmentReportApiJsonContext : JsonSerializerContext;

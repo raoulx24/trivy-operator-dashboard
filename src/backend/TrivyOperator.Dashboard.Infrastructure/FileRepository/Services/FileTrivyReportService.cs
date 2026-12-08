@@ -15,14 +15,13 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
     IFolderNameFactory folderNameFactory,
     IOptions<FileRepositoryOptions> options,
     IResourceAggregator<TKubernetesObject, TReport, TKey> aggregator,
-    ILogger<FileTrivyReportService<TKubernetesObject, TReport, TKey>> logger)
-    : IFileTrivyReportService<TReport, TKey>
+    ILogger<FileTrivyReportService<TKubernetesObject, TReport, TKey>> logger
+) : IFileTrivyReportService<TReport, TKey>
     where TKubernetesObject : CustomResource
     where TReport : class, ITrivyReport<TReport, TKey>
     where TKey : notnull
 {
-    public async Task<IReadOnlyDictionary<TKey, TReport>> GetReportsAsync(
-        CancellationToken ctx = default)
+    public async Task<IReadOnlyDictionary<TKey, TReport>> GetReportsAsync(CancellationToken ctx = default)
     {
         string folder = folderNameFactory.Get<TKubernetesObject>();
         string fullPath = Path.Combine(options.Value.BasePath, folder);
@@ -41,16 +40,17 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
             "Found {FilesCount} files in {Folder} for {ReportType}",
             files.Length,
             fullPath,
-            typeof(TReport).Name);
+            typeof(TReport).Name
+        );
 
-        Channel<TKubernetesObject> channel =
-            Channel.CreateBounded<TKubernetesObject>(
-                new BoundedChannelOptions(Environment.ProcessorCount * 4)
-                {
-                    SingleReader = true,
-                    SingleWriter = false,
-                    FullMode = BoundedChannelFullMode.Wait
-                });
+        Channel<TKubernetesObject> channel = Channel.CreateBounded<TKubernetesObject>(
+            new BoundedChannelOptions(Environment.ProcessorCount * 4)
+            {
+                SingleReader = true,
+                SingleWriter = false,
+                FullMode = BoundedChannelFullMode.Wait,
+            }
+        );
 
         Task<IReadOnlyDictionary<TKey, TReport>> aggregation =
             aggregator.AggregateFromChannelAsync(channel.Reader, ctx);
@@ -61,15 +61,10 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
             channel.Writer,
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted,
-            TaskScheduler.Default);
+            TaskScheduler.Default
+        );
 
-        Task[] readers = files
-            .Select(file => DeserializeFileAsync(
-                file,
-                channel.Writer,
-                jsonOptions,
-                ctx))
-            .ToArray();
+        Task[] readers = files.Select(file => DeserializeFileAsync(file, channel.Writer, jsonOptions, ctx)).ToArray();
 
         try
         {
@@ -94,7 +89,8 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
         string file,
         ChannelWriter<TKubernetesObject> writer,
         JsonSerializerOptions jsonOptions,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         try
         {
@@ -107,45 +103,44 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
             switch (jsonRoot)
             {
                 case '{':
-                {
-                    TKubernetesObject? resource =
-                        await JsonSerializer.DeserializeAsync<TKubernetesObject>(
-                            stream,
-                            jsonOptions,
-                            cancellationToken);
-
-                    if (resource is not null)
                     {
-                        await writer.WriteAsync(resource, cancellationToken);
-                    }
+                        TKubernetesObject? resource =
+                            await JsonSerializer.DeserializeAsync<TKubernetesObject>(
+                                stream,
+                                jsonOptions,
+                                cancellationToken
+                            );
 
-                    break;
-                }
-
-                case '[':
-                {
-                    List<TKubernetesObject>? resources =
-                        await JsonSerializer.DeserializeAsync<List<TKubernetesObject>>(
-                            stream,
-                            jsonOptions,
-                            cancellationToken);
-
-                    if (resources is not null)
-                    {
-                        foreach (TKubernetesObject resource in resources)
+                        if (resource is not null)
                         {
                             await writer.WriteAsync(resource, cancellationToken);
                         }
+
+                        break;
                     }
 
-                    break;
-                }
+                case '[':
+                    {
+                        List<TKubernetesObject>? resources =
+                            await JsonSerializer.DeserializeAsync<List<TKubernetesObject>>(
+                                stream,
+                                jsonOptions,
+                                cancellationToken
+                            );
+
+                        if (resources is not null)
+                        {
+                            foreach (TKubernetesObject resource in resources)
+                            {
+                                await writer.WriteAsync(resource, cancellationToken);
+                            }
+                        }
+
+                        break;
+                    }
 
                 default:
-                    logger.LogWarning(
-                        "Skipped file {File}. Unexpected JSON root character '{Root}'",
-                        file,
-                        jsonRoot);
+                    logger.LogWarning("Skipped file {File}. Unexpected JSON root character '{Root}'", file, jsonRoot);
                     break;
             }
         }
@@ -155,13 +150,12 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
                 ex,
                 "Skipped invalid or unreadable file {File} for report type {ReportType}",
                 file,
-                typeof(TReport).Name);
+                typeof(TReport).Name
+            );
         }
     }
 
-    private static async Task<char> GetJsonRootCharacterAsync(
-        Stream stream,
-        CancellationToken cancellationToken)
+    private static async Task<char> GetJsonRootCharacterAsync(Stream stream, CancellationToken cancellationToken)
     {
         byte[] buffer = new byte[256];
 
@@ -174,10 +168,7 @@ public class FileTrivyReportService<TKubernetesObject, TReport, TKey>(
 
         int offset = 0;
 
-        if (bytesRead >= 3 &&
-            buffer[0] == 0xEF &&
-            buffer[1] == 0xBB &&
-            buffer[2] == 0xBF)
+        if (bytesRead >= 3 && buffer[0] == 0xEF && buffer[1] == 0xBB && buffer[2] == 0xBF)
         {
             offset = 3;
         }

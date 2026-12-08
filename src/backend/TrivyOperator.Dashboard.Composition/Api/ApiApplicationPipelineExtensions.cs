@@ -9,8 +9,7 @@ namespace TrivyOperator.Dashboard.Composition.Api;
 
 public static partial class ApiPipelineExtensions
 {
-    public static void UseApiPipeline(
-        this WebApplication app)
+    public static void UseApiPipeline(this WebApplication app)
     {
         // first, so every response gets the headers (static files, errors, metrics)
         app.UseMiddleware<SecurityHeadersMiddleware>();
@@ -39,7 +38,8 @@ public static partial class ApiPipelineExtensions
             {
                 branch.UseMiddleware<PrecompressedStaticFilesMiddleware>();
                 branch.UseStaticFiles(staticFileOptions);
-            });
+            }
+        );
 
         app.MapStaticAssets();
 
@@ -49,24 +49,23 @@ public static partial class ApiPipelineExtensions
         app.UseMiddleware<SameOriginRequestMiddleware>();
 
         app.UseSerilogRequestLogging(options =>
-        {
-            options.GetLevel = (httpContext, _, _) =>
-                httpContext.Request.Path.StartsWithSegments("/metrics")
-                    ? LogEventLevel.Verbose
-                    : LogEventLevel.Information;
-
-            // the request line is written at the end of the request, when the user is known (authentication runs later
-            // in the pipeline)
-            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
             {
-                string? user = AuthenticatedUserDescriber.Describe(httpContext.User);
+                options.GetLevel = (httpContext, _, _) => httpContext.Request.Path.StartsWithSegments("/metrics")
+                    ? LogEventLevel.Verbose : LogEventLevel.Information;
 
-                if (user is not null)
+                // the request line is written at the end of the request, when the user is known (authentication runs later
+                // in the pipeline)
+                options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
                 {
-                    diagnosticContext.Set("AuthenticatedUser", user);
-                }
-            };
-        });
+                    string? user = AuthenticatedUserDescriber.Describe(httpContext.User);
+
+                    if (user is not null)
+                    {
+                        diagnosticContext.Set("AuthenticatedUser", user);
+                    }
+                };
+            }
+        );
     }
 
     // under an ingress path (PublicBaseUrl with a path): the request path base, so the redirects built by the auth
@@ -82,16 +81,17 @@ public static partial class ApiPipelineExtensions
         }
 
         app.Use((context, next) =>
-        {
-            if (context.Request.Path.StartsWithSegments(pathBase, out PathString remaining))
             {
-                context.Request.Path = remaining;
+                if (context.Request.Path.StartsWithSegments(pathBase, out PathString remaining))
+                {
+                    context.Request.Path = remaining;
+                }
+
+                context.Request.PathBase = pathBase;
+
+                return next(context);
             }
-
-            context.Request.PathBase = pathBase;
-
-            return next(context);
-        });
+        );
     }
 
     // shared with the index.html fallback, for its no-cache headers. Three kinds of files (see docs/work/static-files-caching.md):
@@ -119,18 +119,15 @@ public static partial class ApiPipelineExtensions
 
                 if (path?.EndsWith("index.html") ?? false)
                 {
-                    headers.Append(
-                        "Cache-Control",
-                        "no-cache, no-store, must-revalidate");
+                    headers.Append("Cache-Control", "no-cache, no-store, must-revalidate");
 
                     headers.Append("Pragma", "no-cache");
                     headers.Append("Expires", "0");
                 }
-                else if (HashedFileNameRegex().IsMatch(PrecompressedContentTypeProvider.StripCompressionExtension(ctx.File.Name)))
+                else if (HashedFileNameRegex()
+                         .IsMatch(PrecompressedContentTypeProvider.StripCompressionExtension(ctx.File.Name)))
                 {
-                    headers.Append(
-                        "Cache-Control",
-                        "public,max-age=2592000,immutable");
+                    headers.Append("Cache-Control", "public,max-age=2592000,immutable");
                 }
                 else
                 {

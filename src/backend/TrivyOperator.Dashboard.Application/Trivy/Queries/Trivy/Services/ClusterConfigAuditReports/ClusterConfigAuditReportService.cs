@@ -1,5 +1,4 @@
-﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterConfigAuditReports.Abstractions;
@@ -10,13 +9,13 @@ using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterConfigAuditReports;
 
-public class ClusterConfigAuditReportService(
-    IResourceProvider<ClusterConfigAuditReport, Uid> resourceProvider
-) : QueryService, IClusterConfigAuditReportService
+public class ClusterConfigAuditReportService(IResourceProvider<ClusterConfigAuditReport, Uid> resourceProvider)
+    : QueryService, IClusterConfigAuditReportService
 {
     public async Task<IEnumerable<ClusterConfigAuditReportDto>> GetClusterConfigAuditReportDtos(
-            TrivyReportFilter filter,
-            CancellationToken ctx = default)
+        TrivyReportFilter filter,
+        CancellationToken ctx = default
+    )
     {
         IReadOnlyList<ClusterConfigAuditReport> reports =
             await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
@@ -25,20 +24,24 @@ public class ClusterConfigAuditReportService(
     }
 
     public async Task<ClusterConfigAuditReportDto?> GetClusterConfigAuditReportDtoByUid(
-            string uid,
-            CancellationToken ctx = default)
+        string uid,
+        CancellationToken ctx = default
+    )
     {
-        ClusterConfigAuditReport? report =
-            await resourceProvider.GetResource(new Uid(uid), ctx);
+        ClusterConfigAuditReport? report = await resourceProvider.GetResource(new Uid(uid), ctx);
 
         return report?.ToClusterDto();
     }
 
     public async Task<IEnumerable<ClusterConfigAuditReportDenormalizedDto>> GetClusterConfigAuditReportDenormalizedDtos(
-            CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
-        IReadOnlyList<ClusterConfigAuditReport> result =
-            await TrivyQuerySupport.GetResources(resourceProvider, (string?)null, ctx);
+        IReadOnlyList<ClusterConfigAuditReport> result = await TrivyQuerySupport.GetResources(
+            resourceProvider,
+            (string?)null,
+            ctx
+        );
 
         return result.SelectMany(static report => report.ToClusterDenormalizedDtos());
     }

@@ -9,7 +9,8 @@ public readonly record struct RegistryEndpoint(
     string Registry,
     string ApiHost,
     string RepositoryPath,
-    bool IsRepositoryMapped = false)
+    bool IsRepositoryMapped = false
+)
 {
     public override string ToString() => $"{Registry}/{RepositoryPath}";
 }

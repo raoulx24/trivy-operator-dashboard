@@ -18,5 +18,6 @@ public interface IDetailStore<TDetail, TId>
         ContextName contextName,
         TId id,
         DetailEntry<TDetail> expected,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

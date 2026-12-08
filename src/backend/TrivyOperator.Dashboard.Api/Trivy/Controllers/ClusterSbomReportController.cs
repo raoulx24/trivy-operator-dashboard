@@ -21,7 +21,11 @@ public class ClusterSbomReportController(IClusterSbomReportService clusterSbomRe
         Ok(await clusterSbomReportService.GetClusterSbomReportDtos());
 
     [HttpGet("denormalized", Name = "GetClusterSbomReportDenormalizedDtos")]
-    [ProducesResponseType(typeof(IEnumerable<ClusterSbomReportDenormalizedDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IEnumerable<ClusterSbomReportDenormalizedDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetDenormalized() =>
         Ok(await clusterSbomReportService.GetClusterSbomReportDenormalizedDtos());

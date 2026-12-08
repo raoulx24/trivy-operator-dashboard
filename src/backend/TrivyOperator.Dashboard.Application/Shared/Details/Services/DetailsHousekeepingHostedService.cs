@@ -30,6 +30,7 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
 {
     // one job per family, shown together as one row
     private const string JobGroup = "Details housekeeping";
+
     public override async Task StopAsync(CancellationToken ctx)
     {
         logger.LogInformation("{family} details Housekeeping Hosted Service is stopping.", familyName);
@@ -45,13 +46,16 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
             new JobDefinition(
                 familyName,
                 JobGroup,
-                TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds))));
+                TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds))
+            )
+        );
 
         while (!ctx.IsCancellationRequested)
         {
             try
             {
-                TimeSpan interval = TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
+                TimeSpan interval =
+                    TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
                 await Task.Delay(interval, ctx);
             }
             catch (OperationCanceledException)
@@ -73,7 +77,8 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
                     ex,
                     "Error occurred while {family} details housekeeping - {exceptionMessage}",
                     familyName,
-                    ex.Message);
+                    ex.Message
+                );
 
                 jobs.Failed(familyName, ex.Message);
             }

@@ -7,12 +7,11 @@ using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Models;
-using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Models;
-using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Queries.Models;
 using TrivyOperator.Dashboard.Application.Home.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Home.Services;
-using static TrivyOperator.Dashboard.Application.Home.Services.HomeNames;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Models;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.WatcherStates.Models;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.WatcherStates.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
@@ -24,12 +23,12 @@ using TrivyOperator.Dashboard.Domain.DigestLifetimes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.EndOfLife.ValueObjects;
 using TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
-using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
 using TrivyOperator.Dashboard.Domain.Shared.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.SecurityAssessments;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Vulnerabilities;
+using static TrivyOperator.Dashboard.Application.Home.Services.HomeNames;
 
 namespace TrivyOperator.Dashboard.Application.Home.Queries.Services;
 
@@ -57,9 +56,37 @@ public class HomeService(
     private const string NoImageUpdates = "Image updates are not enabled";
     private const string NoCompliance = "Cluster compliance reports are not enabled";
     private const string NoExposedSecrets = "Exposed secret reports are not enabled";
-    private const string NoSecurityAssessments = "No security assessment reports (config audit, RBAC, infra) are enabled";
+
+    private const string NoSecurityAssessments =
+        "No security assessment reports (config audit, RBAC, infra) are enabled";
 
     private static readonly int[] DefaultSeverityIds = [Severities.Critical.Rank, Severities.High.Rank,];
+
+    // the kinds that run pods: trivy reports the one that owns them (a ReplicaSet for a Deployment, a Job for a CronJob,
+    // a Pod alone), so a check that fails in one of them is evaluated in all of them
+    private static readonly HashSet<string> WorkloadKinds = new(StringComparer.Ordinal)
+    {
+        "Pod",
+        "ReplicaSet",
+        "ReplicationController",
+        "Deployment",
+        "StatefulSet",
+        "DaemonSet",
+        "Job",
+        "CronJob",
+    };
+
+    // ------------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------------
+
+    private static readonly HomeTotalsDto EmptyTotals = new(0, 0, 0, 0, 0);
+
+    private static readonly ActiveVulnerabilityTable EmptyTable = new()
+    {
+        Rows = [],
+        Images = new Dictionary<string, ActiveImage>(),
+    };
 
     // ------------------------------------------------------------------------
     // Data health
@@ -69,13 +96,19 @@ public class HomeService(
     {
         List<WatcherStatusDto> watchers = [.. await watcherStatusService.GetWatcherStatusDtos(),];
         List<WatcherStatusDto> watcherIssues =
-            [.. watchers.Where(x => !string.Equals(x.Status, nameof(WatcherStateStatus.Green), StringComparison.Ordinal)),];
+        [
+            .. watchers.Where(x => !string.Equals(
+                    x.Status,
+                    nameof(WatcherStateStatus.Green),
+                    StringComparison.Ordinal
+                )
+            ),
+        ];
 
         // one row per enabled report type, also the one without a report yet (count 0, no scan); the ones that are turned off
         // (EnabledTrivyReports) have none. The security assessments come from their loader, grouped by type
         List<HomeAssessmentReport> assessments = enabledReports.Kinds.Any(IsAssessmentKind)
-            ? await assessmentReportsLoader.Load(ctx)
-            : [];
+            ? await assessmentReportsLoader.Load(ctx) : [];
 
         List<HomeReportFreshnessDto> reports = [];
 
@@ -86,16 +119,22 @@ public class HomeService(
                 nameof(VulnerabilityReport) when sources.VulnerabilityReports is not null =>
                     [.. (await sources.VulnerabilityReports.GetResources(ctx)).Select(x => x.LastSeenAt),],
                 nameof(ClusterVulnerabilityReport) when sources.ClusterVulnerabilityReports is not null =>
-                    [.. (await sources.ClusterVulnerabilityReports.GetResources(ctx)).Select(x => x.LastSeenAt),],
+                [
+                    .. (await sources.ClusterVulnerabilityReports.GetResources(ctx)).Select(x => x.LastSeenAt),
+                ],
                 nameof(ExposedSecretReport) when sources.ExposedSecretReports is not null =>
                     [.. (await sources.ExposedSecretReports.GetResources(ctx)).Select(x => x.LastSeenAt),],
                 nameof(ClusterComplianceReport) when sources.ClusterComplianceReports is not null =>
-                    [.. (await sources.ClusterComplianceReports.GetResources(ctx)).Select(x => x.LastSeenAt),],
+                [
+                    .. (await sources.ClusterComplianceReports.GetResources(ctx)).Select(x => x.LastSeenAt),
+                ],
                 // summaries: the sbom reports without their components (GetResources decodes them all)
                 nameof(SbomReport) when sources.SbomReports is not null =>
                     [.. (await sources.SbomReports.GetResourceSummaries(ctx)).Select(x => x.LastSeenAt),],
                 nameof(ClusterSbomReport) when sources.ClusterSbomReports is not null =>
-                    [.. (await sources.ClusterSbomReports.GetResourceSummaries(ctx)).Select(x => x.LastSeenAt),],
+                [
+                    .. (await sources.ClusterSbomReports.GetResourceSummaries(ctx)).Select(x => x.LastSeenAt),
+                ],
                 _ when IsAssessmentKind(kind) => [.. assessments.Where(x => x.Kind == kind).Select(x => x.LastSeenAt),],
                 _ => [],
             };
@@ -106,80 +145,67 @@ public class HomeService(
         List<HomeSourceStatusDto> sourceStatuses = [];
 
         IReadOnlyList<CveInfoDto> cveInfos = cveEnrichmentService.IsEnabled
-            ? await cveEnrichmentService.GetAll(ctx)
-            : [];
-        sourceStatuses.Add(ToSourceStatus("KEV", cveEnrichmentService.IsEnabled, [.. cveInfos.Select(x => (x.Kev.Status, x.Kev.FetchedAt)),]));
-        sourceStatuses.Add(ToSourceStatus("EPSS", cveEnrichmentService.IsEnabled, [.. cveInfos.Select(x => (x.Epss.Status, x.Epss.FetchedAt)),]));
-        sourceStatuses.Add(ToSourceStatus("EUVD", cveEnrichmentService.IsEnabled, [.. cveInfos.Select(x => (x.Euvd.Status, x.Euvd.FetchedAt)),]));
+            ? await cveEnrichmentService.GetAll(ctx) : [];
+        sourceStatuses.Add(
+            ToSourceStatus(
+                "KEV",
+                cveEnrichmentService.IsEnabled,
+                [.. cveInfos.Select(x => (x.Kev.Status, x.Kev.FetchedAt)),]
+            )
+        );
+        sourceStatuses.Add(
+            ToSourceStatus(
+                "EPSS",
+                cveEnrichmentService.IsEnabled,
+                [.. cveInfos.Select(x => (x.Epss.Status, x.Epss.FetchedAt)),]
+            )
+        );
+        sourceStatuses.Add(
+            ToSourceStatus(
+                "EUVD",
+                cveEnrichmentService.IsEnabled,
+                [.. cveInfos.Select(x => (x.Euvd.Status, x.Euvd.FetchedAt)),]
+            )
+        );
 
         IReadOnlyList<EolInfoDto> eolInfos = endOfLifeService.IsEnabled
-            ? await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx)
-            : [];
-        sourceStatuses.Add(new HomeSourceStatusDto(
-            "EOL",
-            endOfLifeService.IsEnabled,
-            eolInfos.Count == 0 ? null : eolInfos.Max(x => x.ResolvedAt),
-            eolInfos.Count(x => x.Status == EolStatus.Error)));
+            ? await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx) : [];
+        sourceStatuses.Add(
+            new HomeSourceStatusDto(
+                "EOL",
+                endOfLifeService.IsEnabled,
+                eolInfos.Count == 0 ? null : eolInfos.Max(x => x.ResolvedAt),
+                eolInfos.Count(x => x.Status == EolStatus.Error)
+            )
+        );
 
         ActiveVulnerabilityTable? table = sources.HasVulnerabilityReports ? await GetTable(ctx) : null;
 
         return new HomeDataHealthDto(
-            WatchersTotal: watchers.Count,
-            WatchersOk: watchers.Count - watcherIssues.Count,
-            WatcherIssues:
+            watchers.Count,
+            watchers.Count - watcherIssues.Count,
             [
                 .. watcherIssues.Select(x => new HomeWatcherIssueDto(
-                    x.KubernetesObjectType,
-                    string.IsNullOrEmpty(x.NamespaceName) ? null : x.NamespaceName,
-                    x.Status,
-                    x.MitigationMessage)),
+                        x.KubernetesObjectType,
+                        string.IsNullOrEmpty(x.NamespaceName) ? null : x.NamespaceName,
+                        x.Status,
+                        x.MitigationMessage
+                    )
+                ),
             ],
-            Reports: reports,
-            Sources: sourceStatuses,
-            Jobs:
+            reports,
+            sourceStatuses,
             [
                 .. jobStatusRegistry.GetAll()
                     .GroupBy(x => x.Group, StringComparer.Ordinal)
                     .OrderBy(x => x.Key, StringComparer.Ordinal)
                     .Select(x => ToJobDto(x.Key, [.. x,])),
             ],
-            IsVrHistoryEnabled: vulnerabilityReportsHistoryService.IsEnabled,
-            HistoryStartedAt: table?.HistoryStartedAt?.Value,
-            FixTrackingStartedAt: table?.FixTrackingStartedAt?.Value,
-            GeneratedAt: DateTime.UtcNow);
-    }
-
-    // the members of a group in one row: the worst state, the latest times
-    private static HomeJobStatusDto ToJobDto(string group, IReadOnlyList<JobStatus> members)
-    {
-        // the worst first: a failed job, then a running one, one that did not run yet, a skipped one, then ok
-        JobState state = members
-            .Select(x => x.State)
-            .OrderBy(x => x switch
-            {
-                JobState.Failed => 0,
-                JobState.Running => 1,
-                JobState.NotRun => 2,
-                JobState.Skipped => 3,
-                _ => 4,
-            })
-            .First();
-
-        JobStatus? failed = members.FirstOrDefault(x => x.State == JobState.Failed);
-        JobStatus first = members[0];
-
-        return new HomeJobStatusDto(
-            Name: group,
-            State: state.ToString(),
-            Members: members.Count,
-            IntervalSeconds: (int)members.Min(x => x.Interval).TotalSeconds,
-            LastStartedAt: members.Max(x => x.LastStartedAt),
-            LastFinishedAt: members.Max(x => x.LastFinishedAt),
-            LastSuccessAt: members.Any(x => x.LastSuccessAt is null) ? null : members.Min(x => x.LastSuccessAt),
-            NextRunAt: members.Min(x => x.NextRunAt),
-            Summary: members.Count == 1 ? first.Summary : $"{members.Count} jobs",
-            LastError: failed is null ? null : members.Count == 1 ? failed.LastError : $"{failed.Name}: {failed.LastError}",
-            ConsecutiveFailures: members.Max(x => x.ConsecutiveFailures));
+            vulnerabilityReportsHistoryService.IsEnabled,
+            table?.HistoryStartedAt?.Value,
+            table?.FixTrackingStartedAt?.Value,
+            DateTime.UtcNow
+        );
     }
 
     public async Task<IReadOnlyList<string>> GetNamespaces(CancellationToken ctx = default)
@@ -205,42 +231,17 @@ public class HomeService(
         return [.. namespaces.Where(x => !x.IsClusterScoped).Select(x => x.Value).Order(StringComparer.Ordinal),];
     }
 
-    // the security assessment types (config audit, rbac, infra; namespaced and cluster scoped), the ones the loader gives
-    private static bool IsAssessmentKind(string kind) =>
-        kind is nameof(ConfigAuditReport) or nameof(ClusterConfigAuditReport)
-            or nameof(RbacAssessmentReport) or nameof(ClusterRbacAssessmentReport)
-            or nameof(InfraAssessmentReport) or nameof(ClusterInfraAssessmentReport);
-
-    private static HomeReportFreshnessDto ToFreshness(string kind, IReadOnlyList<Timestamp> lastSeen) =>
-        new(
-            kind,
-            lastSeen.Count,
-            lastSeen.Count == 0 ? null : lastSeen.Min().Value,
-            lastSeen.Count == 0 ? null : lastSeen.Max().Value);
-
-    private static HomeSourceStatusDto ToSourceStatus(
-        string source,
-        bool isEnabled,
-        IReadOnlyList<(string Status, DateTime? FetchedAt)> parts)
-    {
-        DateTime[] fetchedAt = [.. parts.Where(x => x.FetchedAt is not null).Select(x => x.FetchedAt!.Value),];
-
-        return new HomeSourceStatusDto(
-            source,
-            isEnabled,
-            fetchedAt.Length == 0 ? null : fetchedAt.Max(),
-            parts.Count(x => string.Equals(x.Status, "Error", StringComparison.Ordinal)));
-    }
-
     // ------------------------------------------------------------------------
     // Changes since the last visit
     // ------------------------------------------------------------------------
 
-    public async Task<HomeNewVulnerabilitiesDto> GetNewVulnerabilities(HomeFilter filter, CancellationToken ctx = default)
+    public async Task<HomeNewVulnerabilitiesDto> GetNewVulnerabilities(
+        HomeFilter filter,
+        CancellationToken ctx = default
+    )
     {
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -259,20 +260,21 @@ public class HomeService(
             filter.Since,
             table.FixTrackingStartedAt?.Value,
             ToTotals(rows, scope),
-            ToDtos(OrderByReach(rows, scope), scope, table, filter.Limit));
+            ToDtos(OrderByReach(rows, scope), scope, table, filter.Limit)
+        );
     }
 
     // one id, everything: the rows of the id that are new (the same rule as the list), their images and namespaces
     public async Task<HomeNewVulnerabilityDetailDto> GetNewVulnerabilityDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string id = vulnerabilityId.Trim();
 
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -287,7 +289,8 @@ public class HomeService(
         [
             .. table.Rows.Where(x =>
                 string.Equals(x.Key.VulnerabilityId.Value, id, StringComparison.OrdinalIgnoreCase) &&
-                IsNew(x, filter.Since, severities, scope)),
+                IsNew(x, filter.Since, severities, scope)
+            ),
         ];
 
         if (rows.Count == 0)
@@ -298,7 +301,8 @@ public class HomeService(
                 id,
                 filter.Since,
                 "Not new in this window, severities and namespaces.",
-                null);
+                null
+            );
         }
 
         ActiveVulnerability first = rows[0];
@@ -306,48 +310,47 @@ public class HomeService(
         HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
 
         HomeNewVulnerabilityDetailItemDto item = new(
-            VulnerabilityId: first.Key.VulnerabilityId.Value,
-            Title: first.Title,
-            SeverityId: rows.Min(x => x.Severity.Rank),
-            IsKnownExploited: first.IsKnownExploited,
-            KevDateAdded: first.KevDateAdded,
-            EpssPercentile: first.EpssPercentile,
-            Packages:
+            first.Key.VulnerabilityId.Value,
+            first.Title,
+            rows.Min(x => x.Severity.Rank),
+            first.IsKnownExploited,
+            first.KevDateAdded,
+            first.EpssPercentile,
             [
-                .. rows
-                    .Select(row =>
-                    {
-                        HomeReach rowReach = scope.GetReach(row);
+                .. rows.Select(row =>
+                        {
+                            HomeReach rowReach = scope.GetReach(row);
 
-                        return new HomeNewVulnerabilityPackageDto(
-                            PackageKey: row.Key.PackageKey.Value,
-                            PackageName: row.PackageName.Value,
-                            InstalledVersions: HomeImageRelations.InstalledVersionsInScope(row, scope, table),
-                            FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-                            SeverityId: row.Severity.Rank,
-                            Published: row.Published?.Value,
-                            FirstSeenAt: row.FirstAt!.Value.Value,
-                            FixSince: row.FixSince?.Value,
-                            FixAppearedAt: row.FixAppearedAt?.Value,
-                            Images: rowReach.ImageKeys.Count,
-                            ImageIndexes:
-                            [
-                                .. rowReach.ImageKeys
-                                    .Select(key => relations.ImageIndexes[ToImageName(key, table)])
-                                    .Distinct()
-                                    .Order(),
-                            ]);
-                    })
+                            return new HomeNewVulnerabilityPackageDto(
+                                row.Key.PackageKey.Value,
+                                row.PackageName.Value,
+                                HomeImageRelations.InstalledVersionsInScope(row, scope, table),
+                                row.HasFix ? row.FixedVersion!.Value.Value : null,
+                                row.Severity.Rank,
+                                row.Published?.Value,
+                                row.FirstAt!.Value.Value,
+                                row.FixSince?.Value,
+                                row.FixAppearedAt?.Value,
+                                rowReach.ImageKeys.Count,
+                                [
+                                    .. rowReach.ImageKeys.Select(key => relations.ImageIndexes[ToImageName(key, table)])
+                                        .Distinct()
+                                        .Order(),
+                                ]
+                            );
+                        }
+                    )
                     .OrderBy(x => x.SeverityId)
                     .ThenByDescending(x => x.Images),
             ],
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests);
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests
+        );
 
         return new HomeNewVulnerabilityDetailDto(true, null, id, filter.Since, null, item);
     }
@@ -355,8 +358,7 @@ public class HomeService(
     public async Task<HomeNewFixesDto> GetNewFixes(HomeFilter filter, CancellationToken ctx = default)
     {
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -375,20 +377,21 @@ public class HomeService(
             filter.Since,
             table.FixTrackingStartedAt?.Value,
             ToTotals(rows, scope),
-            ToDtos(OrderByReach(rows, scope), scope, table, filter.Limit));
+            ToDtos(OrderByReach(rows, scope), scope, table, filter.Limit)
+        );
     }
 
     // one id, everything: the rows of the id whose fix is new (the same rule as the list), their images and namespaces
     public async Task<HomeNewFixDetailDto> GetNewFixDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string id = vulnerabilityId.Trim();
 
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -403,7 +406,8 @@ public class HomeService(
         [
             .. table.Rows.Where(x =>
                 string.Equals(x.Key.VulnerabilityId.Value, id, StringComparison.OrdinalIgnoreCase) &&
-                IsNewFix(x, filter.Since, severities, scope)),
+                IsNewFix(x, filter.Since, severities, scope)
+            ),
         ];
 
         if (rows.Count == 0)
@@ -414,7 +418,8 @@ public class HomeService(
                 id,
                 filter.Since,
                 "No new fix in this window, severities and namespaces.",
-                null);
+                null
+            );
         }
 
         ActiveVulnerability first = rows[0];
@@ -422,56 +427,54 @@ public class HomeService(
         HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
 
         HomeNewFixDetailItemDto item = new(
-            VulnerabilityId: first.Key.VulnerabilityId.Value,
-            Title: first.Title,
-            SeverityId: rows.Min(x => x.Severity.Rank),
-            IsKnownExploited: first.IsKnownExploited,
-            KevDateAdded: first.KevDateAdded,
-            EpssPercentile: first.EpssPercentile,
-            Packages:
+            first.Key.VulnerabilityId.Value,
+            first.Title,
+            rows.Min(x => x.Severity.Rank),
+            first.IsKnownExploited,
+            first.KevDateAdded,
+            first.EpssPercentile,
             [
-                .. rows
-                    .Select(row =>
-                    {
-                        HomeReach rowReach = scope.GetReach(row);
+                .. rows.Select(row =>
+                        {
+                            HomeReach rowReach = scope.GetReach(row);
 
-                        return new HomeNewFixPackageDto(
-                            PackageKey: row.Key.PackageKey.Value,
-                            PackageName: row.PackageName.Value,
-                            InstalledVersions: HomeImageRelations.InstalledVersionsInScope(row, scope, table),
-                            FixedVersion: row.FixedVersion!.Value.Value,
-                            SeverityId: row.Severity.Rank,
-                            Published: row.Published?.Value,
-                            FirstSeenAt: row.FirstAt?.Value,
-                            FixAppearedAt: row.FixAppearedAt!.Value.Value,
-                            Images: rowReach.ImageKeys.Count,
-                            ImageIndexes:
-                            [
-                                .. rowReach.ImageKeys
-                                    .Select(key => relations.ImageIndexes[ToImageName(key, table)])
-                                    .Distinct()
-                                    .Order(),
-                            ]);
-                    })
+                            return new HomeNewFixPackageDto(
+                                row.Key.PackageKey.Value,
+                                row.PackageName.Value,
+                                HomeImageRelations.InstalledVersionsInScope(row, scope, table),
+                                row.FixedVersion!.Value.Value,
+                                row.Severity.Rank,
+                                row.Published?.Value,
+                                row.FirstAt?.Value,
+                                row.FixAppearedAt!.Value.Value,
+                                rowReach.ImageKeys.Count,
+                                [
+                                    .. rowReach.ImageKeys.Select(key => relations.ImageIndexes[ToImageName(key, table)])
+                                        .Distinct()
+                                        .Order(),
+                                ]
+                            );
+                        }
+                    )
                     .OrderBy(x => x.SeverityId)
                     .ThenByDescending(x => x.Images),
             ],
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests);
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests
+        );
 
         return new HomeNewFixDetailDto(true, null, id, filter.Since, null, item);
     }
 
     public async Task<HomeKnownExploitedDto> GetKnownExploited(HomeFilter filter, CancellationToken ctx = default)
     {
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !cveEnrichmentService.IsEnabled ? NoCveEnrichment
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !cveEnrichmentService.IsEnabled
+            ? NoCveEnrichment : null;
 
         if (reason is not null)
         {
@@ -486,29 +489,30 @@ public class HomeService(
 
         List<HomeKnownExploitedItemDto> items =
         [
-            .. rows
-                .GroupBy(x => x.Key.VulnerabilityId)
+            .. rows.GroupBy(x => x.Key.VulnerabilityId)
                 .Select(group =>
-                {
-                    ActiveVulnerability first = group.First();
-                    HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
-                    DateTime? exploitedSince = first.KnownExploitedSince;
+                    {
+                        ActiveVulnerability first = group.First();
+                        HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
+                        DateTime? exploitedSince = first.KnownExploitedSince;
 
-                    return new HomeKnownExploitedItemDto(
-                        VulnerabilityId: group.Key.Value,
-                        Title: first.Title,
-                        SeverityId: group.Min(x => x.Severity.Rank),
-                        KevDateAdded: first.KevDateAdded,
-                        KevKnownRansomwareCampaignUse: first.Enrichment?.Kev.KnownRansomwareCampaignUse,
-                        EuvdExploitedSince: first.EuvdExploitedSince,
-                        EpssPercentile: first.EpssPercentile,
-                        IsNewSince: exploitedSince is not null && exploitedSince.Value >= filter.Since,
-                        Packages: group.Count(),
-                        FixablePackages: group.Count(x => x.HasFix),
-                        Images: reach.ImageKeys.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        Workloads: reach.Workloads.Count);
-                })
+                        return new HomeKnownExploitedItemDto(
+                            group.Key.Value,
+                            first.Title,
+                            group.Min(x => x.Severity.Rank),
+                            first.KevDateAdded,
+                            first.Enrichment?.Kev.KnownRansomwareCampaignUse,
+                            first.EuvdExploitedSince,
+                            first.EpssPercentile,
+                            exploitedSince is not null && exploitedSince.Value >= filter.Since,
+                            group.Count(),
+                            group.Count(x => x.HasFix),
+                            reach.ImageKeys.Count,
+                            reach.Namespaces.Count,
+                            reach.Workloads.Count
+                        );
+                    }
+                )
                 .OrderByDescending(x => x.IsNewSince)
                 .ThenByDescending(x => x.Images)
                 .ThenBy(x => x.SeverityId)
@@ -521,20 +525,21 @@ public class HomeService(
             filter.Since,
             items.Count(x => x.IsNewSince),
             ToTotals(rows, scope),
-            [.. items.Take(filter.Limit),]);
+            [.. items.Take(filter.Limit),]
+        );
     }
 
     // one known exploited id (exact, case-insensitive), everything: its KEV / EUVD data, packages, images and namespaces
     public async Task<HomeKnownExploitedDetailDto> GetKnownExploitedDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string id = vulnerabilityId.Trim();
 
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !cveEnrichmentService.IsEnabled ? NoCveEnrichment
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !cveEnrichmentService.IsEnabled
+            ? NoCveEnrichment : null;
 
         if (reason is not null)
         {
@@ -549,7 +554,8 @@ public class HomeService(
             .. table.Rows.Where(x =>
                 x.IsKnownExploited &&
                 string.Equals(x.Key.VulnerabilityId.Value, id, StringComparison.OrdinalIgnoreCase) &&
-                scope.Contains(x)),
+                scope.Contains(x)
+            ),
         ];
 
         if (rows.Count == 0)
@@ -560,7 +566,8 @@ public class HomeService(
                 id,
                 filter.Since,
                 "Not known exploited and running now (in these namespaces).",
-                null);
+                null
+            );
         }
 
         ActiveVulnerability first = rows[0];
@@ -572,50 +579,49 @@ public class HomeService(
         HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
 
         HomeKnownExploitedDetailItemDto item = new(
-            VulnerabilityId: first.Key.VulnerabilityId.Value,
-            Title: first.Title,
-            SeverityId: rows.Min(x => x.Severity.Rank),
-            ExploitedSince: exploitedSince,
-            IsNewSince: exploitedSince is not null && exploitedSince.Value >= filter.Since,
-            KevDateAdded: kev?.DateAdded,
-            KevDueDate: kev?.DueDate,
-            KevKnownRansomwareCampaignUse: kev?.KnownRansomwareCampaignUse,
-            KevRequiredAction: kev?.RequiredAction,
-            EuvdId: euvd?.EuvdId,
-            EuvdExploitedSince: euvd?.ExploitedSince,
-            EpssPercentile: first.EpssPercentile,
-            Packages:
+            first.Key.VulnerabilityId.Value,
+            first.Title,
+            rows.Min(x => x.Severity.Rank),
+            exploitedSince,
+            exploitedSince is not null && exploitedSince.Value >= filter.Since,
+            kev?.DateAdded,
+            kev?.DueDate,
+            kev?.KnownRansomwareCampaignUse,
+            kev?.RequiredAction,
+            euvd?.EuvdId,
+            euvd?.ExploitedSince,
+            first.EpssPercentile,
             [
-                .. rows
-                    .Select(row =>
-                    {
-                        HomeReach rowReach = scope.GetReach(row);
+                .. rows.Select(row =>
+                        {
+                            HomeReach rowReach = scope.GetReach(row);
 
-                        return new HomeKnownExploitedPackageDto(
-                            PackageKey: row.Key.PackageKey.Value,
-                            PackageName: row.PackageName.Value,
-                            InstalledVersions: HomeImageRelations.InstalledVersionsInScope(row, scope, table),
-                            FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-                            SeverityId: row.Severity.Rank,
-                            Images: rowReach.ImageKeys.Count,
-                            ImageIndexes:
-                            [
-                                .. rowReach.ImageKeys
-                                    .Select(key => relations.ImageIndexes[ToImageName(key, table)])
-                                    .Distinct()
-                                    .Order(),
-                            ]);
-                    })
+                            return new HomeKnownExploitedPackageDto(
+                                row.Key.PackageKey.Value,
+                                row.PackageName.Value,
+                                HomeImageRelations.InstalledVersionsInScope(row, scope, table),
+                                row.HasFix ? row.FixedVersion!.Value.Value : null,
+                                row.Severity.Rank,
+                                rowReach.ImageKeys.Count,
+                                [
+                                    .. rowReach.ImageKeys.Select(key => relations.ImageIndexes[ToImageName(key, table)])
+                                        .Distinct()
+                                        .Order(),
+                                ]
+                            );
+                        }
+                    )
                     .OrderBy(x => x.SeverityId)
                     .ThenByDescending(x => x.Images),
             ],
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests);
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests
+        );
 
         return new HomeKnownExploitedDetailDto(true, null, id, filter.Since, null, item);
     }
@@ -623,11 +629,11 @@ public class HomeService(
     // the rows of the new vulnerabilities, flat: one per (vulnerability id, package, image)
     public async Task<HomeVulnerabilityRowsDto> GetNewVulnerabilitiesDenormalized(
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -642,17 +648,18 @@ public class HomeService(
             true,
             null,
             filter.Since,
-            ToVulnerabilityRows(table.Rows.Where(x => IsNew(x, filter.Since, severities, scope)), scope, table));
+            ToVulnerabilityRows(table.Rows.Where(x => IsNew(x, filter.Since, severities, scope)), scope, table)
+        );
     }
 
     // the rows of the new fixes, flat
     public async Task<HomeVulnerabilityRowsDto> GetNewFixesDenormalized(
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory
-            : null;
+            : !vulnerabilityReportsHistoryService.IsEnabled ? NoHistory : null;
 
         if (reason is not null)
         {
@@ -667,17 +674,18 @@ public class HomeService(
             true,
             null,
             filter.Since,
-            ToVulnerabilityRows(table.Rows.Where(x => IsNewFix(x, filter.Since, severities, scope)), scope, table));
+            ToVulnerabilityRows(table.Rows.Where(x => IsNewFix(x, filter.Since, severities, scope)), scope, table)
+        );
     }
 
     // the rows of the known exploited ones, flat (no severity filter, as the list)
     public async Task<HomeVulnerabilityRowsDto> GetKnownExploitedDenormalized(
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !cveEnrichmentService.IsEnabled ? NoCveEnrichment
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !cveEnrichmentService.IsEnabled
+            ? NoCveEnrichment : null;
 
         if (reason is not null)
         {
@@ -691,62 +699,8 @@ public class HomeService(
             true,
             null,
             filter.Since,
-            ToVulnerabilityRows(table.Rows.Where(x => x.IsKnownExploited && scope.Contains(x)), scope, table));
-    }
-
-    // one row per (vulnerability id, package) row and image in scope, with the versions of the package in that image and
-    // the namespaces the image runs in
-    private static IReadOnlyList<HomeVulnerabilityRowDto> ToVulnerabilityRows(
-        IEnumerable<ActiveVulnerability> rows,
-        HomeScope scope,
-        ActiveVulnerabilityTable table)
-    {
-        List<HomeVulnerabilityRowDto> result = [];
-
-        foreach (ActiveVulnerability row in rows)
-        {
-            foreach (string imageKey in scope.GetReach(row).ImageKeys)
-            {
-                if (!table.Images.TryGetValue(imageKey, out ActiveImage? image))
-                {
-                    continue;
-                }
-
-                result.Add(new HomeVulnerabilityRowDto(
-                    VulnerabilityId: row.Key.VulnerabilityId.Value,
-                    Title: row.Title,
-                    SeverityId: row.Severity.Rank,
-                    IsKnownExploited: row.IsKnownExploited,
-                    EpssPercentile: row.EpssPercentile,
-                    PackageName: row.PackageName.Value,
-                    InstalledVersions:
-                    [
-                        .. row.ImageKeysByInstalledVersion
-                            .Where(x => x.Value.Any(key => string.Equals(key, imageKey, StringComparison.Ordinal)))
-                            .Select(x => x.Key)
-                            .Order(StringComparer.Ordinal),
-                    ],
-                    FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-                    FirstSeenAt: row.FirstAt?.Value,
-                    FixSince: row.FixSince?.Value,
-                    FixAppearedAt: row.FixAppearedAt?.Value,
-                    ExploitedSince: row.KnownExploitedSince,
-                    KevDateAdded: row.KevDateAdded,
-                    ImageRegistry: image.ImageMeta.Registry.Value,
-                    ImageName: $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}",
-                    ImageDigest: image.Digest?.Value ?? string.Empty,
-                    NamespaceNames: ToNamespaceNames(scope.GetReach(new[] { imageKey, }).Namespaces, int.MaxValue)));
-            }
-        }
-
-        return
-        [
-            .. result
-                .OrderBy(x => x.SeverityId)
-                .ThenBy(x => x.VulnerabilityId, StringComparer.Ordinal)
-                .ThenBy(x => x.PackageName, StringComparer.Ordinal)
-                .ThenBy(x => x.ImageName, StringComparer.Ordinal),
-        ];
+            ToVulnerabilityRows(table.Rows.Where(x => x.IsKnownExploited && scope.Contains(x)), scope, table)
+        );
     }
     // ------------------------------------------------------------------------
     // Current state
@@ -754,9 +708,8 @@ public class HomeService(
 
     public async Task<HomeBaseOsDto> GetBaseOs(HomeFilter filter, CancellationToken ctx = default)
     {
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !endOfLifeService.IsEnabled ? NoEndOfLife
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !endOfLifeService.IsEnabled
+            ? NoEndOfLife : null;
 
         if (reason is not null)
         {
@@ -767,44 +720,47 @@ public class HomeService(
         HomeScope scope = new(table, filter.Namespaces);
 
         // same normalization as EolSubject: family trimmed and lower case, version trimmed
-        Dictionary<(string Family, string Version), EolInfoDto> eolInfos = (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx))
-            .GroupBy(x => (x.Name, x.Version))
+        Dictionary<(string Family, string Version), EolInfoDto> eolInfos =
+            (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx)).GroupBy(x => (x.Name, x.Version))
             .ToDictionary(x => x.Key, x => x.First());
 
         List<HomeBaseOsItemDto> items =
         [
-            .. table.Images.Values
-                .Where(x => x.Os.Family.IsValid && x.Os.Name.IsValid && scope.Contains(x))
+            .. table.Images.Values.Where(x => x.Os.Family.IsValid && x.Os.Name.IsValid && scope.Contains(x))
                 .GroupBy(x => (Family: x.Os.Family.Value.Trim().ToLowerInvariant(), Version: x.Os.Name.Value.Trim()))
                 // the versions Trivy reports (alpine 3.19.0, 3.19.1) are one OS cycle (3.19) when the end of life data has it;
                 // the ones without are left as they are
-                .Select(group => (group.Key.Family, group.Key.Version, Info: eolInfos.GetValueOrDefault(group.Key), Images: group))
+                .Select(group => (group.Key.Family, group.Key.Version, Info: eolInfos.GetValueOrDefault(group.Key),
+                    Images: group)
+                )
                 .GroupBy(x => (x.Family, Cycle: x.Info?.Release?.Cycle ?? x.Version))
                 .Select(group =>
-                {
-                    EolInfoDto? info = group.First().Info;
-                    EolReleaseDto? release = info?.Release;
-                    // the cycle counts each image, namespace and workload once
-                    HomeReach reach = scope.GetReach(group.SelectMany(x => x.Images).Select(x => x.Key));
+                    {
+                        EolInfoDto? info = group.First().Info;
+                        EolReleaseDto? release = info?.Release;
+                        // the cycle counts each image, namespace and workload once
+                        HomeReach reach = scope.GetReach(group.SelectMany(x => x.Images).Select(x => x.Key));
 
-                    return new HomeBaseOsItemDto(
-                        Family: group.Key.Family,
-                        Version: group.Key.Cycle,
-                        Status: (info?.Status ?? EolStatus.Pending).ToString(),
-                        NotApplicableReason: info?.NotApplicableReason?.ToString(),
-                        ProductLabel: info?.ProductLabel,
-                        Cycle: release?.Cycle,
-                        IsEol: release?.IsEol,
-                        EolFrom: release?.EolFrom,
-                        IsEoas: release?.IsEoas,
-                        EoasFrom: release?.EoasFrom,
-                        LatestVersion: release?.LatestVersion,
-                        Images: reach.ImageKeys.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        Workloads: reach.Workloads.Count,
-                        ImageDetails: HomeNames.ToBaseOsImages(reach.ImageKeys, table, filter.Limit),
-                        NamespaceNames: [.. reach.Namespaces.Select(x => x.Value).Order(StringComparer.Ordinal).Take(filter.Limit),]);
-                })
+                        return new HomeBaseOsItemDto(
+                            group.Key.Family,
+                            group.Key.Cycle,
+                            (info?.Status ?? EolStatus.Pending).ToString(),
+                            info?.NotApplicableReason?.ToString(),
+                            info?.ProductLabel,
+                            release?.Cycle,
+                            release?.IsEol,
+                            release?.EolFrom,
+                            release?.IsEoas,
+                            release?.EoasFrom,
+                            release?.LatestVersion,
+                            reach.ImageKeys.Count,
+                            reach.Namespaces.Count,
+                            reach.Workloads.Count,
+                            ToBaseOsImages(reach.ImageKeys, table, filter.Limit),
+                            [.. reach.Namespaces.Select(x => x.Value).Order(StringComparer.Ordinal).Take(filter.Limit),]
+                        );
+                    }
+                )
                 // end of life first, then by the date it ends; the ones without a date last
                 .OrderByDescending(x => x.IsEol == true)
                 .ThenBy(x => x.EolFrom is null)
@@ -818,9 +774,8 @@ public class HomeService(
 
     public async Task<HomeBaseOsImagesDto> GetBaseOsImages(CancellationToken ctx = default)
     {
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !endOfLifeService.IsEnabled ? NoEndOfLife
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !endOfLifeService.IsEnabled
+            ? NoEndOfLife : null;
 
         if (reason is not null)
         {
@@ -830,36 +785,37 @@ public class HomeService(
         ActiveVulnerabilityTable table = await GetTable(ctx);
 
         // same normalization and cycle as GetBaseOs
-        Dictionary<(string Family, string Version), EolInfoDto> eolInfos = (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx))
-            .GroupBy(x => (x.Name, x.Version))
+        Dictionary<(string Family, string Version), EolInfoDto> eolInfos =
+            (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx)).GroupBy(x => (x.Name, x.Version))
             .ToDictionary(x => x.Key, x => x.First());
 
         List<HomeBaseOsImageRowDto> items =
         [
-            .. table.Images.Values
-                .Where(x => x.Os.Family.IsValid && x.Os.Name.IsValid)
+            .. table.Images.Values.Where(x => x.Os.Family.IsValid && x.Os.Name.IsValid)
                 .SelectMany(image =>
-                {
-                    (string Family, string Version) key =
-                        (image.Os.Family.Value.Trim().ToLowerInvariant(), image.Os.Name.Value.Trim());
-                    EolReleaseDto? release = eolInfos.GetValueOrDefault(key)?.Release;
+                    {
+                        (string Family, string Version) key = (image.Os.Family.Value.Trim().ToLowerInvariant(),
+                            image.Os.Name.Value.Trim());
+                        EolReleaseDto? release = eolInfos.GetValueOrDefault(key)?.Release;
 
-                    // a cluster scoped image has no namespace
-                    IEnumerable<string?> namespaces = image.WorkloadsByNamespace.Count == 0
-                        ? [null,]
-                        : image.WorkloadsByNamespace.Keys.Select(x => (string?)x.Value);
+                        // a cluster scoped image has no namespace
+                        IEnumerable<string?> namespaces = image.WorkloadsByNamespace.Count == 0 ? [null,]
+                            : image.WorkloadsByNamespace.Keys.Select(x => (string?)x.Value);
 
-                    return namespaces.Select(namespaceName => new HomeBaseOsImageRowDto(
-                        OsName: key.Family,
-                        OsVersion: image.Os.Name.Value,
-                        OsEolFrom: release?.EolFrom,
-                        OsEoasFrom: release?.EoasFrom,
-                        NamespaceName: namespaceName,
-                        ImageRegistry: image.ImageMeta.Registry.Value,
-                        ImageName: image.ImageMeta.Repo.Value,
-                        ImageTag: image.ImageMeta.Tag.Value,
-                        ImageDigest: image.Digest?.Value ?? string.Empty));
-                }),
+                        return namespaces.Select(namespaceName => new HomeBaseOsImageRowDto(
+                                key.Family,
+                                image.Os.Name.Value,
+                                release?.EolFrom,
+                                release?.EoasFrom,
+                                namespaceName,
+                                image.ImageMeta.Registry.Value,
+                                image.ImageMeta.Repo.Value,
+                                image.ImageMeta.Tag.Value,
+                                image.Digest?.Value ?? string.Empty
+                            )
+                        );
+                    }
+                ),
         ];
 
         return new HomeBaseOsImagesDto(true, null, items);
@@ -880,8 +836,7 @@ public class HomeService(
             [.. table.Rows.Where(x => severities.Contains(x.Severity.Rank) && x.HasFix && scope.Contains(x)),];
 
         // the longest waiting first; without history (no FixSince) by reach only
-        IEnumerable<ActiveVulnerability> ordered = rows
-            .Select(x => (Row: x, Images: scope.GetReach(x).ImageKeys.Count))
+        IEnumerable<ActiveVulnerability> ordered = rows.Select(x => (Row: x, Images: scope.GetReach(x).ImageKeys.Count))
             .OrderBy(x => x.Row.FixSince is null)
             .ThenBy(x => x.Row.FixSince)
             .ThenByDescending(x => x.Images)
@@ -893,14 +848,16 @@ public class HomeService(
             null,
             table.FixTrackingStartedAt?.Value,
             ToTotals(rows, scope),
-            ToDtos(ordered, scope, table, filter.Limit));
+            ToDtos(ordered, scope, table, filter.Limit)
+        );
     }
 
     // one id, everything: the rows of the id with a fix (the same rule as the list), their images and namespaces
     public async Task<HomeFixWaitingDetailDto> GetFixWaitingDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string id = vulnerabilityId.Trim();
 
@@ -917,7 +874,10 @@ public class HomeService(
         [
             .. table.Rows.Where(x =>
                 string.Equals(x.Key.VulnerabilityId.Value, id, StringComparison.OrdinalIgnoreCase) &&
-                severities.Contains(x.Severity.Rank) && x.HasFix && scope.Contains(x)),
+                severities.Contains(x.Severity.Rank) &&
+                x.HasFix &&
+                scope.Contains(x)
+            ),
         ];
 
         if (rows.Count == 0)
@@ -927,7 +887,8 @@ public class HomeService(
                 null,
                 id,
                 "No fix waiting in these severities and namespaces.",
-                null);
+                null
+            );
         }
 
         ActiveVulnerability first = rows[0];
@@ -935,50 +896,49 @@ public class HomeService(
         HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
 
         HomeFixWaitingDetailItemDto item = new(
-            VulnerabilityId: first.Key.VulnerabilityId.Value,
-            Title: first.Title,
-            SeverityId: rows.Min(x => x.Severity.Rank),
-            IsKnownExploited: first.IsKnownExploited,
-            KevDateAdded: first.KevDateAdded,
-            EpssPercentile: first.EpssPercentile,
-            Packages:
+            first.Key.VulnerabilityId.Value,
+            first.Title,
+            rows.Min(x => x.Severity.Rank),
+            first.IsKnownExploited,
+            first.KevDateAdded,
+            first.EpssPercentile,
             [
-                .. rows
-                    .Select(row =>
-                    {
-                        HomeReach rowReach = scope.GetReach(row);
+                .. rows.Select(row =>
+                        {
+                            HomeReach rowReach = scope.GetReach(row);
 
-                        return new HomeFixWaitingPackageDto(
-                            PackageKey: row.Key.PackageKey.Value,
-                            PackageName: row.PackageName.Value,
-                            InstalledVersions: HomeImageRelations.InstalledVersionsInScope(row, scope, table),
-                            FixedVersion: row.FixedVersion!.Value.Value,
-                            SeverityId: row.Severity.Rank,
-                            Published: row.Published?.Value,
-                            FirstSeenAt: row.FirstAt?.Value,
-                            FixSince: row.FixSince?.Value,
-                            FixAppearedAt: row.FixAppearedAt?.Value,
-                            Images: rowReach.ImageKeys.Count,
-                            ImageIndexes:
-                            [
-                                .. rowReach.ImageKeys
-                                    .Select(key => relations.ImageIndexes[ToImageName(key, table)])
-                                    .Distinct()
-                                    .Order(),
-                            ]);
-                    })
+                            return new HomeFixWaitingPackageDto(
+                                row.Key.PackageKey.Value,
+                                row.PackageName.Value,
+                                HomeImageRelations.InstalledVersionsInScope(row, scope, table),
+                                row.FixedVersion!.Value.Value,
+                                row.Severity.Rank,
+                                row.Published?.Value,
+                                row.FirstAt?.Value,
+                                row.FixSince?.Value,
+                                row.FixAppearedAt?.Value,
+                                rowReach.ImageKeys.Count,
+                                [
+                                    .. rowReach.ImageKeys.Select(key => relations.ImageIndexes[ToImageName(key, table)])
+                                        .Distinct()
+                                        .Order(),
+                                ]
+                            );
+                        }
+                    )
                     // the longest waiting first; without history by reach only
                     .OrderBy(x => x.FixSince is null)
                     .ThenBy(x => x.FixSince)
                     .ThenByDescending(x => x.Images),
             ],
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests);
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests
+        );
 
         return new HomeFixWaitingDetailDto(true, null, id, null, item);
     }
@@ -996,8 +956,11 @@ public class HomeService(
 
         List<HomeAssessmentReport> reports =
         [
-            .. (await assessmentReportsLoader.Load(ctx))
-                .Where(report => scope.Contains(report.NamespaceName, report.IsClusterScoped)),
+            .. (await assessmentReportsLoader.Load(ctx)).Where(report => scope.Contains(
+                    report.NamespaceName,
+                    report.IsClusterScoped
+                )
+            ),
         ];
 
         // the resources evaluated by a check are estimated by kind: the reports in the scope by family and kind bin
@@ -1007,32 +970,31 @@ public class HomeService(
 
         List<HomeFailingCheckDto> items =
         [
-            .. reports
-                .SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
+            .. reports.SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
                 .Where(x => severities.Contains(x.Check.Severity.Rank))
                 .GroupBy(x => (x.Report.Family, x.Check.CheckId))
                 .Select(group =>
-                {
-                    Check check = group.First().Check;
+                    {
+                        Check check = group.First().Check;
 
-                    return new HomeFailingCheckDto(
-                        Family: group.Key.Family,
-                        CheckId: group.Key.CheckId.Value,
-                        Title: check.Title.Value,
-                        Category: check.Category.Value,
-                        SeverityId: check.Severity.Rank,
-                        Resources: group.Select(x => x.Report.Uid).Distinct().Count(),
-                        Evaluated: group
-                            .Select(x => KindBin(x.Report))
-                            .Distinct()
-                            .Sum(bin => evaluated[(group.Key.Family, bin)]),
-                        Namespaces: group
-                            .Where(x => !x.Report.IsClusterScoped)
-                            .Select(x => x.Report.NamespaceName)
-                            .Distinct()
-                            .Count(),
-                        HasClusterScopedResources: group.Any(x => x.Report.IsClusterScoped));
-                })
+                        return new HomeFailingCheckDto(
+                            group.Key.Family,
+                            group.Key.CheckId.Value,
+                            check.Title.Value,
+                            check.Category.Value,
+                            check.Severity.Rank,
+                            group.Select(x => x.Report.Uid).Distinct().Count(),
+                            group.Select(x => KindBin(x.Report))
+                                .Distinct()
+                                .Sum(bin => evaluated[(group.Key.Family, bin)]),
+                            group.Where(x => !x.Report.IsClusterScoped)
+                                .Select(x => x.Report.NamespaceName)
+                                .Distinct()
+                                .Count(),
+                            group.Any(x => x.Report.IsClusterScoped)
+                        );
+                    }
+                )
                 .OrderBy(x => x.SeverityId)
                 .ThenByDescending(x => x.Resources)
                 .ThenBy(x => x.CheckId, StringComparer.Ordinal),
@@ -1046,7 +1008,8 @@ public class HomeService(
         string family,
         string checkId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string familyValue = family.Trim();
         string id = checkId.Trim();
@@ -1060,15 +1023,15 @@ public class HomeService(
 
         List<HomeAssessmentReport> familyReports =
         [
-            .. (await assessmentReportsLoader.Load(ctx))
-                .Where(report => string.Equals(report.Family, familyValue, StringComparison.Ordinal) &&
-                                 scope.Contains(report.NamespaceName, report.IsClusterScoped)),
+            .. (await assessmentReportsLoader.Load(ctx)).Where(report =>
+                string.Equals(report.Family, familyValue, StringComparison.Ordinal) &&
+                scope.Contains(report.NamespaceName, report.IsClusterScoped)
+            ),
         ];
 
         List<(HomeAssessmentReport Report, Check Check)> group =
         [
-            .. familyReports
-                .SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
+            .. familyReports.SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
                 .Where(x => string.Equals(x.Check.CheckId.Value, id, StringComparison.Ordinal)),
         ];
 
@@ -1080,7 +1043,8 @@ public class HomeService(
                 familyValue,
                 id,
                 "This check does not fail now in these namespaces.",
-                null);
+                null
+            );
         }
 
         Check first = group[0].Check;
@@ -1095,86 +1059,45 @@ public class HomeService(
             .ToDictionary(x => x.Key, x => x.Count());
 
         HomeFailingCheckDetailItemDto item = new(
-            Family: familyValue,
-            CheckId: id,
-            Title: first.Title.Value,
-            SeverityId: first.Severity.Rank,
-            Category: first.Category.Value,
-            Description: first.Description.Value,
-            Remediation: first.Remediation.Value,
-            Resources: reports.Length,
-            Evaluated: evaluatedReports.Length,
-            Namespaces: reports.Where(x => !x.IsClusterScoped).Select(x => x.NamespaceName).Distinct().Count(),
-            HasClusterScopedResources: reports.Any(x => x.IsClusterScoped),
-            ByNamespace:
+            familyValue,
+            id,
+            first.Title.Value,
+            first.Severity.Rank,
+            first.Category.Value,
+            first.Description.Value,
+            first.Remediation.Value,
+            reports.Length,
+            evaluatedReports.Length,
+            reports.Where(x => !x.IsClusterScoped).Select(x => x.NamespaceName).Distinct().Count(),
+            reports.Any(x => x.IsClusterScoped),
             [
-                .. reports
-                    .GroupBy(NamespaceKey)
+                .. reports.GroupBy(NamespaceKey)
                     .Select(x => new HomeFailingCheckNamespaceDto(
-                        NamespaceName: x.Key.Length == 0 ? null : x.Key,
-                        Resources: x.Count(),
-                        Evaluated: evaluatedByNamespace.GetValueOrDefault(x.Key)))
+                            x.Key.Length == 0 ? null : x.Key,
+                            x.Count(),
+                            evaluatedByNamespace.GetValueOrDefault(x.Key)
+                        )
+                    )
                     .OrderBy(x => x.NamespaceName is null)
                     .ThenByDescending(x => x.Resources)
                     .ThenBy(x => x.NamespaceName, StringComparer.Ordinal),
             ],
-            Rows:
             [
-                .. reports
-                    .Select(ToCheckResource)
+                .. reports.Select(ToCheckResource)
                     .OrderBy(x => x.NamespaceName is null)
                     .ThenBy(x => x.NamespaceName, StringComparer.Ordinal)
                     .ThenBy(x => x.ResourceKind, StringComparer.Ordinal)
                     .ThenBy(x => x.ResourceName, StringComparer.Ordinal),
-            ]);
+            ]
+        );
 
         return new HomeFailingCheckDetailDto(true, null, familyValue, id, null, item);
     }
 
-    // the assessed resource: the owner of the report when there is one, else the report
-    private static HomeWhereIsCheckResourceDto ToCheckResource(HomeAssessmentReport report)
-    {
-        OwnerReference? owner = report.Metadata.OwnerReferences.Count > 0
-            ? report.Metadata.OwnerReferences[0]
-            : (OwnerReference?)null;
-
-        return new HomeWhereIsCheckResourceDto(
-            ReportKind: report.Kind,
-            NamespaceName: report.IsClusterScoped ? null : report.NamespaceName.Value,
-            ResourceKind: owner?.Kind.Value ?? report.Kind,
-            ResourceName: owner?.Name.Value ?? report.Metadata.Name.Value);
-    }
-
-    // the kinds that run pods: trivy reports the one that owns them (a ReplicaSet for a Deployment, a Job for a CronJob,
-    // a Pod alone), so a check that fails in one of them is evaluated in all of them
-    private static readonly HashSet<string> WorkloadKinds = new(StringComparer.Ordinal)
-    {
-        "Pod", "ReplicaSet", "ReplicationController", "Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob",
-    };
-
-    // the bin of the kind of the assessed resource (the owner of the report, else the report): the resources a check
-    // evaluates are those of the bins it fails in
-    private static string KindBin(HomeAssessmentReport report)
-    {
-        string kind = report.Metadata.OwnerReferences.Count > 0
-            ? report.Metadata.OwnerReferences[0].Kind.Value
-            : report.Kind;
-
-        return WorkloadKinds.Contains(kind) ? "Workload"
-            : kind is "Role" or "ClusterRole" ? "Role"
-            : kind is "RoleBinding" or "ClusterRoleBinding" ? "RoleBinding"
-            : kind;
-    }
-
-    // the namespace of a report, "" for a cluster scoped one
-    private static string NamespaceKey(HomeAssessmentReport report) =>
-        report.IsClusterScoped ? string.Empty : report.NamespaceName.Value;
-
     public async Task<HomeOldestImagesDto> GetOldestImages(HomeFilter filter, CancellationToken ctx = default)
     {
-        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
-            : !digestLifetimeStore.IsEnabled ? NoDigestLifetimes
-            : null;
+        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports : !digestLifetimeStore.IsEnabled
+            ? NoDigestLifetimes : null;
 
         if (reason is not null)
         {
@@ -1184,51 +1107,48 @@ public class HomeService(
         ActiveVulnerabilityTable table = await GetTable(ctx);
         HomeScope scope = new(table, filter.Namespaces);
         HashSet<int> severities = ToSeverities(filter.SeverityIds);
-        Dictionary<PackageVulnerabilityKey, ActiveVulnerability> rows =
-            table.Rows.ToDictionary(x => x.Key);
+        Dictionary<PackageVulnerabilityKey, ActiveVulnerability> rows = table.Rows.ToDictionary(x => x.Key);
 
         List<HomeOldestImageDto> items =
         [
-            .. table.Images.Values
-                .Where(x => x.Digest is not null && x.FirstSeenAt is not null && scope.Contains(x))
+            .. table.Images.Values.Where(x => x.Digest is not null && x.FirstSeenAt is not null && scope.Contains(x))
                 .OrderBy(x => x.FirstSeenAt)
                 .Take(filter.Limit)
                 .Select(image =>
-                {
-                    HomeReach reach = scope.GetReach([image.Key,]);
-                    List<ActiveVulnerability> imageRows =
-                    [
-                        .. image.Keys
-                            .Select(key => rows.GetValueOrDefault(key))
-                            .OfType<ActiveVulnerability>()
-                            .Where(row => severities.Contains(row.Severity.Rank)),
-                    ];
+                    {
+                        HomeReach reach = scope.GetReach([image.Key,]);
+                        List<ActiveVulnerability> imageRows =
+                        [
+                            .. image.Keys.Select(key => rows.GetValueOrDefault(key))
+                                .OfType<ActiveVulnerability>()
+                                .Where(row => severities.Contains(row.Severity.Rank)),
+                        ];
 
-                    return new HomeOldestImageDto(
-                        Digest: image.Digest!.Value.Value,
-                        Registry: image.ImageMeta.Registry.Value,
-                        Repository: image.ImageMeta.Repo.Value,
-                        Tag: image.ImageMeta.Tag.Value,
-                        FirstSeenAt: image.FirstSeenAt!.Value.Value,
-                        Workloads: reach.Workloads.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        NamespaceNames: ToNamespaceNames(reach.Namespaces),
-                        OsFamily: image.Os.Family.IsValid ? image.Os.Family.Value : null,
-                        OsName: image.Os.Name.IsValid ? image.Os.Name.Value : null,
-                        IsOsEndOfLife: image.Os.IsEndOfLife,
-                        VulnerabilityIds: imageRows.Select(row => row.Key.VulnerabilityId).Distinct().Count(),
-                        FixableVulnerabilityIds: imageRows
-                            .Where(row => row.HasFix)
-                            .Select(row => row.Key.VulnerabilityId)
-                            .Distinct()
-                            .Count(),
-                        KnownExploitedVulnerabilityIds: imageRows
-                            .Where(row => row.IsKnownExploited)
-                            .Select(row => row.Key.VulnerabilityId)
-                            .Distinct()
-                            .Count(),
-                        HighestSeverityId: imageRows.Count > 0 ? imageRows.Min(row => row.Severity.Rank) : null);
-                }),
+                        return new HomeOldestImageDto(
+                            image.Digest!.Value.Value,
+                            image.ImageMeta.Registry.Value,
+                            image.ImageMeta.Repo.Value,
+                            image.ImageMeta.Tag.Value,
+                            image.FirstSeenAt!.Value.Value,
+                            reach.Workloads.Count,
+                            reach.Namespaces.Count,
+                            ToNamespaceNames(reach.Namespaces),
+                            image.Os.Family.IsValid ? image.Os.Family.Value : null,
+                            image.Os.Name.IsValid ? image.Os.Name.Value : null,
+                            image.Os.IsEndOfLife,
+                            imageRows.Select(row => row.Key.VulnerabilityId).Distinct().Count(),
+                            imageRows.Where(row => row.HasFix)
+                                .Select(row => row.Key.VulnerabilityId)
+                                .Distinct()
+                                .Count(),
+                            imageRows.Where(row => row.IsKnownExploited)
+                                .Select(row => row.Key.VulnerabilityId)
+                                .Distinct()
+                                .Count(),
+                            imageRows.Count > 0 ? imageRows.Min(row => row.Severity.Rank) : null
+                        );
+                    }
+                ),
         ];
 
         return new HomeOldestImagesDto(true, null, table.HistoryStartedAt?.Value, items);
@@ -1239,9 +1159,8 @@ public class HomeService(
     // fixes are the image's rows of the requested severities with a fixed version
     public async Task<HomeImageUpdatesDto> GetImageUpdates(HomeFilter filter, CancellationToken ctx = default)
     {
-        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
-            : !imageUpdatesService.IsEnabled ? NoImageUpdates
-            : null;
+        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports : !imageUpdatesService.IsEnabled
+            ? NoImageUpdates : null;
 
         if (reason is not null)
         {
@@ -1257,93 +1176,94 @@ public class HomeService(
         List<(ImageUpdateInfoDto Info, ActiveImage Image)> scoped =
         [
             .. (await imageUpdatesService.GetAll(ctx))
-                .Select(info => (Info: info, Image: table.Images.GetValueOrDefault(info.Digest)))
-                .Where(x => x.Image is not null && scope.Contains(x.Image))
-                .Select(x => (x.Info, x.Image!)),
+            .Select(info => (Info: info, Image: table.Images.GetValueOrDefault(info.Digest)))
+            .Where(x => x.Image is not null && scope.Contains(x.Image))
+            .Select(x => (x.Info, x.Image!)),
         ];
 
         List<(HomeImageUpdateItemDto Item, int[] Counts)> items =
         [
-            .. scoped
-                .Where(x => x.Info.NewerPatch is not null ||
-                            x.Info.NewerMinor is not null ||
-                            x.Info.NewerMajor is not null ||
-                            x.Info.TagState == TagDigestState.Moved)
+            .. scoped.Where(x =>
+                    x.Info.NewerPatch is not null ||
+                    x.Info.NewerMinor is not null ||
+                    x.Info.NewerMajor is not null ||
+                    x.Info.TagState == TagDigestState.Moved
+                )
                 .Select(x =>
-                {
-                    Dictionary<int, int> fixPublished = x.Image.Keys
-                        .Select(key => rows.GetValueOrDefault(key))
-                        .OfType<ActiveVulnerability>()
-                        .Where(row => row.HasFix && severities.Contains(row.Severity.Rank))
-                        .GroupBy(row => row.Severity.Rank)
-                        .ToDictionary(g => g.Key, g => g.Select(row => row.Key.VulnerabilityId).Distinct().Count());
-                    int[] counts = [.. severityOrder.Select(id => fixPublished.GetValueOrDefault(id)),];
-                    HomeReach reach = scope.GetReach([x.Image.Key,]);
+                    {
+                        Dictionary<int, int> fixPublished = x.Image.Keys.Select(key => rows.GetValueOrDefault(key))
+                            .OfType<ActiveVulnerability>()
+                            .Where(row => row.HasFix && severities.Contains(row.Severity.Rank))
+                            .GroupBy(row => row.Severity.Rank)
+                            .ToDictionary(g => g.Key, g => g.Select(row => row.Key.VulnerabilityId).Distinct().Count());
+                        int[] counts = [.. severityOrder.Select(id => fixPublished.GetValueOrDefault(id)),];
+                        HomeReach reach = scope.GetReach([x.Image.Key,]);
 
-                    HomeImageUpdateItemDto item = new(
-                        Registry: x.Info.Registry,
-                        Repository: x.Info.Repository,
-                        Tag: x.Info.Tag ?? string.Empty,
-                        Digest: x.Info.Digest,
-                        Status: x.Info.Status.ToString(),
-                        ExclusionReason: x.Info.ExclusionReason?.ToString(),
-                        TagState: x.Info.TagState.ToString(),
-                        UpstreamDigest: x.Info.UpstreamDigest,
-                        NewerTagState: x.Info.NewerTagState.ToString(),
-                        NewerPatch: x.Info.NewerPatch,
-                        NewerMinor: x.Info.NewerMinor,
-                        NewerMajor: x.Info.NewerMajor,
-                        CheckedAt: x.Info.CheckedAt,
-                        FixPublished:
-                        [
-                            .. severityOrder
-                                .Where(id => fixPublished.GetValueOrDefault(id) > 0)
-                                .Select(id => new HomeImageUpdateSeverityCountDto(id, fixPublished[id])),
-                        ],
-                        Workloads: reach.Workloads.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        NamespaceNames: ToNamespaceNames(reach.Namespaces),
-                        AwaitingRescan: x.Info.AwaitingRescan);
+                        HomeImageUpdateItemDto item = new(
+                            x.Info.Registry,
+                            x.Info.Repository,
+                            x.Info.Tag ?? string.Empty,
+                            x.Info.Digest,
+                            x.Info.Status.ToString(),
+                            x.Info.ExclusionReason?.ToString(),
+                            x.Info.TagState.ToString(),
+                            x.Info.UpstreamDigest,
+                            x.Info.NewerTagState.ToString(),
+                            x.Info.NewerPatch,
+                            x.Info.NewerMinor,
+                            x.Info.NewerMajor,
+                            x.Info.CheckedAt,
+                            [
+                                .. severityOrder.Where(id => fixPublished.GetValueOrDefault(id) > 0)
+                                    .Select(id => new HomeImageUpdateSeverityCountDto(id, fixPublished[id])),
+                            ],
+                            reach.Workloads.Count,
+                            reach.Namespaces.Count,
+                            ToNamespaceNames(reach.Namespaces),
+                            x.Info.AwaitingRescan
+                        );
 
-                    return (item, counts);
-                }),
+                        return (item, counts);
+                    }
+                ),
         ];
 
         // most published fixes first, severity by severity (most severe first), then most workloads, then by name
         items.Sort((a, b) =>
-        {
-            for (int i = 0; i < a.Counts.Length; i++)
             {
-                int bySeverity = b.Counts[i].CompareTo(a.Counts[i]);
-
-                if (bySeverity != 0)
+                for (int i = 0; i < a.Counts.Length; i++)
                 {
-                    return bySeverity;
+                    int bySeverity = b.Counts[i].CompareTo(a.Counts[i]);
+
+                    if (bySeverity != 0)
+                    {
+                        return bySeverity;
+                    }
                 }
-            }
 
-            int byWorkloads = b.Item.Workloads.CompareTo(a.Item.Workloads);
+                int byWorkloads = b.Item.Workloads.CompareTo(a.Item.Workloads);
 
-            return byWorkloads != 0
-                ? byWorkloads
-                : string.CompareOrdinal(
+                return byWorkloads != 0 ? byWorkloads : string.CompareOrdinal(
                     $"{a.Item.Registry}/{a.Item.Repository}:{a.Item.Tag}",
-                    $"{b.Item.Registry}/{b.Item.Repository}:{b.Item.Tag}");
-        });
+                    $"{b.Item.Registry}/{b.Item.Repository}:{b.Item.Tag}"
+                );
+            }
+        );
 
         return new HomeImageUpdatesDto(
-            IsAvailable: true,
-            UnavailableReason: null,
-            WithNewerPatch: scoped.Count(x => x.Info.NewerPatch is not null),
-            WithNewerPatchAndFix: items.Count(x => x.Item.NewerPatch is not null && x.Counts.Any(c => c > 0)),
-            WithNewerMinor: scoped.Count(x => x.Info.NewerMinor is not null),
-            RebuiltUpstream: scoped.Count(x => x.Info is { TagState: TagDigestState.Moved, AwaitingRescan: false, }),
-            Total: scoped.Count,
-            Checked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Checked),
-            NotChecked: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Excluded),
-            Failed: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Error),
-            Pending: scoped.Count(x => x.Info.Status == ImageUpdateStatus.Pending),
-            Items: [.. items.Take(filter.Limit).Select(static x => x.Item),]);
+            true,
+            null,
+            scoped.Count(x => x.Info.NewerPatch is not null),
+            items.Count(x => x.Item.NewerPatch is not null && x.Counts.Any(c => c > 0)),
+            scoped.Count(x => x.Info.NewerMinor is not null),
+            scoped.Count(x => x.Info is { TagState: TagDigestState.Moved, AwaitingRescan: false, }),
+            scoped.Count,
+            scoped.Count(x => x.Info.Status == ImageUpdateStatus.Checked),
+            scoped.Count(x => x.Info.Status == ImageUpdateStatus.Excluded),
+            scoped.Count(x => x.Info.Status == ImageUpdateStatus.Error),
+            scoped.Count(x => x.Info.Status == ImageUpdateStatus.Pending),
+            [.. items.Take(filter.Limit).Select(static x => x.Item),]
+        );
     }
 
     // the tag timelines of the running images (see TagTimelineBuilder), from the digest lifetimes, over the whole kept
@@ -1351,13 +1271,26 @@ public class HomeService(
     // build "runs" when it runs there)
     public async Task<HomeTagDriftDto> GetTagDrift(HomeFilter filter, CancellationToken ctx = default)
     {
-        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports
-            : !tagTimelineReader.IsEnabled ? NoDigestLifetimes
-            : null;
+        string? reason = sources.VulnerabilityReports is null ? NoVulnerabilityReports : !tagTimelineReader.IsEnabled
+            ? NoDigestLifetimes : null;
 
         if (reason is not null)
         {
-            return new HomeTagDriftDto(false, reason, DateOnly.FromDateTime(DateTime.UtcNow), [], 0, 0, 0, 0, 0, 0, 0, null, []);
+            return new HomeTagDriftDto(
+                false,
+                reason,
+                DateOnly.FromDateTime(DateTime.UtcNow),
+                [],
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                null,
+                []
+            );
         }
 
         ActiveVulnerabilityTable table = await GetTable(ctx);
@@ -1375,14 +1308,15 @@ public class HomeService(
 
         (TagTimeline Timeline, TagBuild[] InWindow, Timestamp? LastDriftAt)[] lanes = timelines.ByTag.Values
             .OrderBy(static x => x.Tag.ToString(), StringComparer.Ordinal)
-            .Select(timeline => (
-                Timeline: timeline,
+            .Select(timeline => (Timeline: timeline,
                 InWindow: timeline.Builds.Where(x => x.IsDrift && x.FirstSeenAt >= since).ToArray(),
-                LastDriftAt: timeline.Builds.LastOrDefault(static x => x.IsDrift)?.FirstSeenAt))
+                LastDriftAt: timeline.Builds.LastOrDefault(static x => x.IsDrift)?.FirstSeenAt)
+            )
             .Where(static x => x.InWindow.Length > 0 ||
                                x.Timeline.UpstreamAhead ||
                                x.Timeline.MixedRunning ||
-                               x.Timeline.AwaitingRescan)
+                               x.Timeline.AwaitingRescan
+            )
             .OrderByDescending(static x => x.Timeline.MixedRunning)
             .ThenByDescending(static x => x.Timeline.UpstreamAhead)
             .ThenByDescending(static x => x.Timeline.AwaitingRescan)
@@ -1392,36 +1326,36 @@ public class HomeService(
 
         List<HomeTagDriftLaneDto> items =
         [
-            .. lanes
-                .Select(lane =>
+            .. lanes.Select(lane =>
                 {
                     TagTimeline timeline = lane.Timeline;
                     HomeReach reach = scope.GetReach(
-                        timeline.Builds
-                            .Where(static x => x.IsRunning)
+                        timeline.Builds.Where(static x => x.IsRunning)
                             .SelectMany(static x => x.ClusterDigests)
                             .Distinct()
-                            .SelectMany(x => runningImageKeys.GetValueOrDefault(x, [])));
+                            .SelectMany(x => runningImageKeys.GetValueOrDefault(x, []))
+                    );
 
                     return new HomeTagDriftLaneDto(
-                        Registry: timeline.Tag.Repository.Registry.Value,
-                        Repository: timeline.Tag.Repository.Repo.Value,
-                        Tag: timeline.Tag.Tag.Value,
-                        IsFloating: timeline.IsFloating,
-                        DriftsInRange: lane.InWindow.Length,
-                        LastDriftAt: lane.LastDriftAt?.Value,
-                        UpstreamAhead: timeline.UpstreamAhead,
-                        UpstreamDigest: timeline.UpstreamCurrent?.Digest.Value,
-                        MixedRunning: timeline.MixedRunning,
-                        AwaitingRescan: timeline.AwaitingRescan,
-                        Builds:
+                        timeline.Tag.Repository.Registry.Value,
+                        timeline.Tag.Repository.Repo.Value,
+                        timeline.Tag.Tag.Value,
+                        timeline.IsFloating,
+                        lane.InWindow.Length,
+                        lane.LastDriftAt?.Value,
+                        timeline.UpstreamAhead,
+                        timeline.UpstreamCurrent?.Digest.Value,
+                        timeline.MixedRunning,
+                        timeline.AwaitingRescan,
                         [
                             .. timeline.Builds.Select(static x => x.ToTagBuildDto()),
                         ],
-                        Workloads: reach.Workloads.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        NamespaceNames: ToNamespaceNames(reach.Namespaces));
-                }),
+                        reach.Workloads.Count,
+                        reach.Namespaces.Count,
+                        ToNamespaceNames(reach.Namespaces)
+                    );
+                }
+            ),
         ];
 
         (TagBuild Build, bool IsFloating)[] drifts =
@@ -1431,30 +1365,32 @@ public class HomeService(
 
         List<HomeTagDriftDayDto> days =
         [
-            .. drifts
-                .GroupBy(static x => DateOnly.FromDateTime(x.Build.FirstSeenAt.Value))
+            .. drifts.GroupBy(static x => DateOnly.FromDateTime(x.Build.FirstSeenAt.Value))
                 .OrderBy(static g => g.Key)
                 .Select(static g => new HomeTagDriftDayDto(
-                    g.Key,
-                    g.Count(),
-                    g.Count(static x => x.IsFloating),
-                    g.Count(static x => x.Build.FoundBy == DriftSource.Registry))),
+                        g.Key,
+                        g.Count(),
+                        g.Count(static x => x.IsFloating),
+                        g.Count(static x => x.Build.FoundBy == DriftSource.Registry)
+                    )
+                ),
         ];
 
         return new HomeTagDriftDto(
-            IsAvailable: true,
-            UnavailableReason: null,
-            From: from,
-            Days: days,
-            Lanes: lanes.Length,
-            Drifts: drifts.Length,
-            FloatingDrifts: drifts.Count(static x => x.IsFloating),
-            FoundByRegistry: drifts.Count(static x => x.Build.FoundBy == DriftSource.Registry),
-            UpstreamAhead: lanes.Count(static x => x.Timeline.UpstreamAhead),
-            MixedRunning: lanes.Count(static x => x.Timeline.MixedRunning),
-            AwaitingRescan: lanes.Count(static x => x.Timeline.AwaitingRescan),
-            RecordingStartedAt: timelines.RecordingStartedAt?.Value,
-            Items: items);
+            true,
+            null,
+            from,
+            days,
+            lanes.Length,
+            drifts.Length,
+            drifts.Count(static x => x.IsFloating),
+            drifts.Count(static x => x.Build.FoundBy == DriftSource.Registry),
+            lanes.Count(static x => x.Timeline.UpstreamAhead),
+            lanes.Count(static x => x.Timeline.MixedRunning),
+            lanes.Count(static x => x.Timeline.AwaitingRescan),
+            timelines.RecordingStartedAt?.Value,
+            items
+        );
     }
 
     // running images with exposed secrets (reports of the namespaces asked); the secret values are never read into the dto
@@ -1466,50 +1402,55 @@ public class HomeService(
         }
 
         HashSet<NamespaceName>? namespaceNames = filter.Namespaces is { Count: > 0, }
-            ? [.. filter.Namespaces.Select(x => new NamespaceName(x)),]
-            : null;
+            ? [.. filter.Namespaces.Select(x => new NamespaceName(x)),] : null;
 
         // the reach of a report counts only the occurrences inside the namespaces asked
         List<(ExposedSecretReport Report, List<ReportImageOccurrence> Occurrences)> scoped =
         [
-            .. (await sources.ExposedSecretReports.GetResources(ctx))
-                .Select(report => (
-                    Report: report,
-                    Occurrences: report.Occurrences
-                        .Where(x => namespaceNames is null || namespaceNames.Contains(x.Metadata.NamespaceName))
-                        .ToList()))
-                .Where(x => x.Occurrences.Count > 0),
+            .. (await sources.ExposedSecretReports.GetResources(ctx)).Select(report => (Report: report,
+                Occurrences: report.Occurrences
+                    .Where(x => namespaceNames is null || namespaceNames.Contains(x.Metadata.NamespaceName))
+                    .ToList())
+            )
+            .Where(x => x.Occurrences.Count > 0),
         ];
 
         List<HomeExposedSecretImageDto> images =
         [
-            .. scoped
-                .Where(x => x.Report.Secrets.Count > 0)
+            .. scoped.Where(x => x.Report.Secrets.Count > 0)
                 .Select(x =>
-                {
-                    ReportImageOccurrence first = x.Occurrences[0];
-                    HashSet<NamespaceName> reachedNamespaces = [.. x.Occurrences.Select(o => o.Metadata.NamespaceName),];
+                    {
+                        ReportImageOccurrence first = x.Occurrences[0];
+                        HashSet<NamespaceName> reachedNamespaces =
+                            [.. x.Occurrences.Select(o => o.Metadata.NamespaceName),];
 
-                    return new HomeExposedSecretImageDto(
-                        Digest: x.Report.ImageDigest.Value,
-                        Registry: first.ImageMeta.Registry.Value,
-                        Repository: first.ImageMeta.Repo.Value,
-                        Tag: first.ImageMeta.Tag.Value,
-                        SecretCount: x.Report.Secrets.Count,
-                        SeverityId: x.Report.Secrets.Min(s => s.Rule.Severity.Rank),
-                        Workloads: x.Occurrences.Select(o => o.Metadata.Uid).Distinct().Count(),
-                        Namespaces: reachedNamespaces.Count,
-                        NamespaceNames: ToNamespaceNames(reachedNamespaces),
-                        ByType:
-                        [
-                            .. x.Report.Secrets
-                                .GroupBy(s => (Type: s.Rule.Title.Value, SeverityId: s.Rule.Severity.Rank))
-                                .Select(g => new HomeExposedSecretTypeCountDto(g.Key.Type, g.Key.SeverityId, g.Count()))
-                                .OrderBy(g => g.SeverityId)
-                                .ThenByDescending(g => g.Count)
-                                .ThenBy(g => g.Type, StringComparer.Ordinal),
-                        ]);
-                })
+                        return new HomeExposedSecretImageDto(
+                            x.Report.ImageDigest.Value,
+                            first.ImageMeta.Registry.Value,
+                            first.ImageMeta.Repo.Value,
+                            first.ImageMeta.Tag.Value,
+                            x.Report.Secrets.Count,
+                            x.Report.Secrets.Min(s => s.Rule.Severity.Rank),
+                            x.Occurrences.Select(o => o.Metadata.Uid).Distinct().Count(),
+                            reachedNamespaces.Count,
+                            ToNamespaceNames(reachedNamespaces),
+                            [
+                                .. x.Report.Secrets.GroupBy(s =>
+                                        (Type: s.Rule.Title.Value, SeverityId: s.Rule.Severity.Rank)
+                                    )
+                                    .Select(g => new HomeExposedSecretTypeCountDto(
+                                        g.Key.Type,
+                                        g.Key.SeverityId,
+                                        g.Count()
+                                    )
+                                    )
+                                    .OrderBy(g => g.SeverityId)
+                                    .ThenByDescending(g => g.Count)
+                                    .ThenBy(g => g.Type, StringComparer.Ordinal),
+                            ]
+                        );
+                    }
+                )
                 .OrderBy(x => x.SeverityId)
                 .ThenByDescending(x => x.SecretCount)
                 .ThenBy(x => x.Repository, StringComparer.Ordinal)
@@ -1523,7 +1464,8 @@ public class HomeService(
             scoped.Count == 0 ? null : scoped.Max(x => x.Report.LastSeenAt).Value,
             images.Sum(x => x.SecretCount),
             images.Count,
-            [.. images.Take(filter.Limit),]);
+            [.. images.Take(filter.Limit),]
+        );
     }
 
     // ------------------------------------------------------------------------
@@ -1541,53 +1483,74 @@ public class HomeService(
             true,
             null,
             [
-                .. (await sources.ClusterComplianceReports.GetResources(ctx))
-                    .Select(report =>
+                .. (await sources.ClusterComplianceReports.GetResources(ctx)).Select(report =>
                     {
                         int total = report.Summary.PassCount + report.Summary.FailCount;
 
                         return new HomeComplianceReportDto(
-                            Uid: report.Metadata.Uid.Value,
-                            Name: report.Metadata.Name.Value,
-                            Title: report.ComplianceMetadata.Title.Value,
-                            Version: report.ComplianceMetadata.Version.Value,
-                            PassCount: report.Summary.PassCount,
-                            FailCount: report.Summary.FailCount,
-                            PassPercent: total == 0 ? null : report.Summary.PassCount * 100.0 / total,
-                            LastScanAt: report.LastSeenAt.Value);
-                    })
-                    .OrderBy(x => x.Name, StringComparer.Ordinal)
-                    .ThenBy(x => x.Uid, StringComparer.Ordinal),
-            ]);
+                            report.Metadata.Uid.Value,
+                            report.Metadata.Name.Value,
+                            report.ComplianceMetadata.Title.Value,
+                            report.ComplianceMetadata.Version.Value,
+                            report.Summary.PassCount,
+                            report.Summary.FailCount,
+                            total == 0 ? null : report.Summary.PassCount * 100.0 / total,
+                            report.LastSeenAt.Value
+                        );
+                    }
+                )
+                .OrderBy(x => x.Name, StringComparer.Ordinal)
+                .ThenBy(x => x.Uid, StringComparer.Ordinal),
+            ]
+        );
     }
 
     public async Task<HomeComplianceWorstControlsDto> GetComplianceWorstControls(
         string reportUid,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         if (sources.ClusterComplianceReports is null)
         {
-            return new HomeComplianceWorstControlsDto(false, NoCompliance, reportUid, string.Empty, string.Empty, 0, []);
+            return new HomeComplianceWorstControlsDto(
+                false,
+                NoCompliance,
+                reportUid,
+                string.Empty,
+                string.Empty,
+                0,
+                []
+            );
         }
 
-        ClusterComplianceReport? report = (await sources.ClusterComplianceReports.GetResources(ctx))
-            .FirstOrDefault(x => string.Equals(x.Metadata.Uid.Value, reportUid, StringComparison.Ordinal));
+        ClusterComplianceReport? report = (await sources.ClusterComplianceReports.GetResources(ctx)).FirstOrDefault(x =>
+            string.Equals(x.Metadata.Uid.Value, reportUid, StringComparison.Ordinal)
+        );
 
         if (report is null)
         {
-            return new HomeComplianceWorstControlsDto(false, "Compliance report not found", reportUid, string.Empty, string.Empty, 0, []);
+            return new HomeComplianceWorstControlsDto(
+                false,
+                "Compliance report not found",
+                reportUid,
+                string.Empty,
+                string.Empty,
+                0,
+                []
+            );
         }
 
         List<HomeComplianceControlDto> failing =
         [
-            .. report.ControlChecks
-                .Where(x => x.TotalFail.Value > 0)
+            .. report.ControlChecks.Where(x => x.TotalFail.Value > 0)
                 .Select(x => new HomeComplianceControlDto(
-                    ControlId: x.Control.Id.Value,
-                    Name: x.Control.ControlName.Value,
-                    SeverityId: x.Control.Severity.Rank,
-                    TotalFail: x.TotalFail.Value))
+                        x.Control.Id.Value,
+                        x.Control.ControlName.Value,
+                        x.Control.Severity.Rank,
+                        x.TotalFail.Value
+                    )
+                )
                 .OrderByDescending(x => x.TotalFail)
                 .ThenBy(x => x.SeverityId)
                 .ThenBy(x => x.ControlId, StringComparer.Ordinal),
@@ -1600,7 +1563,8 @@ public class HomeService(
             report.ComplianceMetadata.Title.Value,
             report.ComplianceMetadata.Version.Value,
             failing.Count,
-            [.. failing.Take(filter.Limit),]);
+            [.. failing.Take(filter.Limit),]
+        );
     }
 
     public async Task<HomePackageHotspotsDto> GetPackageHotspots(HomeFilter filter, CancellationToken ctx = default)
@@ -1618,33 +1582,38 @@ public class HomeService(
             true,
             null,
             [
-                .. table.Rows
-                    .Where(x => severities.Contains(x.Severity.Rank) && scope.Contains(x))
+                .. table.Rows.Where(x => severities.Contains(x.Severity.Rank) && scope.Contains(x))
                     .GroupBy(x => x.Key.PackageKey)
                     .Select(group =>
-                    {
-                        HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
+                        {
+                            HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
 
-                        return new HomePackageHotspotDto(
-                            PackageKey: group.Key.Value,
-                            PackageName: group.First().PackageName.Value,
-                            VulnerabilityIds: group.Select(x => x.Key.VulnerabilityId).Distinct().Count(),
-                            FixableVulnerabilityIds: group.Where(x => x.HasFix).Select(x => x.Key.VulnerabilityId).Distinct().Count(),
-                            Images: reach.ImageKeys.Count,
-                            Namespaces: reach.Namespaces.Count);
-                    })
+                            return new HomePackageHotspotDto(
+                                group.Key.Value,
+                                group.First().PackageName.Value,
+                                group.Select(x => x.Key.VulnerabilityId).Distinct().Count(),
+                                group.Where(x => x.HasFix).Select(x => x.Key.VulnerabilityId).Distinct().Count(),
+                                reach.ImageKeys.Count,
+                                reach.Namespaces.Count
+                            );
+                        }
+                    )
                     .OrderByDescending(x => x.VulnerabilityIds)
                     .ThenByDescending(x => x.Images)
                     .ThenBy(x => x.PackageKey, StringComparer.Ordinal)
                     .Take(filter.Limit),
-            ]);
+            ]
+        );
     }
 
-    public async Task<HomeReachEpssDto> GetReachEpss(HomeFilter filter, double? minEpss = null, CancellationToken ctx = default)
+    public async Task<HomeReachEpssDto> GetReachEpss(
+        HomeFilter filter,
+        double? minEpss = null,
+        CancellationToken ctx = default
+    )
     {
-        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-            : !cveEnrichmentService.IsEnabled ? NoCveEnrichment
-            : null;
+        string? reason = !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !cveEnrichmentService.IsEnabled
+            ? NoCveEnrichment : null;
 
         if (reason is not null)
         {
@@ -1660,33 +1629,190 @@ public class HomeService(
             null,
             [
                 .. table.Rows
-                    .Where(x => severities.Contains(x.Severity.Rank) && x.EpssPercentile is not null && x.EpssPercentile >= (minEpss ?? 0) && scope.Contains(x))
+                    .Where(x => severities.Contains(x.Severity.Rank) &&
+                                x.EpssPercentile is not null &&
+                                x.EpssPercentile >= (minEpss ?? 0) &&
+                                scope.Contains(x)
+                    )
                     .GroupBy(x => x.Key.VulnerabilityId)
                     .Select(group =>
-                    {
-                        HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
+                        {
+                            HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
 
-                        return new HomeReachEpssItemDto(
-                            VulnerabilityId: group.Key.Value,
-                            SeverityId: group.Min(x => x.Severity.Rank),
-                            EpssPercentile: group.First().EpssPercentile!.Value,
-                            IsKnownExploited: group.First().IsKnownExploited,
-                            Images: reach.ImageKeys.Count,
-                            Namespaces: reach.Namespaces.Count);
-                    })
+                            return new HomeReachEpssItemDto(
+                                group.Key.Value,
+                                group.Min(x => x.Severity.Rank),
+                                group.First().EpssPercentile!.Value,
+                                group.First().IsKnownExploited,
+                                reach.ImageKeys.Count,
+                                reach.Namespaces.Count
+                            );
+                        }
+                    )
                     .OrderByDescending(x => x.EpssPercentile)
                     .ThenByDescending(x => x.Images)
                     .Take(filter.Limit),
-            ]);
+            ]
+        );
     }
 
-    // ------------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------------
+    // the members of a group in one row: the worst state, the latest times
+    private static HomeJobStatusDto ToJobDto(string group, IReadOnlyList<JobStatus> members)
+    {
+        // the worst first: a failed job, then a running one, one that did not run yet, a skipped one, then ok
+        JobState state = members.Select(x => x.State)
+            .OrderBy(x => x switch
+                {
+                    JobState.Failed => 0,
+                    JobState.Running => 1,
+                    JobState.NotRun => 2,
+                    JobState.Skipped => 3,
+                    _ => 4,
+                }
+            )
+            .First();
 
-    private static readonly HomeTotalsDto EmptyTotals = new(0, 0, 0, 0, 0);
+        JobStatus? failed = members.FirstOrDefault(x => x.State == JobState.Failed);
+        JobStatus first = members[0];
 
-    private static readonly ActiveVulnerabilityTable EmptyTable = new() { Rows = [], Images = new Dictionary<string, ActiveImage>(), };
+        return new HomeJobStatusDto(
+            group,
+            state.ToString(),
+            members.Count,
+            (int)members.Min(x => x.Interval).TotalSeconds,
+            members.Max(x => x.LastStartedAt),
+            members.Max(x => x.LastFinishedAt),
+            members.Any(x => x.LastSuccessAt is null) ? null : members.Min(x => x.LastSuccessAt),
+            members.Min(x => x.NextRunAt),
+            members.Count == 1 ? first.Summary : $"{members.Count} jobs",
+            failed is null ? null : members.Count == 1 ? failed.LastError : $"{failed.Name}: {failed.LastError}",
+            members.Max(x => x.ConsecutiveFailures)
+        );
+    }
+
+    // the security assessment types (config audit, rbac, infra; namespaced and cluster scoped), the ones the loader gives
+    private static bool IsAssessmentKind(string kind) =>
+        kind is nameof(ConfigAuditReport) or nameof(ClusterConfigAuditReport) or nameof(RbacAssessmentReport)
+            or nameof(ClusterRbacAssessmentReport) or nameof(InfraAssessmentReport)
+            or nameof(ClusterInfraAssessmentReport);
+
+    private static HomeReportFreshnessDto ToFreshness(string kind, IReadOnlyList<Timestamp> lastSeen) =>
+        new(
+            kind,
+            lastSeen.Count,
+            lastSeen.Count == 0 ? null : lastSeen.Min().Value,
+            lastSeen.Count == 0 ? null : lastSeen.Max().Value
+        );
+
+    private static HomeSourceStatusDto ToSourceStatus(
+        string source,
+        bool isEnabled,
+        IReadOnlyList<(string Status, DateTime? FetchedAt)> parts
+    )
+    {
+        DateTime[] fetchedAt = [.. parts.Where(x => x.FetchedAt is not null).Select(x => x.FetchedAt!.Value),];
+
+        return new HomeSourceStatusDto(
+            source,
+            isEnabled,
+            fetchedAt.Length == 0 ? null : fetchedAt.Max(),
+            parts.Count(x => string.Equals(x.Status, "Error", StringComparison.Ordinal))
+        );
+    }
+
+    // one row per (vulnerability id, package) row and image in scope, with the versions of the package in that image and
+    // the namespaces the image runs in
+    private static IReadOnlyList<HomeVulnerabilityRowDto> ToVulnerabilityRows(
+        IEnumerable<ActiveVulnerability> rows,
+        HomeScope scope,
+        ActiveVulnerabilityTable table
+    )
+    {
+        List<HomeVulnerabilityRowDto> result = [];
+
+        foreach (ActiveVulnerability row in rows)
+        {
+            foreach (string imageKey in scope.GetReach(row).ImageKeys)
+            {
+                if (!table.Images.TryGetValue(imageKey, out ActiveImage? image))
+                {
+                    continue;
+                }
+
+                result.Add(
+                    new HomeVulnerabilityRowDto(
+                        row.Key.VulnerabilityId.Value,
+                        row.Title,
+                        row.Severity.Rank,
+                        row.IsKnownExploited,
+                        row.EpssPercentile,
+                        row.PackageName.Value,
+                        [
+                            .. row.ImageKeysByInstalledVersion
+                                .Where(x => x.Value.Any(key => string.Equals(key, imageKey, StringComparison.Ordinal)))
+                                .Select(x => x.Key)
+                                .Order(StringComparer.Ordinal),
+                        ],
+                        row.HasFix ? row.FixedVersion!.Value.Value : null,
+                        row.FirstAt?.Value,
+                        row.FixSince?.Value,
+                        row.FixAppearedAt?.Value,
+                        row.KnownExploitedSince,
+                        row.KevDateAdded,
+                        image.ImageMeta.Registry.Value,
+                        $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}",
+                        image.Digest?.Value ?? string.Empty,
+                        ToNamespaceNames(
+                            scope.GetReach(
+                                    new[]
+                                    {
+                                        imageKey,
+                                    }
+                                )
+                                .Namespaces,
+                            int.MaxValue
+                        )
+                    )
+                );
+            }
+        }
+
+        return
+        [
+            .. result.OrderBy(x => x.SeverityId)
+                .ThenBy(x => x.VulnerabilityId, StringComparer.Ordinal)
+                .ThenBy(x => x.PackageName, StringComparer.Ordinal)
+                .ThenBy(x => x.ImageName, StringComparer.Ordinal),
+        ];
+    }
+
+    // the assessed resource: the owner of the report when there is one, else the report
+    private static HomeWhereIsCheckResourceDto ToCheckResource(HomeAssessmentReport report)
+    {
+        OwnerReference? owner = report.Metadata.OwnerReferences.Count > 0 ? report.Metadata.OwnerReferences[0] : null;
+
+        return new HomeWhereIsCheckResourceDto(
+            report.Kind,
+            report.IsClusterScoped ? null : report.NamespaceName.Value,
+            owner?.Kind.Value ?? report.Kind,
+            owner?.Name.Value ?? report.Metadata.Name.Value
+        );
+    }
+
+    // the bin of the kind of the assessed resource (the owner of the report, else the report): the resources a check
+    // evaluates are those of the bins it fails in
+    private static string KindBin(HomeAssessmentReport report)
+    {
+        string kind = report.Metadata.OwnerReferences.Count > 0 ? report.Metadata.OwnerReferences[0].Kind.Value
+            : report.Kind;
+
+        return WorkloadKinds.Contains(kind) ? "Workload" : kind is "Role" or "ClusterRole" ? "Role"
+            : kind is "RoleBinding" or "ClusterRoleBinding" ? "RoleBinding" : kind;
+    }
+
+    // the namespace of a report, "" for a cluster scoped one
+    private static string NamespaceKey(HomeAssessmentReport report) =>
+        report.IsClusterScoped ? string.Empty : report.NamespaceName.Value;
 
     private Task<ActiveVulnerabilityTable> GetTable(CancellationToken ctx) =>
         tableCache.GetOrBuild(tableBuilder.Build, ctx);
@@ -1697,18 +1823,23 @@ public class HomeService(
     // new: first seen since the window start (never for a row that existed before the history started recording)
     private static bool IsNew(ActiveVulnerability row, DateTime since, HashSet<int> severities, HomeScope scope) =>
         severities.Contains(row.Severity.Rank) &&
-        row.FirstAt is { } firstAt && firstAt.Value >= since &&
+        row.FirstAt is { } firstAt &&
+        firstAt.Value >= since &&
         scope.Contains(row);
 
     // new fix: the fix appeared since the window start (not for a row that came with its fix)
     private static bool IsNewFix(ActiveVulnerability row, DateTime since, HashSet<int> severities, HomeScope scope) =>
-        severities.Contains(row.Severity.Rank) && row.HasFix &&
-        row.FixAppearedAt is { } fixAppearedAt && fixAppearedAt.Value >= since &&
+        severities.Contains(row.Severity.Rank) &&
+        row.HasFix &&
+        row.FixAppearedAt is { } fixAppearedAt &&
+        fixAppearedAt.Value >= since &&
         scope.Contains(row);
 
-    private static IEnumerable<ActiveVulnerability> OrderByReach(IEnumerable<ActiveVulnerability> rows, HomeScope scope) =>
-        rows
-            .Select(x => (Row: x, Images: scope.GetReach(x).ImageKeys.Count))
+    private static IEnumerable<ActiveVulnerability> OrderByReach(
+        IEnumerable<ActiveVulnerability> rows,
+        HomeScope scope
+    ) =>
+        rows.Select(x => (Row: x, Images: scope.GetReach(x).ImageKeys.Count))
             .OrderByDescending(x => x.Images)
             .ThenBy(x => x.Row.Severity.Rank)
             .ThenBy(x => x.Row.Key.VulnerabilityId.Value, StringComparer.Ordinal)
@@ -1719,42 +1850,49 @@ public class HomeService(
         HomeReach reach = scope.GetReach(rows.SelectMany(x => x.ImageKeys));
 
         return new HomeTotalsDto(
-            VulnerabilityIds: rows.Select(x => x.Key.VulnerabilityId).Distinct().Count(),
-            ActiveVulnerabilities: rows.Count,
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count);
+            rows.Select(x => x.Key.VulnerabilityId).Distinct().Count(),
+            rows.Count,
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count
+        );
     }
 
     private static IReadOnlyList<HomeActiveVulnerabilityDto> ToDtos(
         IEnumerable<ActiveVulnerability> rows,
         HomeScope scope,
         ActiveVulnerabilityTable table,
-        int limit) =>
+        int limit
+    ) =>
         [.. rows.Take(limit).Select(x => ToDto(x, scope.GetReach(x), table)),];
 
-    private static HomeActiveVulnerabilityDto ToDto(ActiveVulnerability row, HomeReach reach, ActiveVulnerabilityTable table)
+    private static HomeActiveVulnerabilityDto ToDto(
+        ActiveVulnerability row,
+        HomeReach reach,
+        ActiveVulnerabilityTable table
+    )
     {
         IReadOnlyList<string> imageNames = ToImageNames(reach.ImageKeys, table);
 
         return new HomeActiveVulnerabilityDto(
-            VulnerabilityId: row.Key.VulnerabilityId.Value,
-            PackageKey: row.Key.PackageKey.Value,
-            PackageName: row.PackageName.Value,
-            Title: row.Title,
-            SeverityId: row.Severity.Rank,
-            FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-            Published: row.Published?.Value,
-            FirstSeenAt: row.FirstAt?.Value,
-            FixSince: row.FixSince?.Value,
-            FixAppearedAt: row.FixAppearedAt?.Value,
-            IsKnownExploited: row.IsKnownExploited,
-            EpssPercentile: row.EpssPercentile,
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: ToNamespaceNames(reach.Namespaces),
-            ImageNames: imageNames,
-            ImageDigests: ToImageDigests(reach.ImageKeys, table, imageNames));
+            row.Key.VulnerabilityId.Value,
+            row.Key.PackageKey.Value,
+            row.PackageName.Value,
+            row.Title,
+            row.Severity.Rank,
+            row.HasFix ? row.FixedVersion!.Value.Value : null,
+            row.Published?.Value,
+            row.FirstAt?.Value,
+            row.FixSince?.Value,
+            row.FixAppearedAt?.Value,
+            row.IsKnownExploited,
+            row.EpssPercentile,
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            ToNamespaceNames(reach.Namespaces),
+            imageNames,
+            ToImageDigests(reach.ImageKeys, table, imageNames)
+        );
     }
 }

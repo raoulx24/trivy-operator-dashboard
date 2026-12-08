@@ -35,7 +35,8 @@ public static partial class CveOrgMapper
             metadata.DateUpdated is { } updated ? new Timestamp(updated) : null,
             all.ToCvss(),
             all.ToWeaknesses(),
-            all.ToReferences());
+            all.ToReferences()
+        );
     }
 
     // the english one (en, en-US...), else the first one
@@ -44,8 +45,10 @@ public static partial class CveOrgMapper
         CveOrgLangString[] all = [.. descriptions.Where(static x => !string.IsNullOrWhiteSpace(x.Value)),];
 
         return (all.FirstOrDefault(static x => x.Lang is not null &&
-                                               x.Lang.StartsWith(English, StringComparison.OrdinalIgnoreCase)) ??
-                all.FirstOrDefault())?.Value?.Trim() ?? string.Empty;
+                                               x.Lang.StartsWith(English, StringComparison.OrdinalIgnoreCase)
+                ) ??
+                all.FirstOrDefault())?.Value?.Trim() ??
+               string.Empty;
     }
 
     // newest CVSS version first; within a version, the container order (CNA, then ADPs)
@@ -54,23 +57,25 @@ public static partial class CveOrgMapper
         (string Source, CveOrgMetric Metric)[] metrics =
         [
             .. containers.SelectMany(static c => (c.Metrics ?? []).Select(m => (
-                Source: c.ProviderMetadata?.ShortName?.Trim() ?? string.Empty,
-                Metric: m))),
+                    Source: c.ProviderMetadata?.ShortName?.Trim() ?? string.Empty, Metric: m)
+                )
+            ),
         ];
 
         return
         [
-            .. Pick(metrics, static m => m.CvssV40, isV2: false)
-                .Concat(Pick(metrics, static m => m.CvssV31, isV2: false))
-                .Concat(Pick(metrics, static m => m.CvssV30, isV2: false))
-                .Concat(Pick(metrics, static m => m.CvssV20, isV2: true)),
+            .. Pick(metrics, static m => m.CvssV40, false)
+                .Concat(Pick(metrics, static m => m.CvssV31, false))
+                .Concat(Pick(metrics, static m => m.CvssV30, false))
+                .Concat(Pick(metrics, static m => m.CvssV20, true)),
         ];
     }
 
     private static IEnumerable<CveDetailsCvss> Pick(
         (string Source, CveOrgMetric Metric)[] metrics,
         Func<CveOrgMetric, CveOrgCvss?> select,
-        bool isV2)
+        bool isV2
+    )
     {
         foreach ((string source, CveOrgMetric metric) in metrics)
         {
@@ -79,8 +84,7 @@ public static partial class CveOrgMapper
                 continue;
             }
 
-            Severity severity = string.IsNullOrWhiteSpace(cvss.BaseSeverity)
-                ? CvssSeverities.FromScore(baseScore, isV2)
+            Severity severity = string.IsNullOrWhiteSpace(cvss.BaseSeverity) ? CvssSeverities.FromScore(baseScore, isV2)
                 : CvssSeverities.FromName(cvss.BaseSeverity);
 
             yield return new CveDetailsCvss(
@@ -88,21 +92,20 @@ public static partial class CveOrgMapper
                 source,
                 baseScore,
                 severity,
-                cvss.VectorString?.Trim() ?? string.Empty);
+                cvss.VectorString?.Trim() ?? string.Empty
+            );
         }
     }
 
     // distinct CWE ids; the id is taken from the text when cweId is not sent ("CWE-79 Cross-site Scripting")
     private static IReadOnlyList<string> ToWeaknesses(this CveOrgContainer[] containers) =>
     [
-        .. containers
-            .SelectMany(static c => c.ProblemTypes ?? [])
+        .. containers.SelectMany(static c => c.ProblemTypes ?? [])
             .SelectMany(static p => p.Descriptions ?? [])
-            .Select(static d => d.CweId?.Trim() is { Length: > 0, } cweId
-                ? cweId
+            .Select(static d => d.CweId?.Trim() is { Length: > 0, } cweId ? cweId
                 : CweInText().Match(d.Description ?? string.Empty) is { Success: true, } match
-                    ? match.Value.ToUpperInvariant()
-                    : null)
+                    ? match.Value.ToUpperInvariant() : null
+            )
             .OfType<string>()
             .Distinct(StringComparer.OrdinalIgnoreCase),
     ];
@@ -110,13 +113,14 @@ public static partial class CveOrgMapper
     // the same url may be listed by the CNA and an ADP - one entry, with the tags of both
     private static IReadOnlyList<CveDetailsReference> ToReferences(this CveOrgContainer[] containers) =>
     [
-        .. containers
-            .SelectMany(static c => c.References ?? [])
+        .. containers.SelectMany(static c => c.References ?? [])
             .Where(static x => !string.IsNullOrWhiteSpace(x.Url))
             .GroupBy(static x => x.Url!.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(static g => new CveDetailsReference(
-                new ResourceUrl(g.Key),
-                [.. g.SelectMany(static x => x.Tags ?? []).Distinct(StringComparer.OrdinalIgnoreCase),])),
+                    new ResourceUrl(g.Key),
+                    [.. g.SelectMany(static x => x.Tags ?? []).Distinct(StringComparer.OrdinalIgnoreCase),]
+                )
+            ),
     ];
 
     [GeneratedRegex(@"^CWE-\d+", RegexOptions.IgnoreCase)]

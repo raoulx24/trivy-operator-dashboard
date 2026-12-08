@@ -10,8 +10,7 @@ public static class CycloneDxBomMappings
 {
     public static CycloneDxBom ToCycloneDx(this SbomReport report)
     {
-        Component? rootComponent = report.Components
-            .FirstOrDefault(component => component.Id == report.RootNodeBomRef);
+        Component? rootComponent = report.Components.FirstOrDefault(component => component.Id == report.RootNodeBomRef);
 
         return new CycloneDxBom
         {
@@ -19,11 +18,9 @@ public static class CycloneDxBomMappings
             SpecVersion = report.SbomMetadata.SpecVersion,
             SerialNumber = report.SbomMetadata.SerialNumber.Value,
             Version = report.SbomMetadata.Version,
-
             Metadata = new CycloneDxMetadata
             {
                 Timestamp = report.SbomMetadata.GeneratedAt.Value,
-
                 Tools =
                 [
                     new CycloneDxTool
@@ -33,36 +30,29 @@ public static class CycloneDxBomMappings
                         Version = report.Scanner.Version.Value,
                     },
                 ],
-
-                Component = rootComponent is null
-                    ? null
-                    : ToCycloneDxComponent(rootComponent, report.Layers, isRoot: true),
+                Component = rootComponent is null ? null : ToCycloneDxComponent(rootComponent, report.Layers, true),
             },
-
             Components =
             [
-                .. report.Components
-                    .Where(component => component.Id != report.RootNodeBomRef)
-                    .Select(component => ToCycloneDxComponent(component, report.Layers, isRoot: false)),
+                .. report.Components.Where(component => component.Id != report.RootNodeBomRef)
+                    .Select(component => ToCycloneDxComponent(component, report.Layers, false)),
             ],
-
             Dependencies =
             [
-                .. report.Components
-                    .Where(component => !component.DependsOnIds.IsDefaultOrEmpty)
+                .. report.Components.Where(component => !component.DependsOnIds.IsDefaultOrEmpty)
                     .Select(component => new CycloneDxDependency
-                    {
-                        Ref = component.Id.Value,
-
-                        DependsOnXml =
-                        [
-                            .. component.DependsOnIds.Select(dependencyId =>
-                                new CycloneDxDependency
-                                {
-                                    Ref = dependencyId.Value,
-                                }),
-                        ],
-                    }),
+                        {
+                            Ref = component.Id.Value,
+                            DependsOnXml =
+                            [
+                                .. component.DependsOnIds.Select(dependencyId => new CycloneDxDependency
+                                    {
+                                        Ref = dependencyId.Value,
+                                    }
+                                ),
+                            ],
+                        }
+                    ),
             ],
         };
     }
@@ -70,37 +60,32 @@ public static class CycloneDxBomMappings
     private static CycloneDxComponent ToCycloneDxComponent(
         Component component,
         IReadOnlyList<ImageLayer> layers,
-        bool isRoot)
+        bool isRoot
+    ) => new()
     {
-        return new CycloneDxComponent
+        Name = component.Name.Value,
+        Version = component.Version.Value,
+        Type = component.Type.Value,
+        BomRef = component.Id.Value,
+        Purl = component.Purl?.Value ?? string.Empty,
+        Supplier = component.Supplier is null ? null : new CycloneDxSupplier
         {
-            Name = component.Name.Value,
-            Version = component.Version.Value,
-            Type = component.Type.Value,
-            BomRef = component.Id.Value,
-            Purl = component.Purl?.Value ?? string.Empty,
-
-            Supplier = component.Supplier is null
-                ? null
-                : new CycloneDxSupplier
-                {
-                    Name = component.Supplier.Name,
-                    Email = component.Supplier.Email,
-                    Phone = component.Supplier.Phone,
-                },
-
-            LicensesXml = ToCycloneDxLicenses(component.Licenses),
-
-            Properties =
-            [
-                .. component.GetAllProperties(layers, isRoot).Select(property => new CycloneDxProperty
-                {
-                    Name = property.Name,
-                    Value = property.Value,
-                }),
-            ],
-        };
-    }
+            Name = component.Supplier.Name,
+            Email = component.Supplier.Email,
+            Phone = component.Supplier.Phone,
+        },
+        LicensesXml = ToCycloneDxLicenses(component.Licenses),
+        Properties =
+        [
+            .. component.GetAllProperties(layers, isRoot)
+                .Select(property => new CycloneDxProperty
+                    {
+                        Name = property.Name,
+                        Value = property.Value,
+                    }
+                ),
+        ],
+    };
 
     // CycloneDX allows several licenses or one expression, not a mix: with any expression in the component, all of
     // them go into one expression (see ToSpdxExpression); null (omitted) when the component has no license
@@ -113,7 +98,10 @@ public static class CycloneDxBomMappings
 
         if (licenses.Any(static x => x.IsExpression))
         {
-            return new CycloneDxLicenses { Expression = licenses.ToSpdxExpression() };
+            return new CycloneDxLicenses
+            {
+                Expression = licenses.ToSpdxExpression(),
+            };
         }
 
         return new CycloneDxLicenses
@@ -121,11 +109,12 @@ public static class CycloneDxBomMappings
             Licenses =
             [
                 .. licenses.Select(static x => new CycloneDxLicense
-                {
-                    Id = x.Id,
-                    Name = x.Name,
-                    Url = x.Url?.ToString(),
-                }),
+                    {
+                        Id = x.Id,
+                        Name = x.Name,
+                        Url = x.Url?.ToString(),
+                    }
+                ),
             ],
         };
     }

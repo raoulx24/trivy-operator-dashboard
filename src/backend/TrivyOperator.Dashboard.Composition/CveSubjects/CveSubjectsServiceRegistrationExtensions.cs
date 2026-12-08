@@ -20,17 +20,20 @@ public static class CveSubjectsServiceRegistrationExtensions
         {
             case CveSubjectsCompositionMode.NoConsumers:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Subjects related services are disabled - neither CVE Enrichment nor CVE Details is enabled");
+                    "CVE Subjects related services are disabled - neither CVE Enrichment nor CVE Details is enabled"
+                );
                 return;
 
             case CveSubjectsCompositionMode.NoVulnerabilityReports:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Subjects related services are disabled - no vulnerability reports are enabled");
+                    "CVE Subjects related services are disabled - no vulnerability reports are enabled"
+                );
                 return;
 
             case CveSubjectsCompositionMode.NoDefaultContext:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Subjects related services are disabled - vulnerability reports are watched only in the default context");
+                    "CVE Subjects related services are disabled - vulnerability reports are watched only in the default context"
+                );
                 return;
 
             case CveSubjectsCompositionMode.Enabled:
@@ -44,13 +47,13 @@ public static class CveSubjectsServiceRegistrationExtensions
     }
 
     // 2nd level - services registration
-    private static void AddCveSubjectsServices(this IServiceCollection services)
-    {
+    private static void AddCveSubjectsServices(this IServiceCollection services) =>
         // read from the vulnerability definitions store of the vulnerability reports (collected and swept there);
         // the store exists only when the vulnerability reports keep slim reports (default context) - no subjects otherwise
-        services.AddSingleton<ICveSubjects>(sp =>
-            new InMemoryCveSubjects(
+        services.AddSingleton<ICveSubjects>(sp => new InMemoryCveSubjects(
                 sp.GetKeyedService<IResourceDictionaryCache<VulnerabilityId, DetailEntry<VulnerabilityDefinition>>>(
-                    DetailFamilies.Vulnerability)));
-    }
+                    DetailFamilies.Vulnerability
+                )
+            )
+        );
 }

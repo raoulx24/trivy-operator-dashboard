@@ -19,32 +19,25 @@ public sealed class WatchFailureClassifier : IWatchFailureClassifier
     {
         (WatchFailureCategory category, int? statusCode, TimeSpan? retryAfter) = exception switch
         {
-            HttpOperationException { Response: { } response } =>
-                (FromStatusCode((int)response.StatusCode), (int)response.StatusCode, GetRetryAfter(response.Headers)),
-            KubernetesException { Status.Code: { } code } kubernetesException =>
-                (FromStatusCode(code), code, ToTimeSpan(kubernetesException.Status.Details?.RetryAfterSeconds)),
+            HttpOperationException { Response: { } response, } => (FromStatusCode((int)response.StatusCode),
+                (int)response.StatusCode, GetRetryAfter(response.Headers)),
+            KubernetesException { Status.Code: { } code, } kubernetesException => (FromStatusCode(code), code,
+                ToTimeSpan(kubernetesException.Status.Details?.RetryAfterSeconds)),
             // a Status without code; the message is the only hint left
-            KubernetesException kubernetesException
-                when kubernetesException.Message.Contains("too old resource version", StringComparison.OrdinalIgnoreCase) =>
-                (WatchFailureCategory.Gone, 410, null),
-            HttpRequestException { StatusCode: { } httpStatusCode } =>
-                (FromStatusCode((int)httpStatusCode), (int)httpStatusCode, null),
-            HttpRequestException or IOException or SocketException or TimeoutException =>
-                (WatchFailureCategory.Transport, null, null),
+            KubernetesException kubernetesException when kubernetesException.Message.Contains(
+                "too old resource version",
+                StringComparison.OrdinalIgnoreCase
+            ) => (WatchFailureCategory.Gone, 410, null),
+            HttpRequestException { StatusCode: { } httpStatusCode, } => (FromStatusCode((int)httpStatusCode),
+                (int)httpStatusCode, null),
+            HttpRequestException or IOException or SocketException or TimeoutException => (
+                WatchFailureCategory.Transport, null, null),
             // not our cancellation (the caller filters it), so a timeout of the http client
             OperationCanceledException => (WatchFailureCategory.Transport, null, null),
             _ => (WatchFailureCategory.Unknown, (int?)null, (TimeSpan?)null),
         };
 
-        return new WatchFailure(
-            category,
-            phase,
-            statusCode,
-            retryAfter,
-            consecutiveFailures,
-            failingSince,
-            exception
-        );
+        return new WatchFailure(category, phase, statusCode, retryAfter, consecutiveFailures, failingSince, exception);
     }
 
     private static WatchFailureCategory FromStatusCode(int statusCode) => statusCode switch
@@ -68,8 +61,7 @@ public sealed class WatchFailureClassifier : IWatchFailureClassifier
 
         string? value = headers
             .FirstOrDefault(header => string.Equals(header.Key, RetryAfterHeader, StringComparison.OrdinalIgnoreCase))
-            .Value?
-            .FirstOrDefault();
+            .Value?.FirstOrDefault();
 
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -86,7 +78,8 @@ public sealed class WatchFailureClassifier : IWatchFailureClassifier
                 "r",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal,
-                out DateTimeOffset date))
+                out DateTimeOffset date
+            ))
         {
             TimeSpan delay = date - DateTimeOffset.UtcNow;
 

@@ -1,10 +1,9 @@
-﻿using k8s;
-using k8s.Models;
+﻿using k8s.Models;
 using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.Kubernetes.Options;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.StaticResources.Services;
 
@@ -51,7 +50,7 @@ public class StaticNamespaceService(
         },
         Items = await GetResources(cancellationToken),
     };
-    
+
     // static namespaces are not watched: the report watchers are started per configured namespace
     public Task<ResourcePage<V1Namespace>> GetResourcePage(
         int? pageLimit = null,

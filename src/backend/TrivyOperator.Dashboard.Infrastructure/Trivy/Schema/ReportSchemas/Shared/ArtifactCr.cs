@@ -6,7 +6,7 @@ public class ArtifactCr
 {
     [JsonPropertyName("digest")]
     public string? Digest { get; init; }
-    
+
     [JsonPropertyName("mimeType")]
     public string? MimeType { get; init; }
 

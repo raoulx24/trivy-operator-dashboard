@@ -12,5 +12,5 @@ public class InMemoryImagePurlsReferenceProvider<TReport>(
 ) : InMemoryDetailReferenceProvider<TReport, Digest, Digest>(cache)
     where TReport : class, ISbomReport<TReport, Digest>
 {
-    protected override IEnumerable<Digest> GetIds(TReport report) => [report.Id];
+    protected override IEnumerable<Digest> GetIds(TReport report) => [report.Id,];
 }

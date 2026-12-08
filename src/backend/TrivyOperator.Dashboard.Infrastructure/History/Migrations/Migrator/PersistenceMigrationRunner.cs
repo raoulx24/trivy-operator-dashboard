@@ -6,8 +6,8 @@ namespace TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator;
 public sealed class PersistenceMigrationRunner(
     IEnumerable<IPersistenceMigration> migrations,
     IPersistenceMigrationHistoryStore historyStore,
-    ILogger<PersistenceMigrationRunner> logger)
-    : IPersistenceMigrationRunner
+    ILogger<PersistenceMigrationRunner> logger
+) : IPersistenceMigrationRunner
 {
     public async Task RunMigrationsAsync(CancellationToken ct = default)
     {
@@ -21,9 +21,7 @@ public sealed class PersistenceMigrationRunner(
 
             if (previous?.Status == Status.Finished)
             {
-                logger.LogDebug(
-                    "Skipping finished persistence migration {MigrationName}.",
-                    migration.Name);
+                logger.LogDebug("Skipping finished persistence migration {MigrationName}.", migration.Name);
 
                 continue;
             }
@@ -32,24 +30,17 @@ public sealed class PersistenceMigrationRunner(
         }
     }
 
-    private async Task RunMigrationAsync(
-        IPersistenceMigration migration,
-        CancellationToken ct)
+    private async Task RunMigrationAsync(IPersistenceMigration migration, CancellationToken ct)
     {
         DateTimeOffset startedAt = DateTimeOffset.UtcNow;
 
         await historyStore.SetAsync(
             migration.Name,
-            new PersistenceMigrationHistoryDto(
-                Status.Started,
-                startedAt,
-                FinishedAt: null,
-                Error: null),
-            ct);
+            new PersistenceMigrationHistoryDto(Status.Started, startedAt, null, null),
+            ct
+        );
 
-        logger.LogInformation(
-            "Running persistence migration {MigrationName}.",
-            migration.Name);
+        logger.LogInformation("Running persistence migration {MigrationName}.", migration.Name);
 
         try
         {
@@ -57,16 +48,11 @@ public sealed class PersistenceMigrationRunner(
 
             await historyStore.SetAsync(
                 migration.Name,
-                new PersistenceMigrationHistoryDto(
-                    Status.Finished,
-                    startedAt,
-                    DateTimeOffset.UtcNow,
-                    Error: null),
-                ct);
+                new PersistenceMigrationHistoryDto(Status.Finished, startedAt, DateTimeOffset.UtcNow, null),
+                ct
+            );
 
-            logger.LogInformation(
-                "Finished persistence migration {MigrationName}.",
-                migration.Name);
+            logger.LogInformation("Finished persistence migration {MigrationName}.", migration.Name);
         }
         catch (Exception ex)
         {
@@ -74,25 +60,20 @@ public sealed class PersistenceMigrationRunner(
             {
                 await historyStore.SetAsync(
                     migration.Name,
-                    new PersistenceMigrationHistoryDto(
-                        Status.Error,
-                        startedAt,
-                        FinishedAt: null,
-                        Error: ex.Message),
-                    CancellationToken.None);
+                    new PersistenceMigrationHistoryDto(Status.Error, startedAt, null, ex.Message),
+                    CancellationToken.None
+                );
             }
             catch (Exception historyException)
             {
                 logger.LogError(
                     historyException,
                     "Failed to record error state for persistence migration {MigrationName}.",
-                    migration.Name);
+                    migration.Name
+                );
             }
 
-            logger.LogError(
-                ex,
-                "Persistence migration {MigrationName} failed.",
-                migration.Name);
+            logger.LogError(ex, "Persistence migration {MigrationName} failed.", migration.Name);
 
             throw;
         }
@@ -102,8 +83,7 @@ public sealed class PersistenceMigrationRunner(
     {
         IPersistenceMigration[] materialized = [.. migrations,];
 
-        IGrouping<string, IPersistenceMigration>? duplicate = materialized
-            .GroupBy(x => x.Name, StringComparer.Ordinal)
+        IGrouping<string, IPersistenceMigration>? duplicate = materialized.GroupBy(x => x.Name, StringComparer.Ordinal)
             .FirstOrDefault(x => x.Count() > 1);
 
         if (duplicate is not null)

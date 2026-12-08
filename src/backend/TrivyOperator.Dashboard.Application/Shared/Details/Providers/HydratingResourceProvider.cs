@@ -4,9 +4,8 @@ namespace TrivyOperator.Dashboard.Application.Shared.Details.Providers;
 
 // gives the query services the full reports back: the stored slim reports plus their details from the details store(s)
 // - the summaries are the reports without details, as before
-public abstract class HydratingResourceProvider<TReport, TSlim, TKey>(
-    IResourceProvider<TSlim, TKey> slimProvider
-) : IResourceProvider<TReport, TKey>
+public abstract class HydratingResourceProvider<TReport, TSlim, TKey>(IResourceProvider<TSlim, TKey> slimProvider)
+    : IResourceProvider<TReport, TKey>
     where TReport : class
     where TSlim : class
 {
@@ -24,15 +23,11 @@ public abstract class HydratingResourceProvider<TReport, TSlim, TKey>(
         return result[0];
     }
 
-    public async Task<IReadOnlyList<TReport>> GetResources(CancellationToken ctx = default)
-    {
-        return await Hydrate(await slimProvider.GetResources(ctx), ctx);
-    }
+    public async Task<IReadOnlyList<TReport>> GetResources(CancellationToken ctx = default) =>
+        await Hydrate(await slimProvider.GetResources(ctx), ctx);
 
-    public async Task<IReadOnlyList<TReport>> GetResources(IEnumerable<TKey> keys, CancellationToken ctx = default)
-    {
-        return await Hydrate(await slimProvider.GetResources(keys, ctx), ctx);
-    }
+    public async Task<IReadOnlyList<TReport>> GetResources(IEnumerable<TKey> keys, CancellationToken ctx = default) =>
+        await Hydrate(await slimProvider.GetResources(keys, ctx), ctx);
 
     public async Task<TReport?> GetResourceSummary(TKey key, CancellationToken ctx = default)
     {
@@ -48,10 +43,8 @@ public abstract class HydratingResourceProvider<TReport, TSlim, TKey>(
         return [.. slims.Select(ToSummary),];
     }
 
-    public Task<IReadOnlyList<TKey>> GetResourceIds(CancellationToken ctx = default)
-    {
-        return slimProvider.GetResourceIds(ctx);
-    }
+    public Task<IReadOnlyList<TKey>> GetResourceIds(CancellationToken ctx = default) =>
+        slimProvider.GetResourceIds(ctx);
 
     // the full reports, in the order of the slims; the details are read once for all the slims
     protected abstract Task<IReadOnlyList<TReport>> Hydrate(IReadOnlyList<TSlim> slims, CancellationToken ctx);

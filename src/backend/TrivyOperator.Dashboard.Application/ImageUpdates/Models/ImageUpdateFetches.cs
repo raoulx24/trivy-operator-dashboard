@@ -16,11 +16,15 @@ public sealed record TagDigestFetch(
     bool IsIndex,
     string? ErrorMessage,
     Timestamp FetchedAt,
-    Timestamp NextFetchAt)
+    Timestamp NextFetchAt
+)
 {
     public bool IsDue(Timestamp now) => now >= NextFetchAt;
 
-    public TagDigestFetch MarkStale() => this with { NextFetchAt = new Timestamp(DateTime.MinValue), };
+    public TagDigestFetch MarkStale() => this with
+    {
+        NextFetchAt = new Timestamp(DateTime.MinValue),
+    };
 }
 
 // the platform manifests of an index digest; the content of a digest never changes, so a successful fetch has no
@@ -29,7 +33,8 @@ public sealed record IndexChildrenFetch(
     Digest Index,
     IReadOnlySet<Digest>? Children,
     string? ErrorMessage,
-    Timestamp NextFetchAt)
+    Timestamp NextFetchAt
+)
 {
     public bool IsDue(Timestamp now) => Children is null && now >= NextFetchAt;
 }
@@ -41,18 +46,18 @@ public sealed record TagListFetch(
     bool Truncated,
     string? ErrorMessage,
     Timestamp FetchedAt,
-    Timestamp NextFetchAt)
+    Timestamp NextFetchAt
+)
 {
     public bool IsDue(Timestamp now) => now >= NextFetchAt;
 
-    public TagListFetch MarkStale() => this with { NextFetchAt = new Timestamp(DateTime.MinValue), };
+    public TagListFetch MarkStale() => this with
+    {
+        NextFetchAt = new Timestamp(DateTime.MinValue),
+    };
 }
 
 // check B, per (registry, repository, tag): the newer tags selected from the repository's list at its last
 // successful fetch; a tag seen for the first time after its repository's fetch has no entry, which makes the
 // repository due
-public sealed record NewerTagsFetch(
-    ImageTagKey Key,
-    NewerTagState State,
-    NewerTags Tags,
-    Timestamp FetchedAt);
+public sealed record NewerTagsFetch(ImageTagKey Key, NewerTagState State, NewerTags Tags, Timestamp FetchedAt);

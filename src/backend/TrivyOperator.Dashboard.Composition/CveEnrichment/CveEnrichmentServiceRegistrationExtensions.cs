@@ -31,13 +31,15 @@ public static class CveEnrichmentServiceRegistrationExtensions
 
             case CveEnrichmentCompositionMode.NoVulnerabilityReports:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Enrichment related services are disabled - no vulnerability reports are enabled");
+                    "CVE Enrichment related services are disabled - no vulnerability reports are enabled"
+                );
                 services.AddScoped<ICveEnrichmentService, CveEnrichmentNullService>();
                 return;
 
             case CveEnrichmentCompositionMode.NoDefaultContext:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Enrichment related services are disabled - vulnerability reports are watched only in the default context");
+                    "CVE Enrichment related services are disabled - vulnerability reports are watched only in the default context"
+                );
                 services.AddScoped<ICveEnrichmentService, CveEnrichmentNullService>();
                 return;
 

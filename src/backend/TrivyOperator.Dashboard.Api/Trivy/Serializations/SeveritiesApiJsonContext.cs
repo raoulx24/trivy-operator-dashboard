@@ -11,7 +11,5 @@ namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<SeverityDto>))]
-
 public partial class SeveritiesApiJsonContext : JsonSerializerContext;

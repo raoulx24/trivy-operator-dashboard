@@ -43,13 +43,16 @@ public sealed class FixedVersionHistoryHousekeepingHostedService(
             new JobDefinition(
                 JobName,
                 JobName,
-                TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds))));
+                TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds))
+            )
+        );
 
         while (!ctx.IsCancellationRequested)
         {
             try
             {
-                TimeSpan interval = TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
+                TimeSpan interval =
+                    TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
                 await Task.Delay(interval, ctx);
             }
             catch (OperationCanceledException)
@@ -70,7 +73,8 @@ public sealed class FixedVersionHistoryHousekeepingHostedService(
                 logger.LogError(
                     ex,
                     "Error occurred while fixed version history housekeeping - {exceptionMessage}",
-                    ex.Message);
+                    ex.Message
+                );
 
                 jobs.Failed(JobName, ex.Message);
             }
@@ -134,7 +138,8 @@ public sealed class FixedVersionHistoryHousekeepingHostedService(
                 "Fixed version history housekeeping - {swept} pairs removed (first {loggedCount} listed): {sweptKeys}",
                 swept,
                 sweptKeys.Count,
-                string.Join(", ", sweptKeys));
+                string.Join(", ", sweptKeys)
+            );
         }
 
         jobs.Succeeded(JobName, swept > 0 ? $"{swept} removed" : "nothing to remove");

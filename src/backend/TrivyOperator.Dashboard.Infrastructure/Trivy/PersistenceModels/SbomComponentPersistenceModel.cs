@@ -19,10 +19,7 @@ public sealed partial record ComponentPersistenceModel(
 );
 
 [MemoryPackable]
-public sealed partial record ComponentPropertyPersistenceModel(
-    string Name,
-    string Value
-);
+public sealed partial record ComponentPropertyPersistenceModel(string Name, string Value);
 
 [MemoryPackable]
 public sealed partial record LicensePersistenceModel(

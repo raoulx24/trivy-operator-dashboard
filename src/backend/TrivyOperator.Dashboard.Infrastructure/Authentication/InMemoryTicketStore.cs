@@ -1,10 +1,10 @@
-using System.Globalization;
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
+using System.Globalization;
+using System.Security.Cryptography;
 using AuthenticationOptions = TrivyOperator.Dashboard.Application.Authentication.Options.AuthenticationOptions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Authentication;
@@ -28,10 +28,10 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
     // the cookie handler checks the same ExpiresUtc a moment after RetrieveAsync; deciding slightly early here keeps
     // the expiry (and its audit line) on this side
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromSeconds(1);
+    private readonly TimeSpan absoluteTimeout;
 
     private readonly MemoryCache cache = new(new MemoryCacheOptions());
     private readonly Lock expiryLock = new();
-    private readonly TimeSpan absoluteTimeout;
     private readonly ILogger<InMemoryTicketStore> logger;
 
     public InMemoryTicketStore(IOptions<AuthenticationOptions> options, ILogger<InMemoryTicketStore> logger)
@@ -39,6 +39,8 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         absoluteTimeout = TimeSpan.FromHours(options.Value.Session.AbsoluteTimeoutHours);
         this.logger = logger;
     }
+
+    public void Dispose() => cache.Dispose();
 
     public Task<string> StoreAsync(AuthenticationTicket ticket)
     {
@@ -90,13 +92,14 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         return Task.CompletedTask;
     }
 
-    public void Dispose() => cache.Dispose();
-
     private static DateTimeOffset? GetSignInTime(AuthenticationProperties properties) =>
         properties.Items.TryGetValue(SignInTimeKey, out string? value) &&
-        DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset signIn)
-            ? signIn
-            : null;
+        DateTimeOffset.TryParse(
+            value,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind,
+            out DateTimeOffset signIn
+        ) ? signIn : null;
 
     // null (fail closed: expired at once) when the ticket lacks the sign-in time or ExpiresUtc; neither happens with
     // a ticket from the cookie handler after SessionCookieEvents.SigningIn
@@ -132,7 +135,10 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         // renewal is clamped here again
         ticket.Properties.ExpiresUtc = deadline.Value.At;
 
-        MemoryCacheEntryOptions entryOptions = new() { AbsoluteExpiration = deadline.Value.At };
+        MemoryCacheEntryOptions entryOptions = new()
+        {
+            AbsoluteExpiration = deadline.Value.At,
+        };
         entryOptions.RegisterPostEvictionCallback(OnEvicted);
 
         cache.Set(key, ticket, entryOptions);
@@ -154,7 +160,8 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         logger.LogInformation(
             "Audit: session expired ({Timeout} timeout) - {AuthenticatedUser}",
             deadline?.Timeout ?? "unknown",
-            AuthenticatedUserDescriber.Describe(ticket.Principal));
+            AuthenticatedUserDescriber.Describe(ticket.Principal)
+        );
 
     private readonly record struct Deadline(DateTimeOffset At, string Timeout);
 }

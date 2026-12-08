@@ -7,8 +7,10 @@ public enum FixedVersionWriteKind
 {
     // first time the pair is seen: the entry is the baseline
     Baseline,
+
     // the fixed version differs from the last entry, in a newer report: the entry is a change
     Change,
+
     // nothing to record, only the touch (the pair is still in use)
     Touch,
 }

@@ -34,7 +34,8 @@ public sealed record ImageUpdateInfoDto(
     int Workloads,
     int? Rebuilds,
     DateTime? LastRebuildAt,
-    bool AwaitingRescan);
+    bool AwaitingRescan
+);
 
 public static class ImageUpdateInfoDtoExtensions
 {
@@ -42,29 +43,31 @@ public static class ImageUpdateInfoDtoExtensions
         this ImageUpdateInfo info,
         IReadOnlyList<string> namespaceNames,
         int workloads,
-        TagTimelines timelines)
+        TagTimelines timelines
+    )
     {
         TagTimeline? timeline = info.Subject.TagKey is { } key ? timelines.ByTag.GetValueOrDefault(key) : null;
 
         return new ImageUpdateInfoDto(
-            Registry: info.Subject.Repository.Registry.Value,
-            Repository: info.Subject.Repository.Repo.Value,
-            Tag: info.Subject.Tag?.Value,
-            Digest: info.Subject.Digest.Value,
-            Status: info.Status,
-            ExclusionReason: info.ExclusionReason,
-            TagState: info.TagState,
-            UpstreamDigest: info.UpstreamDigest?.Value,
-            NewerTagState: info.NewerTagState,
-            NewerPatch: info.NewerTags.Patch?.Value,
-            NewerMinor: info.NewerTags.Minor?.Value,
-            NewerMajor: info.NewerTags.Major?.Value,
-            ErrorMessage: info.ErrorMessage,
-            CheckedAt: info.CheckedAt?.Value,
-            NamespaceNames: namespaceNames,
-            Workloads: workloads,
-            Rebuilds: timeline is null ? null : timelines.RebuildsInRange(timeline),
-            LastRebuildAt: timeline?.Builds.LastOrDefault(static x => x.IsDrift)?.FirstSeenAt.Value,
-            AwaitingRescan: timeline?.Builds.Any(x => x.AwaitingRescan && x.ClusterDigests.Contains(info.Subject.Digest)) ?? false);
+            info.Subject.Repository.Registry.Value,
+            info.Subject.Repository.Repo.Value,
+            info.Subject.Tag?.Value,
+            info.Subject.Digest.Value,
+            info.Status,
+            info.ExclusionReason,
+            info.TagState,
+            info.UpstreamDigest?.Value,
+            info.NewerTagState,
+            info.NewerTags.Patch?.Value,
+            info.NewerTags.Minor?.Value,
+            info.NewerTags.Major?.Value,
+            info.ErrorMessage,
+            info.CheckedAt?.Value,
+            namespaceNames,
+            workloads,
+            timeline is null ? null : timelines.RebuildsInRange(timeline),
+            timeline?.Builds.LastOrDefault(static x => x.IsDrift)?.FirstSeenAt.Value,
+            timeline?.Builds.Any(x => x.AwaitingRescan && x.ClusterDigests.Contains(info.Subject.Digest)) ?? false
+        );
     }
 }

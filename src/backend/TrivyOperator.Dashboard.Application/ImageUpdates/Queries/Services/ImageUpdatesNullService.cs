@@ -16,8 +16,11 @@ public class ImageUpdatesNullService : QueryNullService, IImageUpdatesService
         string registry,
         string repository,
         string tag,
-        CancellationToken ctx = default) =>
-        Task.FromResult(new ImageTagBuildsDto(false, DateOnly.FromDateTime(DateTime.UtcNow), false, false, false, false, []));
+        CancellationToken ctx = default
+    ) =>
+        Task.FromResult(
+            new ImageTagBuildsDto(false, DateOnly.FromDateTime(DateTime.UtcNow), false, false, false, false, [])
+        );
 
     public void RequestRebuild() { }
 }

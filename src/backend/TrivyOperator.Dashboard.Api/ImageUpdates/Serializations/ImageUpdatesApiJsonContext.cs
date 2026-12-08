@@ -12,11 +12,9 @@ namespace TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IReadOnlyList<ImageUpdateInfoDto>))]
 [JsonSerializable(typeof(ImageUpdateInfoDto))]
 [JsonSerializable(typeof(ImageTagBuildsDto))]
 [JsonSerializable(typeof(TagBuildDto))]
 [JsonSerializable(typeof(IReadOnlyList<TagBuildDto>))]
-
 public partial class ImageUpdatesApiJsonContext : JsonSerializerContext;

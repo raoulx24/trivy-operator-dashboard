@@ -10,9 +10,8 @@ public class NamespacedWatcherRegistry<TKubernetesObjectList, TKubernetesObject>
     IKubernetesWatchSessionFactory<TKubernetesObjectList, TKubernetesObject> sessionFactory,
     IHostApplicationLifetime applicationLifetime,
     ILogger<NamespacedWatcherRegistry<TKubernetesObjectList, TKubernetesObject>> logger
-    )
-    : KubernetesWatcherRegistry<TKubernetesObjectList, TKubernetesObject>(sessionFactory, applicationLifetime, logger),
-        INamespacedWatcherRegistry
+) : KubernetesWatcherRegistry<TKubernetesObjectList, TKubernetesObject>(sessionFactory, applicationLifetime, logger),
+    INamespacedWatcherRegistry
     where TKubernetesObject : class, IKubernetesObject<V1ObjectMeta>, new()
     where TKubernetesObjectList : IKubernetesObject<V1ListMeta>, IItems<TKubernetesObject>
 {

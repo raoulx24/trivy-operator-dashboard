@@ -19,8 +19,7 @@ internal static class CveEnrichmentCompositionResolver
         }
 
         // the subjects exist only for watched vulnerability reports (default context)
-        return configuration.LoadWatchVulnerabilityReports()
-            ? CveEnrichmentCompositionMode.Enabled
+        return configuration.LoadWatchVulnerabilityReports() ? CveEnrichmentCompositionMode.Enabled
             : CveEnrichmentCompositionMode.NoDefaultContext;
     }
 }

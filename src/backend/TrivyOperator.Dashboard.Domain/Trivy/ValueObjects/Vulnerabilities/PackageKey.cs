@@ -11,15 +11,18 @@ public readonly record struct PackageKey
     private const string Sentinel = "N/A";
     private const string DistroMarker = "?distro=";
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public PackageKey(string? value)
     {
         Value = string.IsNullOrWhiteSpace(value) ? Sentinel : string.Intern(value.Trim());
     }
 
-    public PackageKey() : this(Sentinel) { }
+    public PackageKey()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public static PackageKey From(Package package) =>
         FromPurl(package.Purl) ?? new PackageKey($"{package.Name.Value}|{package.Target.Value}");

@@ -11,7 +11,5 @@ namespace TrivyOperator.Dashboard.Api.Alerts.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<AlertDto>))]
-
 public partial class AlertsApiJsonContext : JsonSerializerContext;

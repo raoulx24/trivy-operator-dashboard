@@ -45,7 +45,8 @@ public sealed class EpssTimedHostedService(
 
             try
             {
-                TimeSpan interval = TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.Epss.ProcessingIntervalInSeconds));
+                TimeSpan interval =
+                    TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.Epss.ProcessingIntervalInSeconds));
                 rebuild = await trigger.WaitAsync(CveSources.Epss, interval, ctx);
             }
             catch (OperationCanceledException)
@@ -67,7 +68,8 @@ public sealed class EpssTimedHostedService(
                     ex,
                     "Error occurred while processing CVE enrichment {source} - {exceptionMessage}",
                     CveSources.Epss,
-                    ex.Message);
+                    ex.Message
+                );
             }
         }
     }
@@ -79,7 +81,10 @@ public sealed class EpssTimedHostedService(
 
         if (rebuild)
         {
-            logger.LogInformation("CVE enrichment {source} rebuild requested - all CVEs will be refetched.", CveSources.Epss);
+            logger.LogInformation(
+                "CVE enrichment {source} rebuild requested - all CVEs will be refetched.",
+                CveSources.Epss
+            );
         }
         else if (now < pausedUntil)
         {
@@ -91,8 +96,8 @@ public sealed class EpssTimedHostedService(
 
         CveId[] due =
         [
-            .. subjects.GetAll().Keys
-                .Select(id => (Id: id, Part: infos.TryGetValue(id, out CveInfo? info) ? info.Epss : null))
+            .. subjects.GetAll()
+                .Keys.Select(id => (Id: id, Part: infos.TryGetValue(id, out CveInfo? info) ? info.Epss : null))
                 .Where(x => rebuild || IsDue(x.Part, now, entryTtl, errorTtl))
                 .OrderBy(static x => x.Part is null ? DateTime.MinValue : x.Part.FetchedAt.Value)
                 .Select(static x => x.Id),
@@ -115,7 +120,12 @@ public sealed class EpssTimedHostedService(
             fetched += batch.Length;
         }
 
-        logger.LogDebug("CVE enrichment {source} - {fetched} of {due} due CVEs fetched.", CveSources.Epss, fetched, due.Length);
+        logger.LogDebug(
+            "CVE enrichment {source} - {fetched} of {due} due CVEs fetched.",
+            CveSources.Epss,
+            fetched,
+            due.Length
+        );
     }
 
     // returns false when the batch failed
@@ -136,10 +146,16 @@ public sealed class EpssTimedHostedService(
             foreach (CveId id in batch)
             {
                 CveSourceResult<EpssScore> part = scores.TryGetValue(id, out EpssScore? score)
-                    ? CveSourceResult<EpssScore>.Ok(score, now)
-                    : CveSourceResult<EpssScore>.NotListed(now);
+                    ? CveSourceResult<EpssScore>.Ok(score, now) : CveSourceResult<EpssScore>.NotListed(now);
 
-                infos.UpdatePart(subjects, id, info => info with { Epss = part, });
+                infos.UpdatePart(
+                    subjects,
+                    id,
+                    info => info with
+                    {
+                        Epss = part,
+                    }
+                );
             }
 
             return true;
@@ -158,14 +174,19 @@ public sealed class EpssTimedHostedService(
             "If the source is not reachable from the cluster, consider disabling it.",
             CveSources.Epss,
             errorMessage,
-            nextTry);
+            nextTry
+        );
 
         foreach (CveId id in batch)
         {
             infos.UpdatePart(
                 subjects,
                 id,
-                info => info with { Epss = CveSourceResult<EpssScore>.Failed(info.Epss, errorMessage, now), });
+                info => info with
+                {
+                    Epss = CveSourceResult<EpssScore>.Failed(info.Epss, errorMessage, now),
+                }
+            );
         }
 
         return false;

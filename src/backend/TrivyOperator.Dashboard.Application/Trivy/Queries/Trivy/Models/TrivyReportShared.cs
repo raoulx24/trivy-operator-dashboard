@@ -37,10 +37,7 @@ public sealed record SbomReportDetailDto(
     IReadOnlyList<string> DependsOn
 );
 
-public sealed record SbomReportDetailPropertyDto(
-    string Name,
-    string Value
-);
+public sealed record SbomReportDetailPropertyDto(string Name, string Value);
 
 public sealed record SecurityAssessmentReportDetailDto(
     string Id,
@@ -54,14 +51,6 @@ public sealed record SecurityAssessmentReportDetailDto(
     int Count
 );
 
-public sealed record TrivyReportImageInfoDto(
-    string NameAndTag,
-    string Registry
-);
+public sealed record TrivyReportImageInfoDto(string NameAndTag, string Registry);
 
-public sealed record TrivyReportResourceInfoDto(
-    string Name,
-    string NamespaceName,
-    string Kind,
-    string ContainerName
-);
+public sealed record TrivyReportResourceInfoDto(string Name, string NamespaceName, string Kind, string ContainerName);

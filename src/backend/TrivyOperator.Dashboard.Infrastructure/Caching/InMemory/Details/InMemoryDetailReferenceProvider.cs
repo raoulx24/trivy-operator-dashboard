@@ -15,11 +15,13 @@ public abstract class InMemoryDetailReferenceProvider<TSlim, TKey, TDetailId>(
     where TKey : notnull
 {
     public Task<IReadOnlyDictionary<ContextName, IReadOnlySet<TDetailId>>> GetReferencedIds(
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         Dictionary<ContextName, IReadOnlySet<TDetailId>> result = [];
 
-        foreach (KeyValuePair<ContextName, ConcurrentDictionary<TKey, CacheEntry<TSlim, TKey>>> context in cache.ToArray())
+        foreach (KeyValuePair<ContextName, ConcurrentDictionary<TKey, CacheEntry<TSlim, TKey>>> context in
+                 cache.ToArray())
         {
             ctx.ThrowIfCancellationRequested();
 

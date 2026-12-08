@@ -6,14 +6,11 @@ using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.ConfigAuditReports;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 
-public class ConfigAuditReportMapper :
-    IResourceMapper<ConfigAuditReportCr, ConfigAuditReport>,
+public class ConfigAuditReportMapper : IResourceMapper<ConfigAuditReportCr, ConfigAuditReport>,
     IResourceKeyProvider<ConfigAuditReportCr, Uid>
 {
-    public ConfigAuditReport MapToDomain(ConfigAuditReportCr cr, ConfigAuditReport? existing)
-    {
-        return cr.ToSecurityAssessmentReport<ConfigAuditReportCr, ConfigAuditReport, Uid>(existing);
-    }
-    
     public Uid GetKey(ConfigAuditReportCr kubernetesResource) => kubernetesResource.ToUidKey();
+
+    public ConfigAuditReport MapToDomain(ConfigAuditReportCr cr, ConfigAuditReport? existing) =>
+        cr.ToSecurityAssessmentReport<ConfigAuditReportCr, ConfigAuditReport, Uid>(existing);
 }

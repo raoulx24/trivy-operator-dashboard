@@ -7,7 +7,8 @@ namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Models;
 public sealed record ScanRequestValidation(
     ImageReference? Image,
     IReadOnlySet<ScanReportType> ReportTypes,
-    IReadOnlyList<string> Errors)
+    IReadOnlyList<string> Errors
+)
 {
     public bool IsValid => Image is not null && ReportTypes.Count > 0 && Errors.Count == 0;
 }

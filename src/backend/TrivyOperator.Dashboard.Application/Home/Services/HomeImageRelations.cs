@@ -14,7 +14,8 @@ public sealed record HomeImageRelations(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests, sorted (several when the tag was pulled at different times); none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests)
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+)
 {
     public static HomeImageRelations Build(HomeReach reach, HomeScope scope, ActiveVulnerabilityTable table)
     {
@@ -24,7 +25,8 @@ public sealed record HomeImageRelations(
         Dictionary<string, int> imageIndexes = ToIndexes(imageNames);
 
         SortedSet<int>[] namespacesOfImage = [.. imageNames.Select(_ => new SortedSet<int>()),];
-        SortedSet<string>[] digestsOfImage = [.. imageNames.Select(_ => new SortedSet<string>(StringComparer.Ordinal)),];
+        SortedSet<string>[] digestsOfImage =
+            [.. imageNames.Select(_ => new SortedSet<string>(StringComparer.Ordinal)),];
         foreach (string imageKey in reach.ImageKeys)
         {
             int imageIndex = imageIndexes[ToImageName(imageKey, table)];
@@ -35,7 +37,13 @@ public sealed record HomeImageRelations(
                 digestsOfImage[imageIndex].Add(digest.Value);
             }
 
-            foreach (NamespaceName namespaceName in scope.GetReach(new[] { imageKey, }).Namespaces)
+            foreach (NamespaceName namespaceName in scope.GetReach(
+                             new[]
+                             {
+                                 imageKey,
+                             }
+                         )
+                         .Namespaces)
             {
                 namespacesOfThis.Add(namespaceIndexes[namespaceName.Value]);
             }
@@ -46,17 +54,18 @@ public sealed record HomeImageRelations(
             imageNames,
             imageIndexes,
             [.. namespacesOfImage.Select(x => (IReadOnlyList<int>)x.ToArray()),],
-            [.. digestsOfImage.Select(x => (IReadOnlyList<string>)x.ToArray()),]);
+            [.. digestsOfImage.Select(x => (IReadOnlyList<string>)x.ToArray()),]
+        );
     }
 
     // the versions of the package installed in the images in scope, sorted
     public static IReadOnlyList<string> InstalledVersionsInScope(
         ActiveVulnerability row,
         HomeScope scope,
-        ActiveVulnerabilityTable table) =>
+        ActiveVulnerabilityTable table
+    ) =>
     [
-        .. row.ImageKeysByInstalledVersion
-            .Where(x => x.Value.Any(key => scope.Contains(table.Images[key])))
+        .. row.ImageKeysByInstalledVersion.Where(x => x.Value.Any(key => scope.Contains(table.Images[key])))
             .Select(x => x.Key)
             .Order(StringComparer.Ordinal),
     ];

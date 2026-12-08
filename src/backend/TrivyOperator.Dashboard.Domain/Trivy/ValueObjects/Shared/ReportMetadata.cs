@@ -11,6 +11,8 @@ public readonly record struct ReportMetadata(
     IReadOnlyList<OwnerReference> OwnerReferences
 )
 {
-    public ReportMetadata() : this(new ResourceName(), new NamespaceName(), new Timestamp(), new Uid(), [])
-    { }
+    public ReportMetadata()
+        : this(new ResourceName(), new NamespaceName(), new Timestamp(), new Uid(), [])
+    {
+    }
 }

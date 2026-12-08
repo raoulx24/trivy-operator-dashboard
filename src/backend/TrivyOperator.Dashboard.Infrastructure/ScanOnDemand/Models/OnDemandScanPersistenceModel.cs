@@ -14,4 +14,5 @@ public sealed record OnDemandScanPersistenceModel(
     string? ImageDigest,
     string[] ProducedReportTypes,
     string? FailureMessage,
-    DateTime? StartedAt);
+    DateTime? StartedAt
+);

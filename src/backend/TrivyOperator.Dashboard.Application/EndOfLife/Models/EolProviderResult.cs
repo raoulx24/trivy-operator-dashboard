@@ -15,7 +15,8 @@ public sealed record EolProviderResult(
     EolProduct? Product,
     string? ETag,
     string? ErrorMessage,
-    TimeSpan? RetryAfter)
+    TimeSpan? RetryAfter
+)
 {
     public static EolProviderResult Ok(EolProduct product, string? eTag) =>
         new(EolProviderStatus.Ok, product, eTag, null, null);

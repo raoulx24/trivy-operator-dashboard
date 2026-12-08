@@ -16,14 +16,15 @@ public static class OidcPresetResolver
             NullIfBlank(options.NameClaimType) ?? defaults.NameClaimType,
             NullIfBlank(options.RoleClaimType) ?? defaults.RoleClaimType,
             NullIfBlank(options.GroupsClaimType) ?? defaults.GroupsClaimType,
-            options.GetClaimsFromUserInfoEndpoint ?? defaults.GetClaimsFromUserInfoEndpoint);
+            options.GetClaimsFromUserInfoEndpoint ?? defaults.GetClaimsFromUserInfoEndpoint
+        );
     }
 
     // scopes the preset always adds to Oidc:Scopes
     // - ADFS: allatclaims - the claims of the issuance transform rules (upn, role, ...) go into the id token too;
     //   without it the id token carries almost nothing (to verify at the first ADFS test)
     public static IReadOnlyList<string> GetPresetScopes(string? preset) =>
-        IsPreset(PresetName(preset), OidcPresets.Adfs) ? ["allatclaims"] : [];
+        IsPreset(PresetName(preset), OidcPresets.Adfs) ? ["allatclaims",] : [];
 
     private static string PresetName(string? preset) =>
         string.IsNullOrWhiteSpace(preset) ? OidcPresets.Generic : preset.Trim();
@@ -54,7 +55,8 @@ public static class OidcPresetResolver
 
         throw new InvalidOperationException(
             $"Authentication:Oidc:Preset '{name}' is unknown; use {OidcPresets.Generic}, {OidcPresets.Entra}, " +
-            $"{OidcPresets.Adfs} or {OidcPresets.Keycloak}");
+            $"{OidcPresets.Adfs} or {OidcPresets.Keycloak}"
+        );
     }
 
     private static bool IsPreset(string name, string preset) =>

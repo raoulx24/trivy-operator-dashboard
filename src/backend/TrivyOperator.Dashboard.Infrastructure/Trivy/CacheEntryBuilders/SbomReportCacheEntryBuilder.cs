@@ -4,12 +4,12 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs.Abs
 using TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.CacheEntries;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToPersistence;
-using ComponentPersistenceModel = TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPersistenceModel;
+using ComponentPersistenceModel =
+    TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPersistenceModel;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.CacheEntryBuilders;
 
-public class SbomReportCacheEntryBuilder<TReport, TId>(ICacheEntityCodec codec)
-    : ICacheEntryBuilder<TReport, TId>
+public class SbomReportCacheEntryBuilder<TReport, TId>(ICacheEntityCodec codec) : ICacheEntryBuilder<TReport, TId>
     where TReport : ISbomReport<TReport, TId>
 {
     public CacheEntry<TReport, TId> ToCacheEntry(TReport entry)
@@ -38,7 +38,8 @@ public class SbomReportCacheEntryBuilder<TReport, TId>(ICacheEntityCodec codec)
 
     public TReport ToEntity(CacheEntry<TReport, TId> cacheEntry)
     {
-        ComponentPersistenceModel[] persistenceModels = codec.Decode<ComponentPersistenceModel[]>(cacheEntry.EncodedDetails);
+        ComponentPersistenceModel[] persistenceModels =
+            codec.Decode<ComponentPersistenceModel[]>(cacheEntry.EncodedDetails);
 
         int count = persistenceModels.Length;
         List<Component> components = new(count);

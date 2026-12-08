@@ -34,7 +34,8 @@ public sealed partial class NamespacePolicyProvider(
             if (policy is not null)
             {
                 throw new InvalidOperationException(
-                    $"Namespace {namespaceName} cannot be reserved after the namespace policy is fixed.");
+                    $"Namespace {namespaceName} cannot be reserved after the namespace policy is fixed."
+                );
             }
 
             reserved.Add(namespaceName);
@@ -44,7 +45,8 @@ public sealed partial class NamespacePolicyProvider(
     private NamespacePolicy Build()
     {
         HashSet<NamespaceName>? included = Parse(options.Value.NamespaceList, "Kubernetes:NamespaceList");
-        HashSet<NamespaceName> excluded = Parse(options.Value.ExcludedNamespaceList, "Kubernetes:ExcludedNamespaceList") ?? [];
+        HashSet<NamespaceName> excluded =
+            Parse(options.Value.ExcludedNamespaceList, "Kubernetes:ExcludedNamespaceList") ?? [];
 
         excluded.UnionWith(reserved);
 
@@ -56,7 +58,8 @@ public sealed partial class NamespacePolicyProvider(
             {
                 logger.LogWarning(
                     "Namespaces {namespaces} are both included and excluded; they are excluded.",
-                    string.Join(", ", both.Select(x => x.Value)));
+                    string.Join(", ", both.Select(x => x.Value))
+                );
             }
         }
 
@@ -65,17 +68,20 @@ public sealed partial class NamespacePolicyProvider(
         if (namespacePolicy.Mode == WatchMode.PerNamespace && namespacePolicy.WatchedNamespaces.Count == 0)
         {
             throw new InvalidOperationException(
-                "Kubernetes:NamespaceList leaves no namespace to watch once Kubernetes:ExcludedNamespaceList "
-                + "and the reserved namespaces are removed.");
+                "Kubernetes:NamespaceList leaves no namespace to watch once Kubernetes:ExcludedNamespaceList " +
+                "and the reserved namespaces are removed."
+            );
         }
 
         logger.LogInformation(
             "Namespace policy - mode {mode} - watched {watched} - excluded {excluded}",
             namespacePolicy.Mode,
-            namespacePolicy.Mode == WatchMode.ClusterWide
-                ? "all"
-                : string.Join(", ", namespacePolicy.WatchedNamespaces.Select(x => x.Value)),
-            excluded.Count == 0 ? "none" : string.Join(", ", excluded.Select(x => x.Value)));
+            namespacePolicy.Mode == WatchMode.ClusterWide ? "all" : string.Join(
+                ", ",
+                namespacePolicy.WatchedNamespaces.Select(x => x.Value)
+            ),
+            excluded.Count == 0 ? "none" : string.Join(", ", excluded.Select(x => x.Value))
+        );
 
         return namespacePolicy;
     }
@@ -90,11 +96,15 @@ public sealed partial class NamespacePolicyProvider(
 
         HashSet<NamespaceName> namespaces = [];
 
-        foreach (string part in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (string part in value.Split(
+                     ',',
+                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+                 ))
         {
             NamespaceName namespaceName = new(part);
 
-            if (namespaceName.Value.Length > MaxNamespaceNameLength || !NamespaceNameRegex().IsMatch(namespaceName.Value))
+            if (namespaceName.Value.Length > MaxNamespaceNameLength ||
+                !NamespaceNameRegex().IsMatch(namespaceName.Value))
             {
                 throw new InvalidOperationException($"{settingName} contains an invalid namespace name: '{part}'.");
             }

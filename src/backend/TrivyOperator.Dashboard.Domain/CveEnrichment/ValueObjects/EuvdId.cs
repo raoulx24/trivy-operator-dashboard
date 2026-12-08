@@ -5,17 +5,18 @@ public readonly record struct EuvdId
 {
     private const string Sentinel = "N/A";
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public EuvdId(string? value)
     {
-        Value = string.IsNullOrWhiteSpace(value)
-            ? Sentinel
-            : value.Trim().ToUpperInvariant();
+        Value = string.IsNullOrWhiteSpace(value) ? Sentinel : value.Trim().ToUpperInvariant();
     }
 
-    public EuvdId() : this(Sentinel) { }
+    public EuvdId()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 }

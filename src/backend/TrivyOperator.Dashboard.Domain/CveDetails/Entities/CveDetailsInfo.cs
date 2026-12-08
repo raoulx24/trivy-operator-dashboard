@@ -16,7 +16,8 @@ public sealed record CveDetailsInfo(
     Timestamp? LastModified,
     IReadOnlyList<CveDetailsCvss> Cvss,
     IReadOnlyList<string> Weaknesses,
-    IReadOnlyList<CveDetailsReference> References);
+    IReadOnlyList<CveDetailsReference> References
+);
 
 // one CVSS score, as given by one source
 // Source - the one that scored it: nvd@nist.gov, a CNA (e.g. security@apache.org, or a short name like "apache") or an
@@ -26,8 +27,7 @@ public sealed record CveDetailsCvss(
     string Source,
     decimal BaseScore,
     Severity Severity,
-    string VectorString);
+    string VectorString
+);
 
-public sealed record CveDetailsReference(
-    ResourceUrl Url,
-    IReadOnlyList<string> Tags);
+public sealed record CveDetailsReference(ResourceUrl Url, IReadOnlyList<string> Tags);

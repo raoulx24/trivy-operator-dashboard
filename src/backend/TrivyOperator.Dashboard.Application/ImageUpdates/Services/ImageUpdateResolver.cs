@@ -23,7 +23,8 @@ public static class ImageUpdateResolver
         TagDigestFetch? tagDigest,
         IndexChildrenFetch? indexChildren,
         NewerTagsFetch? newerTags,
-        TagListFetch? tagList)
+        TagListFetch? tagList
+    )
     {
         if (subject.Tag is not { } tag)
         {
@@ -35,12 +36,15 @@ public static class ImageUpdateResolver
                 NewerTagState.NotComparable,
                 NewerTags.None,
                 null,
-                null);
+                null
+            );
         }
 
         List<string> errors = [];
-        (TagDigestState tagState, Timestamp? tagCheckedAt) = ResolveTagDigest(subject, tagDigest, indexChildren, errors);
-        (NewerTagState newerState, NewerTags tags, Timestamp? newerCheckedAt) = ResolveNewerTags(tag, newerTags, tagList, errors);
+        (TagDigestState tagState, Timestamp? tagCheckedAt) =
+            ResolveTagDigest(subject, tagDigest, indexChildren, errors);
+        (NewerTagState newerState, NewerTags tags, Timestamp? newerCheckedAt) =
+            ResolveNewerTags(tag, newerTags, tagList, errors);
 
         ImageUpdateInfo info = ImageUpdateInfo.FromChecks(
             subject,
@@ -50,18 +54,23 @@ public static class ImageUpdateResolver
             newerState,
             tags,
             newerCheckedAt,
-            errors.Count == 0 ? null : string.Join(" | ", errors));
+            errors.Count == 0 ? null : string.Join(" | ", errors)
+        );
 
         // check A's own moment only when its last fetch succeeded: a failed refetch keeps the previous digest, and its
         // moment is not a registry observation
-        return tagDigest?.Status == RegistryResultStatus.Ok ? info : info with { TagCheckedAt = null, };
+        return tagDigest?.Status == RegistryResultStatus.Ok ? info : info with
+        {
+            TagCheckedAt = null,
+        };
     }
 
     private static (TagDigestState State, Timestamp? CheckedAt) ResolveTagDigest(
         ImageUpdateSubject subject,
         TagDigestFetch? fetch,
         IndexChildrenFetch? indexChildren,
-        List<string> errors)
+        List<string> errors
+    )
     {
         if (fetch is null)
         {
@@ -103,14 +112,16 @@ public static class ImageUpdateResolver
             return (TagDigestState.Error, fetch.FetchedAt);
         }
 
-        return (indexChildren.Children.Contains(subject.Digest) ? TagDigestState.Current : TagDigestState.Moved, fetch.FetchedAt);
+        return (indexChildren.Children.Contains(subject.Digest) ? TagDigestState.Current : TagDigestState.Moved,
+            fetch.FetchedAt);
     }
 
     private static (NewerTagState State, NewerTags Tags, Timestamp? CheckedAt) ResolveNewerTags(
         ImageTag tag,
         NewerTagsFetch? fetch,
         TagListFetch? tagList,
-        List<string> errors)
+        List<string> errors
+    )
     {
         if (!TagVersion.TryParse(tag.Value, out _))
         {

@@ -19,8 +19,7 @@ internal static class ImageUpdatesCompositionResolver
             return ImageUpdatesCompositionMode.NoVulnerabilityReports;
         }
 
-        return configuration.LoadWatchVulnerabilityReports()
-            ? ImageUpdatesCompositionMode.Enabled
+        return configuration.LoadWatchVulnerabilityReports() ? ImageUpdatesCompositionMode.Enabled
             : ImageUpdatesCompositionMode.NoDefaultContext;
     }
 }

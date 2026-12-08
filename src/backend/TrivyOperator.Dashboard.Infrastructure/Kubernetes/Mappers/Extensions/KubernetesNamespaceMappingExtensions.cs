@@ -11,8 +11,8 @@ public static class KubernetesNamespaceMappingExtensions
     public static KubernetesNamespace ToKubernetesNamespace(this V1Namespace ns, KubernetesNamespace? other)
     {
         Timestamp lastSeen =
-            TrivySharedMappingExtensions.ResolveTimestamp(ns.Metadata.CreationTimestamp, DateTime.UtcNow); 
-        
+            TrivySharedMappingExtensions.ResolveTimestamp(ns.Metadata.CreationTimestamp, DateTime.UtcNow);
+
         if (other is null || ns.Metadata.Name != other.Name.Value || other.LastSeenAt < lastSeen)
         {
             return new KubernetesNamespace(

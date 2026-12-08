@@ -14,4 +14,5 @@ public sealed record OnDemandScanResult(
     Timestamp ExpiresAt,
     VulnerabilityReport? VulnerabilityReport,
     ExposedSecretReport? ExposedSecretReport,
-    SbomReport? SbomReport);
+    SbomReport? SbomReport
+);

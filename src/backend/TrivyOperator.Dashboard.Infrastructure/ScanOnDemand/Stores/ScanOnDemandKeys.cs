@@ -18,8 +18,10 @@ internal static class ScanOnDemandKeys
     public static RedisKey Scans() => (RedisKey)$"{Prefix}:scans";
 
     // hash: the result of a digest
-    public static RedisKey Result(Digest digest) => (RedisKey)$"{Prefix}:result:{{{DistributedCacheDigestCodec.Encode(digest)}}}";
+    public static RedisKey Result(Digest digest) =>
+        (RedisKey)$"{Prefix}:result:{{{DistributedCacheDigestCodec.Encode(digest)}}}";
 
     // set of the scan ids that point to the digest, for the delete
-    public static RedisKey ResultScans(Digest digest) => (RedisKey)$"{Prefix}:result:{{{DistributedCacheDigestCodec.Encode(digest)}}}:scans";
+    public static RedisKey ResultScans(Digest digest) =>
+        (RedisKey)$"{Prefix}:result:{{{DistributedCacheDigestCodec.Encode(digest)}}}:scans";
 }

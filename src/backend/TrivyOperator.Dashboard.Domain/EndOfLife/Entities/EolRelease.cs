@@ -20,9 +20,7 @@ public sealed record EolRelease(
     DateOnly? EoasFrom,
     bool? IsEoes,
     DateOnly? EoesFrom,
-    EolLatestVersion? Latest);
+    EolLatestVersion? Latest
+);
 
-public sealed record EolLatestVersion(
-    string Name,
-    DateOnly? Date,
-    ResourceUrl Link);
+public sealed record EolLatestVersion(string Name, DateOnly? Date, ResourceUrl Link);

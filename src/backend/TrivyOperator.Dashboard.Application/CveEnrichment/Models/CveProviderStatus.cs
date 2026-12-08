@@ -12,15 +12,18 @@ public readonly record struct CveProviderStatus
         "Error",
     };
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public CveProviderStatus(string? value)
     {
         Value = value is not null && KnownValues.TryGetValue(value.Trim(), out string? known) ? known : Sentinel;
     }
 
-    public CveProviderStatus() : this(Sentinel) { }
+    public CveProviderStatus()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 }

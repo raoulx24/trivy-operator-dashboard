@@ -1,6 +1,6 @@
-﻿using System.Net;
+﻿using Microsoft.Extensions.Options;
+using System.Net;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Abstractions;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Models;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Options;
@@ -18,7 +18,8 @@ namespace TrivyOperator.Dashboard.Infrastructure.CveEnrichment.Services;
 public class EuvdClient(
     HttpClient httpClient,
     IOptionsMonitor<CveEnrichmentOptions> options,
-    ILogger<EuvdClient> logger) : IEuvdProvider
+    ILogger<EuvdClient> logger
+) : IEuvdProvider
 {
     // safety net against a paging that never ends
     private const int MaxPages = 1000;
@@ -26,7 +27,8 @@ public class EuvdClient(
     public async Task<CveProviderResult<EuvdEntry>> GetExploited(
         string baseUrl,
         int pageSize,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         int size = Math.Clamp(pageSize, 1, 100);
         // the same CVE may be an alias of more EUVD entries - the earliest exploitedSince wins
@@ -70,7 +72,8 @@ public class EuvdClient(
     private async Task<(EuvdSearchResponse? Response, CveProviderResult<EuvdEntry>? Error)> GetPage(
         string url,
         string baseUrl,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ctx);
         timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.Euvd.RequestTimeoutInSeconds)));
@@ -81,20 +84,24 @@ public class EuvdClient(
 
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
-                return (null, CveProviderResult<EuvdEntry>.Error($"Rate limited by {baseUrl}", response.GetRetryAfter()));
+                return (null,
+                    CveProviderResult<EuvdEntry>.Error($"Rate limited by {baseUrl}", response.GetRetryAfter()));
             }
 
             if (!response.IsSuccessStatusCode)
             {
-                return (null, CveProviderResult<EuvdEntry>.Error(
-                    $"{url} returned {(int)response.StatusCode} {response.ReasonPhrase}"));
+                return (null,
+                    CveProviderResult<EuvdEntry>.Error(
+                        $"{url} returned {(int)response.StatusCode} {response.ReasonPhrase}"
+                    ));
             }
 
             await using Stream content = await response.Content.ReadAsStreamAsync(timeoutCts.Token);
             EuvdSearchResponse? searchResponse = await JsonSerializer.DeserializeAsync(
                 content,
                 CveEnrichmentJsonContext.Default.EuvdSearchResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
 
             return searchResponse?.Items is null
                 ? (null, CveProviderResult<EuvdEntry>.Error($"{url} returned an empty or unexpected response"))

@@ -32,7 +32,8 @@ public sealed class ReportEntriesCveDetailsSubjects(
         }
 
         return clusterVulnerabilityReports is not null &&
-               (await clusterVulnerabilityReports.GetEntries(ctx)).Any(x => Contains(x.Vulnerabilities, vulnerabilityId));
+               (await clusterVulnerabilityReports.GetEntries(ctx)).Any(x => Contains(x.Vulnerabilities, vulnerabilityId)
+               );
     }
 
     private static bool Contains(IReadOnlyList<VulnerabilitySlim> vulnerabilities, VulnerabilityId id)

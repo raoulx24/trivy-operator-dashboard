@@ -6,21 +6,29 @@ public class ImageUpdatesOptions
     public bool Enabled { get; init; } = true;
 
     public int ProcessingIntervalInSeconds { get; init; } = 60;
+
     // check A (does the tag still point to the running digest)
     public int TagDigestTtlInMinutes { get; init; } = 360;
+
     // check A for the tags that are not versions (latest, main, …); they have no check B
     public int FloatingTagDigestTtlInMinutes { get; init; } = 60;
+
     // check B (newer tags of the same shape)
     public int TagListTtlInMinutes { get; init; } = 1440;
+
     public int ErrorTtlInMinutes { get; init; } = 30;
+
     // per request (each tag list page is a request)
     public int RequestTimeoutInSeconds { get; init; } = 30;
 
     public int MaxConcurrentRequests { get; init; } = 4;
+
     public int MaxConcurrentRequestsPerRegistry { get; init; } = 2;
+
     // safety cap on the tags read per repository (the page size depends on the registry: 1000 on Docker Hub, 100 on
     // Quay); a list cut there is marked truncated, so newer tags may be missing
     public int MaxTagsPerRepository { get; init; } = 10000;
+
     // registry requests started per tick (a tag list counts its pages, token requests are not counted); what is
     // left over stays due for the next tick; the calls in flight when the budget runs out may overshoot it a bit
     public int MaxRequestsPerTick { get; init; } = 200;

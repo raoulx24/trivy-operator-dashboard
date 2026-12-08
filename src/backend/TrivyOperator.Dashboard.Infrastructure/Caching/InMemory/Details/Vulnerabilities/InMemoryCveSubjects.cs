@@ -29,7 +29,8 @@ public class InMemoryCveSubjects(
         VulnerabilityId vulnerabilityId = new(id.Value);
         bool isFound = false;
 
-        foreach (ConcurrentDictionary<VulnerabilityId, DetailEntry<VulnerabilityDefinition>> context in definitions.Values)
+        foreach (ConcurrentDictionary<VulnerabilityId, DetailEntry<VulnerabilityDefinition>> context in definitions
+                     .Values)
         {
             if (context.TryGetValue(vulnerabilityId, out DetailEntry<VulnerabilityDefinition>? entry) &&
                 (!isFound || entry.LastSeenAt > lastSeen))
@@ -51,7 +52,8 @@ public class InMemoryCveSubjects(
             return result;
         }
 
-        foreach (ConcurrentDictionary<VulnerabilityId, DetailEntry<VulnerabilityDefinition>> context in definitions.Values)
+        foreach (ConcurrentDictionary<VulnerabilityId, DetailEntry<VulnerabilityDefinition>> context in definitions
+                     .Values)
         {
             foreach ((VulnerabilityId vulnerabilityId, DetailEntry<VulnerabilityDefinition> entry) in context)
             {

@@ -10,10 +10,10 @@ public class ClusterInfraAssessmentReportMapper :
     IResourceMapper<ClusterInfraAssessmentReportCr, ClusterInfraAssessmentReport>,
     IResourceKeyProvider<ClusterInfraAssessmentReportCr, Uid>
 {
-    public ClusterInfraAssessmentReport MapToDomain(ClusterInfraAssessmentReportCr cr, ClusterInfraAssessmentReport? existing)
-    {
-        return cr.ToSecurityAssessmentReport<ClusterInfraAssessmentReportCr, ClusterInfraAssessmentReport, Uid>(existing);
-    }
-    
     public Uid GetKey(ClusterInfraAssessmentReportCr kubernetesResource) => kubernetesResource.ToUidKey();
+
+    public ClusterInfraAssessmentReport MapToDomain(
+        ClusterInfraAssessmentReportCr cr,
+        ClusterInfraAssessmentReport? existing
+    ) => cr.ToSecurityAssessmentReport<ClusterInfraAssessmentReportCr, ClusterInfraAssessmentReport, Uid>(existing);
 }

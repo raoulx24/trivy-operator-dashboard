@@ -11,7 +11,5 @@ namespace TrivyOperator.Dashboard.Api.BackendSettings.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(BackendSettingsDto))]
-
 public partial class BackendSettingsApiJsonContext : JsonSerializerContext;

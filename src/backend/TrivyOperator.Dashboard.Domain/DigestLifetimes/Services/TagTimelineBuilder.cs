@@ -19,7 +19,8 @@ public static class TagTimelineBuilder
 {
     public static IReadOnlyList<TagTimeline> Build(
         IReadOnlyDictionary<Digest, DigestLifetime> lifetimes,
-        IReadOnlySet<Digest> running)
+        IReadOnlySet<Digest> running
+    )
     {
         Dictionary<ImageTagKey, List<(DigestLifetime Lifetime, TagSighting Sighting)>> byTag = [];
 
@@ -53,11 +54,11 @@ public static class TagTimelineBuilder
     private static TagTimeline? BuildOne(
         ImageTagKey tag,
         List<(DigestLifetime Lifetime, TagSighting Sighting)> digests,
-        IReadOnlySet<Digest> running)
+        IReadOnlySet<Digest> running
+    )
     {
         // the cluster digests of the tag: digest -> its sighting under the tag
-        Dictionary<Digest, TagSighting> cluster = digests
-            .Where(static x => x.Sighting.ClusterFirstSeenAt is not null)
+        Dictionary<Digest, TagSighting> cluster = digests.Where(static x => x.Sighting.ClusterFirstSeenAt is not null)
             .ToDictionary(static x => x.Lifetime.Digest, static x => x.Sighting);
 
         if (!cluster.Keys.Any(running.Contains))
@@ -68,7 +69,9 @@ public static class TagTimelineBuilder
         HashSet<Digest> linked = [];
         List<Draft> drafts = [];
 
-        foreach ((DigestLifetime lifetime, TagSighting sighting) in digests.Where(static x => x.Sighting.RegistryFirstSeenAt is not null))
+        foreach ((DigestLifetime lifetime, TagSighting sighting) in digests.Where(static x =>
+                     x.Sighting.RegistryFirstSeenAt is not null
+                 ))
         {
             Digest[] own =
             [
@@ -79,15 +82,14 @@ public static class TagTimelineBuilder
             drafts.Add(new Draft(lifetime.Digest, own, sighting.RegistryFirstSeenAt, sighting.RegistryLastSeenAt));
         }
 
-        drafts.AddRange(cluster.Keys
-            .Where(x => !linked.Contains(x))
-            .Select(static x => new Draft(x, [x,], null, null)));
+        drafts.AddRange(
+            cluster.Keys.Where(x => !linked.Contains(x)).Select(static x => new Draft(x, [x,], null, null))
+        );
 
         List<TagBuild> builds = [];
         HashSet<Digest> shownBefore = [];
 
-        foreach (TagBuild build in drafts
-                     .Select(x => ToBuild(x, cluster, running))
+        foreach (TagBuild build in drafts.Select(x => ToBuild(x, cluster, running))
                      .OrderBy(static x => x.FirstSeenAt)
                      .ThenBy(static x => x.Digest.Value, StringComparer.Ordinal))
         {
@@ -95,7 +97,12 @@ public static class TagTimelineBuilder
                            !(build.ClusterDigests.Count > 0 && build.ClusterDigests.All(shownBefore.Contains));
 
             shownBefore.UnionWith(build.ClusterDigests);
-            builds.Add(build with { IsDrift = isDrift, });
+            builds.Add(
+                build with
+                {
+                    IsDrift = isDrift,
+                }
+            );
         }
 
         // a running build superseded by a later build seen in the cluster, its last report older than that build
@@ -105,12 +112,14 @@ public static class TagTimelineBuilder
                 builds.Skip(i + 1).FirstOrDefault(static x => x.ClusterFirstSeenAt is not null) is { } next &&
                 last < next.FirstSeenAt)
             {
-                builds[i] = build with { AwaitingRescan = true, };
+                builds[i] = build with
+                {
+                    AwaitingRescan = true,
+                };
             }
         }
 
-        TagBuild? upstream = builds
-            .Where(static x => x.RegistryLastSeenAt is not null)
+        TagBuild? upstream = builds.Where(static x => x.RegistryLastSeenAt is not null)
             .MaxBy(static x => x.RegistryLastSeenAt!.Value);
 
         return new TagTimeline(
@@ -120,7 +129,8 @@ public static class TagTimelineBuilder
             upstream,
             upstream is { IsRunning: false, },
             IsMixed(builds, running),
-            builds.Any(static x => x.AwaitingRescan));
+            builds.Any(static x => x.AwaitingRescan)
+        );
     }
 
     // the digests running now (the builds awaiting a rescan left out) are not all digests of one build
@@ -128,8 +138,7 @@ public static class TagTimelineBuilder
     {
         Digest[] runningNow =
         [
-            .. builds
-                .Where(static x => x is { IsRunning: true, AwaitingRescan: false, })
+            .. builds.Where(static x => x is { IsRunning: true, AwaitingRescan: false, })
                 .SelectMany(static x => x.ClusterDigests)
                 .Where(running.Contains)
                 .Distinct(),
@@ -164,12 +173,14 @@ public static class TagTimelineBuilder
             clusterLast,
             draft.ClusterDigests.Any(running.Contains),
             false,
-            false);
+            false
+        );
     }
 
     private sealed record Draft(
         Digest Digest,
         Digest[] ClusterDigests,
         Timestamp? RegistryFirstSeenAt,
-        Timestamp? RegistryLastSeenAt);
+        Timestamp? RegistryLastSeenAt
+    );
 }

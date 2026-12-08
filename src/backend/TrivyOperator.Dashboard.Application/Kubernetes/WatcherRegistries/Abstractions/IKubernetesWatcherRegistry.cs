@@ -6,11 +6,10 @@ namespace TrivyOperator.Dashboard.Application.Kubernetes.WatcherRegistries.Abstr
 // finished, including its Flushed event, so the old session's events always reach the pipeline before the new one's
 public interface IKubernetesWatcherRegistry
 {
+    Type WatchedKubernetesObjectType { get; }
     Task StartWatcher(WatcherScope scope, CancellationToken ctx = default);
 
     Task StopWatcher(WatcherScope scope, CancellationToken ctx = default);
 
     Task RecreateWatcher(WatcherScope scope, CancellationToken ctx = default);
-
-    Type WatchedKubernetesObjectType { get; }
 }

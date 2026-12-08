@@ -40,7 +40,8 @@ internal static class ScanPodSpecBuilder
         V1PodSpec spec = pod.Spec ??= new V1PodSpec();
         spec.RestartPolicy = "Never";
         spec.AutomountServiceAccountToken = false;
-        spec.ActiveDeadlineSeconds = options.ScanTimeoutSeconds + options.ReportsGracePeriodSeconds + DeadlineMarginSeconds;
+        spec.ActiveDeadlineSeconds =
+            options.ScanTimeoutSeconds + options.ReportsGracePeriodSeconds + DeadlineMarginSeconds;
 
         // the settings win when set; otherwise the template's (or none)
         if (!string.IsNullOrWhiteSpace(options.ServiceAccountName))
@@ -50,7 +51,13 @@ internal static class ScanPodSpecBuilder
 
         if (!string.IsNullOrWhiteSpace(options.ImagePullSecretName))
         {
-            spec.ImagePullSecrets = [new V1LocalObjectReference { Name = options.ImagePullSecretName.Trim() },];
+            spec.ImagePullSecrets =
+            [
+                new V1LocalObjectReference
+                {
+                    Name = options.ImagePullSecretName.Trim(),
+                },
+            ];
         }
 
         V1Container? initTemplate = spec.InitContainers?.FirstOrDefault();
@@ -62,7 +69,7 @@ internal static class ScanPodSpecBuilder
             {
                 Name = ScanPodLabels.InitContainerName,
                 Image = options.InitContainerImage,
-                Command = options.InitContainerCommand is { Length: > 0 } command ? [.. command,] : null,
+                Command = options.InitContainerCommand is { Length: > 0, } command ? [.. command,] : null,
                 ImagePullPolicy = "IfNotPresent",
                 SecurityContext = hasTemplate ? initTemplate?.SecurityContext : DefaultContainerSecurityContext(),
                 Resources = hasTemplate ? initTemplate?.Resources : DefaultResources(),
@@ -84,45 +91,47 @@ internal static class ScanPodSpecBuilder
         return pod;
     }
 
-    private static V1Pod CreateDefault()
-        => new()
+    private static V1Pod CreateDefault() => new()
+    {
+        Spec = new V1PodSpec
         {
-            Spec = new V1PodSpec
-            {
-                EnableServiceLinks = false,
-                TerminationGracePeriodSeconds = 0,
-                SecurityContext = DefaultPodSecurityContext(),
-            },
-        };
+            EnableServiceLinks = false,
+            TerminationGracePeriodSeconds = 0,
+            SecurityContext = DefaultPodSecurityContext(),
+        },
+    };
 
     // no runAsUser / runAsGroup / fsGroup: platforms like OpenShift assign their own and reject a fixed one
-    private static V1PodSecurityContext DefaultPodSecurityContext()
-        => new()
+    private static V1PodSecurityContext DefaultPodSecurityContext() => new()
+    {
+        RunAsNonRoot = true,
+        SeccompProfile = new V1SeccompProfile
         {
-            RunAsNonRoot = true,
-            SeccompProfile = new V1SeccompProfile { Type = "RuntimeDefault" },
-        };
+            Type = "RuntimeDefault",
+        },
+    };
 
-    private static V1SecurityContext DefaultContainerSecurityContext()
-        => new()
+    private static V1SecurityContext DefaultContainerSecurityContext() => new()
+    {
+        AllowPrivilegeEscalation = false,
+        ReadOnlyRootFilesystem = true,
+        Capabilities = new V1Capabilities
         {
-            AllowPrivilegeEscalation = false,
-            ReadOnlyRootFilesystem = true,
-            Capabilities = new V1Capabilities { Drop = ["ALL",] },
-        };
+            Drop = ["ALL",],
+        },
+    };
 
-    private static V1ResourceRequirements DefaultResources()
-        => new()
+    private static V1ResourceRequirements DefaultResources() => new()
+    {
+        Requests = new Dictionary<string, ResourceQuantity>
         {
-            Requests = new Dictionary<string, ResourceQuantity>
-            {
-                ["cpu"] = new("1m"),
-                ["memory"] = new("8Mi"),
-            },
-            Limits = new Dictionary<string, ResourceQuantity>
-            {
-                ["cpu"] = new("10m"),
-                ["memory"] = new("16Mi"),
-            },
-        };
+            ["cpu"] = new("1m"),
+            ["memory"] = new("8Mi"),
+        },
+        Limits = new Dictionary<string, ResourceQuantity>
+        {
+            ["cpu"] = new("10m"),
+            ["memory"] = new("16Mi"),
+        },
+    };
 }

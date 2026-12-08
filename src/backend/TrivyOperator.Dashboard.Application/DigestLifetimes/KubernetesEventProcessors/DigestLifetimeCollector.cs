@@ -17,15 +17,16 @@ namespace TrivyOperator.Dashboard.Application.DigestLifetimes.KubernetesEventPro
 // the image references that cannot be parsed are recorded without that tag
 // a report seen again with the same moment is not written again (the initial events of every restart and watcher
 // reconnect): the moment last written per digest is kept in memory
-public sealed class DigestLifetimeCollector(
-    IDigestLifetimeStore store,
-    ILogger<DigestLifetimeCollector> logger
-) : IKubernetesEventProcessor<VulnerabilityReport, Digest>
+public sealed class DigestLifetimeCollector(IDigestLifetimeStore store, ILogger<DigestLifetimeCollector> logger)
+    : IKubernetesEventProcessor<VulnerabilityReport, Digest>
 {
     // (digest, its tags as one text) -> the moment last written; the same digest can come again with other tags
     private readonly ConcurrentDictionary<(Digest Digest, string Tags), Timestamp> written = new();
 
-    public async Task ProcessEvent(KubernetesEvent<VulnerabilityReport, Digest> kubernetesEvent, CancellationToken ctx = default)
+    public async Task ProcessEvent(
+        KubernetesEvent<VulnerabilityReport, Digest> kubernetesEvent,
+        CancellationToken ctx = default
+    )
     {
         switch (kubernetesEvent.PipelineEventType)
         {
@@ -48,7 +49,8 @@ public sealed class DigestLifetimeCollector(
                 logger.LogWarning(
                     "Unknown event type {eventType} for {kubernetesObjectType}",
                     kubernetesEvent.PipelineEventType,
-                    nameof(VulnerabilityReport));
+                    nameof(VulnerabilityReport)
+                );
                 break;
         }
     }
@@ -74,8 +76,7 @@ public sealed class DigestLifetimeCollector(
             }
         }
 
-        (Digest, string) writtenKey = (
-            report.ImageDigest,
+        (Digest, string) writtenKey = (report.ImageDigest,
             string.Join('|', tags.Keys.Select(static x => x.ToString()).Order(StringComparer.Ordinal)));
 
         if (written.TryGetValue(writtenKey, out Timestamp previous) && previous >= seenAt)
@@ -83,7 +84,10 @@ public sealed class DigestLifetimeCollector(
             return;
         }
 
-        await store.MergeAsync([new DigestLifetime(report.ImageDigest, seenAt, seenAt, tags, DigestLifetime.NoManifests),], ctx);
+        await store.MergeAsync(
+            [new DigestLifetime(report.ImageDigest, seenAt, seenAt, tags, DigestLifetime.NoManifests),],
+            ctx
+        );
 
         written[writtenKey] = seenAt;
     }

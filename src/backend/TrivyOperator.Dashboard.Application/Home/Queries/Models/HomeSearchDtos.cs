@@ -13,7 +13,8 @@ public sealed record HomeWhereIsVulnerabilityPackageDto(
     int SeverityId,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // the list (collapsed widget, picker): only what a row shows, the rest is in the detailed one
 public sealed record HomeWhereIsVulnerabilitySeverityDto(int SeverityId, int Packages);
@@ -31,7 +32,8 @@ public sealed record HomeWhereIsVulnerabilityItemDto(
     int FixablePackages,
     int Images,
     int Namespaces,
-    int Workloads);
+    int Workloads
+);
 
 public sealed record HomeWhereIsVulnerabilityDto(
     bool IsAvailable,
@@ -39,7 +41,8 @@ public sealed record HomeWhereIsVulnerabilityDto(
     string Query,
     string? Note,
     int TotalMatches,
-    IReadOnlyList<HomeWhereIsVulnerabilityItemDto> Items);
+    IReadOnlyList<HomeWhereIsVulnerabilityItemDto> Items
+);
 
 // one vulnerability id, everything: all the images and namespaces (sorted, not capped)
 public sealed record HomeWhereIsVulnerabilityDetailItemDto(
@@ -60,7 +63,8 @@ public sealed record HomeWhereIsVulnerabilityDetailItemDto(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image; the links to the reports of the image use them
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // Item is null when the id (exact, case-insensitive) does not run now
 public sealed record HomeWhereIsVulnerabilityDetailDto(
@@ -68,7 +72,8 @@ public sealed record HomeWhereIsVulnerabilityDetailDto(
     string? UnavailableReason,
     string VulnerabilityId,
     string? Note,
-    HomeWhereIsVulnerabilityDetailItemDto? Item);
+    HomeWhereIsVulnerabilityDetailItemDto? Item
+);
 
 // --- package: "pkg:..." = purl prefix (an "@" adds a version prefix), anything else = name substring;
 // case-insensitive; one item per package version (a purl with its version; the package is the purl without version,
@@ -88,7 +93,8 @@ public sealed record HomeWhereIsPackageItemDto(
     int Workloads,
     // active vulnerabilities of this version of the package (all severities)
     int VulnerabilityIds,
-    int? MaxSeverityId);
+    int? MaxSeverityId
+);
 
 public sealed record HomeWhereIsPackageDto(
     bool IsAvailable,
@@ -98,7 +104,8 @@ public sealed record HomeWhereIsPackageDto(
     // Sbom (all the packages) or VulnerabilityReports (only the vulnerable ones)
     string Source,
     int TotalMatches,
-    IReadOnlyList<HomeWhereIsPackageItemDto> Items);
+    IReadOnlyList<HomeWhereIsPackageItemDto> Items
+);
 
 public sealed record HomeWhereIsPackageVulnerabilityDto(
     string VulnerabilityId,
@@ -107,7 +114,8 @@ public sealed record HomeWhereIsPackageVulnerabilityDto(
     string? FixedVersion,
     bool IsKnownExploited,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one version of a package, everything: all the images and namespaces (sorted, not capped)
 public sealed record HomeWhereIsPackageDetailItemDto(
@@ -131,7 +139,8 @@ public sealed record HomeWhereIsPackageDetailItemDto(
     // cluster scoped image; the links to the reports of the image use them
     IReadOnlyList<IReadOnlyList<string>> ImageDigests,
     // the most severe first
-    IReadOnlyList<HomeWhereIsPackageVulnerabilityDto> Vulnerabilities);
+    IReadOnlyList<HomeWhereIsPackageVulnerabilityDto> Vulnerabilities
+);
 
 // Item is null when the package version (exact) does not run now
 public sealed record HomeWhereIsPackageDetailDto(
@@ -140,7 +149,8 @@ public sealed record HomeWhereIsPackageDetailDto(
     string PackageKey,
     string Version,
     string? Note,
-    HomeWhereIsPackageDetailItemDto? Item);
+    HomeWhereIsPackageDetailItemDto? Item
+);
 
 // --- license: SPDX id or name substring, case-insensitive; needs the sbom; one item per license
 
@@ -151,7 +161,8 @@ public sealed record HomeWhereIsLicenseItemDto(
     int Packages,
     int Images,
     int Namespaces,
-    int Workloads);
+    int Workloads
+);
 
 public sealed record HomeWhereIsLicenseDto(
     bool IsAvailable,
@@ -159,7 +170,8 @@ public sealed record HomeWhereIsLicenseDto(
     string Query,
     string? Note,
     int TotalMatches,
-    IReadOnlyList<HomeWhereIsLicenseItemDto> Items);
+    IReadOnlyList<HomeWhereIsLicenseItemDto> Items
+);
 
 // one version of a package that has the license
 public sealed record HomeWhereIsLicensePackageDto(
@@ -172,7 +184,8 @@ public sealed record HomeWhereIsLicensePackageDto(
     string? Type,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one license (exact), everything: all the package versions, images and namespaces (sorted, not capped)
 public sealed record HomeWhereIsLicenseDetailItemDto(
@@ -190,7 +203,8 @@ public sealed record HomeWhereIsLicenseDetailItemDto(
     // cluster scoped image; the links to the reports of the image use them
     IReadOnlyList<IReadOnlyList<string>> ImageDigests,
     // the ones in most images first
-    IReadOnlyList<HomeWhereIsLicensePackageDto> PackageVersions);
+    IReadOnlyList<HomeWhereIsLicensePackageDto> PackageVersions
+);
 
 // Item is null when the license (exact) does not run now
 public sealed record HomeWhereIsLicenseDetailDto(
@@ -198,7 +212,8 @@ public sealed record HomeWhereIsLicenseDetailDto(
     string? UnavailableReason,
     string License,
     string? Note,
-    HomeWhereIsLicenseDetailItemDto? Item);
+    HomeWhereIsLicenseDetailItemDto? Item
+);
 
 // --- check: by id (KSV014, KSV-0014 and AVD-KSV-0014 are the same check) or title substring, case-insensitive
 public sealed record HomeWhereIsCheckResourceDto(
@@ -207,7 +222,8 @@ public sealed record HomeWhereIsCheckResourceDto(
     string? NamespaceName,
     // the owner of the report (the assessed resource) when known, else the report itself
     string ResourceKind,
-    string ResourceName);
+    string ResourceName
+);
 
 // the list (collapsed widget, picker): only what a row shows, the rest is in the detailed one
 public sealed record HomeWhereIsCheckItemDto(
@@ -218,7 +234,8 @@ public sealed record HomeWhereIsCheckItemDto(
     int SeverityId,
     // the assessed resources that fail it
     int Resources,
-    int Namespaces);
+    int Namespaces
+);
 
 public sealed record HomeWhereIsCheckDto(
     bool IsAvailable,
@@ -226,7 +243,8 @@ public sealed record HomeWhereIsCheckDto(
     string Query,
     string? Note,
     int TotalMatches,
-    IReadOnlyList<HomeWhereIsCheckItemDto> Items);
+    IReadOnlyList<HomeWhereIsCheckItemDto> Items
+);
 
 // one check (a family and an id, exact), everything: the denormalized rows, one per failing resource (sorted, not capped)
 public sealed record HomeWhereIsCheckDetailItemDto(
@@ -240,7 +258,8 @@ public sealed record HomeWhereIsCheckDetailItemDto(
     int Resources,
     int Namespaces,
     // by namespace (cluster scoped ones last), resource kind, resource name
-    IReadOnlyList<HomeWhereIsCheckResourceDto> Rows);
+    IReadOnlyList<HomeWhereIsCheckResourceDto> Rows
+);
 
 // Item is null when the check (exact) does not fail now
 public sealed record HomeWhereIsCheckDetailDto(
@@ -249,4 +268,5 @@ public sealed record HomeWhereIsCheckDetailDto(
     string Family,
     string CheckId,
     string? Note,
-    HomeWhereIsCheckDetailItemDto? Item);
+    HomeWhereIsCheckDetailItemDto? Item
+);

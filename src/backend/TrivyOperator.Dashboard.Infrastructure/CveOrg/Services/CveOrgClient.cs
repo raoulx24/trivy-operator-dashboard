@@ -1,7 +1,7 @@
+using Microsoft.Extensions.Options;
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveDetails.Abstractions;
 using TrivyOperator.Dashboard.Application.CveDetails.Options;
 using TrivyOperator.Dashboard.Domain.CveDetails.Entities;
@@ -23,7 +23,8 @@ namespace TrivyOperator.Dashboard.Infrastructure.CveOrg.Services;
 public class CveOrgClient(
     IHttpClientFactory httpClientFactory,
     IOptionsMonitor<CveOrgOptions> options,
-    ILogger<CveOrgClient> logger) : ICveDetailsProvider
+    ILogger<CveOrgClient> logger
+) : ICveDetailsProvider
 {
     public const string HttpClientName = "CveOrg";
 
@@ -63,7 +64,8 @@ public class CveOrgClient(
             CveOrgRecordResponse? record = await JsonSerializer.DeserializeAsync(
                 content,
                 CveOrgJsonContext.Default.CveOrgRecordResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
 
             if (record is null)
             {
@@ -73,8 +75,7 @@ public class CveOrgClient(
             // not published (rejected) or not the requested record
             CveDetailsInfo? info = record.ToDomain(id);
 
-            return info is null
-                ? CveSourceResult<CveDetailsInfo>.NotListed(Timestamp.Now())
+            return info is null ? CveSourceResult<CveDetailsInfo>.NotListed(Timestamp.Now())
                 : CveSourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)
@@ -106,8 +107,7 @@ internal static class CveOrgHttpResponseExtensions
         string status = $"{(int)response.StatusCode} {response.ReasonPhrase}";
         TimeSpan? retryAfter = response.GetRetryAfter() ?? response.GetRateLimitReset();
         string retry = retryAfter is { } wait
-            ? $" - retry in {Math.Ceiling(wait.TotalSeconds).ToString(CultureInfo.InvariantCulture)}s"
-            : string.Empty;
+            ? $" - retry in {Math.Ceiling(wait.TotalSeconds).ToString(CultureInfo.InvariantCulture)}s" : string.Empty;
 
         return response.StatusCode switch
         {
@@ -120,8 +120,11 @@ internal static class CveOrgHttpResponseExtensions
     // seconds until the rate limit window resets
     private static TimeSpan? GetRateLimitReset(this HttpResponseMessage response) =>
         response.Headers.TryGetValues(RateLimitResetHeader, out IEnumerable<string>? values) &&
-        double.TryParse(values.FirstOrDefault(), NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds) &&
-        seconds >= 0
-            ? TimeSpan.FromSeconds(seconds)
-            : null;
+        double.TryParse(
+            values.FirstOrDefault(),
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out double seconds
+        ) &&
+        seconds >= 0 ? TimeSpan.FromSeconds(seconds) : null;
 }

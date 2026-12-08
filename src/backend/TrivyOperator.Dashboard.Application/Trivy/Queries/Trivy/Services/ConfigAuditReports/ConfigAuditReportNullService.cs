@@ -1,8 +1,7 @@
-﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
-using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ConfigAuditReports.Abstractions;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ConfigAuditReports;
 
@@ -20,6 +19,6 @@ public class ConfigAuditReportNullService : QueryNullService, IConfigAuditReport
         string? namespaceName = null,
         CancellationToken ctx = default
     ) => Task.FromResult<IEnumerable<ConfigAuditReportDenormalizedDto>>([]);
-    
+
     public Task<string[]> GetActiveNamespaces(CancellationToken ctx = default) => Task.FromResult<string[]>([]);
 }

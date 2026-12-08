@@ -33,5 +33,8 @@ public sealed class KevTimedHostedService(
 
     protected override CveSourceResult<KevEntry>? GetPart(CveInfo info) => info.Kev;
 
-    protected override CveInfo WithPart(CveInfo info, CveSourceResult<KevEntry> part) => info with { Kev = part, };
+    protected override CveInfo WithPart(CveInfo info, CveSourceResult<KevEntry> part) => info with
+    {
+        Kev = part,
+    };
 }

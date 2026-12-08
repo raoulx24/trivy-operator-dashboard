@@ -9,7 +9,7 @@ namespace TrivyOperator.Dashboard.Infrastructure.Metrics;
 public class MetricsClient : IMetricsClient
 {
     private readonly Meter meter;
-    
+
     public MetricsClient(string appName)
     {
         meter = new Meter($"{appName}.metrics");
@@ -20,7 +20,7 @@ public class MetricsClient : IMetricsClient
             "events",
             "Counts the total number of processed messages in watcher."
         );
-        
+
         CveChangesCounter = meter.CreateCounter<long>(
             $"{appName}.history.cve_changes.count",
             "cves",
@@ -28,10 +28,11 @@ public class MetricsClient : IMetricsClient
         );
     }
 
+    private Counter<long> CveChangesCounter { get; }
+
     public string AppName { get; }
 
     public Counter<long> WatcherProcessedMessagesCounter { get; }
-    private Counter<long> CveChangesCounter { get; }
 
     public void CreateObservableGauge(
         string name,
@@ -39,12 +40,12 @@ public class MetricsClient : IMetricsClient
         string? unit,
         string? description
     ) => meter.CreateObservableGauge(name, observeValues, unit, description);
-    
+
     public void RecordCveDeltas(NamespaceName sourceNamespaceName, Snapshot snapshot, string resourceKind)
     {
         string namespaceName = sourceNamespaceName.Value;
         IReadOnlyList<int> addedCounters = snapshot.Metadata.AddedCvesDeltas.Values;
-        IReadOnlyList<int> droppedCounters = snapshot.Metadata.DroppedCvesDeltas.Values; 
+        IReadOnlyList<int> droppedCounters = snapshot.Metadata.DroppedCvesDeltas.Values;
         int addedLength = addedCounters.Count;
         int droppedLength = droppedCounters.Count;
 
@@ -55,7 +56,9 @@ public class MetricsClient : IMetricsClient
             int dropped = droppedLength >= index ? droppedCounters[index] : 0;
 
             if (added == 0 && dropped == 0)
+            {
                 continue;
+            }
 
             string severityLabel = severity.Value.ToLowerInvariant();
 
@@ -63,12 +66,10 @@ public class MetricsClient : IMetricsClient
             {
                 CveChangesCounter.Add(
                     added,
-                    [
-                        new KeyValuePair<string, object?>("resource_kind", resourceKind),
-                        new KeyValuePair<string, object?>("namespace_name", namespaceName),
-                        new KeyValuePair<string, object?>("severity", severityLabel),
-                        new KeyValuePair<string, object?>("change_type", "added"),
-                    ]
+                    new KeyValuePair<string, object?>("resource_kind", resourceKind),
+                    new KeyValuePair<string, object?>("namespace_name", namespaceName),
+                    new KeyValuePair<string, object?>("severity", severityLabel),
+                    new KeyValuePair<string, object?>("change_type", "added")
                 );
             }
 
@@ -76,12 +77,10 @@ public class MetricsClient : IMetricsClient
             {
                 CveChangesCounter.Add(
                     dropped,
-                    [
-                        new KeyValuePair<string, object?>("resource_kind", resourceKind),
-                        new KeyValuePair<string, object?>("namespace_name", namespaceName),
-                        new KeyValuePair<string, object?>("severity", severityLabel),
-                        new KeyValuePair<string, object?>("change_type", "dropped"),
-                    ]
+                    new KeyValuePair<string, object?>("resource_kind", resourceKind),
+                    new KeyValuePair<string, object?>("namespace_name", namespaceName),
+                    new KeyValuePair<string, object?>("severity", severityLabel),
+                    new KeyValuePair<string, object?>("change_type", "dropped")
                 );
             }
         }

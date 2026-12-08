@@ -19,15 +19,15 @@ public sealed class NamespacePolicy
         Included = included;
         Excluded = excluded;
 
-        WatchedNamespaces = included is null
-            ? []
-            : [.. included.Where(x => !excluded.Contains(x)).OrderBy(x => x.Value, StringComparer.Ordinal),];
+        WatchedNamespaces = included is null ? [] :
+        [
+            .. included.Where(x => !excluded.Contains(x)).OrderBy(x => x.Value, StringComparer.Ordinal),
+        ];
 
-        ExcludedFieldSelector = excluded.Count == 0
-            ? null
-            : string.Join(
-                ",",
-                excluded.OrderBy(x => x.Value, StringComparer.Ordinal).Select(x => $"metadata.namespace!={x.Value}"));
+        ExcludedFieldSelector = excluded.Count == 0 ? null : string.Join(
+            ",",
+            excluded.OrderBy(x => x.Value, StringComparer.Ordinal).Select(x => $"metadata.namespace!={x.Value}")
+        );
     }
 
     // null = all namespaces (minus the excluded ones)
@@ -46,6 +46,6 @@ public sealed class NamespacePolicy
 
     // cluster scoped resources (no namespace) are always allowed
     public bool IsAllowed(NamespaceName namespaceName) =>
-        namespaceName.IsClusterScoped
-        || (!Excluded.Contains(namespaceName) && (Included is null || Included.Contains(namespaceName)));
+        namespaceName.IsClusterScoped ||
+        (!Excluded.Contains(namespaceName) && (Included is null || Included.Contains(namespaceName)));
 }

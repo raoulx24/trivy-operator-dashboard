@@ -1,5 +1,4 @@
-﻿using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory;
-using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Entities;
+﻿using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Entities;
 using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Hashes;
 using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
@@ -14,51 +13,39 @@ namespace TrivyOperator.Dashboard.Infrastructure.History.Mappers;
 
 public static class HistoryMetadataMappers
 {
-    public static HistoryMetadataPersistenceModel ToPersistenceModel(this HistoryMetadata source)
-    {
-        return new HistoryMetadataPersistenceModel(
-            [.. source.NamespaceNames.Select(x => x.Value),],
-            source.ImageMeta.Registry.Value,
-            source.ImageMeta.Repo.Value,
-            source.ImageMeta.Tag.Value,
-            [.. source.Current.Values,],
-            source.VulnerabilitiesHash.Value,
-            [.. source.AddedCvesDeltas.Values,],
-            [.. source.DroppedCvesDeltas.Values,]
-        );
-    }
+    public static HistoryMetadataPersistenceModel ToPersistenceModel(this HistoryMetadata source) => new(
+        [.. source.NamespaceNames.Select(x => x.Value),],
+        source.ImageMeta.Registry.Value,
+        source.ImageMeta.Repo.Value,
+        source.ImageMeta.Tag.Value,
+        [.. source.Current.Values,],
+        source.VulnerabilitiesHash.Value,
+        [.. source.AddedCvesDeltas.Values,],
+        [.. source.DroppedCvesDeltas.Values,]
+    );
 
-    public static HistoryMetadata ToDomain(this HistoryMetadataPersistenceModel source)
-    {
-        return new HistoryMetadata(
-            source.NamespaceNames.Select(x => new NamespaceName(x)),
-            new ImageMeta(
-                new ImageRegistry(source.Registry),
-                new ImageRepository(source.Repository),
-                new ImageTag(source.Tag)
-            ),
-            new SeverityCounters(source.Current),
-            new VulnerabilitiesHash(source.VulnerabilitiesHash),
-            new SeverityCounters(source.AddedCvesDeltas),
-            new SeverityCounters(source.DroppedCvesDeltas)
-        );
-    }
+    public static HistoryMetadata ToDomain(this HistoryMetadataPersistenceModel source) => new(
+        source.NamespaceNames.Select(x => new NamespaceName(x)),
+        new ImageMeta(
+            new ImageRegistry(source.Registry),
+            new ImageRepository(source.Repository),
+            new ImageTag(source.Tag)
+        ),
+        new SeverityCounters(source.Current),
+        new VulnerabilitiesHash(source.VulnerabilitiesHash),
+        new SeverityCounters(source.AddedCvesDeltas),
+        new SeverityCounters(source.DroppedCvesDeltas)
+    );
 
-    public static CvesDeltasPersistenceModel ToPersistenceModel(this CvesDeltas source)
-    {
-        return new CvesDeltasPersistenceModel(
-            [.. source.Added.Select(ToPersistenceModel),],
-            [.. source.Dropped.Select(ToPersistenceModel),]
-        );
-    }
+    public static CvesDeltasPersistenceModel ToPersistenceModel(this CvesDeltas source) => new(
+        [.. source.Added.Select(ToPersistenceModel),],
+        [.. source.Dropped.Select(ToPersistenceModel),]
+    );
 
-    public static CvesDeltas ToDomain(this CvesDeltasPersistenceModel source)
-    {
-        return new CvesDeltas(
-            [.. (source.Added ?? []).Select(ToDomain),],
-            [.. (source.Dropped ?? []).Select(ToDomain),]
-        );
-    }
+    public static CvesDeltas ToDomain(this CvesDeltasPersistenceModel source) => new(
+        [.. (source.Added ?? []).Select(ToDomain),],
+        [.. (source.Dropped ?? []).Select(ToDomain),]
+    );
 
     private static CveDeltaPersistenceModel ToPersistenceModel(CveDelta source) =>
         new(source.Id.Value, source.Severity.Value, source.Count);
@@ -71,13 +58,13 @@ public static class HistoryMetadataMappers
         ArgumentNullException.ThrowIfNull(vrCr);
 
         if (string.IsNullOrWhiteSpace(vrCr.Artifact.Digest))
-            throw new ArgumentException(
-                "Digest in Vulnerability Report Custom Reports is null or empty",
-                nameof(vrCr));
+        {
+            throw new ArgumentException("Digest in Vulnerability Report Custom Reports is null or empty", nameof(vrCr));
+        }
 
         SnapshotKey key = vrCr.ToSnapshotKey();
-        
-        Vulnerability[] vulnerabilities = [..vrCr.Report.Vulnerabilities.Select(x => x.ToVulnerability()),];
+
+        Vulnerability[] vulnerabilities = [.. vrCr.Report.Vulnerabilities.Select(x => x.ToVulnerability()),];
 
         HistoryMetadata historyMetadata = vrCr.ToVrMetadata();
 
@@ -86,7 +73,10 @@ public static class HistoryMetadataMappers
         return new Snapshot(key, vulnerabilities, historyMetadata, modifyMoment);
     }
 
-    private static HistoryMetadata ToVrMetadata(this VulnerabilityReportCr vrCr, IReadOnlyList<Vulnerability>? vulnerabilities = null)
+    private static HistoryMetadata ToVrMetadata(
+        this VulnerabilityReportCr vrCr,
+        IReadOnlyList<Vulnerability>? vulnerabilities = null
+    )
     {
         VulnerabilitiesHash hash =
             (vulnerabilities ?? [.. vrCr.Report.Vulnerabilities.Select(x => x.ToVulnerability()),])
@@ -96,19 +86,18 @@ public static class HistoryMetadataMappers
             new ImageMeta(
                 new ImageRegistry(vrCr.Report.Registry?.Server),
                 new ImageRepository(vrCr.Artifact.Repository),
-                new ImageTag(vrCr.Artifact.Tag)),
-            TrivySharedMappingExtensions.ToSeverityCounters(vrCr.Report.Summary),
+                new ImageTag(vrCr.Artifact.Tag)
+            ),
+            vrCr.Report.Summary.ToSeverityCounters(),
             hash
         );
     }
-    
-    private static SnapshotKey ToSnapshotKey(this VulnerabilityReportCr vrCr)
-    {
-        return new SnapshotKey(
-            new Digest(vrCr.Artifact.Digest ?? ""),
-            vrCr.Report.Vulnerabilities.Select(x => x.ToVulnerability()).ToArray().ToCveHash());
-    }
-    
+
+    private static SnapshotKey ToSnapshotKey(this VulnerabilityReportCr vrCr) => new(
+        new Digest(vrCr.Artifact.Digest ?? ""),
+        vrCr.Report.Vulnerabilities.Select(x => x.ToVulnerability()).ToArray().ToCveHash()
+    );
+
     // private static string ComputeCvesSha256(VulnerabilityReportCr vrCr)
     // {
     //     VulnerabilityCr[] vulns = vrCr.Report.Vulnerabilities;

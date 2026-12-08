@@ -7,10 +7,13 @@ public static class DistributedCacheStartupChecks
 {
     public static async Task CheckDistributedCacheConnectivity(
         IConfiguration configuration,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         if (!DistributedCacheCompositionResolver.IsRequired(configuration))
+        {
             return;
+        }
 
         string connString = configuration.GetValue<string?>("History:DistributedCache:ConnectionString") ??
                             throw new InvalidOperationException("Distributed Cache connection string missing.");
@@ -47,7 +50,8 @@ public static class DistributedCacheStartupChecks
                         static t => t.Result.Dispose(),
                         CancellationToken.None,
                         TaskContinuationOptions.OnlyOnRanToCompletion,
-                        TaskScheduler.Default);
+                        TaskScheduler.Default
+                    );
                     throw;
                 }
 
@@ -62,7 +66,11 @@ public static class DistributedCacheStartupChecks
             }
             catch (Exception ex)
             {
-                CompositionLogger.Logger?.LogWarning(ex, "Distributed Cache (Redis/Valkey) is not reachable, retrying in {Delay}", delay);
+                CompositionLogger.Logger?.LogWarning(
+                    ex,
+                    "Distributed Cache (Redis/Valkey) is not reachable, retrying in {Delay}",
+                    delay
+                );
 
                 try
                 {

@@ -12,10 +12,13 @@ namespace TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Configuration;
 // every json file of the configuration).
 public sealed class ImageUpdatesMappingsFileWatcher(
     IConfiguration configuration,
-    ILogger<ImageUpdatesMappingsFileWatcher> logger) : IHostedService, IDisposable
+    ILogger<ImageUpdatesMappingsFileWatcher> logger
+) : IHostedService, IDisposable
 {
-    private IDisposable? registration;
     private string? lastHash;
+    private IDisposable? registration;
+
+    public void Dispose() => registration?.Dispose();
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -35,9 +38,7 @@ public sealed class ImageUpdatesMappingsFileWatcher(
 
         if (lastHash is null)
         {
-            logger.LogWarning(
-                "Image updates - mappings file {file} not found; it is read when it appears.",
-                fullPath);
+            logger.LogWarning("Image updates - mappings file {file} not found; it is read when it appears.", fullPath);
         }
         else
         {
@@ -48,7 +49,8 @@ public sealed class ImageUpdatesMappingsFileWatcher(
         {
             logger.LogWarning(
                 "Image updates - mappings file {file} is not watched (not in the configuration); changes need a restart.",
-                fullPath);
+                fullPath
+            );
             return Task.CompletedTask;
         }
 
@@ -58,8 +60,6 @@ public sealed class ImageUpdatesMappingsFileWatcher(
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
-    public void Dispose() => registration?.Dispose();
 
     private void OnReload(string fullPath)
     {
@@ -75,30 +75,29 @@ public sealed class ImageUpdatesMappingsFileWatcher(
 
         if (hash is null)
         {
-            logger.LogWarning(
-                "Image updates - mappings file {file} is gone; its mappings no longer apply.",
-                fullPath);
+            logger.LogWarning("Image updates - mappings file {file} is gone; its mappings no longer apply.", fullPath);
         }
         else
         {
             logger.LogInformation(
                 "Image updates - mappings file {file} reloaded; the new mappings apply from the next run.",
-                fullPath);
+                fullPath
+            );
         }
     }
 
     // the file's own full path, as its provider resolved it (the physical root of its file provider + its path)
     private static string? FullPathOf(JsonConfigurationProvider provider) =>
         provider.Source is { FileProvider: PhysicalFileProvider physical, Path: { } path, }
-            ? Path.GetFullPath(Path.Combine(physical.Root, path))
-            : null;
+            ? Path.GetFullPath(Path.Combine(physical.Root, path)) : null;
 
     private static bool PathEquals(string? left, string right) =>
         left is not null &&
         string.Equals(
             left,
             right,
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal
+        );
 
     // null when the file is missing; the previous hash when it cannot be read (e.g. while being replaced)
     private string? HashOf(string fullPath)

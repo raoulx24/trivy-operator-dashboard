@@ -21,7 +21,6 @@ public sealed record ClusterConfigAuditReportDenormalizedDto(
     int HighCount,
     int MediumCount,
     int LowCount,
-
     string Category,
     string CheckId,
     string Description,
@@ -29,5 +28,4 @@ public sealed record ClusterConfigAuditReportDenormalizedDto(
     int SeverityId,
     string Title,
     int Count
-
 );

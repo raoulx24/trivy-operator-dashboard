@@ -12,7 +12,6 @@ namespace TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(ScanSubmitRequestDto))]
 [JsonSerializable(typeof(ScanSubmitResponseDto))]
 [JsonSerializable(typeof(OnDemandScanDto))]
@@ -20,5 +19,4 @@ namespace TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
 [JsonSerializable(typeof(OnDemandScanResultDto))]
 [JsonSerializable(typeof(CycloneDxBom))]
 [JsonSerializable(typeof(SpdxBom))]
-
 public partial class ScanOnDemandApiJsonContext : JsonSerializerContext;

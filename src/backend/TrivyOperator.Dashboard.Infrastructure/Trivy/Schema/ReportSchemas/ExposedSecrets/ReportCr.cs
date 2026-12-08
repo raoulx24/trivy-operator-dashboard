@@ -6,20 +6,20 @@ namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.ReportSchemas.Expo
 public class ReportCr
 {
     [JsonPropertyName("artifact")]
-    public ArtifactCr Artifact { get; init; } = new ArtifactCr();
+    public ArtifactCr Artifact { get; init; } = new();
 
     [JsonPropertyName("registry")]
-    public RegistryCr Registry { get; init; } = new RegistryCr();
+    public RegistryCr Registry { get; init; } = new();
 
     [JsonPropertyName("scanner")]
-    public ScannerCr Scanner { get; init; } = new ScannerCr();
+    public ScannerCr Scanner { get; init; } = new();
 
     [JsonPropertyName("secrets")]
     public SecretCr[] Secrets { get; init; } = [];
 
     [JsonPropertyName("summary")]
-    public SummaryCr Summary { get; init; } = new SummaryCr();
+    public SummaryCr Summary { get; init; } = new();
 
     [JsonPropertyName("updateTimestamp")]
-    public DateTime UpdateTimestamp { get; init; } =  DateTime.UtcNow;
+    public DateTime UpdateTimestamp { get; init; } = DateTime.UtcNow;
 }

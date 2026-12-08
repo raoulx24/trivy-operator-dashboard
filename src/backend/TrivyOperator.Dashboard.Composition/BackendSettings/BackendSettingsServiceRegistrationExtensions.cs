@@ -5,7 +5,6 @@ using TrivyOperator.Dashboard.Application.FileRepository.Options;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.Retention;
 using TrivyOperator.Dashboard.Application.Kubernetes.Options;
 using TrivyOperator.Dashboard.Composition.Shared;
-using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory;
 using TrivyOperator.Dashboard.Domain.History.VulnerabilityReportsHistory.Options;
 using TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache;
 
@@ -16,7 +15,7 @@ public static class BackendSettingsServiceRegistrationExtensions
     public static void AddBackendSettingsRelatedServices(this IServiceCollection services, IConfiguration configuration)
     {
         CompositionLogger.Logger?.LogInformation("Adding Backend Settings related services");
-        
+
         services.Configure<KubernetesOptions>(configuration.GetSection("Kubernetes"));
         services.Configure<EnabledTrivyReportsOptions>(configuration.GetSection("EnabledTrivyReports"));
         services.Configure<FileRepositoryOptions>(configuration.GetSection("FileRepository"));

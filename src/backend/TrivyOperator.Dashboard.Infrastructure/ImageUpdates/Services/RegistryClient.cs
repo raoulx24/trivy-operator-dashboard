@@ -25,7 +25,8 @@ public sealed class RegistryClient(
     IRegistryCredentialProvider credentials,
     RegistryTokenCache tokens,
     IOptionsMonitor<ImageUpdatesOptions> options,
-    ILogger<RegistryClient> logger) : IRegistryClient
+    ILogger<RegistryClient> logger
+) : IRegistryClient
 {
     private const string OciIndex = "application/vnd.oci.image.index.v1+json";
     private const string DockerManifestList = "application/vnd.docker.distribution.manifest.list.v2+json";
@@ -40,7 +41,11 @@ public sealed class RegistryClient(
 
     private static readonly string[] ManifestMediaTypes = [OciIndex, DockerManifestList, OciManifest, DockerManifest,];
 
-    public Task<ManifestHeadResult> HeadManifest(RegistryEndpoint endpoint, ImageTag tag, CancellationToken ctx = default)
+    public Task<ManifestHeadResult> HeadManifest(
+        RegistryEndpoint endpoint,
+        ImageTag tag,
+        CancellationToken ctx = default
+    )
     {
         string url = ManifestUrl(endpoint, tag.Value);
 
@@ -48,7 +53,11 @@ public sealed class RegistryClient(
             url,
             async timeoutCtx =>
             {
-                using HttpResponseMessage response = await Send(endpoint, () => ManifestRequest(HttpMethod.Head, url), timeoutCtx);
+                using HttpResponseMessage response = await Send(
+                    endpoint,
+                    () => ManifestRequest(HttpMethod.Head, url),
+                    timeoutCtx
+                );
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -64,7 +73,11 @@ public sealed class RegistryClient(
                 }
 
                 // a registry that does not send the digest on HEAD: the digest is the sha256 of the manifest's bytes
-                using HttpResponseMessage getResponse = await Send(endpoint, () => ManifestRequest(HttpMethod.Get, url), timeoutCtx);
+                using HttpResponseMessage getResponse = await Send(
+                    endpoint,
+                    () => ManifestRequest(HttpMethod.Get, url),
+                    timeoutCtx
+                );
 
                 if (!getResponse.IsSuccessStatusCode)
                 {
@@ -83,10 +96,15 @@ public sealed class RegistryClient(
                 return ManifestHeadResult.Ok(computed, getResponse.Content.Headers.ContentType?.MediaType);
             },
             static message => ManifestHeadResult.Failed(RegistryResultStatus.Error, message),
-            ctx);
+            ctx
+        );
     }
 
-    public Task<IndexChildrenResult> GetIndexChildren(RegistryEndpoint endpoint, Digest index, CancellationToken ctx = default)
+    public Task<IndexChildrenResult> GetIndexChildren(
+        RegistryEndpoint endpoint,
+        Digest index,
+        CancellationToken ctx = default
+    )
     {
         string url = ManifestUrl(endpoint, index.Value);
 
@@ -94,7 +112,11 @@ public sealed class RegistryClient(
             url,
             async timeoutCtx =>
             {
-                using HttpResponseMessage response = await Send(endpoint, () => ManifestRequest(HttpMethod.Get, url), timeoutCtx);
+                using HttpResponseMessage response = await Send(
+                    endpoint,
+                    () => ManifestRequest(HttpMethod.Get, url),
+                    timeoutCtx
+                );
 
                 if (!response.IsSuccessStatusCode)
                 {
@@ -106,7 +128,8 @@ public sealed class RegistryClient(
                 ImageIndexResponse? manifest = await JsonSerializer.DeserializeAsync(
                     content,
                     ImageUpdatesJsonContext.Default.ImageIndexResponse,
-                    timeoutCtx);
+                    timeoutCtx
+                );
 
                 string? mediaType = response.Content.Headers.ContentType?.MediaType ?? manifest?.MediaType;
 
@@ -131,7 +154,8 @@ public sealed class RegistryClient(
                 return IndexChildrenResult.Ok(children);
             },
             static message => IndexChildrenResult.Failed(RegistryResultStatus.Error, message),
-            ctx);
+            ctx
+        );
     }
 
     // the timeout applies to each page (a registry like docker.elastic.co needs seconds per page of 1000 tags)
@@ -163,11 +187,13 @@ public sealed class RegistryClient(
                         using HttpResponseMessage response = await Send(
                             endpoint,
                             () => new HttpRequestMessage(HttpMethod.Get, pageUrl),
-                            pageCts.Token);
+                            pageCts.Token
+                        );
 
                         if (!response.IsSuccessStatusCode)
                         {
-                            (RegistryResultStatus status, string message, TimeSpan? retryAfter) = Failure(response, pageUrl);
+                            (RegistryResultStatus status, string message, TimeSpan? retryAfter) =
+                                Failure(response, pageUrl);
                             return TagListResult.Failed(status, message, retryAfter, pages + 1);
                         }
 
@@ -176,7 +202,8 @@ public sealed class RegistryClient(
                             TagListResponse? page = await JsonSerializer.DeserializeAsync(
                                 content,
                                 ImageUpdatesJsonContext.Default.TagListResponse,
-                                pageCts.Token);
+                                pageCts.Token
+                            );
 
                             if (page?.Tags is not null)
                             {
@@ -192,7 +219,8 @@ public sealed class RegistryClient(
                             RegistryResultStatus.Error,
                             $"Timeout while calling {pageUrl}",
                             null,
-                            pages + 1);
+                            pages + 1
+                        );
                     }
 
                     pages++;
@@ -202,7 +230,8 @@ public sealed class RegistryClient(
             },
             static message => TagListResult.Failed(RegistryResultStatus.Error, message),
             ctx,
-            timeoutPerCall: false);
+            false
+        );
     }
 
     // the timeout (per call, unless the action applies its own per request) and the exceptions turned into results
@@ -211,11 +240,11 @@ public sealed class RegistryClient(
         Func<CancellationToken, Task<TResult>> action,
         Func<string, TResult> error,
         CancellationToken ctx,
-        bool timeoutPerCall = true)
+        bool timeoutPerCall = true
+    )
     {
         using CancellationTokenSource timeoutCts = timeoutPerCall
-            ? CreateTimeout(ctx)
-            : CancellationTokenSource.CreateLinkedTokenSource(ctx);
+            ? CreateTimeout(ctx) : CancellationTokenSource.CreateLinkedTokenSource(ctx);
 
         try
         {
@@ -248,7 +277,8 @@ public sealed class RegistryClient(
     private async Task<HttpResponseMessage> Send(
         RegistryEndpoint endpoint,
         Func<HttpRequestMessage> createRequest,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         RegistryCredential? credential = credentials.Find(endpoint.Registry, endpoint.RepositoryPath);
         RegistryTokenKey key = new(endpoint.ApiHost, endpoint.RepositoryPath, credential?.Identity);
@@ -318,7 +348,8 @@ public sealed class RegistryClient(
         WwwAuthenticateChallenge challenge,
         RegistryEndpoint endpoint,
         RegistryCredential? credential,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         if (!Uri.TryCreate(challenge.Realm, UriKind.Absolute, out Uri? realm) || realm.Scheme != Uri.UriSchemeHttps)
         {
@@ -344,7 +375,10 @@ public sealed class RegistryClient(
                 form["service"] = challenge.Service;
             }
 
-            request = new HttpRequestMessage(HttpMethod.Post, realm) { Content = new FormUrlEncodedContent(form), };
+            request = new HttpRequestMessage(HttpMethod.Post, realm)
+            {
+                Content = new FormUrlEncodedContent(form),
+            };
         }
         else
         {
@@ -355,7 +389,10 @@ public sealed class RegistryClient(
                 query = $"service={Uri.EscapeDataString(challenge.Service)}&{query}";
             }
 
-            UriBuilder builder = new(realm) { Query = string.IsNullOrEmpty(realm.Query) ? query : $"{realm.Query.TrimStart('?')}&{query}", };
+            UriBuilder builder = new(realm)
+            {
+                Query = string.IsNullOrEmpty(realm.Query) ? query : $"{realm.Query.TrimStart('?')}&{query}",
+            };
             request = new HttpRequestMessage(HttpMethod.Get, builder.Uri);
 
             if (credential is { HasBasic: true, })
@@ -366,7 +403,11 @@ public sealed class RegistryClient(
 
         using (request)
         {
-            using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ctx);
+            using HttpResponseMessage response = await httpClient.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                ctx
+            );
 
             if (!response.IsSuccessStatusCode)
             {
@@ -374,7 +415,8 @@ public sealed class RegistryClient(
                     "Token request for {endpoint} ({credential}) returned {statusCode}",
                     endpoint,
                     credential?.Identity ?? "anonymous",
-                    (int)response.StatusCode);
+                    (int)response.StatusCode
+                );
 
                 return (null, null);
             }
@@ -383,10 +425,13 @@ public sealed class RegistryClient(
             RegistryTokenResponse? tokenResponse = await JsonSerializer.DeserializeAsync(
                 content,
                 ImageUpdatesJsonContext.Default.RegistryTokenResponse,
-                ctx);
+                ctx
+            );
 
-            string? token = !string.IsNullOrEmpty(tokenResponse?.Token) ? tokenResponse.Token : tokenResponse?.AccessToken;
-            TimeSpan? expiresIn = tokenResponse?.ExpiresIn is > 0 ? TimeSpan.FromSeconds(tokenResponse.ExpiresIn.Value) : null;
+            string? token = !string.IsNullOrEmpty(tokenResponse?.Token) ? tokenResponse.Token
+                : tokenResponse?.AccessToken;
+            TimeSpan? expiresIn = tokenResponse?.ExpiresIn is > 0 ? TimeSpan.FromSeconds(tokenResponse.ExpiresIn.Value)
+                : null;
 
             return (string.IsNullOrEmpty(token) ? null : token, expiresIn);
         }
@@ -409,12 +454,11 @@ public sealed class RegistryClient(
 
     private static Digest? GetDigestHeader(HttpResponseMessage response) =>
         response.Headers.TryGetValues(DigestHeader, out IEnumerable<string>? values) &&
-        values.FirstOrDefault() is { Length: > 0, } value
-            ? new Digest(value)
-            : null;
+        values.FirstOrDefault() is { Length: > 0, } value ? new Digest(value) : null;
 
     private static bool IsAttestation(ImageIndexEntry entry) =>
-        (entry.Annotations?.TryGetValue(ReferenceTypeAnnotation, out string? type) == true && type == AttestationManifest) ||
+        (entry.Annotations?.TryGetValue(ReferenceTypeAnnotation, out string? type) == true &&
+         type == AttestationManifest) ||
         (entry.Platform?.Os == UnknownPlatform && entry.Platform?.Architecture == UnknownPlatform);
 
     // Link: <url>; rel="next" - relative to the API host; a next page on another host is not followed
@@ -452,14 +496,16 @@ public sealed class RegistryClient(
 
     private static (RegistryResultStatus Status, string Message, TimeSpan? RetryAfter) Failure(
         HttpResponseMessage response,
-        string url)
+        string url
+    )
     {
         string message = $"{url} returned {(int)response.StatusCode} {response.ReasonPhrase}";
 
         return response.StatusCode switch
         {
             HttpStatusCode.NotFound => (RegistryResultStatus.NotFound, message, null),
-            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => (RegistryResultStatus.Unauthorized, message, null),
+            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => (RegistryResultStatus.Unauthorized, message,
+                null),
             HttpStatusCode.TooManyRequests => (RegistryResultStatus.RateLimited, message, response.GetRetryAfter()),
             _ => (RegistryResultStatus.Error, message, null),
         };

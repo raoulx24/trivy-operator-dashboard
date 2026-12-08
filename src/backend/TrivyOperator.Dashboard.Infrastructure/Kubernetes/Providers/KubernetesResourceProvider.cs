@@ -8,7 +8,6 @@ using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.CacheEntries;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.PersistenceAggregators.Abstracts;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 
@@ -21,8 +20,7 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     IKubernetesContextResolver contextResolver,
     IResourceAggregator<TKubernetesObject, TResource, TKey> aggregator,
     ILogger<KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TKey>> logger
-)
-    : IExpiringResourceProvider<TResource, TKey>, IResourceEntryProvider<TEntry, TKey>
+) : IExpiringResourceProvider<TResource, TKey>, IResourceEntryProvider<TEntry, TKey>
     where TKubernetesObject : IKubernetesObject<V1ObjectMeta>
     where TResource : class, IEntity<TKey>
     where TEntry : class, IEntity<TKey>
@@ -38,7 +36,7 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
         await EnsureCacheLoaded(contextName, ctx);
 
         CacheEntry<TEntry, TKey>? cacheEntry = cache[contextName].GetValueOrDefault(key);
-        
+
         return cacheEntry is null ? null : cacheEntryBuilder.ToEntity(cacheEntry);
     }
 
@@ -49,9 +47,7 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
 
         return
         [
-            .. cache[contextName]
-                .Values
-                .Select(cacheEntryBuilder.ToEntity),
+            .. cache[contextName].Values.Select(cacheEntryBuilder.ToEntity),
         ];
     }
 
@@ -82,7 +78,7 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
         await EnsureCacheLoaded(contextName, ctx);
 
         CacheEntry<TEntry, TKey>? cacheEntry = cache[contextName].GetValueOrDefault(key);
-        
+
         return cacheEntry is null ? null : cacheEntryBuilder.ToSummary(cacheEntry);
     }
 
@@ -93,9 +89,7 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
 
         return
         [
-            .. cache[contextName]
-                .Values
-                .Select(cacheEntryBuilder.ToSummary),
+            .. cache[contextName].Values.Select(cacheEntryBuilder.ToSummary),
         ];
     }
 
@@ -105,14 +99,6 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
         await EnsureCacheLoaded(contextName, ctx);
 
         return [.. cache[contextName].Keys,];
-    }
-
-    public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
-    {
-        _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
-
-        return [.. cache[contextName].Values.Select(static x => x.Entry),];
     }
 
     public async Task Clear(CancellationToken ctx = default)
@@ -129,9 +115,15 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
         }
     }
 
-    private async Task EnsureCacheLoaded(
-        ContextName context,
-        CancellationToken ctx)
+    public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
+    {
+        _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
+        await EnsureCacheLoaded(contextName, ctx);
+
+        return [.. cache[contextName].Values.Select(static x => x.Entry),];
+    }
+
+    private async Task EnsureCacheLoaded(ContextName context, CancellationToken ctx)
     {
         cache.ClearIfStale();
 
@@ -151,15 +143,16 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
                 return;
             }
 
-            logger.LogInformation(
-                "Refreshing Kubernetes resource cache for context {Context}",
-                context);
+            logger.LogInformation("Refreshing Kubernetes resource cache for context {Context}", context);
 
             IList<TKubernetesObject> resources = await resourceService.GetResources(ctx);
 
             IReadOnlyDictionary<TKey, TResource> aggregated = aggregator.Aggregate(resources, ctx);
 
-            ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = new(Environment.ProcessorCount, aggregated.Count);
+            ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = new(
+                Environment.ProcessorCount,
+                aggregated.Count
+            );
 
             foreach ((TKey key, TResource value) in aggregated)
             {
@@ -171,7 +164,8 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
             logger.LogInformation(
                 "Kubernetes resource cache refreshed with {ReportCount} reports for context {Context}",
                 reports.Count,
-                context);
+                context
+            );
         }
         finally
         {

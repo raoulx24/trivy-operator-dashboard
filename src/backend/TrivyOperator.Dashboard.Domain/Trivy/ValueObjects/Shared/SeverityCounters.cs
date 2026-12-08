@@ -2,30 +2,14 @@
 
 public readonly record struct SeverityCounters
 {
-    public int CriticalCount { get; }
-    public int HighCount { get; }
-    public int MediumCount { get; }
-    public int LowCount { get; }
-    public int UnknownCount { get; }
-    public int NoneCount { get; }
-
-    public IReadOnlyList<int> Values =>
-    [
-        CriticalCount,
-        HighCount,
-        MediumCount,
-        LowCount,
-        UnknownCount,
-        NoneCount,
-    ];
-
     public SeverityCounters(
         int? criticalCount = 0,
         int? highCount = 0,
         int? mediumCount = 0,
         int? lowCount = 0,
         int? unknownCount = 0,
-        int? noneCount = 0)
+        int? noneCount = 0
+    )
     {
         CriticalCount = Math.Max(0, criticalCount ?? 0);
         HighCount = Math.Max(0, highCount ?? 0);
@@ -42,8 +26,10 @@ public readonly record struct SeverityCounters
             GetValue(values, 2),
             GetValue(values, 3),
             GetValue(values, 4),
-            GetValue(values, 5))
-    { }
+            GetValue(values, 5)
+        )
+    {
+    }
 
     public SeverityCounters(IEnumerable<Severity>? severities)
     {
@@ -67,7 +53,24 @@ public readonly record struct SeverityCounters
         UnknownCount = counts[4];
         NoneCount = counts[5];
     }
-    
+
+    public int CriticalCount { get; }
+    public int HighCount { get; }
+    public int MediumCount { get; }
+    public int LowCount { get; }
+    public int UnknownCount { get; }
+    public int NoneCount { get; }
+
+    public IReadOnlyList<int> Values =>
+    [
+        CriticalCount,
+        HighCount,
+        MediumCount,
+        LowCount,
+        UnknownCount,
+        NoneCount,
+    ];
+
     public IReadOnlyList<int> GetValuesUpTo(Severity severity) =>
         [.. Values.Take(severity.Rank + 1),];
 
@@ -95,7 +98,7 @@ public readonly record struct SeverityCounters
 
         return false;
     }
-    
+
     // this one is slower. kept for curious people :-)
     // public bool HasAnyOf(IReadOnlySet<int>? severityIds)
     // {
@@ -109,7 +112,5 @@ public readonly record struct SeverityCounters
     // }
 
     private static int GetValue(int[]? values, int index) =>
-        values is not null && index >= 0 && index < values.Length
-            ? Math.Max(0, values[index])
-            : 0;
+        values is not null && index >= 0 && index < values.Length ? Math.Max(0, values[index]) : 0;
 }

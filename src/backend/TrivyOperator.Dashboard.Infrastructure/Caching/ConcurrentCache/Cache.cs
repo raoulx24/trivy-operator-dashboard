@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache;
 
@@ -132,21 +131,12 @@ public class Cache<TKey, TValue> : ICache<TKey, TValue>
         return measurements;
     }
 
-    protected TValue GetValueForMetrics(TKey key)
-    {
-        return dictionary[key];
-    }
+    protected TValue GetValueForMetrics(TKey key) => dictionary[key];
 
-    protected IEnumerable<TKey> GetKeysForMetrics()
-    {
-        return dictionary.Keys;
-    }
+    protected IEnumerable<TKey> GetKeysForMetrics() => dictionary.Keys;
 
-    protected int GetCountForMetrics()
-    {
-        return dictionary.Count;
-    }
-    
+    protected int GetCountForMetrics() => dictionary.Count;
+
     protected virtual void OnAccess() { }
     protected virtual void OnClear() { }
 }

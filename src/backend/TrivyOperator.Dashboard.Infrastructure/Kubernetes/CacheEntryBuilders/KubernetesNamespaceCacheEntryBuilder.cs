@@ -5,20 +5,13 @@ using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders.Abstr
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders;
 
-public class KubernetesNamespaceCacheEntryBuilder
-    : ICacheEntryBuilder<KubernetesNamespace, Uid>
+public class KubernetesNamespaceCacheEntryBuilder : ICacheEntryBuilder<KubernetesNamespace, Uid>
 {
-    public CacheEntry<KubernetesNamespace, Uid> ToCacheEntry(KubernetesNamespace entry)
+    public CacheEntry<KubernetesNamespace, Uid> ToCacheEntry(KubernetesNamespace entry) => new()
     {
-        return new CacheEntry<KubernetesNamespace, Uid>
-        {
-            Entry = entry,
-            EncodedDetails = [],
-        };
-    }
+        Entry = entry,
+        EncodedDetails = [],
+    };
 
-    public KubernetesNamespace ToEntity(CacheEntry<KubernetesNamespace, Uid> cacheEntry)
-    {
-        return cacheEntry.Entry;
-    }
+    public KubernetesNamespace ToEntity(CacheEntry<KubernetesNamespace, Uid> cacheEntry) => cacheEntry.Entry;
 }

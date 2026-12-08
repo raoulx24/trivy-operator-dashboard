@@ -12,8 +12,7 @@ internal static class EndOfLifeCompositionResolver
             return EndOfLifeCompositionMode.Disabled;
         }
 
-        return configuration.LoadUseAnyVulnerabilityReport()
-            ? EndOfLifeCompositionMode.Enabled
+        return configuration.LoadUseAnyVulnerabilityReport() ? EndOfLifeCompositionMode.Enabled
             : EndOfLifeCompositionMode.NoVulnerabilityReports;
     }
 }

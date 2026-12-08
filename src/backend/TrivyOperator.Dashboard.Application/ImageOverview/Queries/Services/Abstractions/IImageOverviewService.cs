@@ -8,10 +8,9 @@ public interface IImageOverviewService
     Task<ImageOverviewDto?> GetImageOverview(
         string imageDigest,
         string? namespaceName = null,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // true when any image report exists for the digest
-    Task<bool> ImageOverviewExists(
-        string imageDigest,
-        CancellationToken ctx = default);
+    Task<bool> ImageOverviewExists(string imageDigest, CancellationToken ctx = default);
 }

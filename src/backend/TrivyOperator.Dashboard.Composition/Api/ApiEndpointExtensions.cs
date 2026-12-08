@@ -13,9 +13,7 @@ public static class ApiEndpointExtensions
         // No effect with authentication off
         app.MapHub<AlertsHub>("/alerts-hub", options => options.CloseOnAuthenticationExpiration = true);
         // mapped also when scan on demand is off: it has no server methods, and the frontend connects only when enabled
-        app.MapHub<ScanOnDemandHub>(
-            "/scan-on-demand-hub",
-            options => options.CloseOnAuthenticationExpiration = true);
+        app.MapHub<ScanOnDemandHub>("/scan-on-demand-hub", options => options.CloseOnAuthenticationExpiration = true);
         // the only way index.html is served (see UseApiPipeline): needs a signed-in user when authentication is on
         app.MapFallbackToFile("index.html", ApiPipelineExtensions.CreateStaticFileOptions());
     }

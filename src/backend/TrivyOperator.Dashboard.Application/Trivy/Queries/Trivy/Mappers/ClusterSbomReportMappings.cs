@@ -9,84 +9,73 @@ public static class ClusterSbomReportMappings
     public static ClusterSbomReportDto ToDto(
         this ClusterSbomReport report,
         SeverityCounters? severityCounters,
-        IReadOnlyDictionary<Purl, SeverityCounters> severities)
+        IReadOnlyDictionary<Purl, SeverityCounters> severities
+    )
     {
         ReportImageOccurrence occurrence = report.Occurrence;
 
         return new ClusterSbomReportDto(
-            Uid: occurrence.Metadata.Uid.Value,
-            UpdateTimestamp: report.LastSeenAt.Value,
-
-            ImageName: occurrence.ImageMeta.Repo.Value,
-            ImageTag: occurrence.ImageMeta.Tag.Value,
-            ImageRegistry: occurrence.ImageMeta.Registry.Value,
-            
-            CriticalCount: severityCounters?.CriticalCount ?? 0,
-            HighCount: severityCounters?.HighCount ?? 0,
-            MediumCount: severityCounters?.MediumCount ?? 0,
-            LowCount: severityCounters?.LowCount ?? 0,
-            UnknownCount: severityCounters?.UnknownCount ?? 0,
-
-            RootNodeBomRef: report.RootNodeBomRef.ToDtoBomRef(),
-
-            Details:
+            occurrence.Metadata.Uid.Value,
+            report.LastSeenAt.Value,
+            occurrence.ImageMeta.Repo.Value,
+            occurrence.ImageMeta.Tag.Value,
+            occurrence.ImageMeta.Registry.Value,
+            severityCounters?.CriticalCount ?? 0,
+            severityCounters?.HighCount ?? 0,
+            severityCounters?.MediumCount ?? 0,
+            severityCounters?.LowCount ?? 0,
+            severityCounters?.UnknownCount ?? 0,
+            report.RootNodeBomRef.ToDtoBomRef(),
             [
                 .. report.Components.Select(x =>
-                {
-                    SeverityCounters? counters =
-                        x.Purl is { } purl && severities.TryGetValue(purl, out SeverityCounters value)
-                            ? value
-                            : null;
+                    {
+                        SeverityCounters? counters =
+                            x.Purl is { } purl && severities.TryGetValue(purl, out SeverityCounters value) ? value
+                                : null;
 
-                    return x.ToDto(counters, [], false);
-                }),
+                        return x.ToDto(counters, [], false);
+                    }
+                ),
             ]
         );
     }
 
-    public static IEnumerable<ClusterSbomReportDenormalizedDto> ToDenormalizedDtos(
-        this ClusterSbomReport report)
+    public static IEnumerable<ClusterSbomReportDenormalizedDto> ToDenormalizedDtos(this ClusterSbomReport report)
     {
         ReportImageOccurrence occurrence = report.Occurrence;
 
         return report.Components.Select(component => new ClusterSbomReportDenormalizedDto(
-                UpdateTimestamp: report.LastSeenAt.Value,
-
-                ImageName: occurrence.ImageMeta.Repo.Value,
-                ImageTag: occurrence.ImageMeta.Tag.Value,
-                ImageRegistry: occurrence.ImageMeta.Registry.Value,
-
-                RootNodeBomRef: report.RootNodeBomRef.ToDtoBomRef(),
-
-                BomRef: component.Id.ToDtoBomRef(),
-                Name: component.Name.Value,
-                Purl: component.Purl?.Value ?? string.Empty,
-                Version: component.Version.Value,
-
-                DependenciesCount: component.DependsOnIds.Length,
-                PropertiesCount: component.Properties.Count
+                report.LastSeenAt.Value,
+                occurrence.ImageMeta.Repo.Value,
+                occurrence.ImageMeta.Tag.Value,
+                occurrence.ImageMeta.Registry.Value,
+                report.RootNodeBomRef.ToDtoBomRef(),
+                component.Id.ToDtoBomRef(),
+                component.Name.Value,
+                component.Purl?.Value ?? string.Empty,
+                component.Version.Value,
+                component.DependsOnIds.Length,
+                component.Properties.Count
             )
         );
     }
-    
+
     public static SbomReportImageMinimalDto ToMinimalDto(
         this ClusterSbomReport report,
-        SeverityCounters? severityCounters)
-    {
-        return new SbomReportImageMinimalDto(
-            Uid: report.Occurrence.Metadata.Uid.Value,
-            // cluster scoped: no namespace
-            NamespaceNames: ["N/A",],
-            HasVulnerabilityReport: severityCounters is not null,
-            Digest: new Digest().Value,
-            ImageName: report.Occurrence.ImageMeta.Repo.Value,
-            ImageTag: report.Occurrence.ImageMeta.Tag.Value,
-            ImageRegistry: report.Occurrence.ImageMeta.Registry.Value,
-            CriticalCount: severityCounters?.CriticalCount ?? 0,
-            HighCount: severityCounters?.HighCount ?? 0,
-            MediumCount: severityCounters?.MediumCount ?? 0,
-            LowCount: severityCounters?.LowCount ?? 0,
-            UnknownCount: severityCounters?.UnknownCount ?? 0
-        );
-    }
+        SeverityCounters? severityCounters
+    ) => new(
+        report.Occurrence.Metadata.Uid.Value,
+        // cluster scoped: no namespace
+        ["N/A",],
+        severityCounters is not null,
+        new Digest().Value,
+        report.Occurrence.ImageMeta.Repo.Value,
+        report.Occurrence.ImageMeta.Tag.Value,
+        report.Occurrence.ImageMeta.Registry.Value,
+        severityCounters?.CriticalCount ?? 0,
+        severityCounters?.HighCount ?? 0,
+        severityCounters?.MediumCount ?? 0,
+        severityCounters?.LowCount ?? 0,
+        severityCounters?.UnknownCount ?? 0
+    );
 }

@@ -43,13 +43,28 @@ public sealed class OnDemandScanRunnerHostedService(
 
     // the reports collected so far, per running scan; touched by the loop only
     private readonly Dictionary<ScanId, CollectedReports> collected = [];
-
-    private CancellationTokenSource? stoppingCts;
+    private bool disposed;
     private Task? executingTask;
     private DateTime nextCleanupAt = DateTime.MinValue;
-    private bool disposed;
+
+    private CancellationTokenSource? stoppingCts;
 
     private ScanOnDemandOptions Options => options.Value;
+
+    private TimeSpan ScanTimeout => TimeSpan.FromSeconds(Options.ScanTimeoutSeconds);
+
+    private TimeSpan GracePeriod => TimeSpan.FromSeconds(Options.ReportsGracePeriodSeconds);
+
+    public void Dispose()
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
+        stoppingCts?.Dispose();
+    }
 
     public Task StartAsync(CancellationToken ctx)
     {
@@ -130,9 +145,8 @@ public sealed class OnDemandScanRunnerHostedService(
 
         List<OnDemandScan> active = [];
 
-        foreach (OnDemandScan scan in (await store.GetScansAsync(ctx))
-                     .Where(static x => !x.IsFinal)
-                     .OrderBy(static x => x.CreatedAt))
+        foreach (OnDemandScan scan in (await store.GetScansAsync(ctx)).Where(static x => !x.IsFinal)
+                 .OrderBy(static x => x.CreatedAt))
         {
             // cancel requests first, also for the pending scans beyond the capacity
             if (cancellations.TryTake(scan.Id))
@@ -146,7 +160,8 @@ public sealed class OnDemandScanRunnerHostedService(
         }
 
         // forget the collected reports of scans that are no longer running (deleted, finished elsewhere)
-        foreach (ScanId id in collected.Keys.Where(id => active.All(x => x.Id != id || x.State != ScanState.Running)).ToArray())
+        foreach (ScanId id in collected.Keys.Where(id => active.All(x => x.Id != id || x.State != ScanState.Running))
+                     .ToArray())
         {
             collected.Remove(id);
         }
@@ -179,7 +194,8 @@ public sealed class OnDemandScanRunnerHostedService(
     private async Task<bool> TryStepAsync(
         OnDemandScan scan,
         Func<OnDemandScan, CancellationToken, Task<bool>> step,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         try
         {
@@ -201,7 +217,7 @@ public sealed class OnDemandScanRunnerHostedService(
     {
         try
         {
-            await FinishAsync(scan.MarkCancelled(Timestamp.Now()), deletePod: true, ctx);
+            await FinishAsync(scan.MarkCancelled(Timestamp.Now()), true, ctx);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -224,13 +240,13 @@ public sealed class OnDemandScanRunnerHostedService(
         }
         catch (ScanPodRejectedException ex)
         {
-            await FinishAsync(scan.MarkFailed(ex.Message, now), deletePod: false, ctx);
+            await FinishAsync(scan.MarkFailed(ex.Message, now), false, ctx);
             return false;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException
-                                   && now.Value - scan.CreatedAt.Value > ScanTimeout)
+        catch (Exception ex) when (ex is not OperationCanceledException &&
+                                   now.Value - scan.CreatedAt.Value > ScanTimeout)
         {
-            await FinishAsync(scan.MarkFailed($"The scan pod could not be created: {ex.Message}", now), deletePod: false, ctx);
+            await FinishAsync(scan.MarkFailed($"The scan pod could not be created: {ex.Message}", now), false, ctx);
             return false;
         }
 
@@ -248,14 +264,24 @@ public sealed class OnDemandScanRunnerHostedService(
 
         if (status is null)
         {
-            await FinishAsync(scan.MarkFailed("The scan pod no longer exists.", now), deletePod: false, ctx);
+            await FinishAsync(scan.MarkFailed("The scan pod no longer exists.", now), false, ctx);
             return false;
         }
 
         if (status.IsFailed)
         {
-            string message = string.Join(": ", new[] { status.Reason, status.Message, }.Where(x => !string.IsNullOrWhiteSpace(x)));
-            await FinishAsync(scan.MarkFailed(message.Length > 0 ? message : $"The scan pod failed ({status.Phase}).", now), true, ctx);
+            string message = string.Join(
+                ": ",
+                new[]
+                {
+                    status.Reason, status.Message,
+                }.Where(x => !string.IsNullOrWhiteSpace(x))
+            );
+            await FinishAsync(
+                scan.MarkFailed(message.Length > 0 ? message : $"The scan pod failed ({status.Phase}).", now),
+                true,
+                ctx
+            );
             return false;
         }
 
@@ -289,7 +315,7 @@ public sealed class OnDemandScanRunnerHostedService(
 
         if (now.Value - startedAt.Value > ScanTimeout)
         {
-            await FinishAsync(scan.MarkTimedOut(now), deletePod: true, ctx);
+            await FinishAsync(scan.MarkTimedOut(now), true, ctx);
             return false;
         }
 
@@ -305,11 +331,12 @@ public sealed class OnDemandScanRunnerHostedService(
             new Timestamp(now.Value.AddHours(Options.ResultTtlHours)),
             reports.VulnerabilityReport,
             reports.ExposedSecretReport,
-            reports.SbomReport);
+            reports.SbomReport
+        );
 
         await store.SaveResultAsync(result, ctx);
         await DeleteSupersededScansAsync(scan.Id, reports.Digest, ctx);
-        await FinishAsync(scan.MarkCompleted(reports.Digest, reports.Present, now), deletePod: true, ctx);
+        await FinishAsync(scan.MarkCompleted(reports.Digest, reports.Present, now), true, ctx);
     }
 
     // the result of a digest is the one of its last completed scan (it is replaced), so the other completed scans of the
@@ -319,15 +346,17 @@ public sealed class OnDemandScanRunnerHostedService(
     {
         try
         {
-            foreach (OnDemandScan superseded in (await store.GetScansAsync(ctx))
-                         .Where(x => x.Id != scanId && x.State == ScanState.Completed && x.ImageDigest == digest))
+            foreach (OnDemandScan superseded in (await store.GetScansAsync(ctx)).Where(x =>
+                         x.Id != scanId && x.State == ScanState.Completed && x.ImageDigest == digest
+                     ))
             {
                 await store.DeleteScanAsync(superseded, ctx);
                 logger.LogInformation(
                     "Scan {scanId} of {image} deleted: superseded by scan {newScanId} of the same digest",
                     superseded.Id,
                     superseded.Image.FullName,
-                    scanId);
+                    scanId
+                );
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -349,7 +378,8 @@ public sealed class OnDemandScanRunnerHostedService(
             scan.Id,
             scan.Image.FullName,
             scan.State,
-            scan.FailureMessage is null ? string.Empty : $" - {scan.FailureMessage}");
+            scan.FailureMessage is null ? string.Empty : $" - {scan.FailureMessage}"
+        );
 
         if (!deletePod || !scan.PodName.IsValid)
         {
@@ -374,9 +404,8 @@ public sealed class OnDemandScanRunnerHostedService(
         {
             HashSet<string> runningPods =
             [
-                .. (await store.GetScansAsync(ctx))
-                    .Where(static x => x.State == ScanState.Running && x.PodName.IsValid)
-                    .Select(static x => x.PodName.Value),
+                .. (await store.GetScansAsync(ctx)).Where(static x => x.State == ScanState.Running && x.PodName.IsValid)
+                .Select(static x => x.PodName.Value),
             ];
 
             int deleted = 0;
@@ -406,21 +435,6 @@ public sealed class OnDemandScanRunnerHostedService(
         }
     }
 
-    private TimeSpan ScanTimeout => TimeSpan.FromSeconds(Options.ScanTimeoutSeconds);
-
-    private TimeSpan GracePeriod => TimeSpan.FromSeconds(Options.ReportsGracePeriodSeconds);
-
-    public void Dispose()
-    {
-        if (disposed)
-        {
-            return;
-        }
-
-        disposed = true;
-        stoppingCts?.Dispose();
-    }
-
     private sealed class CollectedReports
     {
         public Digest Digest { get; private set; } = new(null);
@@ -444,7 +458,8 @@ public sealed class OnDemandScanRunnerHostedService(
                     "Scan {scanId}: reports for digest {digest} ignored; the scan already has reports for {existingDigest}",
                     scanId,
                     reports.ImageDigest,
-                    Digest);
+                    Digest
+                );
                 return;
             }
 

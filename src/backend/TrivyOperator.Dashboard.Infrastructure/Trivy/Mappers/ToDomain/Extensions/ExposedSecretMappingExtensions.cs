@@ -12,7 +12,8 @@ public static class ExposedSecretMappingExtensions
 {
     public static ExposedSecretReport ToVExposedSecretReport(
         this ExposedSecretReportCr cr,
-        ExposedSecretReport? existing)
+        ExposedSecretReport? existing
+    )
     {
         ReportMetadata metadata = cr.Metadata.ToReportMetadata();
         ContainerName container = cr.Metadata.ToContainerName();
@@ -22,20 +23,23 @@ public static class ExposedSecretMappingExtensions
         Timestamp lastSeenAt = TrivySharedMappingExtensions.ResolveTimestamp(
             cr.Report.UpdateTimestamp,
             cr.Metadata.CreationTimestamp,
-            DateTime.UtcNow);
+            DateTime.UtcNow
+        );
 
         ReportImageOccurrence occurrence = new(metadata, container, imageMeta);
 
         // Different digests represent different report identities.
         if (existing?.ImageDigest != digest)
+        {
             existing = null;
+        }
 
         // Existing report wins: preserve its expensive secret details.
         if (existing is not null && existing.LastSeenAt > lastSeenAt)
         {
             ExposedSecretReport incomingHeader = existing with
             {
-                Occurrences = [occurrence],
+                Occurrences = [occurrence,],
                 LastSeenAt = lastSeenAt,
                 Secrets = [],
             };
@@ -47,33 +51,19 @@ public static class ExposedSecretMappingExtensions
         SeverityCounters severityCounters = cr.Report.Summary.ToSeverityCounters();
         Scanner scanner = cr.Report.Scanner.ToScanner();
 
-        List<Secret> secrets = [.. cr.Report.Secrets.Select(ToSecret)];
+        List<Secret> secrets = [.. cr.Report.Secrets.Select(ToSecret),];
 
-        ExposedSecretReport incoming = new(
-            [occurrence,],
-            digest,
-            lastSeenAt,
-            scanner,
-            severityCounters,
-            secrets);
+        ExposedSecretReport incoming = new([occurrence,], digest, lastSeenAt, scanner, severityCounters, secrets);
 
         return existing is null ? incoming : incoming.MergeFrom(existing);
     }
-    
-    private static Rule ToRule(this SecretCr cr)
-    {
-        return new Rule(
-            new Category(cr.Category),
-            new RuleId(cr.RuleId),
-            new Severity(cr.SeverityCr.ToString()),
-            new Title(cr.Title));
-    }
-    
-    private static Secret ToSecret(this SecretCr cr)
-    {
-        return new Secret(
-            cr.ToRule(),
-            new Match(cr.Match),
-            new Target(cr.Target));
-    }
+
+    private static Rule ToRule(this SecretCr cr) => new(
+        new Category(cr.Category),
+        new RuleId(cr.RuleId),
+        new Severity(cr.SeverityCr.ToString()),
+        new Title(cr.Title)
+    );
+
+    private static Secret ToSecret(this SecretCr cr) => new(cr.ToRule(), new Match(cr.Match), new Target(cr.Target));
 }

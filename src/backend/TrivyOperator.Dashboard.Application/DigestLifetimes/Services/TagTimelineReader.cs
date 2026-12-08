@@ -10,10 +10,8 @@ using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 namespace TrivyOperator.Dashboard.Application.DigestLifetimes.Services;
 
-public sealed class TagTimelineReader(
-    IDigestLifetimeStore store,
-    IOptionsMonitor<DigestLifetimeOptions> options
-) : ITagTimelineReader
+public sealed class TagTimelineReader(IDigestLifetimeStore store, IOptionsMonitor<DigestLifetimeOptions> options)
+    : ITagTimelineReader
 {
     public bool IsEnabled => store.IsEnabled;
 
@@ -31,7 +29,8 @@ public sealed class TagTimelineReader(
 
         foreach (DigestLifetime lifetime in lifetimes.Values)
         {
-            if (lifetime.ClusterFirstSeenAt is { } first && (recordingStartedAt is not { } earliest || first < earliest))
+            if (lifetime.ClusterFirstSeenAt is { } first &&
+                (recordingStartedAt is not { } earliest || first < earliest))
             {
                 recordingStartedAt = first;
             }
@@ -41,12 +40,12 @@ public sealed class TagTimelineReader(
         int retentionInDays = options.CurrentValue.RetentionInDays;
         DateOnly recordingStart = recordingStartedAt is { } started ? DateOnly.FromDateTime(started.Value) : today;
         DateOnly from = retentionInDays > 0 && today.AddDays(-retentionInDays) > recordingStart
-            ? today.AddDays(-retentionInDays)
-            : recordingStart;
+            ? today.AddDays(-retentionInDays) : recordingStart;
 
         return new TagTimelines(
             from,
             recordingStartedAt,
-            TagTimelineBuilder.Build(lifetimes, running).ToDictionary(static x => x.Tag));
+            TagTimelineBuilder.Build(lifetimes, running).ToDictionary(static x => x.Tag)
+        );
     }
 }

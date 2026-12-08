@@ -17,7 +17,9 @@ public readonly record struct EmitterKey : IEquatable<EmitterKey>
         HashCode hash = new();
 
         foreach (string item in Value)
+        {
             hash.Add(item);
+        }
 
         return hash.ToHashCode();
     }

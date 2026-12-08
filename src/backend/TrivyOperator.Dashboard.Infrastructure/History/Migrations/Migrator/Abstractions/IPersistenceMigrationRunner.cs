@@ -4,4 +4,3 @@ public interface IPersistenceMigrationRunner
 {
     Task RunMigrationsAsync(CancellationToken ct = default);
 }
-

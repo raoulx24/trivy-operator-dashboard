@@ -7,9 +7,6 @@ public readonly record struct CveId
     private const string Sentinel = "N/A";
     private const string Prefix = "CVE-";
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public CveId(string? value)
     {
         string? normalized = value?.Trim().ToUpperInvariant();
@@ -17,14 +14,23 @@ public readonly record struct CveId
         Value = IsWellFormed(normalized) ? normalized! : Sentinel;
     }
 
-    public CveId() : this(Sentinel) { }
+    public CveId()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 
     // CVE- + 4 digits year + - + 4 to 19 digits sequence
     private static bool IsWellFormed(string? value)
     {
-        if (value is null || value.Length < 13 || value.Length > 28 || !value.StartsWith(Prefix, StringComparison.Ordinal))
+        if (value is null ||
+            value.Length < 13 ||
+            value.Length > 28 ||
+            !value.StartsWith(Prefix, StringComparison.Ordinal))
         {
             return false;
         }

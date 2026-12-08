@@ -21,12 +21,10 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetByDigest(string digest)
     {
-        SbomReportImageDto? sbomReportDto =
-            await sbomReportService.GetFullSbomReportImageDtoByDigest(digest);
+        SbomReportImageDto? sbomReportDto = await sbomReportService.GetFullSbomReportImageDtoByDigest(digest);
 
         return sbomReportDto is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "SBOM report not found")
-            : Ok(sbomReportDto);
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "SBOM report not found") : Ok(sbomReportDto);
     }
 
     [HttpGet("grouped-by-image/{digest}/cyclonedx", Name = "GetCycloneDxDtoByDigest")]
@@ -35,16 +33,14 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetCycloneDxByDigestNamespace(
-        string digest,
-        CancellationToken ctx
-    )
+    public async Task<IActionResult> GetCycloneDxByDigestNamespace(string digest, CancellationToken ctx)
     {
         CycloneDxBom? cycloneDxBom = await sbomReportService.GetCycloneDxBomByDigest(digest, ctx);
 
-        return cycloneDxBom is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "CycloneDX SBOM not found")
-            : Ok(cycloneDxBom);
+        return cycloneDxBom is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "CycloneDX SBOM not found"
+        ) : Ok(cycloneDxBom);
     }
 
     [HttpGet("grouped-by-image/{digest}/spdx", Name = "GetSpdxDtoByDigest")]
@@ -52,15 +48,11 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetSpdxBomByDigestNamespace(
-        string digest,
-        CancellationToken ctx
-    )
+    public async Task<IActionResult> GetSpdxBomByDigestNamespace(string digest, CancellationToken ctx)
     {
         SpdxBom? spdxBom = await sbomReportService.GetSpdxBomByDigest(digest, ctx);
 
-        return spdxBom is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "SPDX SBOM not found")
+        return spdxBom is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "SPDX SBOM not found")
             : Ok(spdxBom);
     }
 
@@ -71,26 +63,22 @@ public class SbomReportController(ISbomReportService sbomReportService) : Contro
     public async Task<IActionResult> Export(
         [FromBody] SbomReportExportDto[] exportSboms,
         CancellationToken ctx,
-        [FromQuery] string fileType = "json")
+        [FromQuery] string fileType = "json"
+    )
     {
         if (exportSboms.Length == 0)
         {
             return Problem(statusCode: StatusCodes.Status400BadRequest, title: "No info provided");
         }
 
-        SbomExportFileDto? export = await sbomReportService
-            .CreateCycloneDxExportZipFile(exportSboms, fileType, ctx);
+        SbomExportFileDto? export = await sbomReportService.CreateCycloneDxExportZipFile(exportSboms, fileType, ctx);
 
         if (export is null)
         {
             return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Failed to create zip file");
         }
 
-        return File(
-            export.Stream,
-            "application/zip",
-            export.FileName
-        );
+        return File(export.Stream, "application/zip", export.FileName);
     }
 
     [HttpGet("active-namespaces", Name = "GetSbomReportActiveNamespaces")]

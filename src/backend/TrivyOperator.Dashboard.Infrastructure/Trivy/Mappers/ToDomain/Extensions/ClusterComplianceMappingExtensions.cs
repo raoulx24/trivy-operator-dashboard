@@ -11,12 +11,14 @@ public static class ClusterComplianceMappingExtensions
 {
     public static ClusterComplianceReport ToClusterComplianceReport(
         this ClusterComplianceReportCr cr,
-        ClusterComplianceReport? existing)
+        ClusterComplianceReport? existing
+    )
     {
         Timestamp lastSeenAt = TrivySharedMappingExtensions.ResolveTimestamp(
             cr.StatusCr.UpdateTimestamp,
             cr.Metadata.CreationTimestamp,
-            DateTime.UtcNow);
+            DateTime.UtcNow
+        );
 
         ReportMetadata metadata = cr.Metadata.ToReportMetadata();
 
@@ -45,12 +47,13 @@ public static class ClusterComplianceMappingExtensions
             new CompliancePlatform(complianceCr.Platform),
             new ComplianceVersion(complianceCr.Version),
             [.. complianceCr.RelatedResources.Select(x => new ResourceUrl(x)),],
-            controls);
+            controls
+        );
 
         CronSchedule cronSchedule = new(cr.SpecCr.Cron);
 
         List<ControlResult> controlResults =
-        [.. cr.StatusCr.SummaryReportCr?.ControlCheck.Select(x => x.ToControlResult(controls)) ?? [],];
+            [.. cr.StatusCr.SummaryReportCr?.ControlCheck.Select(x => x.ToControlResult(controls)) ?? [],];
 
         ClusterComplianceReport incoming = new(
             metadata,
@@ -58,40 +61,30 @@ public static class ClusterComplianceMappingExtensions
             cr.StatusCr.SummaryCr.ToComplianceSummary(),
             cronSchedule,
             lastSeenAt,
-            controlResults);
+            controlResults
+        );
 
         return existing is null ? incoming : incoming.MergeFrom(existing);
     }
 
-    private static Control ToControl(ControlCr cr)
-    {
-        return new Control(
-            new ControlId(cr.Id),
-            new ControlName(cr.Name),
-            new ControlDescription(cr.Description),
-            new Severity(cr.SeverityCr.ToString()),
-            [.. cr.Checks?.Select(x => new ControlCheckId(x.Id)) ?? [],],
-            [.. cr.Commands?.Select(x => new ControlCommandId(x.Id)) ?? [],]
-        );
-    }
-    
-    private static ControlResult ToControlResult(
-        this ControlCheck cr,
-        IReadOnlyCollection<Control> controls)
+    private static Control ToControl(ControlCr cr) => new(
+        new ControlId(cr.Id),
+        new ControlName(cr.Name),
+        new ControlDescription(cr.Description),
+        new Severity(cr.SeverityCr.ToString()),
+        [.. cr.Checks?.Select(x => new ControlCheckId(x.Id)) ?? [],],
+        [.. cr.Commands?.Select(x => new ControlCommandId(x.Id)) ?? [],]
+    );
+
+    private static ControlResult ToControlResult(this ControlCheck cr, IReadOnlyCollection<Control> controls)
     {
         Control control = controls.Single(x => x.Id.Value == cr.Id);
 
-        return new ControlResult(
-            Control: control,
-            TotalFail: new CheckResultTotalFail(cr.TotalFail)
-        );
+        return new ControlResult(control, new CheckResultTotalFail(cr.TotalFail));
     }
-    
-    private static ComplianceSummary ToComplianceSummary(this SummaryCr? cr)
-    {
-        return new ComplianceSummary(
-            cr?.FailCount ?? 0,
-            cr?.PassCount ?? 0
-        );
-    }
+
+    private static ComplianceSummary ToComplianceSummary(this SummaryCr? cr) => new(
+        cr?.FailCount ?? 0,
+        cr?.PassCount ?? 0
+    );
 }

@@ -26,11 +26,7 @@ public sealed class HistoryEventPublisher<THistoryResource>(
             key
         );
 
-        HistoryEvent<THistoryResource> historyEvent = new(
-            Key: key,
-            PipelineEventType: eventType,
-            Resource: resource
-        );
+        HistoryEvent<THistoryResource> historyEvent = new(key, eventType, resource);
 
         await backgroundQueue.QueueBackgroundWorkItemAsync(historyEvent, ctx);
     }

@@ -8,7 +8,7 @@ namespace TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache;
 
 public class ResourceDictionaryCache<TKey, TValue>(IMetricsClient metricsClient)
     : Cache<ContextName, ConcurrentDictionary<TKey, TValue>>(metricsClient), IResourceDictionaryCache<TKey, TValue>
-where TKey : notnull
+    where TKey : notnull
 {
     protected override IEnumerable<Measurement<long>> GetCacheMeasurements()
     {

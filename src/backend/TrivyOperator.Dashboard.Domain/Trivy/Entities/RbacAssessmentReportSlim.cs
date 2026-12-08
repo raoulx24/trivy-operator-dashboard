@@ -12,14 +12,13 @@ public sealed record RbacAssessmentReportSlim(
     Scanner Scanner,
     SeverityCounters SeverityCounters,
     Timestamp LastSeenAt,
-    IReadOnlyList<CheckId> CheckIds)
-    : IResourceReport<RbacAssessmentReportSlim>, ISecurityAssessmentSlimReport<RbacAssessmentReportSlim, RbacAssessmentReport, Uid>, IHasSeverityCounters, INamespacedTrivyReport
+    IReadOnlyList<CheckId> CheckIds
+) : IResourceReport<RbacAssessmentReportSlim>,
+    ISecurityAssessmentSlimReport<RbacAssessmentReportSlim, RbacAssessmentReport, Uid>, IHasSeverityCounters,
+    INamespacedTrivyReport
 {
     public Uid Id => Metadata.Uid;
     public bool HasNamespaceName(NamespaceName namespaceName) => Metadata.NamespaceName == namespaceName;
-
-    public RbacAssessmentReport Hydrate(IReadOnlyList<Check> checks)
-        => new(Metadata, Scanner, SeverityCounters, LastSeenAt, checks);
 
     public RbacAssessmentReportSlim MergeFrom(RbacAssessmentReportSlim other)
     {
@@ -35,6 +34,13 @@ public sealed record RbacAssessmentReportSlim(
         };
     }
 
-    public bool IsOtherNewer(RbacAssessmentReportSlim other)
-        => other.LastSeenAt >= LastSeenAt;
+    public bool IsOtherNewer(RbacAssessmentReportSlim other) => other.LastSeenAt >= LastSeenAt;
+
+    public RbacAssessmentReport Hydrate(IReadOnlyList<Check> checks) => new(
+        Metadata,
+        Scanner,
+        SeverityCounters,
+        LastSeenAt,
+        checks
+    );
 }

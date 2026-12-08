@@ -6,14 +6,11 @@ using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.ClusterComplianceRepor
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 
-public class ClusterComplianceReportMapper :
-    IResourceMapper<ClusterComplianceReportCr, ClusterComplianceReport>,
+public class ClusterComplianceReportMapper : IResourceMapper<ClusterComplianceReportCr, ClusterComplianceReport>,
     IResourceKeyProvider<ClusterComplianceReportCr, Uid>
 {
-    public ClusterComplianceReport MapToDomain(ClusterComplianceReportCr cr, ClusterComplianceReport? existing)
-    {
-        return cr.ToClusterComplianceReport(existing);
-    }
-
     public Uid GetKey(ClusterComplianceReportCr kubernetesResource) => kubernetesResource.ToUidKey();
+
+    public ClusterComplianceReport MapToDomain(ClusterComplianceReportCr cr, ClusterComplianceReport? existing) =>
+        cr.ToClusterComplianceReport(existing);
 }

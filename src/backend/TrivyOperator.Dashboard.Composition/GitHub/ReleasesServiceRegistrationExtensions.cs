@@ -18,7 +18,7 @@ public static class ReleasesServiceRegistrationExtensions
     public static void AddGitHubRelatedServices(this IServiceCollection services, IConfiguration configuration)
     {
         GitHubCompositionMode mode = ReleasesCompositionResolver.Resolve(configuration);
-        
+
         services.Configure<ReleaseOptions>(configuration.GetSection("GitHub"));
 
         services.AddGitHubCommonServices();
@@ -38,7 +38,7 @@ public static class ReleasesServiceRegistrationExtensions
                 throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
         }
     }
-    
+
     // 2nd level - services registration
     private static void AddGitHubCommonServices(this IServiceCollection services)
     {
@@ -50,9 +50,10 @@ public static class ReleasesServiceRegistrationExtensions
     private static void AddGitHubUpdateServices(this IServiceCollection services)
     {
         services.AddHttpClient<IReleaseProvider, GitHubClient>(client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
-        });
+            {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
+            }
+        );
 
         services.AddHostedService<GitHubReleaseCacheTimedHostedService>();
     }

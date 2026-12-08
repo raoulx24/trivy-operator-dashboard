@@ -7,7 +7,6 @@ using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Options;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
-using TrivyOperator.Dashboard.Domain.Kubernetes.Entities;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
@@ -24,12 +23,10 @@ namespace TrivyOperator.Dashboard.Composition.WatcherStates;
 public static class WatcherStateServiceRegistrationExtensions
 {
     // 1st level - main entrance
-    public static void AddWatcherStateRelatedServices(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static void AddWatcherStateRelatedServices(this IServiceCollection services, IConfiguration configuration)
     {
         WatcherStateCompositionMode mode = WatcherStateCompositionResolver.Resolve(configuration);
-        
+
         switch (mode)
         {
             case WatcherStateCompositionMode.Disabled:
@@ -58,13 +55,11 @@ public static class WatcherStateServiceRegistrationExtensions
 
         Dictionary<string, bool> enabledReports = configuration.LoadEnabledTrivyReports();
 
-        services.AddSingleton<
-            ICache<WatcherId, WatcherStateInfo>, 
-            Cache<WatcherId, WatcherStateInfo>>();
+        services.AddSingleton<ICache<WatcherId, WatcherStateInfo>, Cache<WatcherId, WatcherStateInfo>>();
 
         // singleton (stateless), as it is also used by the WatcherStateCacheTimedHostedService
         services.AddSingleton<IKnownKubernetesTypeFactory, KnownKubernetesTypeFactory>();
-        
+
         services.AddScoped<IWatcherStatusService, WatcherStatusService>();
 
         services.AddHostedService<WatcherStateCacheTimedHostedService>();
@@ -73,7 +68,10 @@ public static class WatcherStateServiceRegistrationExtensions
     }
 
     // 3rd level - helpers
-    private static void AddWatcherRelatedEventProcessors(IServiceCollection services, IReadOnlyDictionary<string, bool> enabledReports)
+    private static void AddWatcherRelatedEventProcessors(
+        IServiceCollection services,
+        IReadOnlyDictionary<string, bool> enabledReports
+    )
     {
         // for each resource type, 2 services - kubernetes event processors
         // WatcherStateAlertRefresh<TResource, TKey>
@@ -84,7 +82,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterComplianceReport, Uid>,
                 WatcherStateAlertRefresh<ClusterComplianceReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterComplianceReport, Uid>,
                 WatcherStateEventProcessor<ClusterComplianceReport, Uid>>();
@@ -106,7 +104,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterInfraAssessmentReport, Uid>,
                 WatcherStateAlertRefresh<ClusterInfraAssessmentReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterInfraAssessmentReport, Uid>,
                 WatcherStateEventProcessor<ClusterInfraAssessmentReport, Uid>>();
@@ -117,7 +115,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterRbacAssessmentReport, Uid>,
                 WatcherStateAlertRefresh<ClusterRbacAssessmentReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterRbacAssessmentReport, Uid>,
                 WatcherStateEventProcessor<ClusterRbacAssessmentReport, Uid>>();
@@ -126,9 +124,8 @@ public static class WatcherStateServiceRegistrationExtensions
         if (enabledReports.GetValueOrDefault(nameof(ClusterSbomReport)))
         {
             services.AddSingleton<
-                IKubernetesEventProcessor<ClusterSbomReport, Uid>,
-                WatcherStateAlertRefresh<ClusterSbomReport, Uid>>();
-            
+                IKubernetesEventProcessor<ClusterSbomReport, Uid>, WatcherStateAlertRefresh<ClusterSbomReport, Uid>>();
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterSbomReport, Uid>,
                 WatcherStateEventProcessor<ClusterSbomReport, Uid>>();
@@ -139,7 +136,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterVulnerabilityReport, Uid>,
                 WatcherStateAlertRefresh<ClusterVulnerabilityReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ClusterVulnerabilityReport, Uid>,
                 WatcherStateEventProcessor<ClusterVulnerabilityReport, Uid>>();
@@ -148,9 +145,8 @@ public static class WatcherStateServiceRegistrationExtensions
         if (enabledReports.GetValueOrDefault(nameof(ConfigAuditReport)))
         {
             services.AddSingleton<
-                IKubernetesEventProcessor<ConfigAuditReport, Uid>,
-                WatcherStateAlertRefresh<ConfigAuditReport, Uid>>();
-            
+                IKubernetesEventProcessor<ConfigAuditReport, Uid>, WatcherStateAlertRefresh<ConfigAuditReport, Uid>>();
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ConfigAuditReport, Uid>,
                 WatcherStateEventProcessor<ConfigAuditReport, Uid>>();
@@ -161,7 +157,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<ExposedSecretReport, Digest>,
                 WatcherStateAlertRefresh<ExposedSecretReport, Digest>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<ExposedSecretReport, Digest>,
                 WatcherStateEventProcessor<ExposedSecretReport, Digest>>();
@@ -172,7 +168,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<InfraAssessmentReport, Uid>,
                 WatcherStateAlertRefresh<InfraAssessmentReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<InfraAssessmentReport, Uid>,
                 WatcherStateEventProcessor<InfraAssessmentReport, Uid>>();
@@ -183,7 +179,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<RbacAssessmentReport, Uid>,
                 WatcherStateAlertRefresh<RbacAssessmentReport, Uid>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<RbacAssessmentReport, Uid>,
                 WatcherStateEventProcessor<RbacAssessmentReport, Uid>>();
@@ -192,12 +188,10 @@ public static class WatcherStateServiceRegistrationExtensions
         if (enabledReports.GetValueOrDefault(nameof(SbomReport)))
         {
             services.AddSingleton<
-                IKubernetesEventProcessor<SbomReport, Digest>,
-                WatcherStateAlertRefresh<SbomReport, Digest>>();
-            
+                IKubernetesEventProcessor<SbomReport, Digest>, WatcherStateAlertRefresh<SbomReport, Digest>>();
+
             services.AddSingleton<
-                IKubernetesEventProcessor<SbomReport, Digest>,
-                WatcherStateEventProcessor<SbomReport, Digest>>();
+                IKubernetesEventProcessor<SbomReport, Digest>, WatcherStateEventProcessor<SbomReport, Digest>>();
         }
 
         if (enabledReports.GetValueOrDefault(nameof(VulnerabilityReport)))
@@ -205,7 +199,7 @@ public static class WatcherStateServiceRegistrationExtensions
             services.AddSingleton<
                 IKubernetesEventProcessor<VulnerabilityReport, Digest>,
                 WatcherStateAlertRefresh<VulnerabilityReport, Digest>>();
-            
+
             services.AddSingleton<
                 IKubernetesEventProcessor<VulnerabilityReport, Digest>,
                 WatcherStateEventProcessor<VulnerabilityReport, Digest>>();

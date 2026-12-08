@@ -13,7 +13,7 @@ namespace TrivyOperator.Dashboard.Infrastructure.StaticFiles;
 // copies in wwwroot (local runs) it never kicks in
 public class PrecompressedStaticFilesMiddleware(IWebHostEnvironment environment) : IMiddleware
 {
-    private static readonly string[] CompressedExtensions = [".js", ".css", ".svg"];
+    private static readonly string[] CompressedExtensions = [".js", ".css", ".svg",];
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
@@ -41,8 +41,7 @@ public class PrecompressedStaticFilesMiddleware(IWebHostEnvironment environment)
         context.Response.Headers.Append(HeaderNames.Vary, HeaderNames.AcceptEncoding);
 
         string? suffix = brExists && Accepts(context.Request, "br") ? ".br"
-            : gzExists && Accepts(context.Request, "gzip") ? ".gz"
-            : null;
+            : gzExists && Accepts(context.Request, "gzip") ? ".gz" : null;
 
         if (suffix is null)
         {
@@ -69,7 +68,12 @@ public class PrecompressedStaticFilesMiddleware(IWebHostEnvironment environment)
         IList<StringWithQualityHeaderValue> acceptEncoding = request.GetTypedHeaders().AcceptEncoding;
 
         StringWithQualityHeaderValue? match =
-            acceptEncoding.FirstOrDefault(value => StringSegment.Equals(value.Value, encoding, StringComparison.OrdinalIgnoreCase)) ??
+            acceptEncoding.FirstOrDefault(value => StringSegment.Equals(
+                    value.Value,
+                    encoding,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            ) ??
             acceptEncoding.FirstOrDefault(value => value.Value == "*");
 
         return match is not null && match.Quality != 0;

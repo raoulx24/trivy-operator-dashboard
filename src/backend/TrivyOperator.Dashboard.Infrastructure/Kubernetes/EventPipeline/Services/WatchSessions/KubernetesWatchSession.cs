@@ -7,11 +7,11 @@ using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Options;
 using TrivyOperator.Dashboard.Application.Shared.Models;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Mappers;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.EventPublishers.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.ResourceWatches.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.WatchSessions.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.WatchSessions.Failures.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.WatchSessions;
 
@@ -43,8 +43,6 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
     // malformed objects already logged as warnings (uid / resourceVersion), to keep the log readable on re-lists
     private readonly HashSet<string> loggedMalformedObjects = [];
 
-    private Task? runningTask;
-
     // the failure streak; reset by any sign of health (a listed page, a received watch event)
     private int consecutiveFailures;
     private DateTime failingSince;
@@ -52,8 +50,15 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
     // an initial list published some pages and did not complete; the next list must start from a clean state
     private bool initialListIncomplete;
 
+    private Task? runningTask;
+
     public bool IsRunning =>
-        runningTask is { IsCompleted: false };
+        runningTask is { IsCompleted: false, };
+
+    // the page size of this type (Watchers:ResourceListPageSizes), else the global one; computed once
+    private int ResourceListPageSize => field > 0 ? field : field = GetResourceListPageSize();
+
+    public void Dispose() => cancellationTokenSource.Dispose();
 
     public void Start(CancellationToken ctx = default)
     {
@@ -69,10 +74,7 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
         }
 
         CancellationToken linkedCancellationToken =
-            CancellationTokenSource.CreateLinkedTokenSource(
-                ctx,
-                cancellationTokenSource.Token
-            ).Token;
+            CancellationTokenSource.CreateLinkedTokenSource(ctx, cancellationTokenSource.Token).Token;
 
         runningTask = Run(linkedCancellationToken);
     }
@@ -138,8 +140,12 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
                 phase = WatchPhase.WatchOpen;
                 bool receivedAnyEvent = false;
 
-                IAsyncEnumerable<WatchEvent<TKubernetesObject>> watchList =
-                    resourceWatch.GetWatchList(scope, resourceVersion, GetWatcherRandomTimeout(), ctx);
+                IAsyncEnumerable<WatchEvent<TKubernetesObject>> watchList = resourceWatch.GetWatchList(
+                    scope,
+                    resourceVersion,
+                    GetWatcherRandomTimeout(),
+                    ctx
+                );
 
                 await foreach (WatchEvent<TKubernetesObject> watchEvent in watchList)
                 {
@@ -222,7 +228,6 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
 
             continueToken = page.ContinueToken;
             resourceVersion = page.ResourceVersion;
-
         } while (!string.IsNullOrEmpty(continueToken) && !ctx.IsCancellationRequested);
 
         if (!ctx.IsCancellationRequested)
@@ -238,18 +243,14 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
     // the throttle slot is kept while waiting, which also keeps the pressure on the API server low
     private async Task<ResourcePage<TKubernetesObject>> GetInitialResourcesPage(
         string? continueToken,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         while (true)
         {
             try
             {
-                return await resourceWatch.GetInitialResources(
-                    scope,
-                    continueToken,
-                    ResourceListPageSize,
-                    ctx
-                );
+                return await resourceWatch.GetInitialResources(scope, continueToken, ResourceListPageSize, ctx);
             }
             catch (Exception ex) when (!string.IsNullOrEmpty(continueToken) && !ctx.IsCancellationRequested)
             {
@@ -310,8 +311,7 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
         TimeSpan retryDelay = retryPolicy.GetDelay(failure);
 
         LogLevel logLevel = failure.Category == WatchFailureCategory.Gone || !retryPolicy.IsRed(failure)
-            ? LogLevel.Warning
-            : LogLevel.Error;
+            ? LogLevel.Warning : LogLevel.Error;
 
         logger.Log(
             logLevel,
@@ -352,16 +352,10 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
         failingSince = failure.FailingSince;
     }
 
-    private void ResetFailures()
-    {
-        consecutiveFailures = 0;
-    }
+    private void ResetFailures() => consecutiveFailures = 0;
 
-    private static bool IsRetryableInPlace(WatchFailureCategory category) => category is
-        WatchFailureCategory.Throttled
-        or WatchFailureCategory.ServerTransient
-        or WatchFailureCategory.Transport
-        or WatchFailureCategory.Unauthorized;
+    private static bool IsRetryableInPlace(WatchFailureCategory category) => category is WatchFailureCategory.Throttled
+        or WatchFailureCategory.ServerTransient or WatchFailureCategory.Transport or WatchFailureCategory.Unauthorized;
 
     private static string? GetResourceVersion(WatchEvent<TKubernetesObject> watchEvent)
     {
@@ -370,23 +364,18 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
         return string.IsNullOrEmpty(resourceVersion) ? null : resourceVersion;
     }
 
-    // the page size of this type (Watchers:ResourceListPageSizes), else the global one; computed once
-    private int ResourceListPageSize => field > 0 ? field : field = GetResourceListPageSize();
-
     private int GetResourceListPageSize()
     {
         WatchersOptions watchersOptions = options.Value;
         string? reportName = knownKubernetesTypeFactory.GetName(typeof(TKubernetesObject));
 
         // case-insensitive: keys coming from environment variables are upper case
-        KeyValuePair<string, int>? configured = reportName is null
-            ? null
-            : watchersOptions.ResourceListPageSizes
-                .Where(kvp => string.Equals(kvp.Key, reportName, StringComparison.OrdinalIgnoreCase))
-                .Select(static kvp => (KeyValuePair<string, int>?)kvp)
-                .FirstOrDefault();
+        KeyValuePair<string, int>? configured = reportName is null ? null : watchersOptions.ResourceListPageSizes
+            .Where(kvp => string.Equals(kvp.Key, reportName, StringComparison.OrdinalIgnoreCase))
+            .Select(static kvp => (KeyValuePair<string, int>?)kvp)
+            .FirstOrDefault();
 
-        if (configured is not { Value: var pageSize })
+        if (configured is not { Value: var pageSize, })
         {
             return Math.Max(1, watchersOptions.ResourceListPageSize);
         }
@@ -410,10 +399,5 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
         int configuredTimeout = options.Value.WatchTimeoutInSeconds;
 
         return Random.Shared.Next(configuredTimeout, (int)(configuredTimeout * 1.1));
-    }
-
-    public void Dispose()
-    {
-        cancellationTokenSource.Dispose();
     }
 }

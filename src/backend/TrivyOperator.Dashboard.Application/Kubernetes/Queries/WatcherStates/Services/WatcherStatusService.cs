@@ -7,9 +7,8 @@ using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
 using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Options;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Models;
-using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
-using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 
 namespace TrivyOperator.Dashboard.Application.Kubernetes.Queries.WatcherStates.Services;
 
@@ -34,7 +33,12 @@ public class WatcherStatusService(
         return Task.FromResult<IEnumerable<WatcherStatusDto>>(cachedValues);
     }
 
-    public async Task<OperationResult> RecreateWatcher(string kubernetesObjectType, string? contextName, string namespaceName, CancellationToken ctx = default)
+    public async Task<OperationResult> RecreateWatcher(
+        string kubernetesObjectType,
+        string? contextName,
+        string namespaceName,
+        CancellationToken ctx = default
+    )
     {
         if (string.IsNullOrWhiteSpace(kubernetesObjectType))
         {
@@ -48,13 +52,13 @@ public class WatcherStatusService(
         Type watchedKubernetesType = knownKubernetesTypeFactory.Get(kubernetesObjectType);
 
         IKubernetesWatcherRegistry? watcherRegistry =
-            clusterScopedWatchers.FirstOrDefault(x => x.WatchedKubernetesObjectType == watchedKubernetesType)
-            ?? (IKubernetesWatcherRegistry?)namespacedWatchers.FirstOrDefault(x => x.WatchedKubernetesObjectType == watchedKubernetesType);
+            clusterScopedWatchers.FirstOrDefault(x => x.WatchedKubernetesObjectType == watchedKubernetesType) ??
+            (IKubernetesWatcherRegistry?)namespacedWatchers.FirstOrDefault(x =>
+                x.WatchedKubernetesObjectType == watchedKubernetesType
+            );
 
-        WatcherScope scope = new(
-            new ContextName(contextName),
-            new NamespaceName(namespaceName));
-        
+        WatcherScope scope = new(new ContextName(contextName), new NamespaceName(namespaceName));
+
         if (watcherRegistry is null)
         {
             return new OperationResult
@@ -63,15 +67,13 @@ public class WatcherStatusService(
                 Message = $"No watcher found for {kubernetesObjectType} in {scope}.",
             };
         }
-        
+
         await watcherRegistry.RecreateWatcher(scope, ctx);
 
         return new OperationResult
         {
             Success = true,
-            Message =
-                $"Watcher for {kubernetesObjectType} in {scope} has been recreated.",
+            Message = $"Watcher for {kubernetesObjectType} in {scope} has been recreated.",
         };
-
     }
 }

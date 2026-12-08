@@ -18,7 +18,8 @@ public sealed record OnDemandScanDto(
     DateTime? FinishedAt,
     string? ImageDigest,
     string[] ProducedReportTypes,
-    string? FailureMessage);
+    string? FailureMessage
+);
 
 // Image: from the last scan of the digest (null once that scan record expired); the reports carry no occurrences,
 // so their own image name fields are empty
@@ -30,4 +31,5 @@ public sealed record OnDemandScanResultDto(
     DateTime ExpiresAt,
     VulnerabilityReportImageDto? VulnerabilityReport,
     ExposedSecretReportImageDto? ExposedSecretReport,
-    SbomReportImageDto? SbomReport);
+    SbomReportImageDto? SbomReport
+);

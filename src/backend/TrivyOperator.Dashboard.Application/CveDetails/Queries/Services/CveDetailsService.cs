@@ -3,10 +3,9 @@ using TrivyOperator.Dashboard.Application.CveDetails.Abstractions;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Models;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
+using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Domain.CveDetails.Entities;
 using TrivyOperator.Dashboard.Domain.Shared.ValueObjects;
-using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 
 namespace TrivyOperator.Dashboard.Application.CveDetails.Queries.Services;
 
@@ -18,7 +17,8 @@ namespace TrivyOperator.Dashboard.Application.CveDetails.Queries.Services;
 public class CveDetailsService(
     ICveDetailsSubjects? subjects,
     ICache<CveId, CveSourceResult<CveDetailsInfo>> cache,
-    ICveDetailsProvider provider) : QueryService, ICveDetailsService
+    ICveDetailsProvider provider
+) : QueryService, ICveDetailsService
 {
     private readonly ConcurrentDictionary<CveId, Lazy<Task<CveSourceResult<CveDetailsInfo>>>> inFlight = new();
 
@@ -41,14 +41,15 @@ public class CveDetailsService(
             return CveDetailsResult.Found(cached.ToCveDetailsDto(id));
         }
 
-        Lazy<Task<CveSourceResult<CveDetailsInfo>>> call =
-            inFlight.GetOrAdd(id, key => new Lazy<Task<CveSourceResult<CveDetailsInfo>>>(() => Fetch(key)));
+        Lazy<Task<CveSourceResult<CveDetailsInfo>>> call = inFlight.GetOrAdd(
+            id,
+            key => new Lazy<Task<CveSourceResult<CveDetailsInfo>>>(() => Fetch(key))
+        );
 
         // the caller may give up (ctx); the shared call goes on for the others (bounded by the client timeout)
         CveSourceResult<CveDetailsInfo> result = await call.Value.WaitAsync(ctx);
 
-        return result.Status == CveSourceStatuses.NotListed
-            ? CveDetailsResult.Of(CveDetailsLookupOutcomes.NotListed)
+        return result.Status == CveSourceStatuses.NotListed ? CveDetailsResult.Of(CveDetailsLookupOutcomes.NotListed)
             : CveDetailsResult.Found(result.ToCveDetailsDto(id));
     }
 

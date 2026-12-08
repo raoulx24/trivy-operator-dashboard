@@ -26,7 +26,7 @@ public sealed class PurlDetailsCollector<TReport>(
 
         foreach (Component component in report.Components)
         {
-            if (component.Purl is not { IsValid: true } purl)
+            if (component.Purl is not { IsValid: true, } purl)
             {
                 continue;
             }
@@ -50,7 +50,8 @@ public sealed class PurlDetailsCollector<TReport>(
         // a purl removed meanwhile by the housekeeping (not expected, it was just touched) keeps the report's instance
         ImagePurls image = ImagePurls.Create(
             report.Id,
-            licensesByPurl.Keys.Select(x => stored.TryGetValue(x, out PurlDetail? detail) ? detail.Id : x));
+            licensesByPurl.Keys.Select(x => stored.TryGetValue(x, out PurlDetail? detail) ? detail.Id : x)
+        );
 
         await imagePurls.Upsert(image, report.LastSeenAt, ctx);
     }

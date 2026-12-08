@@ -20,24 +20,22 @@ public sealed record ImagePurls : IDetail<Digest>
         this.purls = purls;
     }
 
+    public IReadOnlyList<Purl> Purls => purls;
+
     public Digest Id { get; }
 
-    public IReadOnlyList<Purl> Purls => purls;
+    public bool Equals(ImagePurls? other) =>
+        other is not null && Id == other.Id && purls.AsSpan().SequenceEqual(other.purls);
 
     public static ImagePurls Create(Digest id, IEnumerable<Purl> purls)
     {
-        Purl[] sorted = [.. purls.Where(static x => x.IsValid).Distinct()];
+        Purl[] sorted = [.. purls.Where(static x => x.IsValid).Distinct(),];
         Array.Sort(sorted, OrdinalComparer);
 
         return new ImagePurls(id, sorted);
     }
 
     public bool Contains(Purl purl) => Array.BinarySearch(purls, purl, OrdinalComparer) >= 0;
-
-    public bool Equals(ImagePurls? other)
-        => other is not null &&
-           Id == other.Id &&
-           purls.AsSpan().SequenceEqual(other.purls);
 
     public override int GetHashCode() => Id.GetHashCode();
 }

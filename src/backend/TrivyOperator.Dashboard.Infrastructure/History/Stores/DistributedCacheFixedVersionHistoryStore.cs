@@ -29,86 +29,95 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
     private const string KeyPrefix = "fv:{";
     private const string KeySuffix = "}";
     private const string AllKeysPattern = "fv:{*}";
-    private static readonly RedisKey ChangesKey = "fv:changes";
-    private static readonly RedisKey StartedAtKey = "fv:startedAt";
 
     private const string FixedVersionFieldName = "fixedVersion";
     private const string AtFieldName = "at";
     private const string TouchedAtFieldName = "touchedAt";
     private const string EntriesFieldName = "entries";
+    private static readonly RedisKey ChangesKey = "fv:changes";
+    private static readonly RedisKey StartedAtKey = "fv:startedAt";
 
     private static readonly RedisValue[] StateFields = [FixedVersionFieldName, AtFieldName, TouchedAtFieldName,];
 
     public async Task<IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState>> GetStatesAsync(
         IReadOnlyCollection<PackageVulnerabilityKey> keys,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         if (keys.Count == 0)
         {
             return new Dictionary<PackageVulnerabilityKey, FixedVersionState>();
         }
 
-        return await executor.ExecuteAsync(async db =>
-        {
-            IBatch batch = db.CreateBatch();
-            List<(PackageVulnerabilityKey Key, Task<RedisValue[]> Values)> reads =
-            [
-                .. keys.Select(key => (key, batch.HashGetAsync(ToRedisKey(key), StateFields))),
-            ];
-            batch.Execute();
-            await Task.WhenAll(reads.Select(x => x.Values));
-
-            Dictionary<PackageVulnerabilityKey, FixedVersionState> result = [];
-
-            foreach ((PackageVulnerabilityKey key, Task<RedisValue[]> values) in reads)
+        return await executor.ExecuteAsync(
+            async db =>
             {
-                FixedVersionState? state = ToState(key, values.Result);
+                IBatch batch = db.CreateBatch();
+                List<(PackageVulnerabilityKey Key, Task<RedisValue[]> Values)> reads =
+                [
+                    .. keys.Select(key => (key, batch.HashGetAsync(ToRedisKey(key), StateFields))),
+                ];
+                batch.Execute();
+                await Task.WhenAll(reads.Select(x => x.Values));
 
-                if (state is not null)
+                Dictionary<PackageVulnerabilityKey, FixedVersionState> result = [];
+
+                foreach ((PackageVulnerabilityKey key, Task<RedisValue[]> values) in reads)
                 {
-                    result[key] = state;
-                }
-            }
+                    FixedVersionState? state = ToState(key, values.Result);
 
-            return (IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState>)result;
-        }, ctx);
+                    if (state is not null)
+                    {
+                        result[key] = state;
+                    }
+                }
+
+                return (IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState>)result;
+            },
+            ctx
+        );
     }
 
     public async Task<IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionTimeline>> GetTimelinesAsync(
         IReadOnlyCollection<PackageVulnerabilityKey> keys,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         if (keys.Count == 0)
         {
             return new Dictionary<PackageVulnerabilityKey, FixedVersionTimeline>();
         }
 
-        return await executor.ExecuteAsync(async db =>
-        {
-            IBatch batch = db.CreateBatch();
-            List<(PackageVulnerabilityKey Key, Task<RedisValue> Value)> reads =
-            [
-                .. keys.Select(key => (key, batch.HashGetAsync(ToRedisKey(key), EntriesFieldName))),
-            ];
-            batch.Execute();
-            await Task.WhenAll(reads.Select(x => x.Value));
-
-            Dictionary<PackageVulnerabilityKey, FixedVersionTimeline> result = [];
-
-            foreach ((PackageVulnerabilityKey key, Task<RedisValue> value) in reads)
+        return await executor.ExecuteAsync(
+            async db =>
             {
-                FixedVersionTimeline? timeline = FixedVersionTimeline.FromEntries(
-                    key,
-                    [.. DeserializeEntries(value.Result, key).Select(ToDomain),]);
+                IBatch batch = db.CreateBatch();
+                List<(PackageVulnerabilityKey Key, Task<RedisValue> Value)> reads =
+                [
+                    .. keys.Select(key => (key, batch.HashGetAsync(ToRedisKey(key), EntriesFieldName))),
+                ];
+                batch.Execute();
+                await Task.WhenAll(reads.Select(x => x.Value));
 
-                if (timeline is not null)
+                Dictionary<PackageVulnerabilityKey, FixedVersionTimeline> result = [];
+
+                foreach ((PackageVulnerabilityKey key, Task<RedisValue> value) in reads)
                 {
-                    result[key] = timeline;
-                }
-            }
+                    FixedVersionTimeline? timeline = FixedVersionTimeline.FromEntries(
+                        key,
+                        [.. DeserializeEntries(value.Result, key).Select(ToDomain),]
+                    );
 
-            return (IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionTimeline>)result;
-        }, ctx);
+                    if (timeline is not null)
+                    {
+                        result[key] = timeline;
+                    }
+                }
+
+                return (IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionTimeline>)result;
+            },
+            ctx
+        );
     }
 
     public async Task ApplyAsync(IReadOnlyCollection<FixedVersionWrite> writes, CancellationToken ctx = default)
@@ -118,107 +127,129 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
             return;
         }
 
-        await executor.ExecuteAsync(async db =>
-        {
-            // a change appends to the stored entries, so they are read first (one round trip)
-            FixedVersionWrite[] changes = [.. writes.Where(x => x.Kind == FixedVersionWriteKind.Change),];
-            Dictionary<PackageVulnerabilityKey, FixedVersionEntryPersistenceModel[]> storedEntries = [];
-
-            if (changes.Length > 0)
+        await executor.ExecuteAsync(
+            async db =>
             {
-                IBatch readBatch = db.CreateBatch();
-                List<(PackageVulnerabilityKey Key, Task<RedisValue> Value)> reads =
-                [
-                    .. changes.Select(x => (x.Key, readBatch.HashGetAsync(ToRedisKey(x.Key), EntriesFieldName))),
-                ];
-                readBatch.Execute();
-                await Task.WhenAll(reads.Select(x => x.Value));
+                // a change appends to the stored entries, so they are read first (one round trip)
+                FixedVersionWrite[] changes = [.. writes.Where(x => x.Kind == FixedVersionWriteKind.Change),];
+                Dictionary<PackageVulnerabilityKey, FixedVersionEntryPersistenceModel[]> storedEntries = [];
 
-                foreach ((PackageVulnerabilityKey key, Task<RedisValue> value) in reads)
+                if (changes.Length > 0)
                 {
-                    storedEntries[key] = DeserializeEntries(value.Result, key);
+                    IBatch readBatch = db.CreateBatch();
+                    List<(PackageVulnerabilityKey Key, Task<RedisValue> Value)> reads =
+                    [
+                        .. changes.Select(x => (x.Key, readBatch.HashGetAsync(ToRedisKey(x.Key), EntriesFieldName))),
+                    ];
+                    readBatch.Execute();
+                    await Task.WhenAll(reads.Select(x => x.Value));
+
+                    foreach ((PackageVulnerabilityKey key, Task<RedisValue> value) in reads)
+                    {
+                        storedEntries[key] = DeserializeEntries(value.Result, key);
+                    }
                 }
-            }
 
-            IBatch writeBatch = db.CreateBatch();
-            List<Task> pending = [];
+                IBatch writeBatch = db.CreateBatch();
+                List<Task> pending = [];
 
-            if (writes.Any(x => x.Kind == FixedVersionWriteKind.Baseline))
-            {
-                pending.Add(writeBatch.StringSetAsync(StartedAtKey, FormatTimestamp(Timestamp.Now()), when: When.NotExists));
-            }
-
-            foreach (FixedVersionWrite write in writes)
-            {
-                RedisKey redisKey = ToRedisKey(write.Key);
-                string touchedAt = FormatTimestamp(write.TouchedAt);
-
-                switch (write.Kind)
+                if (writes.Any(x => x.Kind == FixedVersionWriteKind.Baseline))
                 {
-                    case FixedVersionWriteKind.Touch:
-                        pending.Add(writeBatch.HashSetAsync(redisKey, TouchedAtFieldName, touchedAt));
-                        break;
-
-                    case FixedVersionWriteKind.Baseline:
-                    case FixedVersionWriteKind.Change:
-                        FixedVersionEntry entry = write.Entry!;
-                        FixedVersionEntryPersistenceModel[] entries = write.Kind == FixedVersionWriteKind.Baseline
-                            ? [ToPersistenceModel(entry),]
-                            : [.. storedEntries.GetValueOrDefault(write.Key, []), ToPersistenceModel(entry),];
-
-                        pending.Add(writeBatch.HashSetAsync(redisKey,
-                        [
-                            new HashEntry(FixedVersionFieldName, entry.FixedVersion?.Value ?? string.Empty),
-                            new HashEntry(AtFieldName, FormatTimestamp(entry.At)),
-                            new HashEntry(TouchedAtFieldName, touchedAt),
-                            new HashEntry(EntriesFieldName, SerializeEntries(entries)),
-                        ]));
-
-                        if (write.Kind == FixedVersionWriteKind.Change)
-                        {
-                            pending.Add(writeBatch.SortedSetAddAsync(
-                                ChangesKey,
-                                ToChangeMember(write.Key, entry.At),
-                                ToScore(entry.At)));
-                        }
-
-                        break;
-
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(writes), write.Kind, "Unknown fixed version write kind.");
+                    pending.Add(
+                        writeBatch.StringSetAsync(StartedAtKey, FormatTimestamp(Timestamp.Now()), when: When.NotExists)
+                    );
                 }
-            }
 
-            writeBatch.Execute();
-            await Task.WhenAll(pending);
-        }, ctx);
+                foreach (FixedVersionWrite write in writes)
+                {
+                    RedisKey redisKey = ToRedisKey(write.Key);
+                    string touchedAt = FormatTimestamp(write.TouchedAt);
+
+                    switch (write.Kind)
+                    {
+                        case FixedVersionWriteKind.Touch:
+                            pending.Add(writeBatch.HashSetAsync(redisKey, TouchedAtFieldName, touchedAt));
+                            break;
+
+                        case FixedVersionWriteKind.Baseline:
+                        case FixedVersionWriteKind.Change:
+                            FixedVersionEntry entry = write.Entry!;
+                            FixedVersionEntryPersistenceModel[] entries = write.Kind == FixedVersionWriteKind.Baseline
+                                ? [ToPersistenceModel(entry),] :
+                                [
+                                    .. storedEntries.GetValueOrDefault(write.Key, []), ToPersistenceModel(entry),
+                                ];
+
+                            pending.Add(
+                                writeBatch.HashSetAsync(
+                                    redisKey,
+                                    [
+                                        new HashEntry(FixedVersionFieldName, entry.FixedVersion?.Value ?? string.Empty),
+                                        new HashEntry(AtFieldName, FormatTimestamp(entry.At)),
+                                        new HashEntry(TouchedAtFieldName, touchedAt),
+                                        new HashEntry(EntriesFieldName, SerializeEntries(entries)),
+                                    ]
+                                )
+                            );
+
+                            if (write.Kind == FixedVersionWriteKind.Change)
+                            {
+                                pending.Add(
+                                    writeBatch.SortedSetAddAsync(
+                                        ChangesKey,
+                                        ToChangeMember(write.Key, entry.At),
+                                        ToScore(entry.At)
+                                    )
+                                );
+                            }
+
+                            break;
+
+                        default:
+                            throw new ArgumentOutOfRangeException(
+                                nameof(writes),
+                                write.Kind,
+                                "Unknown fixed version write kind."
+                            );
+                    }
+                }
+
+                writeBatch.Execute();
+                await Task.WhenAll(pending);
+            },
+            ctx
+        );
     }
 
-    public async Task<Timestamp?> GetTrackingStartedAtAsync(CancellationToken ctx = default)
-    {
-        return await executor.ExecuteAsync(async db =>
-        {
-            DateTime? startedAt = ParseTimestamp(await db.StringGetAsync(StartedAtKey));
+    public async Task<Timestamp?> GetTrackingStartedAtAsync(CancellationToken ctx = default) =>
+        await executor.ExecuteAsync(
+            async db =>
+            {
+                DateTime? startedAt = ParseTimestamp(await db.StringGetAsync(StartedAtKey));
 
-            return startedAt is null ? (Timestamp?)null : new Timestamp(startedAt.Value);
-        }, ctx);
-    }
+                return startedAt is null ? (Timestamp?)null : new Timestamp(startedAt.Value);
+            },
+            ctx
+        );
 
     public async Task<IReadOnlyList<FixedVersionEntry>> GetEntriesAsync(
         PackageVulnerabilityKey key,
-        CancellationToken ctx = default)
-    {
-        return await executor.ExecuteAsync(async db =>
+        CancellationToken ctx = default
+    ) => await executor.ExecuteAsync(
+        async db =>
         {
             RedisValue value = await db.HashGetAsync(ToRedisKey(key), EntriesFieldName);
 
             return (IReadOnlyList<FixedVersionEntry>)[.. DeserializeEntries(value, key).Select(ToDomain),];
-        }, ctx);
-    }
+        },
+        ctx
+    );
 
-    public async Task<IReadOnlyList<FixedVersionChange>> GetChangesAsync(Timestamp from, CancellationToken ctx = default)
-    {
-        return await executor.ExecuteAsync(async db =>
+    public async Task<IReadOnlyList<FixedVersionChange>> GetChangesAsync(
+        Timestamp from,
+        CancellationToken ctx = default
+    ) => await executor.ExecuteAsync(
+        async db =>
         {
             RedisValue[] members = await db.SortedSetRangeByScoreAsync(ChangesKey, ToScore(from));
 
@@ -230,7 +261,11 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
 
                 if (change is null)
                 {
-                    logger.LogWarning("Invalid member {member} in {distributedCacheKey}. Skipping", member.ToString(), ChangesKey.ToString());
+                    logger.LogWarning(
+                        "Invalid member {member} in {distributedCacheKey}. Skipping",
+                        member.ToString(),
+                        ChangesKey.ToString()
+                    );
                     continue;
                 }
 
@@ -238,78 +273,89 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
             }
 
             return (IReadOnlyList<FixedVersionChange>)result;
-        }, ctx);
-    }
+        },
+        ctx
+    );
 
-    public async Task<IReadOnlyList<FixedVersionState>> GetAllStatesAsync(CancellationToken ctx = default)
-    {
-        return await executor.ExecuteAsync(async db =>
-        {
-            List<FixedVersionState> result = [];
-
-            await foreach (RedisKey redisKey in DistributedCachePrimitives.ScanKeysAsync(db, AllKeysPattern, ct: ctx))
+    public async Task<IReadOnlyList<FixedVersionState>> GetAllStatesAsync(CancellationToken ctx = default) =>
+        await executor.ExecuteAsync(
+            async db =>
             {
-                ctx.ThrowIfCancellationRequested();
+                List<FixedVersionState> result = [];
 
-                PackageVulnerabilityKey? key = ParseRedisKey(redisKey.ToString());
-
-                if (key is null)
+                await foreach (RedisKey redisKey in DistributedCachePrimitives.ScanKeysAsync(
+                                   db,
+                                   AllKeysPattern,
+                                   ct: ctx
+                               ))
                 {
-                    logger.LogWarning("Key {distributedCacheKey} is not a fixed version history key. Skipping", redisKey.ToString());
-                    continue;
+                    ctx.ThrowIfCancellationRequested();
+
+                    PackageVulnerabilityKey? key = ParseRedisKey(redisKey.ToString());
+
+                    if (key is null)
+                    {
+                        logger.LogWarning(
+                            "Key {distributedCacheKey} is not a fixed version history key. Skipping",
+                            redisKey.ToString()
+                        );
+                        continue;
+                    }
+
+                    RedisValue[] values = await db.HashGetAsync(redisKey, StateFields);
+                    FixedVersionState? state = ToState(key.Value, values);
+
+                    if (state is not null)
+                    {
+                        result.Add(state);
+                    }
                 }
 
-                RedisValue[] values = await db.HashGetAsync(redisKey, StateFields);
-                FixedVersionState? state = ToState(key.Value, values);
+                return (IReadOnlyList<FixedVersionState>)result;
+            },
+            ctx
+        );
 
-                if (state is not null)
+    public async Task<bool> DeleteIfUntouchedAsync(FixedVersionState state, CancellationToken ctx = default) =>
+        await executor.ExecuteAsync(
+            async db =>
+            {
+                RedisKey redisKey = ToRedisKey(state.Key);
+
+                RedisValue[] values = await db.HashGetAsync(redisKey, [EntriesFieldName, TouchedAtFieldName,]);
+                RedisValue storedTouchedAt = values[1];
+
+                // touched since the caller read the state: an event saw the pair in between, keep it
+                if (ParseTimestamp(storedTouchedAt) is { } touchedAt && touchedAt > state.TouchedAt.Value)
                 {
-                    result.Add(state);
+                    return false;
                 }
-            }
 
-            return (IReadOnlyList<FixedVersionState>)result;
-        }, ctx);
-    }
+                // the changes of the pair are removed with it; their members are rebuilt from the entries
+                RedisValue[] changeMembers =
+                [
+                    .. DeserializeEntries(values[0], state.Key)
+                        .Skip(1)
+                        .Select(x => (RedisValue)ToChangeMember(state.Key, new Timestamp(x.At))),
+                ];
 
-    public async Task<bool> DeleteIfUntouchedAsync(FixedVersionState state, CancellationToken ctx = default)
-    {
-        return await executor.ExecuteAsync(async db =>
-        {
-            RedisKey redisKey = ToRedisKey(state.Key);
+                // conditional on the touch just read: an event between the read and the delete keeps the pair
+                ITransaction transaction = db.CreateTransaction();
+                transaction.AddCondition(
+                    storedTouchedAt.IsNull ? Condition.HashNotExists(redisKey, TouchedAtFieldName)
+                        : Condition.HashEqual(redisKey, TouchedAtFieldName, storedTouchedAt)
+                );
+                _ = transaction.KeyDeleteAsync(redisKey);
 
-            RedisValue[] values = await db.HashGetAsync(redisKey, [EntriesFieldName, TouchedAtFieldName,]);
-            RedisValue storedTouchedAt = values[1];
+                if (changeMembers.Length > 0)
+                {
+                    _ = transaction.SortedSetRemoveAsync(ChangesKey, changeMembers);
+                }
 
-            // touched since the caller read the state: an event saw the pair in between, keep it
-            if (ParseTimestamp(storedTouchedAt) is { } touchedAt && touchedAt > state.TouchedAt.Value)
-            {
-                return false;
-            }
-
-            // the changes of the pair are removed with it; their members are rebuilt from the entries
-            RedisValue[] changeMembers =
-            [
-                .. DeserializeEntries(values[0], state.Key)
-                    .Skip(1)
-                    .Select(x => (RedisValue)ToChangeMember(state.Key, new Timestamp(x.At))),
-            ];
-
-            // conditional on the touch just read: an event between the read and the delete keeps the pair
-            ITransaction transaction = db.CreateTransaction();
-            transaction.AddCondition(storedTouchedAt.IsNull
-                ? Condition.HashNotExists(redisKey, TouchedAtFieldName)
-                : Condition.HashEqual(redisKey, TouchedAtFieldName, storedTouchedAt));
-            _ = transaction.KeyDeleteAsync(redisKey);
-
-            if (changeMembers.Length > 0)
-            {
-                _ = transaction.SortedSetRemoveAsync(ChangesKey, changeMembers);
-            }
-
-            return await transaction.ExecuteAsync();
-        }, ctx);
-    }
+                return await transaction.ExecuteAsync();
+            },
+            ctx
+        );
 
     // ------------------------------------------------------------------------
     // Helpers
@@ -328,13 +374,18 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
 
         if (at is null)
         {
-            logger.LogError("Field {field} of fixed version history {key} is missing or invalid", AtFieldName, key.ToString());
+            logger.LogError(
+                "Field {field} of fixed version history {key} is missing or invalid",
+                AtFieldName,
+                key.ToString()
+            );
             return null;
         }
 
         FixedVersionEntry latest = new(
             values[0].IsNullOrEmpty ? null : new PackageVersion(values[0].ToString()),
-            new Timestamp(at.Value));
+            new Timestamp(at.Value)
+        );
 
         // a missing touch is treated as the latest entry's moment (the housekeeping grace then starts from there)
         return new FixedVersionState(key, latest, new Timestamp(touchedAt ?? at.Value));
@@ -350,8 +401,10 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
         try
         {
             return JsonSerializer.Deserialize(
-                value.ToString(),
-                HistoryPersistenceJsonContext.Default.FixedVersionEntryPersistenceModelArray) ?? [];
+                       value.ToString(),
+                       HistoryPersistenceJsonContext.Default.FixedVersionEntryPersistenceModelArray
+                   ) ??
+                   [];
         }
         catch (JsonException ex)
         {
@@ -397,7 +450,8 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
 
         return new PackageVulnerabilityKey(
             new VulnerabilityId(value[..separator]),
-            new PackageKey(value[(separator + 1)..]));
+            new PackageKey(value[(separator + 1)..])
+        );
     }
 
     private static string ToChangeMember(PackageVulnerabilityKey key, Timestamp at) =>
@@ -424,9 +478,12 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
 
     private static DateTime? ParseTimestamp(RedisValue value) =>
         !value.IsNullOrEmpty &&
-        DateTime.TryParse(value.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime parsed)
-            ? parsed
-            : null;
+        DateTime.TryParse(
+            value.ToString(),
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind,
+            out DateTime parsed
+        ) ? parsed : null;
 
     private static double ToScore(Timestamp timestamp) =>
         new DateTimeOffset(timestamp.Value.ToUniversalTime()).ToUnixTimeMilliseconds();

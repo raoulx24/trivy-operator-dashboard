@@ -59,7 +59,11 @@ public sealed class EndOfLifeTimedHostedService(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error occurred while processing end of life info - {exceptionMessage}", ex.Message);
+                logger.LogError(
+                    ex,
+                    "Error occurred while processing end of life info - {exceptionMessage}",
+                    ex.Message
+                );
             }
         }
     }
@@ -116,7 +120,8 @@ public sealed class EndOfLifeTimedHostedService(
         ProductId id,
         EolProductFetch? previous,
         EndOfLifeOptions currentOptions,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         EolProviderResult result = await provider.GetProduct(currentOptions.BaseUrl, id, previous?.ETag, ctx);
         Timestamp now = Timestamp.Now();
@@ -133,7 +138,8 @@ public sealed class EndOfLifeTimedHostedService(
                     result.ETag,
                     null,
                     now,
-                    AddMinutes(now, currentOptions.ProductTtlInMinutes));
+                    AddMinutes(now, currentOptions.ProductTtlInMinutes)
+                );
 
             case EolProviderStatus.NotModified when previous?.Product is not null:
                 return previous with
@@ -145,9 +151,7 @@ public sealed class EndOfLifeTimedHostedService(
                 };
 
             case EolProviderStatus.NotFound:
-                logger.LogWarning(
-                    "End of life product {productId} was not found. Check the product mappings.",
-                    id);
+                logger.LogWarning("End of life product {productId} was not found. Check the product mappings.", id);
 
                 return new EolProductFetch(
                     id,
@@ -156,13 +160,13 @@ public sealed class EndOfLifeTimedHostedService(
                     null,
                     null,
                     now,
-                    AddMinutes(now, currentOptions.NotFoundTtlInMinutes));
+                    AddMinutes(now, currentOptions.NotFoundTtlInMinutes)
+                );
 
             default:
                 // a NotModified without a cached product drops the ETag, so the next try is a full fetch
                 string errorMessage = result.ErrorMessage ?? $"Unexpected {result.Status} response";
-                Timestamp nextFetchAt = result.RetryAfter is { } retryAfter
-                    ? new Timestamp(now.Value.Add(retryAfter))
+                Timestamp nextFetchAt = result.RetryAfter is { } retryAfter ? new Timestamp(now.Value.Add(retryAfter))
                     : AddMinutes(now, currentOptions.ErrorTtlInMinutes);
 
                 logger.LogWarning(
@@ -170,7 +174,8 @@ public sealed class EndOfLifeTimedHostedService(
                     "If endoflife.date is not reachable from the cluster, consider disabling EndOfLife.",
                     id,
                     errorMessage,
-                    nextFetchAt);
+                    nextFetchAt
+                );
 
                 return new EolProductFetch(
                     id,
@@ -179,7 +184,8 @@ public sealed class EndOfLifeTimedHostedService(
                     previous?.Product is null ? null : previous.ETag,
                     errorMessage,
                     now,
-                    nextFetchAt);
+                    nextFetchAt
+                );
         }
     }
 
@@ -208,8 +214,7 @@ public sealed class EndOfLifeTimedHostedService(
 
         EolRelease? release = fetch.Product.FindRelease(subject.Version);
 
-        return release is null
-            ? EolInfo.NotApplicable(subject, EolNotApplicableReason.CycleNotFound, fetch.Product)
+        return release is null ? EolInfo.NotApplicable(subject, EolNotApplicableReason.CycleNotFound, fetch.Product)
             : EolInfo.Resolved(subject, fetch.Product, release);
     }
 

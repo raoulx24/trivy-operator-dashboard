@@ -1,15 +1,15 @@
 ﻿using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Models;
 using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.EndOfLife.Queries.Services.Abstractions;
-using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.FileRepository.Options;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.Retention;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.Options;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Queries.Services.Abstractions;
-using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterComplianceReports.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterConfigAuditReports.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterInfraAssessmentReports.Abstractions;
@@ -46,8 +46,8 @@ public class BackendSettingsService(
     IInfraAssessmentReportService infraAssessmentReportService,
     IRbacAssessmentReportService rbacAssessmentReportService,
     ISbomReportService sbomReportService,
-    IVulnerabilityReportService vulnerabilityReportService)
-    : IBackendSettingsService
+    IVulnerabilityReportService vulnerabilityReportService
+) : IBackendSettingsService
 {
     public Task<BackendSettingsDto> GetBackendSettings()
     {

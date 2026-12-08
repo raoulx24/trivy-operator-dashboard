@@ -4,6 +4,7 @@ public enum ScanDeleteResult
 {
     Deleted,
     NotFound,
+
     // pending or running
     NotFinished,
 }

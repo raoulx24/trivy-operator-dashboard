@@ -10,12 +10,16 @@ public sealed record WwwAuthenticateChallenge(string Scheme, string? Realm, stri
     public bool IsBasic => Scheme.Equals("Basic", StringComparison.OrdinalIgnoreCase);
 
     // the first Bearer or Basic challenge (Bearer preferred)
-    public static bool TryParse(HttpResponseMessage response, [NotNullWhen(true)] out WwwAuthenticateChallenge? challenge)
+    public static bool TryParse(
+        HttpResponseMessage response,
+        [NotNullWhen(true)] out WwwAuthenticateChallenge? challenge
+    )
     {
         challenge = null;
 
-        foreach (AuthenticationHeaderValue header in response.Headers.WwwAuthenticate
-                     .OrderBy(static x => x.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? 0 : 1))
+        foreach (AuthenticationHeaderValue header in response.Headers.WwwAuthenticate.OrderBy(static x =>
+                     x.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? 0 : 1
+                 ))
         {
             if (!header.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) &&
                 !header.Scheme.Equals("Basic", StringComparison.OrdinalIgnoreCase))
@@ -29,7 +33,8 @@ public sealed record WwwAuthenticateChallenge(string Scheme, string? Realm, stri
                 header.Scheme,
                 parameters.GetValueOrDefault("realm"),
                 parameters.GetValueOrDefault("service"),
-                parameters.GetValueOrDefault("scope"));
+                parameters.GetValueOrDefault("scope")
+            );
 
             return true;
         }

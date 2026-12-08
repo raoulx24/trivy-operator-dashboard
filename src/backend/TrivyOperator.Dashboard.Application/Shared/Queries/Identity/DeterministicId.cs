@@ -19,7 +19,10 @@ public static class DeterministicId
 
                 case string[] arr:
                     foreach (string s2 in arr.Order())
+                    {
                         AppendString(hasher, s2);
+                    }
+
                     break;
 
                 case string[][] matrix:
@@ -28,10 +31,22 @@ public static class DeterministicId
                         foreach (string cell in row)
                         {
                             AppendString(hasher, cell);
-                            hasher.AppendData(new byte[] { 0x1F, }); // field sep - 0x1F - Unit Separator (US)
+                            hasher.AppendData(
+                                new byte[]
+                                {
+                                    0x1F,
+                                }
+                            ); // field sep - 0x1F - Unit Separator (US)
                         }
-                        hasher.AppendData(new byte[] { 0x1E, });     // row sep - 0x1E - Record Separator (RS)
+
+                        hasher.AppendData(
+                            new byte[]
+                            {
+                                0x1E,
+                            }
+                        ); // row sep - 0x1E - Record Separator (RS)
                     }
+
                     break;
 
                 default:
@@ -48,6 +63,11 @@ public static class DeterministicId
     {
         byte[] bytes = Encoding.UTF8.GetBytes(s);
         hasher.AppendData(bytes);
-        hasher.AppendData(new byte[] { 0x1F, });
+        hasher.AppendData(
+            new byte[]
+            {
+                0x1F,
+            }
+        );
     }
 }

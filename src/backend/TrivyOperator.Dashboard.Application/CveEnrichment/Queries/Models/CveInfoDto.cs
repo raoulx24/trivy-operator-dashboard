@@ -11,7 +11,8 @@ public sealed record CveInfoDto(
     DateTime LastSeen,
     KevResultDto Kev,
     EpssResultDto Epss,
-    EuvdResultDto Euvd);
+    EuvdResultDto Euvd
+);
 
 public sealed record KevResultDto(
     string Status,
@@ -20,9 +21,18 @@ public sealed record KevResultDto(
     DateOnly? DateAdded,
     DateOnly? DueDate,
     bool? KnownRansomwareCampaignUse,
-    string? RequiredAction)
+    string? RequiredAction
+)
 {
-    public static readonly KevResultDto NotProcessed = new(CveInfoDtoStatuses.NotProcessed, null, null, null, null, null, null);
+    public static readonly KevResultDto NotProcessed = new(
+        CveInfoDtoStatuses.NotProcessed,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+    );
 }
 
 public sealed record EpssResultDto(
@@ -31,9 +41,17 @@ public sealed record EpssResultDto(
     DateTime? FetchedAt,
     double? Score,
     double? Percentile,
-    DateOnly? Date)
+    DateOnly? Date
+)
 {
-    public static readonly EpssResultDto NotProcessed = new(CveInfoDtoStatuses.NotProcessed, null, null, null, null, null);
+    public static readonly EpssResultDto NotProcessed = new(
+        CveInfoDtoStatuses.NotProcessed,
+        null,
+        null,
+        null,
+        null,
+        null
+    );
 }
 
 public sealed record EuvdResultDto(
@@ -42,9 +60,17 @@ public sealed record EuvdResultDto(
     DateTime? FetchedAt,
     string? EuvdId,
     DateTime? ExploitedSince,
-    double? Epss)
+    double? Epss
+)
 {
-    public static readonly EuvdResultDto NotProcessed = new(CveInfoDtoStatuses.NotProcessed, null, null, null, null, null);
+    public static readonly EuvdResultDto NotProcessed = new(
+        CveInfoDtoStatuses.NotProcessed,
+        null,
+        null,
+        null,
+        null,
+        null
+    );
 }
 
 // the statuses of the domain (Ok, NotListed, Error) plus the one only the DTO knows
@@ -57,37 +83,41 @@ public static class CveInfoDtoExtensions
 {
     public static CveInfoDto ToCveInfoDto(this CveInfo? info, CveId id, Timestamp lastSeen) =>
         new(
-            CveId: id.Value,
-            LastSeen: lastSeen.Value,
-            Kev: info?.Kev?.ToKevResultDto() ?? KevResultDto.NotProcessed,
-            Epss: info?.Epss?.ToEpssResultDto() ?? EpssResultDto.NotProcessed,
-            Euvd: info?.Euvd?.ToEuvdResultDto() ?? EuvdResultDto.NotProcessed);
+            id.Value,
+            lastSeen.Value,
+            info?.Kev?.ToKevResultDto() ?? KevResultDto.NotProcessed,
+            info?.Epss?.ToEpssResultDto() ?? EpssResultDto.NotProcessed,
+            info?.Euvd?.ToEuvdResultDto() ?? EuvdResultDto.NotProcessed
+        );
 
     public static KevResultDto ToKevResultDto(this CveSourceResult<KevEntry> result) =>
         new(
-            Status: result.Status.Value,
-            ErrorMessage: result.ErrorMessage,
-            FetchedAt: result.FetchedAt.Value,
-            DateAdded: result.Data?.DateAdded,
-            DueDate: result.Data?.DueDate,
-            KnownRansomwareCampaignUse: result.Data?.KnownRansomwareCampaignUse,
-            RequiredAction: result.Data?.RequiredAction);
+            result.Status.Value,
+            result.ErrorMessage,
+            result.FetchedAt.Value,
+            result.Data?.DateAdded,
+            result.Data?.DueDate,
+            result.Data?.KnownRansomwareCampaignUse,
+            result.Data?.RequiredAction
+        );
 
     public static EpssResultDto ToEpssResultDto(this CveSourceResult<EpssScore> result) =>
         new(
-            Status: result.Status.Value,
-            ErrorMessage: result.ErrorMessage,
-            FetchedAt: result.FetchedAt.Value,
-            Score: result.Data?.Score,
-            Percentile: result.Data?.Percentile,
-            Date: result.Data?.Date);
+            result.Status.Value,
+            result.ErrorMessage,
+            result.FetchedAt.Value,
+            result.Data?.Score,
+            result.Data?.Percentile,
+            result.Data?.Date
+        );
 
     public static EuvdResultDto ToEuvdResultDto(this CveSourceResult<EuvdEntry> result) =>
         new(
-            Status: result.Status.Value,
-            ErrorMessage: result.ErrorMessage,
-            FetchedAt: result.FetchedAt.Value,
-            EuvdId: result.Data?.EuvdId.Value,
-            ExploitedSince: result.Data?.ExploitedSince?.Value,
-            Epss: result.Data?.Epss);
+            result.Status.Value,
+            result.ErrorMessage,
+            result.FetchedAt.Value,
+            result.Data?.EuvdId.Value,
+            result.Data?.ExploitedSince?.Value,
+            result.Data?.Epss
+        );
 }

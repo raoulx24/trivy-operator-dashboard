@@ -7,15 +7,15 @@ namespace TrivyOperator.Dashboard.Domain.History.FixedVersionHistory.Entities;
 // (the report's updateTimestamp). FixedVersion is null when there is no fix.
 public sealed record FixedVersionEntry
 {
-    public PackageVersion? FixedVersion { get; }
-    public Timestamp At { get; }
-
     public FixedVersionEntry(PackageVersion? fixedVersion, Timestamp at)
     {
         // "no fix" has one representation: null (an empty or N/A version is not a fix)
-        FixedVersion = fixedVersion is { IsValid: true } ? fixedVersion : null;
+        FixedVersion = fixedVersion is { IsValid: true, } ? fixedVersion : null;
         At = at;
     }
+
+    public PackageVersion? FixedVersion { get; }
+    public Timestamp At { get; }
 
     public bool HasFix => FixedVersion is not null;
 

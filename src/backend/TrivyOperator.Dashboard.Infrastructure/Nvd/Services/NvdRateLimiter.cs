@@ -4,8 +4,8 @@
 // fail fast - no queueing; a refused caller gets how long until a slot frees up
 public class NvdRateLimiter
 {
-    private readonly Lock syncLock = new();
     private readonly Queue<DateTimeOffset> requests = new();
+    private readonly Lock syncLock = new();
 
     public bool TryAcquire(int permitLimit, TimeSpan window, out TimeSpan retryAfter)
     {

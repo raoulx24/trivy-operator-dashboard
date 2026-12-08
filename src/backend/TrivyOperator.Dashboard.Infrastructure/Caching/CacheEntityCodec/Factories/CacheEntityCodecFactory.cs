@@ -10,22 +10,17 @@ public class CacheEntityCodecFactory : ICacheEntityCodecFactory
     private static readonly MemoryPackCacheEntityCodec InternalMemoryPackCacheEntityCodec = new();
     private static readonly BrotliJsonCacheEntityCodec InternalBrotliJsonCacheEntityCodec = new();
     private static readonly BrotliMemoryPackCacheEntityCodec InternalBrotliMemoryPackCacheEntityCodec = new();
-    
-    public ICacheEntityCodec GetCacheEntityCodec(string codecName)
+
+    public ICacheEntityCodec GetCacheEntityCodec(string codecName) => codecName switch
     {
-        return codecName switch
-        {
-            JsonCacheEntityCodec.Name => InternalJsonCacheEntityCodec,
+        JsonCacheEntityCodec.Name => InternalJsonCacheEntityCodec,
 
-            MemoryPackCacheEntityCodec.Name => InternalMemoryPackCacheEntityCodec,
+        MemoryPackCacheEntityCodec.Name => InternalMemoryPackCacheEntityCodec,
 
-            BrotliJsonCacheEntityCodec.Name => InternalBrotliJsonCacheEntityCodec,
+        BrotliJsonCacheEntityCodec.Name => InternalBrotliJsonCacheEntityCodec,
 
-            BrotliMemoryPackCacheEntityCodec.Name => InternalBrotliMemoryPackCacheEntityCodec,
+        BrotliMemoryPackCacheEntityCodec.Name => InternalBrotliMemoryPackCacheEntityCodec,
 
-            _ => throw new ArgumentException(
-                $"Provided codec name is invalid: {codecName}",
-                nameof(codecName)),
-        };
-    }
+        _ => throw new ArgumentException($"Provided codec name is invalid: {codecName}", nameof(codecName)),
+    };
 }

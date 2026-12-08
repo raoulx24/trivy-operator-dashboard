@@ -68,7 +68,8 @@ public class WatcherStateAlertRefresh<TResource, TKey>(
             new Alert
             {
                 Key = GetCacheKey(kubernetesEvent),
-                Message = $"Watcher for {typeof(TResource).Name}, context {kubernetesEvent.Scope.ContextName} and {kubernetesEvent.Scope.NamespaceName} failed ({kubernetesEvent.Failure?.Category}).",
+                Message =
+                    $"Watcher for {typeof(TResource).Name}, context {kubernetesEvent.Scope.ContextName} and {kubernetesEvent.Scope.NamespaceName} failed ({kubernetesEvent.Failure?.Category}).",
                 Severity = Severity.Error,
                 Category = "Watcher Failed",
             },
@@ -95,8 +96,13 @@ public class WatcherStateAlertRefresh<TResource, TKey>(
             );
         }
     }
-    
+
     // TODO: change this to IReadOnlyList<string> and create a IEqual for it
     private static EmitterKey GetCacheKey(KubernetesEvent<TResource, TKey> kubernetesEvent) =>
-        new([typeof(TResource).Name, kubernetesEvent.Scope.ContextName.Value, kubernetesEvent.Scope.NamespaceName.Value,]);
+        new(
+            [
+                typeof(TResource).Name, kubernetesEvent.Scope.ContextName.Value,
+                kubernetesEvent.Scope.NamespaceName.Value,
+            ]
+        );
 }

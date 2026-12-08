@@ -2,7 +2,7 @@
 
 public interface ICacheEntityCodec
 {
+    string CodecName { get; }
     byte[] Encode<T>(T data);
     T Decode<T>(byte[] data);
-    string CodecName { get; }
 }

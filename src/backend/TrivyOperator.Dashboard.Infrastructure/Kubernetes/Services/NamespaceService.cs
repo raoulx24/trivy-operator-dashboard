@@ -2,9 +2,7 @@
 using k8s.Models;
 using System.Runtime.CompilerServices;
 using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
-using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.ClientFactory.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services;
@@ -12,12 +10,15 @@ namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services;
 public class NamespaceService(
     IKubernetesClientFactory kubernetesClientFactory,
     IContextProvider contextProvider,
-    IKubernetesContextResolver contextResolver)
-    : ClusterScopedResourceService<V1Namespace, V1NamespaceList>(kubernetesClientFactory, contextProvider, contextResolver)
+    IKubernetesContextResolver contextResolver
+) : ClusterScopedResourceService<V1Namespace, V1NamespaceList>(
+    kubernetesClientFactory,
+    contextProvider,
+    contextResolver
+)
 {
     public override Task<V1Namespace> GetResource(string resourceName, CancellationToken cancellationToken = default) =>
-        GetKubernetesClient()
-            .CoreV1.ReadNamespaceAsync(resourceName, cancellationToken: cancellationToken);
+        GetKubernetesClient().CoreV1.ReadNamespaceAsync(resourceName, cancellationToken: cancellationToken);
 
     public override Task<V1NamespaceList> GetResourceList(
         int? pageLimit = null,
@@ -37,7 +38,7 @@ public class NamespaceService(
     )
     {
         Exception? watchException = null;
-        
+
         IAsyncEnumerable<(WatchEventType, V1Namespace)> watchStream = GetKubernetesClient()
             .CoreV1.WatchListNamespaceAsync(
                 resourceVersion: lastResourceVersion,
@@ -54,8 +55,10 @@ public class NamespaceService(
                 Object = item,
             };
         }
-        
+
         if (watchException is not null)
+        {
             throw watchException;
+        }
     }
 }

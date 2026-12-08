@@ -10,6 +10,6 @@ public class ExposedSecretReportCr : CustomResource, IHasArtifact
 {
     [JsonPropertyName("report")]
     public ReportCr Report { get; init; } = new();
-    
+
     public ArtifactCr Artifact => Report.Artifact;
 }

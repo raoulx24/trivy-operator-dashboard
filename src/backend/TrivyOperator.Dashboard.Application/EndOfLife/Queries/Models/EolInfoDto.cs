@@ -18,7 +18,8 @@ public sealed record EolInfoDto(
     string? EoasLabel,
     string? EoesLabel,
     EolReleaseDto? Release,
-    DateTime ResolvedAt);
+    DateTime ResolvedAt
+);
 
 public sealed record EolReleaseDto(
     string Cycle,
@@ -36,44 +37,47 @@ public sealed record EolReleaseDto(
     DateOnly? EoesFrom,
     string? LatestVersion,
     DateOnly? LatestDate,
-    string? LatestLink);
+    string? LatestLink
+);
 
 public static class EolInfoDtoExtensions
 {
     public static EolInfoDto ToEolInfoDto(this EolInfo info) =>
         new(
-            Kind: info.Subject.Kind,
-            Name: info.Subject.Name,
-            Version: info.Subject.Version,
-            Status: info.Status,
-            NotApplicableReason: info.NotApplicableReason,
-            ErrorMessage: info.ErrorMessage,
-            Product: info.Product?.Id.Value,
-            ProductLabel: info.Product?.Label,
-            ProductLink: info.Product?.Link.InitialValue,
-            ReleasePolicyLink: info.Product?.ReleasePolicyLink.InitialValue,
-            EolLabel: info.Product?.Labels.Eol,
-            EoasLabel: info.Product?.Labels.Eoas,
-            EoesLabel: info.Product?.Labels.Eoes,
-            Release: info.Release?.ToEolReleaseDto(),
-            ResolvedAt: info.ResolvedAt.Value);
+            info.Subject.Kind,
+            info.Subject.Name,
+            info.Subject.Version,
+            info.Status,
+            info.NotApplicableReason,
+            info.ErrorMessage,
+            info.Product?.Id.Value,
+            info.Product?.Label,
+            info.Product?.Link.InitialValue,
+            info.Product?.ReleasePolicyLink.InitialValue,
+            info.Product?.Labels.Eol,
+            info.Product?.Labels.Eoas,
+            info.Product?.Labels.Eoes,
+            info.Release?.ToEolReleaseDto(),
+            info.ResolvedAt.Value
+        );
 
     public static EolReleaseDto ToEolReleaseDto(this EolRelease release) =>
         new(
-            Cycle: release.Cycle.Value,
-            Codename: release.Codename,
-            Label: release.Label,
-            ReleaseDate: release.ReleaseDate,
-            IsLts: release.IsLts,
-            LtsFrom: release.LtsFrom,
-            IsEol: release.IsEol,
-            EolFrom: release.EolFrom,
-            IsMaintained: release.IsMaintained,
-            IsEoas: release.IsEoas,
-            EoasFrom: release.EoasFrom,
-            IsEoes: release.IsEoes,
-            EoesFrom: release.EoesFrom,
-            LatestVersion: release.Latest?.Name,
-            LatestDate: release.Latest?.Date,
-            LatestLink: release.Latest?.Link.InitialValue);
+            release.Cycle.Value,
+            release.Codename,
+            release.Label,
+            release.ReleaseDate,
+            release.IsLts,
+            release.LtsFrom,
+            release.IsEol,
+            release.EolFrom,
+            release.IsMaintained,
+            release.IsEoas,
+            release.EoasFrom,
+            release.IsEoes,
+            release.EoesFrom,
+            release.Latest?.Name,
+            release.Latest?.Date,
+            release.Latest?.Link.InitialValue
+        );
 }

@@ -8,23 +8,23 @@ public readonly record struct EolSubject
 {
     private const string Sentinel = "N/A";
 
-    public EolSubjectKind Kind { get; }
-    public string Name { get => field ?? Sentinel; }
-    public string Version { get => field ?? Sentinel; }
-    public bool IsValid => Name != Sentinel && Version != Sentinel;
-
     public EolSubject(EolSubjectKind kind, string? name, string? version)
     {
         Kind = kind;
-        Name = string.IsNullOrWhiteSpace(name) || name.Trim() == Sentinel
-            ? Sentinel
+        Name = string.IsNullOrWhiteSpace(name) || name.Trim() == Sentinel ? Sentinel
             : string.Intern(name.Trim().ToLowerInvariant());
-        Version = string.IsNullOrWhiteSpace(version)
-            ? Sentinel
-            : string.Intern(version.Trim());
+        Version = string.IsNullOrWhiteSpace(version) ? Sentinel : string.Intern(version.Trim());
     }
 
-    public EolSubject() : this(EolSubjectKind.Os, Sentinel, Sentinel) { }
+    public EolSubject()
+        : this(EolSubjectKind.Os, Sentinel, Sentinel)
+    {
+    }
+
+    public EolSubjectKind Kind { get; }
+    public string Name => field ?? Sentinel;
+    public string Version => field ?? Sentinel;
+    public bool IsValid => Name != Sentinel && Version != Sentinel;
 
     public static EolSubject FromOs(Os os) => new(EolSubjectKind.Os, os.Family.Value, os.Name.Value);
 

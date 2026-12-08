@@ -82,7 +82,8 @@ public abstract class CveCatalogTimedHostedService<T>(
                     ex,
                     "Error occurred while processing CVE enrichment {source} - {exceptionMessage}",
                     Source,
-                    ex.Message);
+                    ex.Message
+                );
             }
         }
     }
@@ -126,13 +127,14 @@ public abstract class CveCatalogTimedHostedService<T>(
         }
 
         CveSourceResult<T> resolved = current.Entries.TryGetValue(id, out T? entry)
-            ? CveSourceResult<T>.Ok(entry, current.FetchedAt)
-            : CveSourceResult<T>.NotListed(current.FetchedAt);
+            ? CveSourceResult<T>.Ok(entry, current.FetchedAt) : CveSourceResult<T>.NotListed(current.FetchedAt);
 
         // the catalog is the one from a previous successful download
-        return current.Status == CveSourceStatuses.Error
-            ? resolved with { Status = CveSourceStatuses.Error, ErrorMessage = current.ErrorMessage, }
-            : resolved;
+        return current.Status == CveSourceStatuses.Error ? resolved with
+        {
+            Status = CveSourceStatuses.Error,
+            ErrorMessage = current.ErrorMessage,
+        } : resolved;
     }
 
     private async Task<CveCatalogFetch<T>> FetchAsync(CveCatalogFetch<T>? previous, CancellationToken ctx)
@@ -161,7 +163,8 @@ public abstract class CveCatalogTimedHostedService<T>(
                 result.Validator,
                 null,
                 now,
-                Add(now, RefreshInterval));
+                Add(now, RefreshInterval)
+            );
         }
 
         if (result.Status == CveProviderStatuses.NotModified && previous?.Entries is not null)
@@ -190,7 +193,8 @@ public abstract class CveCatalogTimedHostedService<T>(
             "If the source is not reachable from the cluster, consider disabling it.",
             Source,
             errorMessage,
-            nextFetchAt);
+            nextFetchAt
+        );
 
         return new CveCatalogFetch<T>(
             CveSourceStatuses.Error,
@@ -198,7 +202,8 @@ public abstract class CveCatalogTimedHostedService<T>(
             previous?.Entries is null ? null : previous.Validator,
             errorMessage,
             now,
-            nextFetchAt);
+            nextFetchAt
+        );
     }
 
     protected static TimeSpan FromSeconds(int seconds) => TimeSpan.FromSeconds(Math.Max(1, seconds));

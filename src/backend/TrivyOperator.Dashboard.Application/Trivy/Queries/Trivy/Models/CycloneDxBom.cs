@@ -97,8 +97,21 @@ public class CycloneDxComponent
     public List<CycloneDxLicenseContainer>? LicensesJson => LicensesXml switch
     {
         null => null,
-        { Expression: { } expression } => [new CycloneDxLicenseContainer { Expression = expression }],
-        _ => [.. LicensesXml.Licenses.Select(static x => new CycloneDxLicenseContainer { License = x })],
+        { Expression: { } expression, } =>
+        [
+            new CycloneDxLicenseContainer
+            {
+                Expression = expression,
+            },
+        ],
+        _ =>
+        [
+            .. LicensesXml.Licenses.Select(static x => new CycloneDxLicenseContainer
+                {
+                    License = x,
+                }
+            ),
+        ],
     };
 
     [XmlElement("licenses")]

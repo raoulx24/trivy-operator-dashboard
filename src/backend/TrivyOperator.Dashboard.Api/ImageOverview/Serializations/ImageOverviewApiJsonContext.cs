@@ -11,7 +11,5 @@ namespace TrivyOperator.Dashboard.Api.ImageOverview.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(ImageOverviewDto))]
-
 public partial class ImageOverviewApiJsonContext : JsonSerializerContext;

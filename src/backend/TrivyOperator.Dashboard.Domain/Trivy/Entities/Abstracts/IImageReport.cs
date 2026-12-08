@@ -3,7 +3,7 @@
 namespace TrivyOperator.Dashboard.Domain.Trivy.Entities.Abstracts;
 
 public interface IImageReport<TSelf> : ITrivyReport<TSelf, Digest>, IImageReport
-where TSelf : IImageReport<TSelf>
+    where TSelf : IImageReport<TSelf>
 {
     TSelf WithOccurrences(IReadOnlyList<ReportImageOccurrence> occurrences);
 }

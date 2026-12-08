@@ -1,5 +1,6 @@
 ﻿using TrivyOperator.Dashboard.Composition.Alerts;
 using TrivyOperator.Dashboard.Composition.BackendSettings;
+using TrivyOperator.Dashboard.Composition.CveDetails;
 using TrivyOperator.Dashboard.Composition.CveEnrichment;
 using TrivyOperator.Dashboard.Composition.CveSubjects;
 using TrivyOperator.Dashboard.Composition.DigestLifetimes;
@@ -7,14 +8,13 @@ using TrivyOperator.Dashboard.Composition.DistributedCache;
 using TrivyOperator.Dashboard.Composition.EndOfLife;
 using TrivyOperator.Dashboard.Composition.GitHub;
 using TrivyOperator.Dashboard.Composition.History;
-using TrivyOperator.Dashboard.Composition.ImageUpdates;
 using TrivyOperator.Dashboard.Composition.Home;
+using TrivyOperator.Dashboard.Composition.ImageOverview;
+using TrivyOperator.Dashboard.Composition.ImageUpdates;
 using TrivyOperator.Dashboard.Composition.Kubernetes;
 using TrivyOperator.Dashboard.Composition.ScanOnDemand;
-using TrivyOperator.Dashboard.Composition.CveDetails;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Composition.Trivy;
-using TrivyOperator.Dashboard.Composition.ImageOverview;
 using TrivyOperator.Dashboard.Composition.WatcherStates;
 
 namespace TrivyOperator.Dashboard.Composition.TrivyOperatorDashboard;

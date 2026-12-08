@@ -4,10 +4,9 @@ using System.Text.Json;
 using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.ClientFactory.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CustomResources;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services;
 
@@ -17,7 +16,10 @@ public class ClusterScopedCustomResourceService<TKubernetesObject>(
     IKubernetesContextResolver contextResolver,
     ICrdFactory customResourceDefinitionFactory
 ) : ClusterScopedResourceService<TKubernetesObject, CustomResourceList<TKubernetesObject>>(
-    kubernetesClientFactory, contextProvider, contextResolver)
+    kubernetesClientFactory,
+    contextProvider,
+    contextResolver
+)
     where TKubernetesObject : CustomResource
 {
     private CustomResourceDefinition Crd =>
@@ -59,8 +61,10 @@ public class ClusterScopedCustomResourceService<TKubernetesObject>(
             cancellationToken
         );
 
-    public override Task<TKubernetesObject>
-        GetResource(string resourceName, CancellationToken cancellationToken = default) => GetKubernetesClient()
+    public override Task<TKubernetesObject> GetResource(
+        string resourceName,
+        CancellationToken cancellationToken = default
+    ) => GetKubernetesClient()
         .CustomObjects.GetClusterCustomObjectAsync<TKubernetesObject>(
             Crd.Group,
             Crd.Version,
@@ -76,7 +80,7 @@ public class ClusterScopedCustomResourceService<TKubernetesObject>(
     )
     {
         Exception? watchException = null;
-        
+
         IAsyncEnumerable<(WatchEventType, object)> watchStream = GetKubernetesClient()
             .CustomObjects.WatchListClusterCustomObjectAsync(
                 Crd.Group,
@@ -87,13 +91,16 @@ public class ClusterScopedCustomResourceService<TKubernetesObject>(
                 timeoutSeconds: timeoutSeconds,
                 // Status (ERROR) events arrive here, not as items; keep the first one
                 onError: ex => watchException ??= ex,
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken
+            );
         await foreach ((WatchEventType type, object item) in watchStream)
         {
             yield return CustomResourceJson.ToWatchEvent<TKubernetesObject>(type, item);
         }
-        
+
         if (watchException is not null)
+        {
             throw watchException;
+        }
     }
 }

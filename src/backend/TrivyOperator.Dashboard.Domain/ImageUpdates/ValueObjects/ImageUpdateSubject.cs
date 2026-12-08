@@ -21,7 +21,8 @@ public readonly record struct ImageUpdateSubject(ImageRepositoryKey Repository, 
         subject = new ImageUpdateSubject(
             new ImageRepositoryKey(reference.Registry, reference.Repo),
             reference.Tag.IsValid ? reference.Tag : null,
-            reference.Digest);
+            reference.Digest
+        );
 
         return true;
     }

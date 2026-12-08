@@ -15,9 +15,6 @@ using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Mappers.Abstract;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 using TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain.Extensions;
-using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.ExposedSecretReports;
-using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.SbomReports;
-using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.VulnerabilityReports.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Kubernetes;
 
@@ -40,38 +37,40 @@ public sealed class ScanReportReader(
     public async Task<ScanReports> ReadAsync(
         ResourceName podName,
         IReadOnlySet<ScanReportType> types,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         VulnerabilityReport? vulnerabilityReport = types.Contains(ScanReportType.VulnerabilityReport)
-            ? await ReadOneAsync<VulnerabilityReportCr, VulnerabilityReport>(VulnerabilityReportMapper, podName, ctx)
-            : null;
+            ? await ReadOneAsync(VulnerabilityReportMapper, podName, ctx) : null;
 
         ExposedSecretReport? exposedSecretReport = types.Contains(ScanReportType.ExposedSecretReport)
-            ? await ReadOneAsync<ExposedSecretReportCr, ExposedSecretReport>(ExposedSecretReportMapper, podName, ctx)
-            : null;
+            ? await ReadOneAsync(ExposedSecretReportMapper, podName, ctx) : null;
 
         SbomReport? sbomReport = types.Contains(ScanReportType.SbomReport)
-            ? await ReadOneAsync<SbomReportCr, SbomReport>(SbomReportMapper, podName, ctx)
-            : null;
+            ? await ReadOneAsync(SbomReportMapper, podName, ctx) : null;
 
         Digest[] digests =
         [
-            .. new[] { vulnerabilityReport?.ImageDigest, exposedSecretReport?.ImageDigest, sbomReport?.ImageDigest, }
-                .OfType<Digest>()
+            .. new[]
+                {
+                    vulnerabilityReport?.ImageDigest, exposedSecretReport?.ImageDigest, sbomReport?.ImageDigest,
+                }.OfType<Digest>()
                 .Distinct(),
         ];
 
         if (digests.Length > 1)
         {
             throw new InvalidOperationException(
-                $"The reports of scan pod {podName} point to different digests: {string.Join(", ", digests)}.");
+                $"The reports of scan pod {podName} point to different digests: {string.Join(", ", digests)}."
+            );
         }
 
         return new ScanReports(
             digests.Length == 1 ? digests[0] : new Digest(null),
             vulnerabilityReport,
             exposedSecretReport,
-            sbomReport);
+            sbomReport
+        );
     }
 
     // the report is owned by the scan pod (owner reference) and is the target container's (the container name, read the
@@ -81,7 +80,8 @@ public sealed class ScanReportReader(
     private async Task<TReport?> ReadOneAsync<TCr, TReport>(
         IResourceMapper<TCr, TReport> mapper,
         ResourceName podName,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
         where TCr : CustomResource
         where TReport : class, IEntity
     {
@@ -93,16 +93,18 @@ public sealed class ScanReportReader(
                 crd.Version,
                 options.Value.NamespaceName,
                 crd.PluralName,
-                cancellationToken: ctx);
+                cancellationToken: ctx
+            );
 
         ContainerName targetContainer = new(ScanPodLabels.TargetContainerName);
 
         List<TCr> items =
         [
             .. (list.Items ?? []).Where(x =>
-                x.Metadata is not null
-                && x.Metadata.ToReportMetadata().OwnerReferences.Any(o => o.Kind.Value == "Pod" && o.Name == podName)
-                && x.Metadata.ToContainerName() == targetContainer),
+                x.Metadata is not null &&
+                x.Metadata.ToReportMetadata().OwnerReferences.Any(o => o.Kind.Value == "Pod" && o.Name == podName) &&
+                x.Metadata.ToContainerName() == targetContainer
+            ),
         ];
 
         if (items.Count == 0)
@@ -116,7 +118,8 @@ public sealed class ScanReportReader(
                 "Scan pod {podName} has {count} {kind} reports; the newest is used",
                 podName,
                 items.Count,
-                crd.PluralName);
+                crd.PluralName
+            );
         }
 
         TCr newest = items.MaxBy(static x => x.Metadata?.CreationTimestamp ?? DateTime.MinValue)!;

@@ -24,7 +24,8 @@ public sealed record PublicAddress(string? BaseUrl, string? Origin, PathString P
         {
             throw new InvalidOperationException(
                 $"PublicBaseUrl '{publicBaseUrl}' must be an absolute http(s) URL, optionally with a path, no query " +
-                "(e.g. https://trivy.example.com or https://example.com/my-path)");
+                "(e.g. https://trivy.example.com or https://example.com/my-path)"
+            );
         }
 
         if (requireHttps && uri.Scheme != Uri.UriSchemeHttps)
@@ -38,6 +39,7 @@ public sealed record PublicAddress(string? BaseUrl, string? Origin, PathString P
         return new PublicAddress(
             uri.GetLeftPart(UriPartial.Authority) + path,
             origin,
-            path.Length == 0 ? PathString.Empty : new PathString(path));
+            path.Length == 0 ? PathString.Empty : new PathString(path)
+        );
     }
 }

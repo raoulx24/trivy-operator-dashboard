@@ -11,9 +11,7 @@ namespace TrivyOperator.Dashboard.Api.Kubernetes.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<WatcherStatusDto>))]
 [JsonSerializable(typeof(RecreateWatcherRequest))]
 [JsonSerializable(typeof(RecreateWatcherResponse))]
-
 public partial class WatcherStatusApiJsonContext : JsonSerializerContext;

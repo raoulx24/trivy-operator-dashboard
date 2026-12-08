@@ -12,4 +12,5 @@ public sealed record HomeFilter(
     IReadOnlyCollection<int>? SeverityIds,
     IReadOnlyCollection<string>? Namespaces,
     int Limit,
-    bool ActiveImagesOnly = true);
+    bool ActiveImagesOnly = true
+);

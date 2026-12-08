@@ -3,7 +3,7 @@
 namespace TrivyOperator.Dashboard.Domain.Trivy.Entities.Abstracts;
 
 public interface ITrivyReport<TSelf, out TId> : IEntity<TId>, ITrivyReport
-where TSelf : ITrivyReport<TSelf, TId>
+    where TSelf : ITrivyReport<TSelf, TId>
 {
     TSelf MergeFrom(TSelf other);
 

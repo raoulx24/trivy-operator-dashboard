@@ -1,7 +1,7 @@
-﻿using System.Globalization;
+﻿using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Abstractions;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Models;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Options;
@@ -16,15 +16,14 @@ namespace TrivyOperator.Dashboard.Infrastructure.CveEnrichment.Services;
 // failures are returned as results, not logged as errors - the caller decides how often to report them
 // the validator is the Last-Modified of the feed: cisa.gov ignores If-None-Match (always 200),
 // but answers If-Modified-Since with a 304 (checked 2026-10-26), so an unchanged catalog is not downloaded again
-public class KevClient(
-    HttpClient httpClient,
-    IOptionsMonitor<CveEnrichmentOptions> options,
-    ILogger<KevClient> logger) : IKevProvider
+public class KevClient(HttpClient httpClient, IOptionsMonitor<CveEnrichmentOptions> options, ILogger<KevClient> logger)
+    : IKevProvider
 {
     public async Task<CveProviderResult<KevEntry>> GetCatalog(
         string url,
         string? validator,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ctx);
         timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.Kev.RequestTimeoutInSeconds)));
@@ -37,7 +36,8 @@ public class KevClient(
                     validator,
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal,
-                    out DateTimeOffset lastModified))
+                    out DateTimeOffset lastModified
+                ))
             {
                 request.Headers.IfModifiedSince = lastModified;
             }
@@ -55,14 +55,16 @@ public class KevClient(
             if (!response.IsSuccessStatusCode)
             {
                 return CveProviderResult<KevEntry>.Error(
-                    $"{url} returned {(int)response.StatusCode} {response.ReasonPhrase}");
+                    $"{url} returned {(int)response.StatusCode} {response.ReasonPhrase}"
+                );
             }
 
             await using Stream content = await response.Content.ReadAsStreamAsync(timeoutCts.Token);
             KevCatalogResponse? catalog = await JsonSerializer.DeserializeAsync(
                 content,
                 CveEnrichmentJsonContext.Default.KevCatalogResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
 
             // an empty catalog would mark every CVE as not listed, so it is treated as an error
             if (catalog?.Vulnerabilities is not { Length: > 0, })
@@ -76,11 +78,13 @@ public class KevClient(
                 "KEV catalog {catalogVersion} fetched - {count} entries, {mapped} mapped",
                 catalog.CatalogVersion,
                 catalog.Vulnerabilities.Length,
-                entries.Count);
+                entries.Count
+            );
 
             return CveProviderResult<KevEntry>.Ok(
                 entries,
-                response.Content.Headers.LastModified?.ToString("R", CultureInfo.InvariantCulture));
+                response.Content.Headers.LastModified?.ToString("R", CultureInfo.InvariantCulture)
+            );
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)
         {

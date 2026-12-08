@@ -9,9 +9,17 @@ namespace TrivyOperator.Dashboard.Application.DigestLifetimes.Models;
 //   and today minus the retention (before it the inactive digests are removed, so rebuilds there cannot be known); the
 //   range ends today
 // - RecordingStartedAt: the earliest digest first seen in the cluster (null: nothing recorded yet)
-public sealed record TagTimelines(DateOnly From, Timestamp? RecordingStartedAt, IReadOnlyDictionary<ImageTagKey, TagTimeline> ByTag)
+public sealed record TagTimelines(
+    DateOnly From,
+    Timestamp? RecordingStartedAt,
+    IReadOnlyDictionary<ImageTagKey, TagTimeline> ByTag
+)
 {
-    public static readonly TagTimelines None = new(DateOnly.FromDateTime(DateTime.UtcNow), null, new Dictionary<ImageTagKey, TagTimeline>());
+    public static readonly TagTimelines None = new(
+        DateOnly.FromDateTime(DateTime.UtcNow),
+        null,
+        new Dictionary<ImageTagKey, TagTimeline>()
+    );
 
     public Timestamp Since => new(From.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
 

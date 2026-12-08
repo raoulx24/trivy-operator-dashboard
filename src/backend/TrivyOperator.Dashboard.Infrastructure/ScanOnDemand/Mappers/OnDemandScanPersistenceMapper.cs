@@ -10,21 +10,21 @@ namespace TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Mappers;
 
 public static class OnDemandScanPersistenceMapper
 {
-    public static OnDemandScanPersistenceModel ToPersistenceModel(this OnDemandScan domain)
-        => new(
-            domain.Id.Value,
-            domain.Image.FullName,
-            [.. domain.RequestedReportTypes.Select(static x => x.ToString()),],
-            domain.RequestedBy,
-            domain.CreatedAt.Value,
-            domain.State.ToString(),
-            domain.UpdatedAt.Value,
-            domain.FinishedAt?.Value,
-            domain.PodName.IsValid ? domain.PodName.Value : null,
-            domain.ImageDigest.IsValid ? domain.ImageDigest.Value : null,
-            [.. domain.ProducedReportTypes.Select(static x => x.ToString()),],
-            domain.FailureMessage,
-            domain.StartedAt?.Value);
+    public static OnDemandScanPersistenceModel ToPersistenceModel(this OnDemandScan domain) => new(
+        domain.Id.Value,
+        domain.Image.FullName,
+        [.. domain.RequestedReportTypes.Select(static x => x.ToString()),],
+        domain.RequestedBy,
+        domain.CreatedAt.Value,
+        domain.State.ToString(),
+        domain.UpdatedAt.Value,
+        domain.FinishedAt?.Value,
+        domain.PodName.IsValid ? domain.PodName.Value : null,
+        domain.ImageDigest.IsValid ? domain.ImageDigest.Value : null,
+        [.. domain.ProducedReportTypes.Select(static x => x.ToString()),],
+        domain.FailureMessage,
+        domain.StartedAt?.Value
+    );
 
     // throws FormatException when the stored record cannot be read back (id, image or state)
     public static OnDemandScan ToDomain(this OnDemandScanPersistenceModel dto)
@@ -46,7 +46,13 @@ public static class OnDemandScanPersistenceMapper
             throw new FormatException($"Scan {dto.Id}: '{dto.State}' is not a valid state.");
         }
 
-        return new OnDemandScan(id, image, ToReportTypes(dto.RequestedReportTypes), dto.RequestedBy, new Timestamp(dto.CreatedAt))
+        return new OnDemandScan(
+            id,
+            image,
+            ToReportTypes(dto.RequestedReportTypes),
+            dto.RequestedBy,
+            new Timestamp(dto.CreatedAt)
+        )
         {
             State = state,
             UpdatedAt = new Timestamp(dto.UpdatedAt),
@@ -60,9 +66,8 @@ public static class OnDemandScanPersistenceMapper
     }
 
     // unknown names (e.g. a type removed later) are skipped
-    private static FrozenSet<ScanReportType> ToReportTypes(string[]? values)
-        => (values ?? [])
-            .Select(static x => Enum.TryParse(x, out ScanReportType type) ? (ScanReportType?)type : null)
-            .OfType<ScanReportType>()
-            .ToFrozenSet();
+    private static FrozenSet<ScanReportType> ToReportTypes(string[]? values) => (values ?? [])
+        .Select(static x => Enum.TryParse(x, out ScanReportType type) ? (ScanReportType?)type : null)
+        .OfType<ScanReportType>()
+        .ToFrozenSet();
 }

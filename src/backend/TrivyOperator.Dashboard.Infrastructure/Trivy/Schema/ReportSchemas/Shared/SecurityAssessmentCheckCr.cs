@@ -24,7 +24,7 @@ public class SecurityAssessmentCheckCr
     [JsonPropertyName("remediation")]
     [JsonConverter(typeof(StringInternalsJsonConverter))]
     public string? Remediation { get; init; }
-    
+
     [JsonPropertyName("scope")]
     public CheckScopeCr? Scope { get; init; }
 

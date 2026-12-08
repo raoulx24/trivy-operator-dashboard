@@ -5,6 +5,5 @@ namespace TrivyOperator.Dashboard.Application.Shared.Details.Abstractions;
 public interface IDetailReferenceProvider<TDetailId>
 {
     // the distinct detail ids referenced by the stored reports, for every context
-    Task<IReadOnlyDictionary<ContextName, IReadOnlySet<TDetailId>>> GetReferencedIds(
-        CancellationToken ctx = default);
+    Task<IReadOnlyDictionary<ContextName, IReadOnlySet<TDetailId>>> GetReferencedIds(CancellationToken ctx = default);
 }

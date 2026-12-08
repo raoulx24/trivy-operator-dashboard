@@ -11,16 +11,17 @@ public class SecurityHeadersMiddleware : IMiddleware
     public Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
         context.Response.OnStarting(() =>
-        {
-            IHeaderDictionary headers = context.Response.Headers;
+            {
+                IHeaderDictionary headers = context.Response.Headers;
 
-            headers.TryAdd("X-Content-Type-Options", "nosniff");
-            headers.TryAdd("X-Frame-Options", "DENY");
-            headers.TryAdd("Content-Security-Policy", "frame-ancestors 'none'");
-            headers.TryAdd("Referrer-Policy", "no-referrer");
+                headers.TryAdd("X-Content-Type-Options", "nosniff");
+                headers.TryAdd("X-Frame-Options", "DENY");
+                headers.TryAdd("Content-Security-Policy", "frame-ancestors 'none'");
+                headers.TryAdd("Referrer-Policy", "no-referrer");
 
-            return Task.CompletedTask;
-        });
+                return Task.CompletedTask;
+            }
+        );
 
         return next(context);
     }

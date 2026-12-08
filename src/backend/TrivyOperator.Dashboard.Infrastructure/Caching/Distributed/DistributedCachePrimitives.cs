@@ -1,5 +1,7 @@
 ﻿using StackExchange.Redis;
+using System.Globalization;
 using System.IO.Compression;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
@@ -15,24 +17,26 @@ public static class DistributedCachePrimitives
         IDatabase db,
         RedisKey key,
         RedisValue field,
-        CancellationToken ct = default)
-    {
+        CancellationToken ct = default
+    ) =>
         // StackExchange.Redis does not support CancellationToken directly,
         // but we keep it in the signature for future-proofing / symmetry.
-        return await db.HashGetAsync(key, field);
-    }
+        await db.HashGetAsync(key, field);
 
     public static async Task<byte[]?> GetBytesFieldAsync(
         IDatabase db,
         RedisKey key,
         RedisValue field,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         RedisValue value = await GetFieldAsync(db, key, field, ct);
 
         if (value.IsNullOrEmpty)
+        {
             return null;
+        }
 
         try
         {
@@ -40,9 +44,12 @@ public static class DistributedCachePrimitives
         }
         catch (Exception ex)
         {
-            logger.LogError(ex,
+            logger.LogError(
+                ex,
                 "Failed to cast RedisValue to byte[] for key {distributedCacheKey}, field {field}",
-                key.ToString(), field.ToString());
+                key.ToString(),
+                field.ToString()
+            );
             return null;
         }
     }
@@ -57,33 +64,41 @@ public static class DistributedCachePrimitives
         RedisValue field,
         JsonTypeInfo<T> typeInfo,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         RedisValue value = await GetFieldAsync(db, key, field, ct);
 
         if (value.IsNull)
+        {
             return default;
+        }
 
         if (value.IsNullOrEmpty)
         {
             logger.LogError(
                 "Field {field} in key {distributedCacheKey} is null or empty when expecting JSON for type {type}",
-                field.ToString(), key.ToString(), typeof(T).FullName);
+                field.ToString(),
+                key.ToString(),
+                typeof(T).FullName
+            );
             return default;
         }
 
         try
         {
             string json = value.ToString();
-            return JsonSerializer.Deserialize(
-                json,
-                typeInfo);
+            return JsonSerializer.Deserialize(json, typeInfo);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex,
+            logger.LogError(
+                ex,
                 "Failed to deserialize JSON for key {distributedCacheKey}, field {field}, type {type}",
-                key.ToString(), field.ToString(), typeof(T).FullName);
+                key.ToString(),
+                field.ToString(),
+                typeof(T).FullName
+            );
             return default;
         }
     }
@@ -97,18 +112,23 @@ public static class DistributedCachePrimitives
         RedisKey key,
         RedisValue field,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         RedisValue value = await GetFieldAsync(db, key, field, ct);
 
         if (value.IsNull)
+        {
             return null;
+        }
 
         if (value.IsNullOrEmpty)
         {
             logger.LogError(
                 "Field {field} in key {distributedCacheKey} is null or empty when expecting string",
-                field.ToString(), key.ToString());
+                field.ToString(),
+                key.ToString()
+            );
             return null;
         }
 
@@ -118,9 +138,12 @@ public static class DistributedCachePrimitives
         }
         catch (Exception ex)
         {
-            logger.LogError(ex,
+            logger.LogError(
+                ex,
                 "Failed to convert RedisValue to string for key {distributedCacheKey}, field {field}",
-                key.ToString(), field.ToString());
+                key.ToString(),
+                field.ToString()
+            );
             return null;
         }
     }
@@ -130,20 +153,26 @@ public static class DistributedCachePrimitives
         RedisKey key,
         RedisValue field,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         string? value = await GetHSetStringAsync(db, key, field, logger, ct);
         if (value is null)
+        {
             return null;
+        }
 
-        if (DateTime.TryParse(value, null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime parsed))
+        if (DateTime.TryParse(value, null, DateTimeStyles.RoundtripKind, out DateTime parsed))
         {
             return parsed;
         }
 
         logger.LogError(
             "Invalid timestamp format in key {distributedCacheKey}, field {field}, value {value}",
-            key.ToString(), field.ToString(), value);
+            key.ToString(),
+            field.ToString(),
+            value
+        );
         return null;
     }
 
@@ -152,34 +181,52 @@ public static class DistributedCachePrimitives
         RedisKey key,
         RedisValue field,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         string? value = await GetHSetStringAsync(db, key, field, logger, ct);
         if (value is null)
+        {
             return null;
+        }
 
         value = value.Trim();
 
         if (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase))
+        {
             return true;
+        }
+
         if (string.Equals(value, "false", StringComparison.OrdinalIgnoreCase))
+        {
             return false;
+        }
+
         if (value == "1")
+        {
             return true;
+        }
+
         if (value == "0")
+        {
             return false;
+        }
 
         logger.LogError(
             "Invalid boolean format in key {distributedCacheKey}, field {field}, value {value}",
-            key.ToString(), field.ToString(), value);
+            key.ToString(),
+            field.ToString(),
+            value
+        );
         return null;
     }
-    
+
     public static async Task<IReadOnlyList<string>> GetSetMembersAsync(
         IDatabase db,
         RedisKey key,
         ILogger logger,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         RedisValue[] values = await db.SetMembersAsync(key);
 
@@ -189,9 +236,7 @@ public static class DistributedCachePrimitives
         {
             if (value.IsNullOrEmpty)
             {
-                logger.LogError(
-                    "Set member in key {distributedCacheKey} is null or empty",
-                    key.ToString());
+                logger.LogError("Set member in key {distributedCacheKey} is null or empty", key.ToString());
 
                 continue;
             }
@@ -201,26 +246,23 @@ public static class DistributedCachePrimitives
 
         return result;
     }
-    
-    public static async Task AddToSetAsync(
-        IDatabase db,
-        RedisKey key,
-        string value,
-        CancellationToken ct = default)
-    {
+
+    public static async Task AddToSetAsync(IDatabase db, RedisKey key, string value, CancellationToken ct = default) =>
         await db.SetAddAsync(key, value);
-    }
-    
+
     public static async Task RemoveFromSetAsync(
         IDatabase db,
         RedisKey key,
         IEnumerable<string> values,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         RedisValue[] redisValues = [.. values.Select(x => (RedisValue)x),];
 
         if (redisValues.Length == 0)
+        {
             return;
+        }
 
         await db.SetRemoveAsync(key, redisValues);
     }
@@ -229,8 +271,8 @@ public static class DistributedCachePrimitives
     // Serialization helpers (for writing)
     // ------------------------------------------------------------------------
 
-    public static byte[] SerializeJson<T>(T value, JsonTypeInfo<T> typeInfo)
-        => JsonSerializer.SerializeToUtf8Bytes(value, typeInfo);
+    public static byte[] SerializeJson<T>(T value, JsonTypeInfo<T> typeInfo) =>
+        JsonSerializer.SerializeToUtf8Bytes(value, typeInfo);
 
     // ------------------------------------------------------------------------
     // SCAN helper
@@ -240,10 +282,13 @@ public static class DistributedCachePrimitives
         IDatabase db,
         string pattern,
         int pageSize = 1000,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+        [EnumeratorCancellation] CancellationToken ct = default
+    )
     {
         if (pageSize <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(pageSize), "Page size must be positive.");
+        }
 
         string cursor = "0";
 
@@ -251,11 +296,8 @@ public static class DistributedCachePrimitives
         {
             ct.ThrowIfCancellationRequested();
 
-            RedisResult result = await db.ExecuteAsync(
-                "SCAN",
-                cursor,
-                "MATCH", pattern,
-                "COUNT", pageSize).ConfigureAwait(false);
+            RedisResult result = await db.ExecuteAsync("SCAN", cursor, "MATCH", pattern, "COUNT", pageSize)
+                .ConfigureAwait(false);
 
             // SCAN returns: [ newCursor, [keys...] ]
             RedisResult[] outer = (RedisResult[])result!;
@@ -269,9 +311,10 @@ public static class DistributedCachePrimitives
                 ct.ThrowIfCancellationRequested();
 
                 if (item.Resp2Type == ResultType.BulkString)
+                {
                     yield return (string)item!;
+                }
             }
-
         } while (cursor != "0");
     }
 
@@ -279,9 +322,10 @@ public static class DistributedCachePrimitives
         IDatabase db,
         string pattern,
         int pageSize = 1000,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
-        await foreach (var key in ScanKeysAsync(db, pattern, pageSize, ct)
+        await foreach (RedisKey key in ScanKeysAsync(db, pattern, pageSize, ct)
                            .WithCancellation(ct)
                            .ConfigureAwait(false))
         {
@@ -291,24 +335,21 @@ public static class DistributedCachePrimitives
 
         return false;
     }
-    
+
     // ------------------------------------------------------------------------
     // DELETE keys by pattern helper
     // ------------------------------------------------------------------------
-    
+
     public static async Task DeleteKeysAsync(
         IDatabase db,
         string pattern,
         int pageSize = 1000,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         List<RedisKey> keys = [];
 
-        await foreach (RedisKey key in ScanKeysAsync(
-                           db,
-                           pattern,
-                           pageSize,
-                           ct))
+        await foreach (RedisKey key in ScanKeysAsync(db, pattern, pageSize, ct))
         {
             keys.Add(key);
 
@@ -333,10 +374,11 @@ public static class DistributedCachePrimitives
     private static byte[] CompressToBrotli(byte[] data)
     {
         using MemoryStream output = new();
-        using (BrotliStream brotli = new(output, CompressionLevel.Optimal, leaveOpen: true))
+        using (BrotliStream brotli = new(output, CompressionLevel.Optimal, true))
         {
             brotli.Write(data, 0, data.Length);
         }
+
         return output.ToArray();
     }
 

@@ -15,7 +15,8 @@ public static class CustomResourcePageReader
         Func<string?, CancellationToken, Task<JsonElement>> readSingleRawItem,
         int? pageLimit,
         string? continueToken,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
         where TKubernetesObject : CustomResource
     {
         try
@@ -33,7 +34,8 @@ public static class CustomResourcePageReader
         Func<string?, CancellationToken, Task<JsonElement>> readSingleRawItem,
         int? pageLimit,
         string? continueToken,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
         where TKubernetesObject : CustomResource
     {
         List<TKubernetesObject> items = [];

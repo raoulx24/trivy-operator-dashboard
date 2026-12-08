@@ -24,7 +24,8 @@ public sealed class DigestLifetimeV1Migration(
     IDistributedCacheExecutor executor,
     IVulnerabilityReportsHistoryStore historyStore,
     IDigestLifetimeStore lifetimeStore,
-    ILogger<DigestLifetimeV1Migration> logger) : IPersistenceMigration
+    ILogger<DigestLifetimeV1Migration> logger
+) : IPersistenceMigration
 {
     // the key the history store used (DistributedCacheKeyExtensions.DigestsFirstSeenAtKey, removed)
     private const string DigestsFirstSeenAtKey = "vr:digests:firstSeenAt";
@@ -48,7 +49,11 @@ public sealed class DigestLifetimeV1Migration(
             ctx.ThrowIfCancellationRequested();
 
             IReadOnlyList<SnapshotIndexEntry> snapshots = await historyStore.GetSnapshotIndexesAsync(digest, ctx);
-            DigestLifetime? lifetime = ToLifetime(digest, firstSeen.TryGetValue(digest, out Timestamp at) ? at : null, snapshots);
+            DigestLifetime? lifetime = ToLifetime(
+                digest,
+                firstSeen.TryGetValue(digest, out Timestamp at) ? at : null,
+                snapshots
+            );
 
             if (lifetime is null)
             {
@@ -74,10 +79,15 @@ public sealed class DigestLifetimeV1Migration(
             "Digest lifetimes migrated: {written} digests ({firstSeen} with a first seen moment, {digests} in all)",
             written,
             firstSeen.Count,
-            digests.Count);
+            digests.Count
+        );
     }
 
-    private static DigestLifetime? ToLifetime(Digest digest, Timestamp? firstSeenAt, IReadOnlyList<SnapshotIndexEntry> snapshots)
+    private static DigestLifetime? ToLifetime(
+        Digest digest,
+        Timestamp? firstSeenAt,
+        IReadOnlyList<SnapshotIndexEntry> snapshots
+    )
     {
         Timestamp? first = firstSeenAt ?? (snapshots.Count > 0 ? snapshots.Min(x => x.FirstSeenAt) : null);
 
@@ -91,7 +101,11 @@ public sealed class DigestLifetimeV1Migration(
 
         foreach (SnapshotIndexEntry snapshot in snapshots)
         {
-            if (!ImageUpdateSubject.TryFrom(snapshot.HistoryMetadata.ImageMeta, digest, out ImageUpdateSubject subject) ||
+            if (!ImageUpdateSubject.TryFrom(
+                    snapshot.HistoryMetadata.ImageMeta,
+                    digest,
+                    out ImageUpdateSubject subject
+                ) ||
                 subject.TagKey is not { } key)
             {
                 continue;
@@ -101,32 +115,45 @@ public sealed class DigestLifetimeV1Migration(
             tags[key] = tags.TryGetValue(key, out TagSighting? existing) ? existing.Merge(sighting) : sighting;
         }
 
-        return new DigestLifetime(digest, first.Value, last >= first.Value ? last : first.Value, tags, DigestLifetime.NoManifests);
+        return new DigestLifetime(
+            digest,
+            first.Value,
+            last >= first.Value ? last : first.Value,
+            tags,
+            DigestLifetime.NoManifests
+        );
     }
 
-    private async Task<IReadOnlyDictionary<Digest, Timestamp>> GetDigestsFirstSeenAtAsync(CancellationToken ctx)
-    {
-        return await executor.ExecuteAsync(async db =>
-        {
-            HashEntry[] entries = await db.HashGetAllAsync(DigestsFirstSeenAtKey);
-            Dictionary<Digest, Timestamp> result = new(entries.Length);
-
-            foreach (HashEntry entry in entries)
+    private async Task<IReadOnlyDictionary<Digest, Timestamp>> GetDigestsFirstSeenAtAsync(CancellationToken ctx) =>
+        await executor.ExecuteAsync(
+            async db =>
             {
-                if (entry.Value.IsNullOrEmpty ||
-                    !DateTime.TryParse(entry.Value.ToString(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime at))
+                HashEntry[] entries = await db.HashGetAllAsync(DigestsFirstSeenAtKey);
+                Dictionary<Digest, Timestamp> result = new(entries.Length);
+
+                foreach (HashEntry entry in entries)
                 {
-                    logger.LogWarning(
-                        "First seen moment of digest {digest} in {distributedCacheKey} is empty or invalid. Skipping",
-                        entry.Name.ToString(),
-                        DigestsFirstSeenAtKey);
-                    continue;
+                    if (entry.Value.IsNullOrEmpty ||
+                        !DateTime.TryParse(
+                            entry.Value.ToString(),
+                            CultureInfo.InvariantCulture,
+                            DateTimeStyles.RoundtripKind,
+                            out DateTime at
+                        ))
+                    {
+                        logger.LogWarning(
+                            "First seen moment of digest {digest} in {distributedCacheKey} is empty or invalid. Skipping",
+                            entry.Name.ToString(),
+                            DigestsFirstSeenAtKey
+                        );
+                        continue;
+                    }
+
+                    result[new Digest(entry.Name.ToString())] = new Timestamp(at);
                 }
 
-                result[new Digest(entry.Name.ToString())] = new Timestamp(at);
-            }
-
-            return (IReadOnlyDictionary<Digest, Timestamp>)result;
-        }, ctx);
-    }
+                return (IReadOnlyDictionary<Digest, Timestamp>)result;
+            },
+            ctx
+        );
 }

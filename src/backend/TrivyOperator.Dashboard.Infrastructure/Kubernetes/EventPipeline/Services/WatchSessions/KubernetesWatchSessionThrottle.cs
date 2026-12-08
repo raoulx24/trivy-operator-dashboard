@@ -9,6 +9,8 @@ public sealed class KubernetesWatchSessionThrottle(IOptions<WatchersOptions> opt
 {
     private readonly SemaphoreSlim gate = new(Math.Max(1, options.Value.MaxConcurrentInitialLists));
 
+    public void Dispose() => gate.Dispose();
+
     public async Task<T> Run<T>(
         Func<CancellationToken, Task<T>> work,
         Func<Task> onThrottled,
@@ -29,10 +31,5 @@ public sealed class KubernetesWatchSessionThrottle(IOptions<WatchersOptions> opt
         {
             gate.Release();
         }
-    }
-
-    public void Dispose()
-    {
-        gate.Dispose();
     }
 }

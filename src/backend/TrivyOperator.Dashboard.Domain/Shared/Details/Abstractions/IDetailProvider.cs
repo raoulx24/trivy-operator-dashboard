@@ -12,5 +12,6 @@ public interface IDetailProvider<TDetail, TId>
 
     // housekeeping: a snapshot of the entries of all the contexts
     Task<IReadOnlyDictionary<ContextName, IReadOnlyDictionary<TId, DetailEntry<TDetail>>>> GetEntries(
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

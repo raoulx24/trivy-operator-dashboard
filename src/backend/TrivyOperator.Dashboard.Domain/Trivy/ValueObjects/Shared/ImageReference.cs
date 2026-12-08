@@ -14,10 +14,21 @@ public sealed partial record ImageReference
     private const string OfficialImagesPrefix = "library/";
     private const int MaxLength = 1024;
 
+    private ImageReference(ImageRegistry registry, ImageRepository repo, ImageTag tag, Digest digest)
+    {
+        Registry = registry;
+        Repo = repo;
+        Tag = tag;
+        Digest = digest;
+    }
+
     public ImageRegistry Registry { get; }
+
     public ImageRepository Repo { get; }
+
     // invalid when the reference was given by digest only
     public ImageTag Tag { get; }
+
     // invalid when the reference was given by tag only
     public Digest Digest { get; }
 
@@ -42,18 +53,11 @@ public sealed partial record ImageReference
         }
     }
 
-    private ImageReference(ImageRegistry registry, ImageRepository repo, ImageTag tag, Digest digest)
-    {
-        Registry = registry;
-        Repo = repo;
-        Tag = tag;
-        Digest = digest;
-    }
-
     public static bool TryParse(
         string? input,
         [NotNullWhen(true)] out ImageReference? reference,
-        [NotNullWhen(false)] out string? error)
+        [NotNullWhen(false)] out string? error
+    )
     {
         reference = null;
 
@@ -127,7 +131,8 @@ public sealed partial record ImageReference
         ImageMeta meta,
         Digest digest,
         [NotNullWhen(true)] out ImageReference? reference,
-        [NotNullWhen(false)] out string? error)
+        [NotNullWhen(false)] out string? error
+    )
     {
         reference = null;
 
@@ -149,7 +154,8 @@ public sealed partial record ImageReference
             meta.Tag.IsValid ? meta.Tag.Value : null,
             digest.IsValid ? digest.Value : null,
             out reference,
-            out error);
+            out error
+        );
     }
 
     public override string ToString() => FullName;
@@ -161,7 +167,8 @@ public sealed partial record ImageReference
         string? tag,
         string? digest,
         [NotNullWhen(true)] out ImageReference? reference,
-        [NotNullWhen(false)] out string? error)
+        [NotNullWhen(false)] out string? error
+    )
     {
         reference = null;
 
@@ -200,7 +207,12 @@ public sealed partial record ImageReference
             repo = OfficialImagesPrefix + repo;
         }
 
-        reference = new ImageReference(new ImageRegistry(registry), new ImageRepository(repo), new ImageTag(tag), new Digest(digest));
+        reference = new ImageReference(
+            new ImageRegistry(registry),
+            new ImageRepository(repo),
+            new ImageTag(tag),
+            new Digest(digest)
+        );
         error = null;
         return true;
     }

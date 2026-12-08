@@ -1,5 +1,6 @@
 using k8s;
 using k8s.Models;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
@@ -17,9 +18,9 @@ public static class CustomResourceJson
         List<TKubernetesObject> items = [];
         List<MalformedObject> malformed = [];
 
-        if (list.ValueKind == JsonValueKind.Object
-            && list.TryGetProperty("items", out JsonElement itemsElement)
-            && itemsElement.ValueKind == JsonValueKind.Array)
+        if (list.ValueKind == JsonValueKind.Object &&
+            list.TryGetProperty("items", out JsonElement itemsElement) &&
+            itemsElement.ValueKind == JsonValueKind.Array)
         {
             foreach (JsonElement item in itemsElement.EnumerateArray())
             {
@@ -34,12 +35,16 @@ public static class CustomResourceJson
             }
         }
 
-        V1ListMeta? listMeta = list.ValueKind == JsonValueKind.Object
-                               && list.TryGetProperty("metadata", out JsonElement metadataElement)
-            ? KubernetesJson.Deserialize<V1ListMeta>(metadataElement)
-            : null;
+        V1ListMeta? listMeta =
+            list.ValueKind == JsonValueKind.Object && list.TryGetProperty("metadata", out JsonElement metadataElement)
+                ? KubernetesJson.Deserialize<V1ListMeta>(metadataElement) : null;
 
-        return new ResourcePage<TKubernetesObject>(items, malformed, listMeta?.ContinueProperty, listMeta?.ResourceVersion);
+        return new ResourcePage<TKubernetesObject>(
+            items,
+            malformed,
+            listMeta?.ContinueProperty,
+            listMeta?.ResourceVersion
+        );
     }
 
     // a raw watch event object (JsonElement) to a watch event carrying either the object or the malformed info
@@ -49,14 +54,22 @@ public static class CustomResourceJson
         JsonElement element = (JsonElement)item;
 
         return TryDeserialize(element, out TKubernetesObject? kubernetesObject, out MalformedObject? malformedObject)
-            ? new WatchEvent<TKubernetesObject> { Type = type, Object = kubernetesObject, }
-            : new WatchEvent<TKubernetesObject> { Type = type, Malformed = malformedObject, };
+            ? new WatchEvent<TKubernetesObject>
+            {
+                Type = type,
+                Object = kubernetesObject,
+            } : new WatchEvent<TKubernetesObject>
+            {
+                Type = type,
+                Malformed = malformedObject,
+            };
     }
 
     private static bool TryDeserialize<TKubernetesObject>(
         JsonElement element,
-        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out TKubernetesObject? kubernetesObject,
-        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out MalformedObject? malformedObject)
+        [NotNullWhen(true)] out TKubernetesObject? kubernetesObject,
+        [NotNullWhen(false)] out MalformedObject? malformedObject
+    )
         where TKubernetesObject : CustomResource
     {
         try
@@ -86,11 +99,10 @@ public static class CustomResourceJson
     // best effort: the identity of the object, read straight from the raw metadata
     private static MalformedObject ToMalformed(JsonElement element, Exception exception)
     {
-        JsonElement metadata = element.ValueKind == JsonValueKind.Object
-                               && element.TryGetProperty("metadata", out JsonElement metadataElement)
-                               && metadataElement.ValueKind == JsonValueKind.Object
-            ? metadataElement
-            : default;
+        JsonElement metadata =
+            element.ValueKind == JsonValueKind.Object &&
+            element.TryGetProperty("metadata", out JsonElement metadataElement) &&
+            metadataElement.ValueKind == JsonValueKind.Object ? metadataElement : default;
 
         return new MalformedObject(
             GetString(metadata, "uid"),
@@ -102,9 +114,7 @@ public static class CustomResourceJson
     }
 
     private static string? GetString(JsonElement element, string propertyName) =>
-        element.ValueKind == JsonValueKind.Object
-        && element.TryGetProperty(propertyName, out JsonElement property)
-        && property.ValueKind == JsonValueKind.String
-            ? property.GetString()
-            : null;
+        element.ValueKind == JsonValueKind.Object &&
+        element.TryGetProperty(propertyName, out JsonElement property) &&
+        property.ValueKind == JsonValueKind.String ? property.GetString() : null;
 }

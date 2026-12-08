@@ -15,55 +15,58 @@ public static class ReportHeaderPersistenceMapper
     // vulnerability report
 
     public static (VulnerabilityReportHeaderPersistenceModel Header, VulnerabilityPersistenceModel[] Body)
-        ToPersistenceModels(this VulnerabilityReport domain)
-        => (new VulnerabilityReportHeaderPersistenceModel(
-                domain.ImageDigest.Value,
-                domain.LastSeenAt.Value,
-                domain.Scanner.ToPersistenceModel(),
-                domain.Os.Family.Value,
-                domain.Os.Name.Value,
-                domain.Os.IsEndOfLife,
-                [.. domain.SeverityCounters.Values,]),
-            [.. domain.Vulnerabilities.Select(static x => x.ToPersistenceModel()),]);
+        ToPersistenceModels(this VulnerabilityReport domain) => (
+        new VulnerabilityReportHeaderPersistenceModel(
+            domain.ImageDigest.Value,
+            domain.LastSeenAt.Value,
+            domain.Scanner.ToPersistenceModel(),
+            domain.Os.Family.Value,
+            domain.Os.Name.Value,
+            domain.Os.IsEndOfLife,
+            [.. domain.SeverityCounters.Values,]
+        ), [.. domain.Vulnerabilities.Select(static x => x.ToPersistenceModel()),]);
 
     public static VulnerabilityReport ToDomain(
         this VulnerabilityReportHeaderPersistenceModel header,
-        VulnerabilityPersistenceModel[] body)
-        => new(
-            [],
-            new Digest(header.ImageDigest),
-            new Timestamp(header.LastSeenAt),
-            header.Scanner.ToDomain(),
-            new Os(new OsFamily(header.OsFamily), new OsName(header.OsName), header.OsIsEndOfLife),
-            new SeverityCounters(header.SeverityCounters),
-            [.. body.Select(static x => x.ToDomain()),]);
+        VulnerabilityPersistenceModel[] body
+    ) => new(
+        [],
+        new Digest(header.ImageDigest),
+        new Timestamp(header.LastSeenAt),
+        header.Scanner.ToDomain(),
+        new Os(new OsFamily(header.OsFamily), new OsName(header.OsName), header.OsIsEndOfLife),
+        new SeverityCounters(header.SeverityCounters),
+        [.. body.Select(static x => x.ToDomain()),]
+    );
 
     // exposed secret report
 
     public static (ExposedSecretReportHeaderPersistenceModel Header, SecretPersistenceModel[] Body)
-        ToPersistenceModels(this ExposedSecretReport domain)
-        => (new ExposedSecretReportHeaderPersistenceModel(
-                domain.ImageDigest.Value,
-                domain.LastSeenAt.Value,
-                domain.Scanner.ToPersistenceModel(),
-                [.. domain.SeverityCounters.Values,]),
-            [.. domain.Secrets.Select(static x => x.ToPersistenceModel()),]);
+        ToPersistenceModels(this ExposedSecretReport domain) => (
+        new ExposedSecretReportHeaderPersistenceModel(
+            domain.ImageDigest.Value,
+            domain.LastSeenAt.Value,
+            domain.Scanner.ToPersistenceModel(),
+            [.. domain.SeverityCounters.Values,]
+        ), [.. domain.Secrets.Select(static x => x.ToPersistenceModel()),]);
 
     public static ExposedSecretReport ToDomain(
         this ExposedSecretReportHeaderPersistenceModel header,
-        SecretPersistenceModel[] body)
-        => new(
-            [],
-            new Digest(header.ImageDigest),
-            new Timestamp(header.LastSeenAt),
-            header.Scanner.ToDomain(),
-            new SeverityCounters(header.SeverityCounters),
-            [.. body.Select(static x => x.ToDomain()),]);
+        SecretPersistenceModel[] body
+    ) => new(
+        [],
+        new Digest(header.ImageDigest),
+        new Timestamp(header.LastSeenAt),
+        header.Scanner.ToDomain(),
+        new SeverityCounters(header.SeverityCounters),
+        [.. body.Select(static x => x.ToDomain()),]
+    );
 
     // sbom report; component ids are positions, as in SbomReportCacheEntryBuilder
 
-    public static (SbomReportHeaderPersistenceModel Header, ComponentPersistenceModel[] Body)
-        ToPersistenceModels(this SbomReport domain)
+    public static (SbomReportHeaderPersistenceModel Header, ComponentPersistenceModel[] Body) ToPersistenceModels(
+        this SbomReport domain
+    )
     {
         IReadOnlyList<Component> components = domain.Components;
         Dictionary<ComponentId, int> indexById = ComponentPersistenceMapper.ToIndexById(components);
@@ -87,7 +90,8 @@ public static class ReportHeaderPersistenceMapper
             domain.SbomMetadata.GeneratedAt.Value,
             indexById.TryGetValue(domain.RootNodeBomRef, out int rootIndex) ? rootIndex : null,
             domain.RootNodeBomRef.Value,
-            [.. domain.Layers.Select(static x => new ImageLayerPersistenceModel(x.DiffId.Value, x.Digest.Value)),]);
+            [.. domain.Layers.Select(static x => new ImageLayerPersistenceModel(x.DiffId.Value, x.Digest.Value)),]
+        );
 
         return (header, body);
     }
@@ -103,8 +107,7 @@ public static class ReportHeaderPersistenceMapper
             components.Add(body[i].ToDomain(ids[i], ids));
         }
 
-        ComponentId root = header.RootComponentIndex is { } index && index >= 0 && index < ids.Length
-            ? ids[index]
+        ComponentId root = header.RootComponentIndex is { } index && index >= 0 && index < ids.Length ? ids[index]
             : new ComponentId(header.RootNodeBomRef);
 
         return new SbomReport(
@@ -118,17 +121,25 @@ public static class ReportHeaderPersistenceMapper
                 header.SpecVersion,
                 new SbomSerialNumber(header.SerialNumber),
                 header.Version,
-                new Timestamp(header.GeneratedAt)),
+                new Timestamp(header.GeneratedAt)
+            ),
             root,
             [.. header.Layers.Select(static x => new ImageLayer(new Digest(x.DiffId), new Digest(x.Digest))),],
-            components);
+            components
+        );
     }
 
     // shared
 
-    private static ScannerPersistenceModel ToPersistenceModel(this Scanner domain)
-        => new(domain.Name.Value, domain.Vendor.Value, domain.Version.Value);
+    private static ScannerPersistenceModel ToPersistenceModel(this Scanner domain) => new(
+        domain.Name.Value,
+        domain.Vendor.Value,
+        domain.Version.Value
+    );
 
-    private static Scanner ToDomain(this ScannerPersistenceModel dto)
-        => new(new ScannerName(dto.Name), new ScannerVendor(dto.Vendor), new ScannerVersion(dto.Version));
+    private static Scanner ToDomain(this ScannerPersistenceModel dto) => new(
+        new ScannerName(dto.Name),
+        new ScannerVendor(dto.Vendor),
+        new ScannerVersion(dto.Version)
+    );
 }

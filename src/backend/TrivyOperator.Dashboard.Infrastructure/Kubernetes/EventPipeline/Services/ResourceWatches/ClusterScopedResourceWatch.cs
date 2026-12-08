@@ -1,9 +1,9 @@
 ﻿using k8s;
 using k8s.Models;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.ResourceWatches.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.ResourceWatches;
 
@@ -19,11 +19,7 @@ public sealed class ClusterScopedResourceWatch<TKubernetesObjectList, TKubernete
         int pageSize,
         CancellationToken cancellationToken = default
     ) =>
-        resourceService.GetResourcePage(
-            pageSize,
-            continueToken,
-            cancellationToken
-        );
+        resourceService.GetResourcePage(pageSize, continueToken, cancellationToken);
 
     public IAsyncEnumerable<WatchEvent<TKubernetesObject>> GetWatchList(
         WatcherScope scope,
@@ -31,9 +27,5 @@ public sealed class ClusterScopedResourceWatch<TKubernetesObjectList, TKubernete
         int timeoutSeconds,
         CancellationToken cancellationToken = default
     ) =>
-        resourceService.GetResourceWatchList(
-            resourceVersion,
-            timeoutSeconds,
-            cancellationToken
-        );
+        resourceService.GetResourceWatchList(resourceVersion, timeoutSeconds, cancellationToken);
 }

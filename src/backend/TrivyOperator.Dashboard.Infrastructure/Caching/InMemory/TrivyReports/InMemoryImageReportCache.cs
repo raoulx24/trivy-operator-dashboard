@@ -13,25 +13,27 @@ public class InMemoryImageReportCache<TResource>(
     IResourceDictionaryCache<Digest, CacheEntry<TResource, Digest>> cache,
     ICacheEntryBuilder<TResource, Digest> cacheEntryBuilder,
     IKubernetesContextResolver contextResolver,
-    ILogger<InMemoryImageReportCache<TResource>> logger)
-    : InMemoryTrivyReportCache<TResource, Digest>(cache, cacheEntryBuilder, contextResolver, logger)
-    where TResource: class, IImageReport<TResource>
+    ILogger<InMemoryImageReportCache<TResource>> logger
+) : InMemoryTrivyReportCache<TResource, Digest>(cache, cacheEntryBuilder, contextResolver, logger)
+    where TResource : class, IImageReport<TResource>
 {
     public override Task ClearByNamespace(NamespaceName ns, CancellationToken ctx = default)
     {
         _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
-        
+
         logger.LogDebug(
             "ClearByNamespace - {objectType} - {cacheKey} - {namespace}",
             typeof(TResource).Name,
             contextName,
-            ns);
+            ns
+        );
 
         ctx.ThrowIfCancellationRequested();
 
         if (!Cache.TryGetValue(
                 contextName,
-                out ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>>? innerCache))
+                out ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>>? innerCache
+            ))
         {
             return Task.CompletedTask;
         }
@@ -39,52 +41,41 @@ public class InMemoryImageReportCache<TResource>(
         foreach (Digest key in innerCache.Keys)
         {
             ctx.ThrowIfCancellationRequested();
-            
-            RemoveOccurrences(
-                innerCache,
-                key,
-                o => o.Metadata.NamespaceName == ns,
-                ctx);
+
+            RemoveOccurrences(innerCache, key, o => o.Metadata.NamespaceName == ns, ctx);
         }
 
         return Task.CompletedTask;
     }
-    
+
     public override Task Delete(Digest key, Uid uid, CancellationToken ctx = default)
     {
         _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
-        
-        logger.LogDebug(
-            "Delete - {objectType} - {cacheKey} - {uid}",
-            typeof(TResource).Name,
-            key,
-            uid);
+
+        logger.LogDebug("Delete - {objectType} - {cacheKey} - {uid}", typeof(TResource).Name, key, uid);
 
         ctx.ThrowIfCancellationRequested();
 
         if (!Cache.TryGetValue(
                 contextName,
-                out ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>>? innerCache))
+                out ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>>? innerCache
+            ))
         {
             return Task.CompletedTask;
         }
 
-        RemoveOccurrences(
-            innerCache,
-            key,
-            o => o.Metadata.Uid == uid,
-            ctx);
+        RemoveOccurrences(innerCache, key, o => o.Metadata.Uid == uid, ctx);
 
         return Task.CompletedTask;
     }
-    
-    
-    
+
+
     private static void RemoveOccurrences(
         ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>> innerCache,
         Digest key,
         Func<ReportImageOccurrence, bool> shouldRemove,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         while (true)
         {
@@ -109,8 +100,7 @@ public class InMemoryImageReportCache<TResource>(
             // Last occurrence removed => remove whole report
             if (remainingOccurrences.Count == 0)
             {
-                if (innerCache.TryRemove(
-                        new KeyValuePair<Digest, CacheEntry<TResource, Digest>>(key, oldEntry)))
+                if (innerCache.TryRemove(new KeyValuePair<Digest, CacheEntry<TResource, Digest>>(key, oldEntry)))
                 {
                     return;
                 }
@@ -122,7 +112,7 @@ public class InMemoryImageReportCache<TResource>(
             CacheEntry<TResource, Digest> newEntry = new()
             {
                 Entry = oldEntry.Entry.WithOccurrences(remainingOccurrences),
-                EncodedDetails = oldEntry.EncodedDetails
+                EncodedDetails = oldEntry.EncodedDetails,
             };
 
             if (innerCache.TryUpdate(key, newEntry, oldEntry))

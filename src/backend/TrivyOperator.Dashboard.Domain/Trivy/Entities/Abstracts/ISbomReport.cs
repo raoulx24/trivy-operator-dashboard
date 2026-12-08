@@ -2,9 +2,8 @@
 
 namespace TrivyOperator.Dashboard.Domain.Trivy.Entities.Abstracts;
 
-public interface ISbomReport<TSelf, out TId>
-    : ITrivyReport<TSelf, TId>
-where TSelf : ISbomReport<TSelf, TId>
+public interface ISbomReport<TSelf, out TId> : ITrivyReport<TSelf, TId>
+    where TSelf : ISbomReport<TSelf, TId>
 {
     ComponentId RootNodeBomRef { get; }
     IReadOnlyList<Component> Components { get; }

@@ -3,8 +3,7 @@ using TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Serializations;
 
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(OnDemandScanPersistenceModel))]
 [JsonSerializable(typeof(VulnerabilityReportHeaderPersistenceModel))]
 [JsonSerializable(typeof(ExposedSecretReportHeaderPersistenceModel))]

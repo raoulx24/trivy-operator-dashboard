@@ -11,16 +11,17 @@ public sealed record TagSighting(
     Timestamp? ClusterFirstSeenAt,
     Timestamp? ClusterLastSeenAt,
     Timestamp? RegistryFirstSeenAt,
-    Timestamp? RegistryLastSeenAt)
+    Timestamp? RegistryLastSeenAt
+)
 {
+    // the latest moment either source saw it
+    public Timestamp? LastSeenAt => Timestamps.Max(ClusterLastSeenAt, RegistryLastSeenAt);
+
     public static TagSighting SeenInCluster(Timestamp firstSeenAt, Timestamp lastSeenAt) =>
         new(firstSeenAt, lastSeenAt, null, null);
 
     public static TagSighting SeenInRegistry(Timestamp firstSeenAt, Timestamp lastSeenAt) =>
         new(null, null, firstSeenAt, lastSeenAt);
-
-    // the latest moment either source saw it
-    public Timestamp? LastSeenAt => Timestamps.Max(ClusterLastSeenAt, RegistryLastSeenAt);
 
     // each source: the earliest first seen, the latest last seen
     public TagSighting Merge(TagSighting other) =>
@@ -28,7 +29,8 @@ public sealed record TagSighting(
             Timestamps.Min(ClusterFirstSeenAt, other.ClusterFirstSeenAt),
             Timestamps.Max(ClusterLastSeenAt, other.ClusterLastSeenAt),
             Timestamps.Min(RegistryFirstSeenAt, other.RegistryFirstSeenAt),
-            Timestamps.Max(RegistryLastSeenAt, other.RegistryLastSeenAt));
+            Timestamps.Max(RegistryLastSeenAt, other.RegistryLastSeenAt)
+        );
 }
 
 internal static class Timestamps

@@ -43,7 +43,10 @@ public sealed class HomeReportSources
     public bool HasSbom => ImagePurls is not null && PurlDetails is not null;
 
     public bool HasSecurityAssessmentReports =>
-        ConfigAuditReports is not null || ClusterConfigAuditReports is not null ||
-        RbacAssessmentReports is not null || ClusterRbacAssessmentReports is not null ||
-        InfraAssessmentReports is not null || ClusterInfraAssessmentReports is not null;
+        ConfigAuditReports is not null ||
+        ClusterConfigAuditReports is not null ||
+        RbacAssessmentReports is not null ||
+        ClusterRbacAssessmentReports is not null ||
+        InfraAssessmentReports is not null ||
+        ClusterInfraAssessmentReports is not null;
 }

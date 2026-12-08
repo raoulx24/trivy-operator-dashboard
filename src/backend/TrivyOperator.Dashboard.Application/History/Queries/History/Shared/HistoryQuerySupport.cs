@@ -11,18 +11,17 @@ public static class HistoryQuerySupport
         IVulnerabilityReportsHistoryStore vrHistoryStore,
         Digest digest,
         string? namespaceName,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
-        IReadOnlyList<SnapshotIndexEntry> snapshotIndexes =
-            await vrHistoryStore.GetSnapshotIndexesAsync(digest, ctx);
+        IReadOnlyList<SnapshotIndexEntry> snapshotIndexes = await vrHistoryStore.GetSnapshotIndexesAsync(digest, ctx);
 
         NamespaceName ns = new(namespaceName);
 
         // filter summaries first to avoid fetching reports we don't need
-        return 
+        return
         [
-            .. snapshotIndexes
-                .Where(x => namespaceName is null || x.HistoryMetadata.HasNamespaceName(ns)),
+            .. snapshotIndexes.Where(x => namespaceName is null || x.HistoryMetadata.HasNamespaceName(ns)),
         ];
     }
 }

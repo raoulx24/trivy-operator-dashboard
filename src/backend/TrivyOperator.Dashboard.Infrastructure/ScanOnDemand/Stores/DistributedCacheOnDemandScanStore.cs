@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using TrivyOperator.Dashboard.Application.ScanOnDemand.Options;
@@ -44,8 +45,10 @@ public sealed class DistributedCacheOnDemandScanStore(
     // a record that would expire right away still gets a little time (clock skew, slow scans)
     private static readonly TimeSpan MinimumTtl = TimeSpan.FromMinutes(5);
 
-    public Task SaveScanAsync(OnDemandScan scan, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+    private static ScanOnDemandPersistenceJsonContext Json => ScanOnDemandPersistenceJsonContext.Default;
+
+    public Task SaveScanAsync(OnDemandScan scan, CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             RedisKey key = ScanOnDemandKeys.Scan(scan.Id);
             DateTime expiresAt = scan.CreatedAt.Value.AddHours(options.Value.ResultTtlHours);
@@ -56,18 +59,22 @@ public sealed class DistributedCacheOnDemandScanStore(
 
             await db.StringSetAsync(key, Serialize(scan.ToPersistenceModel(), Json.OnDemandScanPersistenceModel), ttl);
             await db.SetAddAsync(ScanOnDemandKeys.Scans(), scan.Id.Value);
-        }, ctx);
+        },
+        ctx
+    );
 
-    public Task<OnDemandScan?> GetScanAsync(ScanId id, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+    public Task<OnDemandScan?> GetScanAsync(ScanId id, CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             RedisKey key = ScanOnDemandKeys.Scan(id);
 
             return ReadScan(key, await db.StringGetAsync(key));
-        }, ctx);
+        },
+        ctx
+    );
 
-    public Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+    public Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             RedisKey scansKey = ScanOnDemandKeys.Scans();
             ScanId[] ids = [.. (await db.SetMembersAsync(scansKey)).Select(static x => new ScanId(x.ToString())),];
@@ -100,10 +107,12 @@ public sealed class DistributedCacheOnDemandScanStore(
             }
 
             return (IReadOnlyList<OnDemandScan>)scans;
-        }, ctx);
+        },
+        ctx
+    );
 
-    public Task DeleteScanAsync(OnDemandScan scan, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+    public Task DeleteScanAsync(OnDemandScan scan, CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             await db.KeyDeleteAsync(ScanOnDemandKeys.Scan(scan.Id));
             await db.SetRemoveAsync(ScanOnDemandKeys.Scans(), scan.Id.Value);
@@ -112,10 +121,12 @@ public sealed class DistributedCacheOnDemandScanStore(
             {
                 await db.SetRemoveAsync(ScanOnDemandKeys.ResultScans(scan.ImageDigest), scan.Id.Value);
             }
-        }, ctx);
+        },
+        ctx
+    );
 
-    public Task SaveResultAsync(OnDemandScanResult result, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+    public Task SaveResultAsync(OnDemandScanResult result, CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             RedisKey key = ScanOnDemandKeys.Result(result.ImageDigest);
             RedisKey scansKey = ScanOnDemandKeys.ResultScans(result.ImageDigest);
@@ -133,7 +144,12 @@ public sealed class DistributedCacheOnDemandScanStore(
             {
                 (VulnerabilityReportHeaderPersistenceModel header, VulnerabilityPersistenceModel[] body) =
                     result.VulnerabilityReport.ToPersistenceModels();
-                entries.Add(new HashEntry(VulnerabilityHeaderField, Serialize(header, Json.VulnerabilityReportHeaderPersistenceModel)));
+                entries.Add(
+                    new HashEntry(
+                        VulnerabilityHeaderField,
+                        Serialize(header, Json.VulnerabilityReportHeaderPersistenceModel)
+                    )
+                );
                 entries.Add(new HashEntry(VulnerabilityBodyField, defaultCodec.Encode(body)));
             }
 
@@ -141,7 +157,12 @@ public sealed class DistributedCacheOnDemandScanStore(
             {
                 (ExposedSecretReportHeaderPersistenceModel header, SecretPersistenceModel[] body) =
                     result.ExposedSecretReport.ToPersistenceModels();
-                entries.Add(new HashEntry(ExposedSecretHeaderField, Serialize(header, Json.ExposedSecretReportHeaderPersistenceModel)));
+                entries.Add(
+                    new HashEntry(
+                        ExposedSecretHeaderField,
+                        Serialize(header, Json.ExposedSecretReportHeaderPersistenceModel)
+                    )
+                );
                 entries.Add(new HashEntry(ExposedSecretBodyField, defaultCodec.Encode(body)));
             }
 
@@ -163,7 +184,9 @@ public sealed class DistributedCacheOnDemandScanStore(
 
             if (!await transaction.ExecuteAsync())
             {
-                throw new InvalidOperationException($"Saving the scan result of {result.ImageDigest} was not committed.");
+                throw new InvalidOperationException(
+                    $"Saving the scan result of {result.ImageDigest} was not committed."
+                );
             }
 
             // outside the transaction: another slot; read and compare instead of EXPIRE GT (Redis 7+ only)
@@ -174,33 +197,42 @@ public sealed class DistributedCacheOnDemandScanStore(
             {
                 await db.KeyExpireAsync(scanKey, expiresAt);
             }
-        }, ctx);
+        },
+        ctx
+    );
 
-    public Task<OnDemandScanResult?> GetResultAsync(Digest digest, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
-        {
-            RedisKey key = ScanOnDemandKeys.Result(digest);
-            Dictionary<string, RedisValue> fields = (await db.HashGetAllAsync(key))
-                .ToDictionary(static x => x.Name.ToString(), static x => x.Value, StringComparer.Ordinal);
-
-            if (fields.Count == 0)
+    public Task<OnDemandScanResult?> GetResultAsync(Digest digest, CancellationToken ctx = default) =>
+        executor.ExecuteAsync(
+            async db =>
             {
-                return null;
-            }
+                RedisKey key = ScanOnDemandKeys.Result(digest);
+                Dictionary<string, RedisValue> fields = (await db.HashGetAllAsync(key)).ToDictionary(
+                    static x => x.Name.ToString(),
+                    static x => x.Value,
+                    StringComparer.Ordinal
+                );
 
-            try
-            {
-                return ReadResult(digest, fields);
-            }
-            catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException or ArgumentException)
-            {
-                logger.LogError(ex, "Scan result in key {distributedCacheKey} could not be read", key.ToString());
-                return null;
-            }
-        }, ctx);
+                if (fields.Count == 0)
+                {
+                    return null;
+                }
 
-    public Task DeleteResultAsync(Digest digest, CancellationToken ctx = default)
-        => executor.ExecuteAsync(async db =>
+                try
+                {
+                    return ReadResult(digest, fields);
+                }
+                catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException
+                                               or ArgumentException)
+                {
+                    logger.LogError(ex, "Scan result in key {distributedCacheKey} could not be read", key.ToString());
+                    return null;
+                }
+            },
+            ctx
+        );
+
+    public Task DeleteResultAsync(Digest digest, CancellationToken ctx = default) => executor.ExecuteAsync(
+        async db =>
         {
             RedisKey scansKey = ScanOnDemandKeys.ResultScans(digest);
             RedisValue[] scanIds = await db.SetMembersAsync(scansKey);
@@ -216,7 +248,9 @@ public sealed class DistributedCacheOnDemandScanStore(
             }
 
             await db.KeyDeleteAsync([ScanOnDemandKeys.Result(digest), scansKey,]);
-        }, ctx);
+        },
+        ctx
+    );
 
     private OnDemandScan? ReadScan(RedisKey key, RedisValue value)
     {
@@ -227,7 +261,10 @@ public sealed class DistributedCacheOnDemandScanStore(
 
         try
         {
-            OnDemandScanPersistenceModel? dto = JsonSerializer.Deserialize((byte[])value!, Json.OnDemandScanPersistenceModel);
+            OnDemandScanPersistenceModel? dto = JsonSerializer.Deserialize(
+                (byte[])value!,
+                Json.OnDemandScanPersistenceModel
+            );
 
             return dto?.ToDomain();
         }
@@ -241,26 +278,38 @@ public sealed class DistributedCacheOnDemandScanStore(
     private OnDemandScanResult ReadResult(Digest digest, Dictionary<string, RedisValue> fields)
     {
         string codecName = fields.TryGetValue(CodecField, out RedisValue codecValue) && !codecValue.IsNullOrEmpty
-            ? codecValue.ToString()
-            : defaultCodec.CodecName;
+            ? codecValue.ToString() : defaultCodec.CodecName;
         ICacheEntityCodec codec = string.Equals(codecName, defaultCodec.CodecName, StringComparison.Ordinal)
-            ? defaultCodec
-            : codecFactory.GetCacheEntityCodec(codecName);
+            ? defaultCodec : codecFactory.GetCacheEntityCodec(codecName);
 
         VulnerabilityReport? vulnerabilityReport =
             ReadReport<VulnerabilityReportHeaderPersistenceModel, VulnerabilityPersistenceModel, VulnerabilityReport>(
-                fields, VulnerabilityHeaderField, VulnerabilityBodyField, Json.VulnerabilityReportHeaderPersistenceModel,
-                static (h, b) => h.ToDomain(b), codec);
+                fields,
+                VulnerabilityHeaderField,
+                VulnerabilityBodyField,
+                Json.VulnerabilityReportHeaderPersistenceModel,
+                static (h, b) => h.ToDomain(b),
+                codec
+            );
 
         ExposedSecretReport? exposedSecretReport =
             ReadReport<ExposedSecretReportHeaderPersistenceModel, SecretPersistenceModel, ExposedSecretReport>(
-                fields, ExposedSecretHeaderField, ExposedSecretBodyField, Json.ExposedSecretReportHeaderPersistenceModel,
-                static (h, b) => h.ToDomain(b), codec);
+                fields,
+                ExposedSecretHeaderField,
+                ExposedSecretBodyField,
+                Json.ExposedSecretReportHeaderPersistenceModel,
+                static (h, b) => h.ToDomain(b),
+                codec
+            );
 
-        SbomReport? sbomReport =
-            ReadReport<SbomReportHeaderPersistenceModel, ComponentPersistenceModel, SbomReport>(
-                fields, SbomHeaderField, SbomBodyField, Json.SbomReportHeaderPersistenceModel,
-                static (h, b) => h.ToDomain(b), codec);
+        SbomReport? sbomReport = ReadReport<SbomReportHeaderPersistenceModel, ComponentPersistenceModel, SbomReport>(
+            fields,
+            SbomHeaderField,
+            SbomBodyField,
+            Json.SbomReportHeaderPersistenceModel,
+            static (h, b) => h.ToDomain(b),
+            codec
+        );
 
         return new OnDemandScanResult(
             digest,
@@ -269,7 +318,8 @@ public sealed class DistributedCacheOnDemandScanStore(
             ReadTimestamp(fields, ExpiresAtField),
             vulnerabilityReport,
             exposedSecretReport,
-            sbomReport);
+            sbomReport
+        );
     }
 
     private static TReport? ReadReport<THeader, TBody, TReport>(
@@ -278,34 +328,34 @@ public sealed class DistributedCacheOnDemandScanStore(
         string bodyField,
         JsonTypeInfo<THeader> headerTypeInfo,
         Func<THeader, TBody[], TReport> toDomain,
-        ICacheEntityCodec codec)
+        ICacheEntityCodec codec
+    )
         where TReport : class
     {
-        if (!fields.TryGetValue(headerField, out RedisValue headerValue) || headerValue.IsNullOrEmpty
-            || !fields.TryGetValue(bodyField, out RedisValue bodyValue) || bodyValue.IsNullOrEmpty)
+        if (!fields.TryGetValue(headerField, out RedisValue headerValue) ||
+            headerValue.IsNullOrEmpty ||
+            !fields.TryGetValue(bodyField, out RedisValue bodyValue) ||
+            bodyValue.IsNullOrEmpty)
         {
             return null;
         }
 
-        THeader header = JsonSerializer.Deserialize((byte[])headerValue!, headerTypeInfo)
-                         ?? throw new FormatException($"Field {headerField} is empty.");
+        THeader header = JsonSerializer.Deserialize((byte[])headerValue!, headerTypeInfo) ??
+                         throw new FormatException($"Field {headerField} is empty.");
         TBody[] body = codec.Decode<TBody[]>((byte[])bodyValue!);
 
         return toDomain(header, body);
     }
 
-    private static Timestamp ReadTimestamp(Dictionary<string, RedisValue> fields, string field)
-        => fields.TryGetValue(field, out RedisValue value)
-           && DateTime.TryParse(value.ToString(), null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime dateTime)
-            ? new Timestamp(dateTime)
-            : throw new FormatException($"Field {field} is missing or not a timestamp.");
+    private static Timestamp ReadTimestamp(Dictionary<string, RedisValue> fields, string field) =>
+        fields.TryGetValue(field, out RedisValue value) &&
+        DateTime.TryParse(value.ToString(), null, DateTimeStyles.RoundtripKind, out DateTime dateTime)
+            ? new Timestamp(dateTime) : throw new FormatException($"Field {field} is missing or not a timestamp.");
 
-    private static byte[] Serialize<T>(T value, JsonTypeInfo<T> typeInfo)
-        => DistributedCachePrimitives.SerializeJson(value, typeInfo);
+    private static byte[] Serialize<T>(T value, JsonTypeInfo<T> typeInfo) =>
+        DistributedCachePrimitives.SerializeJson(value, typeInfo);
 
     private static TimeSpan Max(params TimeSpan[] values) => values.Max();
 
     private static DateTime Max(DateTime left, DateTime right) => left > right ? left : right;
-
-    private static ScanOnDemandPersistenceJsonContext Json => ScanOnDemandPersistenceJsonContext.Default;
 }

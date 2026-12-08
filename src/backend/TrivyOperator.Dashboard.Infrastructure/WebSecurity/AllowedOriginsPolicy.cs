@@ -15,7 +15,8 @@ public class AllowedOriginsPolicy
             string normalized = Normalize(configuredOrigin) ??
                                 throw new InvalidOperationException(
                                     $"Cors:AllowedOrigins: '{configuredOrigin}' is not an http(s) origin " +
-                                    "(scheme://host[:port], no path)");
+                                    "(scheme://host[:port], no path)"
+                                );
             origins.Add(normalized);
         }
     }

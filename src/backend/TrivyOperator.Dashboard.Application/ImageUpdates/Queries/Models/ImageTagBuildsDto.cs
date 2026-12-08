@@ -15,4 +15,5 @@ public sealed record ImageTagBuildsDto(
     bool UpstreamAhead,
     bool MixedRunning,
     bool AwaitingRescan,
-    IReadOnlyList<TagBuildDto> Builds);
+    IReadOnlyList<TagBuildDto> Builds
+);

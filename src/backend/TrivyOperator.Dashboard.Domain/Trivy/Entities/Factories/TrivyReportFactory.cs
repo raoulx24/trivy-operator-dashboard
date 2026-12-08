@@ -12,26 +12,54 @@ public static class TrivyReportFactory
         Scanner scanner,
         SeverityCounters severityCounters,
         Timestamp updateTimestamp,
-        IReadOnlyList<Check> checks)
-        where T : ITrivyReport
+        IReadOnlyList<Check> checks
+    )
+        where T : ITrivyReport => typeof(T) switch
     {
-        return typeof(T) switch
-        {
-            var t when t == typeof(ClusterConfigAuditReport)
-                => (T)(ITrivyReport)new ClusterConfigAuditReport(metadata, scanner, severityCounters, updateTimestamp, checks),
-            var t when t == typeof(ClusterInfraAssessmentReport)
-                => (T)(ITrivyReport)new ClusterInfraAssessmentReport(metadata, scanner, severityCounters, updateTimestamp, checks),
-            var t when t == typeof(ClusterRbacAssessmentReport)
-                => (T)(ITrivyReport)new ClusterRbacAssessmentReport(metadata, scanner, severityCounters, updateTimestamp, checks),
-            
-            var t when t == typeof(ConfigAuditReport)
-                => (T)(ITrivyReport)new ConfigAuditReport(metadata, scanner, severityCounters, updateTimestamp, checks),
-            var t when t == typeof(InfraAssessmentReport)
-                => (T)(ITrivyReport)new InfraAssessmentReport(metadata, scanner, severityCounters, updateTimestamp, checks),
-            var t when t == typeof(RbacAssessmentReport)
-                => (T)(ITrivyReport)new RbacAssessmentReport(metadata, scanner, severityCounters, updateTimestamp, checks),
+        var t when t == typeof(ClusterConfigAuditReport) => (T)(ITrivyReport)new ClusterConfigAuditReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
+        var t when t == typeof(ClusterInfraAssessmentReport) => (T)(ITrivyReport)new ClusterInfraAssessmentReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
+        var t when t == typeof(ClusterRbacAssessmentReport) => (T)(ITrivyReport)new ClusterRbacAssessmentReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
 
-            _ => throw new InvalidOperationException($"Unsupported type {typeof(T)}"),
-        };
-    }
+        var t when t == typeof(ConfigAuditReport) => (T)(ITrivyReport)new ConfigAuditReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
+        var t when t == typeof(InfraAssessmentReport) => (T)(ITrivyReport)new InfraAssessmentReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
+        var t when t == typeof(RbacAssessmentReport) => (T)(ITrivyReport)new RbacAssessmentReport(
+            metadata,
+            scanner,
+            severityCounters,
+            updateTimestamp,
+            checks
+        ),
+
+        _ => throw new InvalidOperationException($"Unsupported type {typeof(T)}"),
+    };
 }

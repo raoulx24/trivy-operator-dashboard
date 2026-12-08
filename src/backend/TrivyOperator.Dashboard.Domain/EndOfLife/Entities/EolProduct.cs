@@ -11,13 +11,11 @@ public sealed record EolProduct(
     ResourceUrl ReleasePolicyLink,
     EolPhaseLabels Labels,
     IReadOnlyList<EolRelease> Releases,
-    Timestamp? LastModified)
+    Timestamp? LastModified
+)
 {
     public EolRelease? FindRelease(string version) => EolCycleMatcher.Match(Releases, version);
 }
 
 // product specific display texts for the lifecycle phases (e.g. "Security Support" for Eoes)
-public sealed record EolPhaseLabels(
-    string Eol,
-    string? Eoas,
-    string? Eoes);
+public sealed record EolPhaseLabels(string Eol, string? Eoas, string? Eoes);

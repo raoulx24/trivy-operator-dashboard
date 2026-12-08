@@ -2,8 +2,6 @@
 
 public readonly record struct Uid
 {
-    public string Value { get; }
-
     public Uid(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
@@ -15,7 +13,9 @@ public readonly record struct Uid
     {
         Value = value.ToString().ToLowerInvariant();
     }
-    
+
+    public string Value { get; }
+
     public static Uid CreateUid() => new(Guid.NewGuid());
 
     public override string ToString() => Value;

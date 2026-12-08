@@ -1,6 +1,5 @@
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.WatcherStates.Models;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.WatcherStates.Services.Abstractions;
-using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Models;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 
@@ -16,6 +15,13 @@ public class WatcherStatusNullService : QueryNullService, IWatcherStatusService
         string kubernetesObjectType,
         string? contextName,
         string namespaceName,
-        CancellationToken ctx = default) =>
-        Task.FromResult(new OperationResult { Success = false, Message = "Watcher states are disabled." });
+        CancellationToken ctx = default
+    ) =>
+        Task.FromResult(
+            new OperationResult
+            {
+                Success = false,
+                Message = "Watcher states are disabled.",
+            }
+        );
 }

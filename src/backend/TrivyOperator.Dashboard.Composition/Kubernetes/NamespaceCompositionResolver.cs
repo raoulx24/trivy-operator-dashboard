@@ -19,13 +19,11 @@ internal static class NamespaceCompositionResolver
 
         if (useStaticNamespaceService)
         {
-            return useDefaultContext
-                ? NamespaceCompositionMode.StaticDefaultContext
+            return useDefaultContext ? NamespaceCompositionMode.StaticDefaultContext
                 : NamespaceCompositionMode.StaticMultiContext;
         }
 
-        return useDefaultContext
-            ? NamespaceCompositionMode.DynamicDefaultContext
+        return useDefaultContext ? NamespaceCompositionMode.DynamicDefaultContext
             : NamespaceCompositionMode.DynamicMultiContext;
     }
 }

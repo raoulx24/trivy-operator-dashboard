@@ -16,7 +16,8 @@ public class ImageOverviewController(IImageOverviewService imageOverviewService)
     public async Task<IActionResult> GetByDigestNamespace(
         [FromQuery] string digest,
         [FromQuery] string? namespaceName,
-        CancellationToken ct)
+        CancellationToken ct
+    )
     {
         ImageOverviewDto? imageOverviewDto = await imageOverviewService.GetImageOverview(digest, namespaceName, ct);
 
@@ -34,8 +35,6 @@ public class ImageOverviewController(IImageOverviewService imageOverviewService)
     {
         bool result = await imageOverviewService.ImageOverviewExists(digest, ct);
 
-        return result
-            ? Ok()
-            : Problem(statusCode: StatusCodes.Status404NotFound, title: "Image overview not found");
+        return result ? Ok() : Problem(statusCode: StatusCodes.Status404NotFound, title: "Image overview not found");
     }
 }

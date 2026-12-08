@@ -8,19 +8,16 @@ namespace TrivyOperator.Dashboard.Domain.Trivy.Entities;
 
 public sealed record ClusterComplianceReport(
     ReportMetadata Metadata,
-    
     ComplianceMetadata ComplianceMetadata,
     ComplianceSummary Summary,
     CronSchedule Schedule,
-    
     Timestamp LastSeenAt,
-    
     IReadOnlyList<ControlResult> ControlChecks
 ) : IResourceReport<ClusterComplianceReport>, IClusterScopedTrivyReport
 {
     public Uid Id => Metadata.Uid;
     public bool HasNamespaceName(NamespaceName namespaceName) => Metadata.NamespaceName == namespaceName;
-    
+
     public ClusterComplianceReport MergeFrom(ClusterComplianceReport other)
     {
         bool otherIsNewer = IsOtherNewer(other);
@@ -35,7 +32,6 @@ public sealed record ClusterComplianceReport(
             ControlChecks = otherIsNewer ? other.ControlChecks : ControlChecks,
         };
     }
-    
-    public bool IsOtherNewer(ClusterComplianceReport other)
-        => other.LastSeenAt >= LastSeenAt;
+
+    public bool IsOtherNewer(ClusterComplianceReport other) => other.LastSeenAt >= LastSeenAt;
 }

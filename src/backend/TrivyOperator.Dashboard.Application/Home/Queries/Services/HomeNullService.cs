@@ -23,7 +23,8 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeNewVulnerabilityDetailDto> GetNewVulnerabilityDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeNewVulnerabilityDetailDto(false, Reason, vulnerabilityId, filter.Since, null, null));
 
     public Task<HomeNewFixesDto> GetNewFixes(HomeFilter filter, CancellationToken ctx = default) =>
@@ -32,7 +33,8 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeNewFixDetailDto> GetNewFixDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeNewFixDetailDto(false, Reason, vulnerabilityId, filter.Since, null, null));
 
     public Task<HomeKnownExploitedDto> GetKnownExploited(HomeFilter filter, CancellationToken ctx = default) =>
@@ -41,12 +43,14 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeKnownExploitedDetailDto> GetKnownExploitedDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeKnownExploitedDetailDto(false, Reason, vulnerabilityId, filter.Since, null, null));
 
     public Task<HomeVulnerabilityRowsDto> GetNewVulnerabilitiesDenormalized(
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeVulnerabilityRowsDto(false, Reason, filter.Since, []));
 
     public Task<HomeVulnerabilityRowsDto> GetNewFixesDenormalized(HomeFilter filter, CancellationToken ctx = default) =>
@@ -54,8 +58,10 @@ public class HomeNullService : QueryNullService, IHomeService
 
     public Task<HomeVulnerabilityRowsDto> GetKnownExploitedDenormalized(
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeVulnerabilityRowsDto(false, Reason, filter.Since, []));
+
     public Task<HomeBaseOsDto> GetBaseOs(HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomeBaseOsDto(false, Reason, []));
 
@@ -68,7 +74,8 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeFixWaitingDetailDto> GetFixWaitingDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeFixWaitingDetailDto(false, Reason, vulnerabilityId, null, null));
 
     public Task<HomeFailingChecksDto> GetFailingChecks(HomeFilter filter, CancellationToken ctx = default) =>
@@ -78,7 +85,8 @@ public class HomeNullService : QueryNullService, IHomeService
         string family,
         string checkId,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeFailingCheckDetailDto(false, Reason, family, checkId, null, null));
 
     public Task<HomeOldestImagesDto> GetOldestImages(HomeFilter filter, CancellationToken ctx = default) =>
@@ -88,7 +96,23 @@ public class HomeNullService : QueryNullService, IHomeService
         Task.FromResult(new HomeImageUpdatesDto(false, Reason, 0, 0, 0, 0, 0, 0, 0, 0, 0, []));
 
     public Task<HomeTagDriftDto> GetTagDrift(HomeFilter filter, CancellationToken ctx = default) =>
-        Task.FromResult(new HomeTagDriftDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [], 0, 0, 0, 0, 0, 0, 0, null, []));
+        Task.FromResult(
+            new HomeTagDriftDto(
+                false,
+                Reason,
+                DateOnly.FromDateTime(DateTime.UtcNow),
+                [],
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                null,
+                []
+            )
+        );
 
     public Task<HomeExposedSecretsDto> GetExposedSecrets(HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomeExposedSecretsDto(false, Reason, 0, null, 0, 0, []));
@@ -96,7 +120,11 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomePackageHotspotsDto> GetPackageHotspots(HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomePackageHotspotsDto(false, Reason, []));
 
-    public Task<HomeReachEpssDto> GetReachEpss(HomeFilter filter, double? minEpss = null, CancellationToken ctx = default) =>
+    public Task<HomeReachEpssDto> GetReachEpss(
+        HomeFilter filter,
+        double? minEpss = null,
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeReachEpssDto(false, Reason, []));
 
     public Task<HomeComplianceDto> GetCompliance(CancellationToken ctx = default) =>
@@ -105,6 +133,9 @@ public class HomeNullService : QueryNullService, IHomeService
     public Task<HomeComplianceWorstControlsDto> GetComplianceWorstControls(
         string reportUid,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
-        Task.FromResult(new HomeComplianceWorstControlsDto(false, Reason, reportUid, string.Empty, string.Empty, 0, []));
+        CancellationToken ctx = default
+    ) =>
+        Task.FromResult(
+            new HomeComplianceWorstControlsDto(false, Reason, reportUid, string.Empty, string.Empty, 0, [])
+        );
 }

@@ -1,13 +1,12 @@
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using TrivyOperator.Dashboard.Application.Authentication.Abstractions;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services;
 using TrivyOperator.Dashboard.Application.Authentication.Queries.Services.Abstractions;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Infrastructure.Authentication;
@@ -26,10 +25,11 @@ public static class AuthenticationServiceRegistrationExtensions
     public static void AddAuthenticationServices(
         this IServiceCollection services,
         IConfiguration configuration,
-        IHostEnvironment environment)
+        IHostEnvironment environment
+    )
     {
-        OptionsBuilder<AuthenticationOptions> optionsBuilder =
-            services.AddOptions<AuthenticationOptions>().Bind(configuration.GetSection("Authentication"));
+        OptionsBuilder<AuthenticationOptions> optionsBuilder = services.AddOptions<AuthenticationOptions>()
+            .Bind(configuration.GetSection("Authentication"));
         // who am I (GET /api/auth/me), with authentication on or off
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
@@ -49,7 +49,8 @@ public static class AuthenticationServiceRegistrationExtensions
         CompositionLogger.Logger?.LogInformation(
             "Adding OIDC authentication - authority {Authority}, preset {Preset}",
             options.Oidc.Authority,
-            options.Oidc.Preset);
+            options.Oidc.Preset
+        );
 
         services.AddDataProtectionKeys(options.DataProtection);
 
@@ -63,25 +64,23 @@ public static class AuthenticationServiceRegistrationExtensions
         // uses PublicAddress, registered with the API services
         services.AddSingleton<OidcEvents>();
 
-        services
-            .AddAuthentication(authenticationOptions =>
-            {
-                authenticationOptions.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                authenticationOptions.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
-            })
+        services.AddAuthentication(authenticationOptions =>
+                {
+                    authenticationOptions.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    authenticationOptions.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                }
+            )
             .AddCookie(cookieOptions => ConfigureCookie(cookieOptions, isProduction, options.Session))
             .AddOpenIdConnect(oidcOptions => ConfigureOidc(oidcOptions, options, claimSettings, isProduction));
 
-        services
-            .AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
+        services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<ITicketStore>((cookieOptions, ticketStore) => cookieOptions.SessionStore = ticketStore);
 
         // everything needs a signed-in user, unless marked [AllowAnonymous] (health, login/logout). Swagger and
         // metrics are middleware, not endpoints, and run before authorization
-        services.AddAuthorization(authorizationOptions =>
-            authorizationOptions.FallbackPolicy = new AuthorizationPolicyBuilder()
-                .RequireAuthenticatedUser()
-                .Build());
+        services.AddAuthorization(authorizationOptions => authorizationOptions.FallbackPolicy =
+            new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()
+        );
     }
 
     // fail closed: enabled but misconfigured stops the host before it serves anything (ValidateOnStart runs at the
@@ -95,22 +94,28 @@ public static class AuthenticationServiceRegistrationExtensions
         optionsBuilder
             .Validate(
                 options => IsHttpUri(options.Oidc.Authority),
-                prefix + "Authentication:Oidc:Authority must be an absolute http(s) URL")
+                prefix + "Authentication:Oidc:Authority must be an absolute http(s) URL"
+            )
             .Validate(
                 options => !string.IsNullOrWhiteSpace(options.Oidc.ClientId),
-                prefix + "Authentication:Oidc:ClientId is empty")
+                prefix + "Authentication:Oidc:ClientId is empty"
+            )
             .Validate(
                 options => !string.IsNullOrWhiteSpace(options.Oidc.ClientSecret),
-                prefix + "Authentication:Oidc:ClientSecret is empty")
+                prefix + "Authentication:Oidc:ClientSecret is empty"
+            )
             .Validate(
                 options => options.Session.IdleTimeoutMinutes > 0,
-                prefix + "Authentication:Session:IdleTimeoutMinutes must be positive")
+                prefix + "Authentication:Session:IdleTimeoutMinutes must be positive"
+            )
             .Validate(
                 options => options.Session.AbsoluteTimeoutHours > 0,
-                prefix + "Authentication:Session:AbsoluteTimeoutHours must be positive")
+                prefix + "Authentication:Session:AbsoluteTimeoutHours must be positive"
+            )
             .Validate(
                 options => options.Session.IdleTimeoutMinutes <= options.Session.AbsoluteTimeoutHours * 60,
-                prefix + "Authentication:Session:IdleTimeoutMinutes must not exceed AbsoluteTimeoutHours")
+                prefix + "Authentication:Session:IdleTimeoutMinutes must not exceed AbsoluteTimeoutHours"
+            )
             .ValidateOnStart();
     }
 
@@ -120,15 +125,14 @@ public static class AuthenticationServiceRegistrationExtensions
 
     private static void AddDataProtectionKeys(this IServiceCollection services, DataProtectionOptions options)
     {
-        IDataProtectionBuilder builder = services
-            .AddDataProtection()
-            .SetApplicationName(DataProtectionApplicationName);
+        IDataProtectionBuilder builder = services.AddDataProtection().SetApplicationName(DataProtectionApplicationName);
 
         if (string.IsNullOrWhiteSpace(options.KeysPath))
         {
             CompositionLogger.Logger?.LogWarning(
                 "Authentication:DataProtection:KeysPath is empty - the cookie encryption keys are kept in the ASP.NET " +
-                "default location (in memory in the container): a restart signs everybody out");
+                "default location (in memory in the container): a restart signs everybody out"
+            );
             return;
         }
 
@@ -140,7 +144,8 @@ public static class AuthenticationServiceRegistrationExtensions
     private static void ConfigureCookie(
         CookieAuthenticationOptions options,
         bool isProduction,
-        SessionOptions sessionOptions)
+        SessionOptions sessionOptions
+    )
     {
         // __Host-: Secure, Path=/, no Domain - needs HTTPS at the browser, so production only
         options.Cookie.Name = isProduction ? "__Host-tod-auth" : "tod-auth";
@@ -163,7 +168,8 @@ public static class AuthenticationServiceRegistrationExtensions
         OpenIdConnectOptions options,
         AuthenticationOptions authenticationOptions,
         OidcClaimSettings claimSettings,
-        bool isProduction)
+        bool isProduction
+    )
     {
         options.Authority = authenticationOptions.Oidc.Authority.Trim();
         options.ClientId = authenticationOptions.Oidc.ClientId.Trim();

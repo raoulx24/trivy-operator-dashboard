@@ -9,6 +9,5 @@ namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Backgr
 public class KubernetesBackgroundQueue<TResource, TKey>(
     IOptions<BackgroundQueueOptions> options,
     ILogger<KubernetesBackgroundQueue<TResource, TKey>> localLogger
-) : BackgroundQueue<KubernetesEvent<TResource, TKey>>(options, localLogger),
-    IKubernetesBackgroundQueue<TResource, TKey>
+) : BackgroundQueue<KubernetesEvent<TResource, TKey>>(options, localLogger), IKubernetesBackgroundQueue<TResource, TKey>
     where TResource : class, IEntity<TKey>;

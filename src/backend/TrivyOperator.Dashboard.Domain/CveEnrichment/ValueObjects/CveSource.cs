@@ -14,15 +14,18 @@ public readonly record struct CveSource
         "Circl",
     };
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public CveSource(string? value)
     {
         Value = value is not null && KnownValues.TryGetValue(value.Trim(), out string? known) ? known : Sentinel;
     }
 
-    public CveSource() : this(Sentinel) { }
+    public CveSource()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 }
@@ -31,7 +34,9 @@ public static class CveSources
 {
     public static readonly CveSource Kev = new("Kev");
     public static readonly CveSource Epss = new("Epss");
+
     public static readonly CveSource Euvd = new("Euvd");
+
     // not implemented - kept as domain only, maybe later (on demand, per CVE, without a cache)
     public static readonly CveSource Circl = new("Circl");
 }

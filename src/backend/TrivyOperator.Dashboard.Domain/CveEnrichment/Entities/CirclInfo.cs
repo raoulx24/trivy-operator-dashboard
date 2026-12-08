@@ -14,4 +14,5 @@ public sealed record CirclInfo(
     int ExploitedSightings,
     int ProofOfConceptSightings,
     IReadOnlyList<CirclKevStatusReason> KevStatusReasons,
-    Timestamp FetchedAt);
+    Timestamp FetchedAt
+);

@@ -3,6 +3,7 @@ using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.SecurityAssessments;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Vulnerabilities;
 
@@ -15,16 +16,14 @@ public static class TrivyReportMappings
     // - the versions and the targets of the repeats are merged
     // - the score is the highest one, the severity is the most severe one
     internal static IEnumerable<VulnerabilityReportDetailDto> ToDetailDtos(
-        this IEnumerable<Vulnerability> vulnerabilities)
-    {
-        return vulnerabilities
-            .GroupBy(static x => new PackageVulnerabilityKey(x.Id, PackageKey.From(x.ScannedPackage)))
-            .Select(static group => ToDetailDto([.. group,], group.Key));
-    }
+        this IEnumerable<Vulnerability> vulnerabilities
+    ) => vulnerabilities.GroupBy(static x => new PackageVulnerabilityKey(x.Id, PackageKey.From(x.ScannedPackage)))
+        .Select(static group => ToDetailDto([.. group,], group.Key));
 
     private static VulnerabilityReportDetailDto ToDetailDto(
         IReadOnlyList<Vulnerability> repeats,
-        PackageVulnerabilityKey key)
+        PackageVulnerabilityKey key
+    )
     {
         Vulnerability first = repeats[0];
 
@@ -35,27 +34,25 @@ public static class TrivyReportMappings
         Uid matchKey = new(DeterministicId.Create(key.VulnerabilityId.Value, key.PackageKey.WithoutDistro().Value));
 
         // a package without a purl has no usable package key (name|target): show its own purl value
-        string packageUrl = first.ScannedPackage.Purl.IsValid
-            ? key.PackageKey.Value
-            : first.ScannedPackage.Purl.Value;
+        string packageUrl = first.ScannedPackage.Purl.IsValid ? key.PackageKey.Value : first.ScannedPackage.Purl.Value;
 
         return new VulnerabilityReportDetailDto(
-            Id: id.Value,
-            MatchKey: matchKey.Value,
-            FixedVersion: MergeValues(repeats.Select(static x => x.FixedVersion?.Value), split: true),
-            InstalledVersion: MergeValues(repeats.Select(static x => x.ScannedPackage.InstalledVersion.Value), split: true),
-            LastModifiedDate: first.Modified?.Value,
-            PackageUrl: packageUrl,
-            PrimaryLink: first.PrimaryLink.InitialValue,
-            PublishedDate: first.Published?.Value,
-            Resource: first.ScannedPackage.Name.Value,
-            Score: repeats.Max(static x => x.Score.Value),
+            id.Value,
+            matchKey.Value,
+            MergeValues(repeats.Select(static x => x.FixedVersion?.Value), true),
+            MergeValues(repeats.Select(static x => x.ScannedPackage.InstalledVersion.Value), true),
+            first.Modified?.Value,
+            packageUrl,
+            first.PrimaryLink.InitialValue,
+            first.Published?.Value,
+            first.ScannedPackage.Name.Value,
+            repeats.Max(static x => x.Score.Value),
             // the lowest rank is the most severe
-            SeverityId: repeats.Min(static x => x.Severity.Rank),
-            Target: MergeValues(repeats.Select(static x => x.ScannedPackage.Target.Value), split: false),
-            Title: first.Title.Value,
-            VulnerabilityId: first.Id.Value,
-            Count: repeats.Count
+            repeats.Min(static x => x.Severity.Rank),
+            MergeValues(repeats.Select(static x => x.ScannedPackage.Target.Value), false),
+            first.Title.Value,
+            first.Id.Value,
+            repeats.Count
         );
     }
 
@@ -63,56 +60,56 @@ public static class TrivyReportMappings
     private static string MergeValues(IEnumerable<string?> values, bool split)
     {
         IEnumerable<string> parts = split
-            ? values.SelectMany(static x => (x ?? string.Empty)
-                .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            : values.Select(static x => (x ?? string.Empty).Trim());
+            ? values.SelectMany(static x => (x ?? string.Empty).Split(
+                    ',',
+                    StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries
+                )
+            ) : values.Select(static x => (x ?? string.Empty).Trim());
 
-        return string.Join(", ", parts
-            .Where(static x => x.Length > 0)
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal));
+        return string.Join(
+            ", ",
+            parts.Where(static x => x.Length > 0).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+        );
     }
-    
+
     internal static SbomReportDetailDto ToDto(
         this Component component,
         SeverityCounters? severityCounters,
         IReadOnlyList<ImageLayer> layers,
-        bool isRoot)
+        bool isRoot
+    )
     {
-        string id = DeterministicId.Create(
-                component.Purl?.Value ?? component.Name.Value,
-                component.Version.Value
-            )
+        string id = DeterministicId.Create(component.Purl?.Value ?? component.Name.Value, component.Version.Value)
             .ToString();
 
         return new SbomReportDetailDto(
-            Id: id,
-            MatchKey: DeterministicId.Create(component.Purl?.Value ?? component.Name.Value).ToString(),
-            Name: component.Name.Value,
-            Purl: component.Purl?.Value ?? string.Empty,
-            Version: component.Version.Value,
-            Properties:
+            id,
+            DeterministicId.Create(component.Purl?.Value ?? component.Name.Value).ToString(),
+            component.Name.Value,
+            component.Purl?.Value ?? string.Empty,
+            component.Version.Value,
             [
                 .. component.GetAllProperties(layers, isRoot)
                     .Select(static x => new SbomReportDetailPropertyDto(x.Name, x.Value)),
             ],
-            Licenses: component.Licenses.ToLabels(),
-            CriticalCount: severityCounters?.CriticalCount,
-            HighCount: severityCounters?.HighCount,
-            MediumCount: severityCounters?.MediumCount,
-            LowCount: severityCounters?.LowCount,
-            UnknownCount: severityCounters?.UnknownCount,
-            BomRef: component.Id.ToDtoBomRef(),
-            DependsOn: [.. component.DependsOnIds.Select(ToDtoBomRef),]
+            component.Licenses.ToLabels(),
+            severityCounters?.CriticalCount,
+            severityCounters?.HighCount,
+            severityCounters?.MediumCount,
+            severityCounters?.LowCount,
+            severityCounters?.UnknownCount,
+            component.Id.ToDtoBomRef(),
+            [.. component.DependsOnIds.Select(ToDtoBomRef),]
         );
     }
-    
+
     // Re-expands the layer table into Trivy's original properties: the root gets one DiffID per image layer,
     // a component gets the LayerDiffID/LayerDigest of its layer.
     internal static IEnumerable<ComponentProperty> GetAllProperties(
         this Component component,
         IReadOnlyList<ImageLayer> layers,
-        bool isRoot)
+        bool isRoot
+    )
     {
         if (isRoot)
         {
@@ -128,7 +125,9 @@ public static class TrivyReportMappings
             yield return new ComponentProperty(LayerPropertyNames.LayerDiffId, layer.DiffId.Value);
 
             if (layer.Digest.IsValid)
+            {
                 yield return new ComponentProperty(LayerPropertyNames.LayerDigest, layer.Digest.Value);
+            }
         }
 
         foreach (ComponentProperty property in component.Properties)
@@ -137,39 +136,25 @@ public static class TrivyReportMappings
         }
     }
 
-    internal static string ToDtoBomRef(this ComponentId value)
-    {
-        return Guid.TryParse(value.Value, out _) 
-            ? value.Value
-            : DeterministicId.Create(value.Value).ToString();
-    }
-    
+    internal static string ToDtoBomRef(this ComponentId value) => Guid.TryParse(value.Value, out _) ? value.Value
+        : DeterministicId.Create(value.Value).ToString();
+
     // one row per check, with the number of times it is in the report
     // (a check failing for several containers is in the report several times)
-    internal static IEnumerable<SecurityAssessmentReportDetailDto> ToDetailDtos(
-        this IEnumerable<Domain.Trivy.ValueObjects.SecurityAssessments.Check> checks)
-    {
-        return checks
-            .GroupBy(static x => x.CheckId)
-            .Select(static x => x.First().ToDto(x.Count()));
-    }
+    internal static IEnumerable<SecurityAssessmentReportDetailDto> ToDetailDtos(this IEnumerable<Check> checks) =>
+        checks.GroupBy(static x => x.CheckId).Select(static x => x.First().ToDto(x.Count()));
 
-    private static SecurityAssessmentReportDetailDto ToDto(
-        this Domain.Trivy.ValueObjects.SecurityAssessments.Check check,
-        int count)
-    {
-        return new SecurityAssessmentReportDetailDto(
-            Id: check.CheckId.Value,
-            MatchKey: $"{check.Severity.Rank}:{check.CheckId.Value}",
-            Category: check.Category.Value,
-            CheckId: check.CheckId.Value,
-            Description: check.Description.Value,
-            Remediation: check.Remediation.Value,
-            SeverityId: check.Severity.Rank,
-            Title: check.Title.Value,
-            Count: count
-        );
-    }
+    private static SecurityAssessmentReportDetailDto ToDto(this Check check, int count) => new(
+        check.CheckId.Value,
+        $"{check.Severity.Rank}:{check.CheckId.Value}",
+        check.Category.Value,
+        check.CheckId.Value,
+        check.Description.Value,
+        check.Remediation.Value,
+        check.Severity.Rank,
+        check.Title.Value,
+        count
+    );
 
     internal static ResourceName GetResourceName(this ReportMetadata metadata)
     {
@@ -182,7 +167,7 @@ public static class TrivyReportMappings
 
         return metadata.Name;
     }
-    
+
     internal static Kind GetResourceKind(this ReportMetadata metadata)
     {
         IReadOnlyList<OwnerReference>? ownerReferences = metadata.OwnerReferences;
@@ -194,22 +179,16 @@ public static class TrivyReportMappings
 
         return new Kind();
     }
-    
-    internal static TrivyReportImageInfoDto ToImageInfoDto(this ReportImageOccurrence occurrence)
-    {
-        return new TrivyReportImageInfoDto(
-            NameAndTag: $"{occurrence.ImageMeta.Repo.Value}:{occurrence.ImageMeta.Tag.Value}",
-            Registry: occurrence.ImageMeta.Registry.Value
-        );
-    }
 
-    internal static TrivyReportResourceInfoDto ToResourceInfoDto(this ReportImageOccurrence occurrence)
-    {
-        return new TrivyReportResourceInfoDto(
-            Name: occurrence.Metadata.GetResourceName().Value,
-            NamespaceName: occurrence.Metadata.NamespaceName.Value,
-            Kind: occurrence.Metadata.GetResourceKind().Value,
-            ContainerName: occurrence.Container.Value ?? string.Empty
-        );
-    }
+    internal static TrivyReportImageInfoDto ToImageInfoDto(this ReportImageOccurrence occurrence) => new(
+        $"{occurrence.ImageMeta.Repo.Value}:{occurrence.ImageMeta.Tag.Value}",
+        occurrence.ImageMeta.Registry.Value
+    );
+
+    internal static TrivyReportResourceInfoDto ToResourceInfoDto(this ReportImageOccurrence occurrence) => new(
+        occurrence.Metadata.GetResourceName().Value,
+        occurrence.Metadata.NamespaceName.Value,
+        occurrence.Metadata.GetResourceKind().Value,
+        occurrence.Container.Value ?? string.Empty
+    );
 }

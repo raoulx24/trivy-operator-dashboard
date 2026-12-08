@@ -6,16 +6,13 @@ using TrivyOperator.Dashboard.Domain.Shared.Abstractions;
 
 namespace TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors;
 
-public class EventPipelineMetricsProcessor<TResource, TKey> (
+public class EventPipelineMetricsProcessor<TResource, TKey>(
     IMetricsClient metricsClient,
     ILogger<EventPipelineMetricsProcessor<TResource, TKey>> logger
 ) : IKubernetesEventProcessor<TResource, TKey>
     where TResource : class, IEntity<TKey>
 {
-    public Task ProcessEvent(
-        KubernetesEvent<TResource, TKey> kubernetesEvent,
-        CancellationToken ctx
-    )
+    public Task ProcessEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         switch (kubernetesEvent.PipelineEventType)
         {
@@ -42,14 +39,14 @@ public class EventPipelineMetricsProcessor<TResource, TKey> (
                 );
                 break;
         }
-        
+
         return Task.CompletedTask;
     }
-    
+
     private void UpdateMetrics(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         ctx.ThrowIfCancellationRequested();
-        
+
         metricsClient.WatcherProcessedMessagesCounter.Add(
             1,
             new KeyValuePair<string, object?>("resource_kind", typeof(TResource).Name),
@@ -65,7 +62,8 @@ public class EventPipelineMetricsProcessor<TResource, TKey> (
             // the resource: where it lives (the scope's namespace for events without a resource)
             new KeyValuePair<string, object?>(
                 "namespace_name",
-                kubernetesEvent.Location.NamespaceName.IsClusterScoped ? null : kubernetesEvent.Location.NamespaceName.Value
+                kubernetesEvent.Location.NamespaceName.IsClusterScoped ? null
+                    : kubernetesEvent.Location.NamespaceName.Value
             ),
             new KeyValuePair<string, object?>("watch_event_type", kubernetesEvent.PipelineEventType.ToString()),
             // set on Error events only

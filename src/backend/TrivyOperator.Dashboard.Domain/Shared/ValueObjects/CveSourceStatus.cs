@@ -15,15 +15,18 @@ public readonly record struct CveSourceStatus
         "Error",
     };
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public CveSourceStatus(string? value)
     {
         Value = value is not null && KnownValues.TryGetValue(value.Trim(), out string? known) ? known : Sentinel;
     }
 
-    public CveSourceStatus() : this(Sentinel) { }
+    public CveSourceStatus()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 }

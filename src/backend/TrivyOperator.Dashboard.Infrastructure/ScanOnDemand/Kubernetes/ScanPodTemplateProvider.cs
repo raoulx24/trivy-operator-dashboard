@@ -11,12 +11,13 @@ namespace TrivyOperator.Dashboard.Infrastructure.ScanOnDemand.Kubernetes;
 // init container would run)
 public sealed class ScanPodTemplateProvider(
     IOptions<ScanOnDemandOptions> options,
-    ILogger<ScanPodTemplateProvider> logger)
+    ILogger<ScanPodTemplateProvider> logger
+)
 {
     private readonly Lock gate = new();
+    private IReadOnlyList<string> loadErrors = [];
     private bool loaded;
     private string? templateJson;
-    private IReadOnlyList<string> loadErrors = [];
 
     // true when there is no template or the template is valid
     public bool TryLoad(out IReadOnlyList<string> errors)
@@ -75,12 +76,12 @@ public sealed class ScanPodTemplateProvider(
             errors.Add($"The scan pod template must be of kind Pod, not '{template.Kind}'.");
         }
 
-        if (template.Spec?.Containers is { Count: > 1 })
+        if (template.Spec?.Containers is { Count: > 1, })
         {
             errors.Add("The scan pod template may have at most one container.");
         }
 
-        if (template.Spec?.InitContainers is { Count: > 1 })
+        if (template.Spec?.InitContainers is { Count: > 1, })
         {
             errors.Add("The scan pod template may have at most one init container.");
         }

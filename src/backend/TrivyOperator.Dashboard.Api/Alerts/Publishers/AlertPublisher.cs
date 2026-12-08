@@ -10,7 +10,8 @@ namespace TrivyOperator.Dashboard.Api.Alerts.Publishers;
 public class AlertPublisher(
     ICache<AlertKey, Alert> cache,
     IHubContext<AlertsHub> alertsHubContext,
-    ILogger<AlertPublisher> logger) : IAlertPublisher
+    ILogger<AlertPublisher> logger
+) : IAlertPublisher
 {
     public async Task AddAlert(string emitter, Alert alert, CancellationToken cancellationToken)
     {

@@ -33,17 +33,12 @@ public class GitHubClient(HttpClient httpClient, ILogger<GitHubClient> logger) :
     {
         try
         {
-            HttpResponseMessage response = await httpClient.GetAsync(
-                $"{baseRepoUrl.TrimEnd('/')}/releases",
-                ctx
-            );
+            HttpResponseMessage response = await httpClient.GetAsync($"{baseRepoUrl.TrimEnd('/')}/releases", ctx);
             response.EnsureSuccessStatusCode();
             string content = await response.Content.ReadAsStringAsync(ctx);
             GitHubRelease[]? gitHubReleases = JsonSerializer.Deserialize<GitHubRelease[]>(content);
-            
-            return gitHubReleases is null 
-                ? null
-                : [.. gitHubReleases.Select(x => x.ToDomain()),];
+
+            return gitHubReleases is null ? null : [.. gitHubReleases.Select(x => x.ToDomain()),];
         }
         catch (Exception ex)
         {

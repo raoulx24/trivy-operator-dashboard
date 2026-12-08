@@ -33,23 +33,21 @@ public class RecreateWatcherResponse
 public static class WatcherStatusExtensions
 {
     public static WatcherStatusDto ToWatcherStatusDto(this WatcherStateInfo? watcherStateInfo) =>
-        watcherStateInfo is null
-            ? new WatcherStatusDto()
-            : new WatcherStatusDto
-            {
-                KubernetesObjectType = watcherStateInfo.Id.WatchedKubernetesObjectType.Name,
-                ContextName = watcherStateInfo.Id.Scope.ContextName.IsUnset
-                    ? string.Empty
+        watcherStateInfo is null ? new WatcherStatusDto() : new WatcherStatusDto
+        {
+            KubernetesObjectType = watcherStateInfo.Id.WatchedKubernetesObjectType.Name,
+            ContextName =
+                watcherStateInfo.Id.Scope.ContextName.IsUnset ? string.Empty
                     : watcherStateInfo.Id.Scope.ContextName.Value,
-                NamespaceName = watcherStateInfo.Id.Scope.NamespaceName.IsClusterScoped
-                    ? string.Empty
+            NamespaceName =
+                watcherStateInfo.Id.Scope.NamespaceName.IsClusterScoped ? string.Empty
                     : watcherStateInfo.Id.Scope.NamespaceName.Value,
-                Status = watcherStateInfo.Status.ToString(),
-                MitigationMessage = GetMitigationMessage(watcherStateInfo),
-                LastException = watcherStateInfo.LastException?.Message ?? string.Empty,
-                LastEventMoment = watcherStateInfo.LastEventMoment,
-                EventsGauge = watcherStateInfo.EventsGauge ?? -1,
-            };
+            Status = watcherStateInfo.Status.ToString(),
+            MitigationMessage = GetMitigationMessage(watcherStateInfo),
+            LastException = watcherStateInfo.LastException?.Message ?? string.Empty,
+            LastEventMoment = watcherStateInfo.LastEventMoment,
+            EventsGauge = watcherStateInfo.EventsGauge ?? -1,
+        };
 
     private static string GetMitigationMessage(WatcherStateInfo watcherStateInfo)
     {

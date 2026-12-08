@@ -15,4 +15,5 @@ public record KubernetesEvent<TResource, TKey>(
     Uid? ResourceId,
     WatchFailure? Failure = null,
     MalformedObject? Malformed = null
-) where TResource : IEntity<TKey>;
+)
+    where TResource : IEntity<TKey>;

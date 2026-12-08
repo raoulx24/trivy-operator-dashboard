@@ -25,7 +25,10 @@ public class ExposedSecretReportCacheEntryBuilder(ICacheEntityCodec codec)
 
         return new CacheEntry<ExposedSecretReport, Digest>
         {
-            Entry = entry with { Secrets = [], },
+            Entry = entry with
+            {
+                Secrets = [],
+            },
             EncodedDetails = codec.Encode(persistenceModels),
         };
     }

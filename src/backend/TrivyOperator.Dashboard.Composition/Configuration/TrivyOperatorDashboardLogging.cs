@@ -22,18 +22,14 @@ public static class TrivyOperatorDashboardLogging
 
         ILogger logger = serilogLoggerFactory.CreateLogger<Program>();
 
-        AppDomain.CurrentDomain.UnhandledException +=
-            (_, e) => HandleUnhandledException(logger, e);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => HandleUnhandledException(logger, e);
 
-        TaskScheduler.UnobservedTaskException +=
-            (_, e) => HandleUnobservedTaskException(logger, e);
+        TaskScheduler.UnobservedTaskException += (_, e) => HandleUnobservedTaskException(logger, e);
 
         return logger;
     }
 
-    private static void HandleUnhandledException(
-        ILogger logger,
-        UnhandledExceptionEventArgs e)
+    private static void HandleUnhandledException(ILogger logger, UnhandledExceptionEventArgs e)
     {
         if (e.ExceptionObject is Exception ex)
         {

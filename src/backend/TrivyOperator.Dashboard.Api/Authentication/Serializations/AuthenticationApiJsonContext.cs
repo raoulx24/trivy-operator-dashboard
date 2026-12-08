@@ -11,7 +11,5 @@ namespace TrivyOperator.Dashboard.Api.Authentication.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(CurrentUserDto))]
-
 public partial class AuthenticationApiJsonContext : JsonSerializerContext;

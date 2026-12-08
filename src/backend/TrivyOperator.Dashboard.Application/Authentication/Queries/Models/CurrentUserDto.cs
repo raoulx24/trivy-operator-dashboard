@@ -5,7 +5,9 @@ public sealed record CurrentUserDto
 {
     public bool IsAuthenticationEnabled { get; init; }
     public bool IsAuthenticated { get; init; }
+
     public string? Name { get; init; }
+
     // first name and surname (the "name" claim), when the provider sends it
     public string? DisplayName { get; init; }
     public List<string> Roles { get; init; } = [];

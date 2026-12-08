@@ -11,18 +11,13 @@ public sealed record ClusterRbacAssessmentReport(
     Scanner Scanner,
     SeverityCounters SeverityCounters,
     Timestamp LastSeenAt,
-    IReadOnlyList<Check> Checks)
-    : IResourceReport<ClusterRbacAssessmentReport>, ISecurityAssessmentReport<ClusterRbacAssessmentReport, Uid>, ISlimmable<ClusterRbacAssessmentReportSlim>,IHasSeverityCounters, IClusterScopedTrivyReport
+    IReadOnlyList<Check> Checks
+) : IResourceReport<ClusterRbacAssessmentReport>, ISecurityAssessmentReport<ClusterRbacAssessmentReport, Uid>,
+    ISlimmable<ClusterRbacAssessmentReportSlim>, IHasSeverityCounters, IClusterScopedTrivyReport
 {
     public Uid Id => Metadata.Uid;
     public bool HasNamespaceName(NamespaceName namespaceName) => Metadata.NamespaceName == namespaceName;
 
-    public ClusterRbacAssessmentReportSlim ToSlim()
-        => new(Metadata, Scanner, SeverityCounters, LastSeenAt, [.. Checks.Select(static x => x.CheckId),]);
-
-    public ClusterRbacAssessmentReport WithChecks(IReadOnlyList<Check> checks)
-        => this with { Checks = checks, };
-    
     public ClusterRbacAssessmentReport MergeFrom(ClusterRbacAssessmentReport other)
     {
         bool otherIsNewer = IsOtherNewer(other);
@@ -36,7 +31,19 @@ public sealed record ClusterRbacAssessmentReport(
             Checks = otherIsNewer ? other.Checks : Checks,
         };
     }
-    
-    public bool IsOtherNewer(ClusterRbacAssessmentReport other)
-        => other.LastSeenAt >= LastSeenAt;
+
+    public bool IsOtherNewer(ClusterRbacAssessmentReport other) => other.LastSeenAt >= LastSeenAt;
+
+    public ClusterRbacAssessmentReport WithChecks(IReadOnlyList<Check> checks) => this with
+    {
+        Checks = checks,
+    };
+
+    public ClusterRbacAssessmentReportSlim ToSlim() => new(
+        Metadata,
+        Scanner,
+        SeverityCounters,
+        LastSeenAt,
+        [.. Checks.Select(static x => x.CheckId),]
+    );
 }

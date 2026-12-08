@@ -7,4 +7,3 @@ public interface IKnownKubernetesTypeFactory
     // the domain type name of a watched kubernetes object type (e.g. SbomReportCr -> SbomReport); null if unknown
     string? GetName(Type watchedKubernetesObjectType);
 }
-

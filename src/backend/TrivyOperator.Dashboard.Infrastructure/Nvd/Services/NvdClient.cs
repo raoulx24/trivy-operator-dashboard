@@ -1,7 +1,7 @@
-﻿using System.Globalization;
+﻿using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveDetails.Abstractions;
 using TrivyOperator.Dashboard.Application.CveDetails.Options;
 using TrivyOperator.Dashboard.Domain.CveDetails.Entities;
@@ -23,7 +23,8 @@ public class NvdClient(
     IHttpClientFactory httpClientFactory,
     NvdRateLimiter rateLimiter,
     IOptionsMonitor<NvdOptions> options,
-    ILogger<NvdClient> logger) : ICveDetailsProvider
+    ILogger<NvdClient> logger
+) : ICveDetailsProvider
 {
     public const string HttpClientName = "Nvd";
 
@@ -50,7 +51,8 @@ public class NvdClient(
             return Failed(
                 $"NVD rate limit reached ({permitLimit} requests per {RateLimitWindow.TotalSeconds:0}s" +
                 $"{(apiKey is null ? " without an api key" : string.Empty)}) - " +
-                $"retry in {Math.Ceiling(retryAfter.TotalSeconds):0}s");
+                $"retry in {Math.Ceiling(retryAfter.TotalSeconds):0}s"
+            );
         }
 
         string url = $"{nvdOptions.BaseUrl.TrimEnd('/')}?cveId={Uri.EscapeDataString(id.Value)}";
@@ -79,7 +81,8 @@ public class NvdClient(
             NvdCveResponse? nvdResponse = await JsonSerializer.DeserializeAsync(
                 content,
                 NvdJsonContext.Default.NvdCveResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
 
             if (nvdResponse is null)
             {
@@ -93,8 +96,7 @@ public class NvdClient(
 
             CveDetailsInfo? info = nvdResponse.ToDomain(id);
 
-            return info is null
-                ? Failed($"NVD returned no record for {id}")
+            return info is null ? Failed($"NVD returned no record for {id}")
                 : CveSourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)
@@ -125,8 +127,7 @@ internal static class NvdHttpResponseExtensions
     {
         string status = $"{(int)response.StatusCode} {response.ReasonPhrase}";
         string? message = response.Headers.TryGetValues(MessageHeader, out IEnumerable<string>? values)
-            ? string.Join("; ", values)
-            : null;
+            ? string.Join("; ", values) : null;
         string details = message is null ? string.Empty : $" - {message}";
         string retry = response.GetRetryAfter() is { } retryAfter
             ? $" - retry in {Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture)}s"

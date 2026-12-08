@@ -25,8 +25,7 @@ internal static class CveDetailsCompositionResolver
             return CveDetailsCompositionMode.NoVulnerabilityReports;
         }
 
-        return configuration.LoadWatchVulnerabilityReports()
-            ? CveDetailsCompositionMode.Enabled
+        return configuration.LoadWatchVulnerabilityReports() ? CveDetailsCompositionMode.Enabled
             : CveDetailsCompositionMode.EnabledOnDemand;
     }
 }

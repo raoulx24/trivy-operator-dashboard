@@ -13,11 +13,10 @@ internal static class DigestLifetimeCompositionResolver
         bool isVulnerabilityReportEnabled =
             configuration.LoadEnabledTrivyReports().GetValueOrDefault(nameof(VulnerabilityReport));
 
-        return isVulnerabilityReportEnabled
-               && configuration.LoadWatchVulnerabilityReports()
-               && DistributedCacheCompositionResolver.IsRequired(configuration)
-            ? DigestLifetimeCompositionMode.DistributedCache
-            : DigestLifetimeCompositionMode.Disabled;
+        return isVulnerabilityReportEnabled &&
+               configuration.LoadWatchVulnerabilityReports() &&
+               DistributedCacheCompositionResolver.IsRequired(configuration)
+            ? DigestLifetimeCompositionMode.DistributedCache : DigestLifetimeCompositionMode.Disabled;
     }
 }
 

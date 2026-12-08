@@ -24,9 +24,7 @@ public sealed class KubernetesWatchSessionFactory<TKubernetesObjectList, TKubern
     where TKubernetesObject : class, IKubernetesObject<V1ObjectMeta>, new()
     where TKubernetesObjectList : IKubernetesObject<V1ListMeta>, IItems<TKubernetesObject>
 {
-    public KubernetesWatchSession<TKubernetesObjectList, TKubernetesObject> Create(
-        WatcherScope scope
-    ) =>
+    public KubernetesWatchSession<TKubernetesObjectList, TKubernetesObject> Create(WatcherScope scope) =>
         new(
             scope,
             resourceWatch,

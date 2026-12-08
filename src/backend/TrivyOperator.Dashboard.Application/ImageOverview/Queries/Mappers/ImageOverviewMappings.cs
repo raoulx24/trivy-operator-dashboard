@@ -27,17 +27,16 @@ public static class ImageOverviewMappings
     // cveInfoById: by upper case CVE id; null when the CVE enrichment is disabled
     public static ImageVulnerabilityReportDto ToImageVulnerabilityReportDto(
         this VulnerabilityReport report,
-        IReadOnlyDictionary<string, CveInfoDto>? cveInfoById) =>
+        IReadOnlyDictionary<string, CveInfoDto>? cveInfoById
+    ) =>
         new()
         {
             Total = new SeverityCounters(report.Vulnerabilities.Select(static x => x.Severity)).ToImageSeveritiesDto(),
             Fixable = new SeverityCounters(
-                    report.Vulnerabilities
-                        .Where(static x => x.FixedVersion is { IsValid: true, })
-                        .Select(static x => x.Severity))
-                .ToImageSeveritiesDto(),
-            KnownExploited = cveInfoById is null
-                ? null
+                report.Vulnerabilities.Where(static x => x.FixedVersion is { IsValid: true, })
+                    .Select(static x => x.Severity)
+            ).ToImageSeveritiesDto(),
+            KnownExploited = cveInfoById is null ? null
                 : report.Vulnerabilities.Count(x => IsKnownExploited(cveInfoById.GetValueOrDefault(x.Id.Value))),
         };
 
@@ -62,7 +61,9 @@ public static class ImageOverviewMappings
         {
             int count = usedBy.GetValueOrDefault(component.Id);
             if (count > hubUsedBy ||
-                (count == hubUsedBy && count > 0 && hub is not null &&
+                (count == hubUsedBy &&
+                 count > 0 &&
+                 hub is not null &&
                  string.CompareOrdinal(component.Name.Value, hub.Name.Value) < 0))
             {
                 hub = component;
@@ -77,21 +78,24 @@ public static class ImageOverviewMappings
             [
                 .. components
                     .GroupBy(static x => x.Purl is { IsValid: true, } purl && !string.IsNullOrWhiteSpace(purl.Type)
-                        ? purl.Type!.ToLowerInvariant()
-                        : "none")
-                    .Select(static x => new ImageSbomEcosystemDto { Name = x.Key, Components = x.Count(), })
+                        ? purl.Type!.ToLowerInvariant() : "none"
+                    )
+                    .Select(static x => new ImageSbomEcosystemDto
+                        {
+                            Name = x.Key,
+                            Components = x.Count(),
+                        }
+                    )
                     .OrderByDescending(static x => x.Components)
                     .ThenBy(static x => x.Name, StringComparer.Ordinal),
             ],
             WithoutLicense = components.Count(static x => x.Licenses.Count == 0),
-            MostDependedOn = hub is null
-                ? null
-                : new ImageSbomHubDto
-                {
-                    Name = hub.Name.Value,
-                    Version = hub.Version.IsValid ? hub.Version.Value : null,
-                    UsedBy = hubUsedBy,
-                },
+            MostDependedOn = hub is null ? null : new ImageSbomHubDto
+            {
+                Name = hub.Name.Value,
+                Version = hub.Version.IsValid ? hub.Version.Value : null,
+                UsedBy = hubUsedBy,
+            },
         };
     }
 
@@ -99,7 +103,8 @@ public static class ImageOverviewMappings
     // version trimmed); null when the end of life is disabled
     public static ImageOsDto ToImageOsDto(
         this Os os,
-        IReadOnlyDictionary<(string Family, string Version), EolInfoDto>? eolInfos)
+        IReadOnlyDictionary<(string Family, string Version), EolInfoDto>? eolInfos
+    )
     {
         EolReleaseDto? release = eolInfos is not null && os.Family.IsValid && os.Name.IsValid
             ? eolInfos.GetValueOrDefault((os.Family.Value.Trim().ToLowerInvariant(), os.Name.Value.Trim()))?.Release
@@ -110,13 +115,11 @@ public static class ImageOverviewMappings
             Family = os.Family.IsValid ? os.Family.Value : null,
             Name = os.Name.IsValid ? os.Name.Value : null,
             IsTrivyEosl = os.IsEndOfLife,
-            Eol = release is null
-                ? null
-                : new ImageOsEolDto
-                {
-                    EolFrom = release.EolFrom,
-                    EoasFrom = release.EoasFrom,
-                },
+            Eol = release is null ? null : new ImageOsEolDto
+            {
+                EolFrom = release.EolFrom,
+                EoasFrom = release.EoasFrom,
+            },
         };
     }
 
@@ -125,50 +128,53 @@ public static class ImageOverviewMappings
     public static ImageWorkloadDto[] ToImageWorkloadDtos(
         this IEnumerable<IImageReport> reports,
         IReadOnlyList<ConfigAuditReport> configAuditReports,
-        string? namespaceName)
+        string? namespaceName
+    )
     {
         NamespaceName namespaceValue = new(namespaceName);
 
         return
         [
             .. reports
-                .SelectMany(static report => report.Occurrences.Select(occurrence => (Report: report, Occurrence: occurrence)))
+                .SelectMany(static report =>
+                    report.Occurrences.Select(occurrence => (Report: report, Occurrence: occurrence))
+                )
                 .Where(x => namespaceName is null || x.Occurrence.Metadata.NamespaceName == namespaceValue)
                 .GroupBy(static x =>
-                {
-                    OwnerReference? owner = FindWorkloadOwner(x.Occurrence);
-
-                    return (
-                        Namespace: x.Occurrence.Metadata.NamespaceName.Value,
-                        Kind: owner?.Kind.Value ?? "N/A",
-                        Name: owner?.Name.Value ?? "N/A");
-                })
-                .Select(group =>
-                {
-                    OwnerReference? owner = FindWorkloadOwner(group.First().Occurrence);
-
-                    ConfigAuditReport? configAudit = owner is null
-                        ? null
-                        : configAuditReports.FirstOrDefault(x =>
-                            x.Metadata.OwnerReferences.Any(reference => reference.Uid == owner.Value.Uid));
-
-                    return new ImageWorkloadDto
                     {
-                        NamespaceName = group.Key.Namespace,
-                        Kind = group.Key.Kind,
-                        Name = group.Key.Name,
-                        InVulnerabilityReport = group.Any(static x => x.Report is VulnerabilityReport),
-                        InExposedSecretReport = group.Any(static x => x.Report is ExposedSecretReport),
-                        InSbomReport = group.Any(static x => x.Report is SbomReport),
-                        ConfigAudit = configAudit is null
-                            ? null
-                            : new ImageConfigAuditDto
+                        OwnerReference? owner = FindWorkloadOwner(x.Occurrence);
+
+                        return (Namespace: x.Occurrence.Metadata.NamespaceName.Value, Kind: owner?.Kind.Value ?? "N/A",
+                            Name: owner?.Name.Value ?? "N/A");
+                    }
+                )
+                .Select(group =>
+                    {
+                        OwnerReference? owner = FindWorkloadOwner(group.First().Occurrence);
+
+                        ConfigAuditReport? configAudit = owner is null ? null : configAuditReports.FirstOrDefault(x =>
+                            x.Metadata.OwnerReferences.Any(reference => reference.Uid == owner.Value.Uid)
+                        );
+
+                        return new ImageWorkloadDto
+                        {
+                            NamespaceName = group.Key.Namespace,
+                            Kind = group.Key.Kind,
+                            Name = group.Key.Name,
+                            InVulnerabilityReport = group.Any(static x => x.Report is VulnerabilityReport),
+                            InExposedSecretReport = group.Any(static x => x.Report is ExposedSecretReport),
+                            InSbomReport = group.Any(static x => x.Report is SbomReport),
+                            ConfigAudit = configAudit is null ? null : new ImageConfigAuditDto
                             {
                                 Uid = configAudit.Metadata.Uid.Value,
-                                Severities = configAudit.SeverityCounters.ToImageSeveritiesDto() with { Unknown = 0, },
+                                Severities = configAudit.SeverityCounters.ToImageSeveritiesDto() with
+                                {
+                                    Unknown = 0,
+                                },
                             },
-                    };
-                })
+                        };
+                    }
+                )
                 .OrderBy(static x => x.NamespaceName, StringComparer.Ordinal)
                 .ThenBy(static x => x.Kind, StringComparer.Ordinal)
                 .ThenBy(static x => x.Name, StringComparer.Ordinal),
@@ -193,10 +199,12 @@ public static class ImageOverviewMappings
             Details =
             [
                 .. ordered.Select(static x => new VulnerabilityReportsHistoryDetailDto(
-                    Moment: x.FirstSeenAt.Value.ToUniversalTime(),
-                    LastMoment: x.LastSeenAt.Value.ToUniversalTime(),
-                    AddedCount: [.. x.HistoryMetadata.AddedCvesDeltas.GetValuesUpTo(Severities.Unknown),],
-                    DroppedCount: [.. x.HistoryMetadata.DroppedCvesDeltas.GetValuesUpTo(Severities.Unknown),])),
+                        x.FirstSeenAt.Value.ToUniversalTime(),
+                        x.LastSeenAt.Value.ToUniversalTime(),
+                        [.. x.HistoryMetadata.AddedCvesDeltas.GetValuesUpTo(Severities.Unknown),],
+                        [.. x.HistoryMetadata.DroppedCvesDeltas.GetValuesUpTo(Severities.Unknown),]
+                    )
+                ),
             ],
         };
     }
@@ -205,12 +213,10 @@ public static class ImageOverviewMappings
     // (an exploitation moment)
     private static bool IsKnownExploited(CveInfoDto? info) =>
         info is not null &&
-        ((info.Kev is { Status: "Ok", DateAdded: not null, }) ||
-         (info.Euvd is { Status: "Ok", ExploitedSince: not null, }));
+        (info.Kev is { Status: "Ok", DateAdded: not null, } ||
+         info.Euvd is { Status: "Ok", ExploitedSince: not null, });
 
-    private static OwnerReference? FindWorkloadOwner(ReportImageOccurrence occurrence)
-    {
+    private static OwnerReference? FindWorkloadOwner(ReportImageOccurrence occurrence) =>
         // TODO: find a better way than this (carried over from the dependency tree)
-        return occurrence.Metadata.OwnerReferences.FirstOrDefault();
-    }
+        occurrence.Metadata.OwnerReferences.FirstOrDefault();
 }

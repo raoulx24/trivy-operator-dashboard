@@ -7,7 +7,8 @@ public sealed record CveProviderResult<T>(
     IReadOnlyList<T>? Items,
     string? Validator,
     string? ErrorMessage,
-    TimeSpan? RetryAfter)
+    TimeSpan? RetryAfter
+)
 {
     public static CveProviderResult<T> Ok(IReadOnlyList<T> items, string? validator = null) =>
         new(CveProviderStatuses.Ok, items, validator, null, null);

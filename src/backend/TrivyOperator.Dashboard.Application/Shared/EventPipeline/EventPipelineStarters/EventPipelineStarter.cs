@@ -14,7 +14,7 @@ public class EventPipelineStarter<TResource>(
     public virtual Task StartPipeline(CancellationToken ctx = default)
     {
         logger.LogInformation("Starting Events Pipeline for {resourceType}", typeof(TResource).GetReadableName());
-        
+
         queue.StartQueue();
         eventDispatcher.StartEventsProcessing(ctx);
 

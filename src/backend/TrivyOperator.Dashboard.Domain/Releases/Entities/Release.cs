@@ -11,12 +11,9 @@ public sealed record Release(
     ResourceUrl Url,
     Timestamp PublishedAt,
     Timestamp CreatedAt,
-    bool IsLatest)
+    bool IsLatest
+)
 {
-    public Release MarkAsLatest() => this with { IsLatest = true, };
-
-    public Release MarkAsNotLatest() => this with { IsLatest = false, };
-
     public Release()
         : this(
             new ReleaseId(),
@@ -26,6 +23,18 @@ public sealed record Release(
             new ResourceUrl(),
             new Timestamp(),
             new Timestamp(),
-            false)
-    { }
+            false
+        )
+    {
+    }
+
+    public Release MarkAsLatest() => this with
+    {
+        IsLatest = true,
+    };
+
+    public Release MarkAsNotLatest() => this with
+    {
+        IsLatest = false,
+    };
 }

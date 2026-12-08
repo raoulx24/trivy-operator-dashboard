@@ -6,11 +6,11 @@ using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Models;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+using TrivyOperator.Dashboard.Domain.DigestLifetimes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.ImageUpdates.Entities;
 using TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
-using TrivyOperator.Dashboard.Domain.DigestLifetimes.ValueObjects;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
@@ -24,7 +24,8 @@ public class ImageUpdatesService(
     IResourceProvider<VulnerabilityReportSlim, Digest> vulnerabilityReports,
     ICache<ImageUpdateSubject, ImageUpdateInfo> results,
     IImageUpdatesRefreshTrigger trigger,
-    ITagTimelineReader tagTimelineReader) : QueryService, IImageUpdatesService
+    ITagTimelineReader tagTimelineReader
+) : QueryService, IImageUpdatesService
 {
     public async Task<IReadOnlyList<ImageUpdateInfoDto>> GetAll(CancellationToken ctx = default)
     {
@@ -46,7 +47,8 @@ public class ImageUpdatesService(
         string registry,
         string repository,
         string tag,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         if (!tagTimelineReader.IsEnabled)
         {
@@ -58,10 +60,10 @@ public class ImageUpdatesService(
         TagTimeline? timeline = timelines.ByTag.Values.FirstOrDefault(x =>
             x.Tag.Repository.Registry.Value == registry &&
             x.Tag.Repository.Repo.Value == repository &&
-            x.Tag.Tag.Value == tag);
+            x.Tag.Tag.Value == tag
+        );
 
-        return timeline is null
-            ? new ImageTagBuildsDto(true, timelines.From, false, false, false, false, [])
+        return timeline is null ? new ImageTagBuildsDto(true, timelines.From, false, false, false, false, [])
             : new ImageTagBuildsDto(
                 true,
                 timelines.From,
@@ -69,7 +71,8 @@ public class ImageUpdatesService(
                 timeline.UpstreamAhead,
                 timeline.MixedRunning,
                 timeline.AwaitingRescan,
-                [.. timeline.Builds.Select(static x => x.ToTagBuildDto()),]);
+                [.. timeline.Builds.Select(static x => x.ToTagBuildDto()),]
+            );
     }
 
     public void RequestRebuild() => trigger.RequestRebuild();
@@ -77,7 +80,10 @@ public class ImageUpdatesService(
     private Task<TagTimelines> ReadTimelines(IReadOnlyList<VulnerabilityReportSlim> reports, CancellationToken ctx) =>
         tagTimelineReader.Read(reports.Select(static x => x.ImageDigest).ToHashSet(), ctx);
 
-    private IReadOnlyList<ImageUpdateInfoDto> ToDtos(IEnumerable<VulnerabilityReportSlim> reports, TagTimelines timelines)
+    private IReadOnlyList<ImageUpdateInfoDto> ToDtos(
+        IEnumerable<VulnerabilityReportSlim> reports,
+        TagTimelines timelines
+    )
     {
         Dictionary<ImageUpdateSubject, (HashSet<NamespaceName> Namespaces, HashSet<Uid> Workloads)> subjects = [];
 
@@ -85,12 +91,19 @@ public class ImageUpdatesService(
         {
             foreach (ReportImageOccurrence occurrence in report.Occurrences)
             {
-                if (!ImageUpdateSubject.TryFrom(occurrence.ImageMeta, report.ImageDigest, out ImageUpdateSubject subject))
+                if (!ImageUpdateSubject.TryFrom(
+                        occurrence.ImageMeta,
+                        report.ImageDigest,
+                        out ImageUpdateSubject subject
+                    ))
                 {
                     continue;
                 }
 
-                if (!subjects.TryGetValue(subject, out (HashSet<NamespaceName> Namespaces, HashSet<Uid> Workloads) reach))
+                if (!subjects.TryGetValue(
+                        subject,
+                        out (HashSet<NamespaceName> Namespaces, HashSet<Uid> Workloads) reach
+                    ))
                 {
                     reach = ([], []);
                     subjects[subject] = reach;
@@ -103,8 +116,7 @@ public class ImageUpdatesService(
 
         return
         [
-            .. subjects
-                .OrderBy(static x => x.Key.Repository.Registry.Value, StringComparer.Ordinal)
+            .. subjects.OrderBy(static x => x.Key.Repository.Registry.Value, StringComparer.Ordinal)
                 .ThenBy(static x => x.Key.Repository.Repo.Value, StringComparer.Ordinal)
                 .ThenBy(static x => x.Key.Tag?.Value, StringComparer.Ordinal)
                 .ThenBy(static x => x.Key.Digest.Value, StringComparer.Ordinal)
@@ -112,7 +124,9 @@ public class ImageUpdatesService(
                     .ToImageUpdateInfoDto(
                         [.. x.Value.Namespaces.Select(static n => n.Value).Order(StringComparer.Ordinal),],
                         x.Value.Workloads.Count,
-                        timelines)),
+                        timelines
+                    )
+                ),
         ];
     }
 

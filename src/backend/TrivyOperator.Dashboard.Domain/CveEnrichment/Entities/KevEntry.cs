@@ -9,4 +9,5 @@ public sealed record KevEntry(
     DateOnly DateAdded,
     DateOnly DueDate,
     bool? KnownRansomwareCampaignUse,
-    string RequiredAction);
+    string RequiredAction
+);

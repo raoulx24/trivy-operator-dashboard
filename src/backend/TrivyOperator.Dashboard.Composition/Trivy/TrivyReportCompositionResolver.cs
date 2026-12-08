@@ -23,16 +23,13 @@ internal static class TrivyReportCompositionResolver
 
             bool isReportEnabledInFileRepository = reportsInFileRepository.GetValueOrDefault(typeof(TReport).Name);
 
-            return isReportEnabledInFileRepository
-                ? TrivyReportCompositionMode.FileRepository
+            return isReportEnabledInFileRepository ? TrivyReportCompositionMode.FileRepository
                 : TrivyReportCompositionMode.Disabled;
         }
 
         bool useDefaultContext = configuration.GetValue<bool>("Kubernetes:UseDefaultContext");
 
-        return useDefaultContext
-            ? TrivyReportCompositionMode.DefaultContext
-            : TrivyReportCompositionMode.MultiContext;
+        return useDefaultContext ? TrivyReportCompositionMode.DefaultContext : TrivyReportCompositionMode.MultiContext;
     }
 }
 

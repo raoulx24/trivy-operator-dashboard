@@ -20,21 +20,23 @@ public class ClusterComplianceReportController(IClusterComplianceReportService c
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetByUid(
-        string uid,
-        CancellationToken ctx = default)
+    public async Task<IActionResult> GetByUid(string uid, CancellationToken ctx = default)
     {
         ClusterComplianceReportDto? result =
-            await clusterComplianceReportService
-                .GetClusterComplianceReportDtoByUid(uid, ctx);
+            await clusterComplianceReportService.GetClusterComplianceReportDtoByUid(uid, ctx);
 
-        return result is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Cluster compliance report not found")
-            : Ok(result);
+        return result is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Cluster compliance report not found"
+        ) : Ok(result);
     }
 
     [HttpGet("denormalized", Name = "GetClusterComplianceReportDenormalizedDtos")]
-    [ProducesResponseType(typeof(IEnumerable<ClusterComplianceReportDenormalizedDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IEnumerable<ClusterComplianceReportDenormalizedDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
     public async Task<IActionResult> GetDenormalized() =>
         Ok(await clusterComplianceReportService.GetClusterComplianceReportDenormalizedDtos());

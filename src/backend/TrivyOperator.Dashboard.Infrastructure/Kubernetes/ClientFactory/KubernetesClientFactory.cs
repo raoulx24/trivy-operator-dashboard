@@ -43,13 +43,16 @@ public class KubernetesClientFactory : IKubernetesClientFactory, IContextProvide
         );
     }
 
+    public IEnumerable<ContextName> GetContexts() => [.. clients.Keys,];
+    public ContextName GetDefaultContext() => defaultContextName;
+
     public k8s.Kubernetes GetClient(ContextName context)
     {
         if (context.IsUnset)
         {
             context = defaultContextName;
         }
-        
+
         if (clients.TryGetValue(context, out k8s.Kubernetes? client))
         {
             return client;
@@ -57,9 +60,6 @@ public class KubernetesClientFactory : IKubernetesClientFactory, IContextProvide
 
         throw new InvalidOperationException($"Unknown Kubernetes context: {context}");
     }
-
-    public IEnumerable<ContextName> GetContexts() => [.. clients.Keys,];
-    public ContextName GetDefaultContext() => defaultContextName;
 
     private void InitializeWithDefaultContext(KubernetesOptions options)
     {
@@ -144,7 +144,7 @@ public class KubernetesClientFactory : IKubernetesClientFactory, IContextProvide
         ContextName contextName = loadedKubeConfig.CurrentContext is null
             ? new ContextName(loadedKubeConfig.Contexts.First().Name)
             : new ContextName(loadedKubeConfig.CurrentContext);
-            
+
 
         KubernetesClientConfiguration? config = KubernetesClientConfiguration.BuildConfigFromConfigFile(
             kubeConfigFileName,
@@ -196,8 +196,7 @@ public class KubernetesClientFactory : IKubernetesClientFactory, IContextProvide
             throw new InvalidOperationException("No Kubernetes contexts found in the kubeconfig file");
         }
 
-        return loadedKubeConfig.CurrentContext is null 
-            ? clients.Keys.First() 
+        return loadedKubeConfig.CurrentContext is null ? clients.Keys.First()
             : new ContextName(loadedKubeConfig.CurrentContext);
     }
 

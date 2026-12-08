@@ -11,16 +11,15 @@ namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain.Extensio
 
 public static class SecurityAssessmentMappingExtensions
 {
-    internal static TDest ToSecurityAssessmentReport<TSource, TDest, TKeyDest>(
-        this TSource cr,
-        TDest? existing)
+    internal static TDest ToSecurityAssessmentReport<TSource, TDest, TKeyDest>(this TSource cr, TDest? existing)
         where TSource : CustomResource, ISecurityAssessmentReportCr
         where TDest : ISecurityAssessmentReport<TDest, TKeyDest>
     {
         Timestamp lastSeenAt = TrivySharedMappingExtensions.ResolveTimestamp(
             cr.Report.UpdateTimestamp,
             cr.Metadata.CreationTimestamp,
-            DateTime.UtcNow);
+            DateTime.UtcNow
+        );
 
         ReportMetadata metadata = cr.Metadata.ToReportMetadata();
 
@@ -32,7 +31,8 @@ public static class SecurityAssessmentMappingExtensions
                 existing.Scanner,
                 existing.SeverityCounters,
                 lastSeenAt,
-                []);
+                []
+            );
 
             return existing.MergeFrom(incomingHeader);
         }
@@ -49,11 +49,12 @@ public static class SecurityAssessmentMappingExtensions
             scanner,
             severityCounters,
             lastSeenAt,
-            checks);
+            checks
+        );
 
         return existing is null ? incoming : incoming.MergeFrom(existing);
     }
-    
+
     private static Check ToCheck(this SecurityAssessmentCheckCr? source)
     {
         ArgumentNullException.ThrowIfNull(source);

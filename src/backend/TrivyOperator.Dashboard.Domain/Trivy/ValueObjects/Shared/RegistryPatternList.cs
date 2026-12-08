@@ -14,12 +14,13 @@ public sealed class RegistryPatternList
 
     public bool IsEmpty => patterns.Length == 0;
 
-    public static RegistryPatternList Parse(string? value)
-        => new(
-            string.IsNullOrWhiteSpace(value)
-                ? []
-                : [.. value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                      .Select(NormalizePattern),]);
+    public static RegistryPatternList Parse(string? value) => new(
+        string.IsNullOrWhiteSpace(value) ? [] :
+        [
+            .. value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(NormalizePattern),
+        ]
+    );
 
     public bool Matches(ImageRegistry registry) => patterns.Any(x => Matches(x, registry.Value));
 
@@ -29,8 +30,7 @@ public sealed class RegistryPatternList
         string host = registry.Split(':', 2)[0];
 
         return pattern.StartsWith("*.", StringComparison.Ordinal)
-            ? host.EndsWith(pattern[1..], StringComparison.Ordinal)
-            : pattern == registry || pattern == host;
+            ? host.EndsWith(pattern[1..], StringComparison.Ordinal) : pattern == registry || pattern == host;
     }
 
     private static string NormalizePattern(string pattern)

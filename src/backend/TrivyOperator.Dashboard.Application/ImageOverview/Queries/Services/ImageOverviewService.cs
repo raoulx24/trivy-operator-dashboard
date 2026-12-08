@@ -37,7 +37,8 @@ public sealed class ImageOverviewService(
     public async Task<ImageOverviewDto?> GetImageOverview(
         string imageDigest,
         string? namespaceName = null,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         Digest digest = new(imageDigest);
 
@@ -45,18 +46,23 @@ public sealed class ImageOverviewService(
         // numbers, nothing kept), the exposed secret report as a summary
         VulnerabilityReport? vulnerabilityReport = InNamespace(
             await vulnerabilityReportProvider.GetResource(digest, ctx),
-            namespaceName);
+            namespaceName
+        );
         ExposedSecretReport? exposedSecretReport = InNamespace(
             await exposedSecretReportProvider.GetResourceSummary(digest, ctx),
-            namespaceName);
-        SbomReport? sbomReport = InNamespace(
-            await sbomReportProvider.GetResource(digest, ctx),
-            namespaceName);
+            namespaceName
+        );
+        SbomReport? sbomReport = InNamespace(await sbomReportProvider.GetResource(digest, ctx), namespaceName);
 
-        IImageReport[] reports = [.. new IImageReport?[] { vulnerabilityReport, exposedSecretReport, sbomReport, }.OfType<IImageReport>(),];
+        IImageReport[] reports =
+        [
+            .. new IImageReport?[]
+            {
+                vulnerabilityReport, exposedSecretReport, sbomReport,
+            }.OfType<IImageReport>(),
+        ];
 
-        ReportImageOccurrence? occurrence = reports
-            .OrderByDescending(static x => x.LastSeenAt.Value)
+        ReportImageOccurrence? occurrence = reports.OrderByDescending(static x => x.LastSeenAt.Value)
             .Select(static x => x.Occurrences.FirstOrDefault())
             .FirstOrDefault(static x => x is not null);
 
@@ -79,20 +85,15 @@ public sealed class ImageOverviewService(
             ImageRegistry = occurrence.ImageMeta.Registry.Value,
             ImageName = occurrence.ImageMeta.Repo.Value,
             ImageTag = occurrence.ImageMeta.Tag.Value,
-
-            Os = vulnerabilityReport is null
-                ? null
-                : vulnerabilityReport.Os.ToImageOsDto(await GetOsEolInfos(ctx)),
-
-            VulnerabilityReport = vulnerabilityReport?.ToImageVulnerabilityReportDto(
-                vulnerabilityReport is null ? null : await GetCveInfos(ctx)),
+            Os = vulnerabilityReport is null ? null : vulnerabilityReport.Os.ToImageOsDto(await GetOsEolInfos(ctx)),
+            VulnerabilityReport =
+                vulnerabilityReport?.ToImageVulnerabilityReportDto(
+                    vulnerabilityReport is null ? null : await GetCveInfos(ctx)
+                ),
             ExposedSecretReport = exposedSecretReport?.SeverityCounters.ToImageSeveritiesDto(),
             SbomReport = sbomReport?.ToImageSbomReportDto(),
-
             Running = await GetRunning(digest, ctx),
-
             Workloads = reports.ToImageWorkloadDtos(configAuditReports, namespaceName),
-
             VrHistory = snapshots.ToImageVrHistoryDto(),
         };
     }
@@ -116,10 +117,8 @@ public sealed class ImageOverviewService(
     }
 
     private static TReport? InNamespace<TReport>(TReport? report, string? namespaceName)
-        where TReport : class, IImageReport
-        => namespaceName is null || report?.HasNamespaceName(new NamespaceName(namespaceName)) == true
-            ? report
-            : null;
+        where TReport : class, IImageReport =>
+        namespaceName is null || report?.HasNamespaceName(new NamespaceName(namespaceName)) == true ? report : null;
 
     // by upper case CVE id; null when the CVE enrichment is disabled
     private async Task<IReadOnlyDictionary<string, CveInfoDto>?> GetCveInfos(CancellationToken ctx)
@@ -129,21 +128,21 @@ public sealed class ImageOverviewService(
             return null;
         }
 
-        return (await cveEnrichmentService.GetAll(ctx))
-            .GroupBy(static x => x.CveId.ToUpperInvariant())
+        return (await cveEnrichmentService.GetAll(ctx)).GroupBy(static x => x.CveId.ToUpperInvariant())
             .ToDictionary(static x => x.Key, static x => x.First());
     }
 
     // by (family, version), as the home base OS widget; null when the end of life is disabled
-    private async Task<IReadOnlyDictionary<(string Family, string Version), EolInfoDto>?> GetOsEolInfos(CancellationToken ctx)
+    private async Task<IReadOnlyDictionary<(string Family, string Version), EolInfoDto>?> GetOsEolInfos(
+        CancellationToken ctx
+    )
     {
         if (!endOfLifeService.IsEnabled)
         {
             return null;
         }
 
-        return (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx))
-            .GroupBy(static x => (x.Name, x.Version))
+        return (await endOfLifeService.GetAll(EolSubjectKindModel.Os, ctx)).GroupBy(static x => (x.Name, x.Version))
             .ToDictionary(static x => x.Key, static x => x.First());
     }
 
@@ -157,13 +156,13 @@ public sealed class ImageOverviewService(
 
         IReadOnlyDictionary<Digest, DigestLifetime> lifetimes = await digestLifetimeStore.GetAllAsync(ctx);
 
-        if (!lifetimes.TryGetValue(digest, out DigestLifetime? lifetime) || lifetime.ClusterFirstSeenAt is not { } firstSeenAt)
+        if (!lifetimes.TryGetValue(digest, out DigestLifetime? lifetime) ||
+            lifetime.ClusterFirstSeenAt is not { } firstSeenAt)
         {
             return null;
         }
 
-        DateTime historyStartedAt = lifetimes.Values
-            .Select(static x => x.ClusterFirstSeenAt)
+        DateTime historyStartedAt = lifetimes.Values.Select(static x => x.ClusterFirstSeenAt)
             .OfType<Timestamp>()
             .Min(static x => x.Value);
 

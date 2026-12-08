@@ -31,13 +31,12 @@ public sealed record TrivyReportFilter
     // is an error. No namespaces (null or empty) = all of them.
     public static QueryResponse<TrivyReportFilter> Create(
         IReadOnlyCollection<string>? namespaceNames,
-        string? excludedSeverities)
+        string? excludedSeverities
+    )
     {
-        IReadOnlySet<string>? namespaces = namespaceNames is { Count: > 0, }
-            ? namespaceNames
-                .Where(static x => !string.IsNullOrWhiteSpace(x))
-                .ToHashSet(StringComparer.OrdinalIgnoreCase)
-            : null;
+        IReadOnlySet<string>? namespaces = namespaceNames is { Count: > 0, } ? namespaceNames
+            .Where(static x => !string.IsNullOrWhiteSpace(x))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
 
         if (namespaces is { Count: 0, })
         {
@@ -52,7 +51,10 @@ public sealed record TrivyReportFilter
         HashSet<int> known = [.. Severity.RankedSeverities.Select(static x => x.Rank),];
         HashSet<int> included = [.. known,];
 
-        foreach (string value in excludedSeverities.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        foreach (string value in excludedSeverities.Split(
+                     ',',
+                     StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries
+                 ))
         {
             if (!int.TryParse(value, out int severityId) || !known.Contains(severityId))
             {
@@ -70,7 +72,8 @@ public sealed record TrivyReportFilter
 
         return new QueryResponse<TrivyReportFilter>(
             new TrivyReportFilter(namespaces, included.Count == known.Count ? null : included),
-            null);
+            null
+        );
     }
 
     public bool IncludesSeverity(int severityId) =>

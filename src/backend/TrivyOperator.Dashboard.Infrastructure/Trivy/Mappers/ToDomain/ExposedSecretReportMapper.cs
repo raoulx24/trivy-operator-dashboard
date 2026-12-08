@@ -6,14 +6,11 @@ using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.ExposedSecretReports;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 
-public class ExposedSecretReportMapper : 
-    IResourceMapper<ExposedSecretReportCr, ExposedSecretReport>,
+public class ExposedSecretReportMapper : IResourceMapper<ExposedSecretReportCr, ExposedSecretReport>,
     IResourceKeyProvider<ExposedSecretReportCr, Digest>
 {
-    public ExposedSecretReport MapToDomain(ExposedSecretReportCr cr, ExposedSecretReport? existing)
-    {
-        return cr.ToVExposedSecretReport(existing);
-    }
-    
     public Digest GetKey(ExposedSecretReportCr kubernetesResource) => kubernetesResource.ToDigestKey();
+
+    public ExposedSecretReport MapToDomain(ExposedSecretReportCr cr, ExposedSecretReport? existing) =>
+        cr.ToVExposedSecretReport(existing);
 }

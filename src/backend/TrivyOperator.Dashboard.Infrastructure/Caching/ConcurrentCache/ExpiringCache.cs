@@ -16,9 +16,9 @@ public class ExpiringCache<TKey, TValue> : Cache<TKey, TValue>, IDisposable
         expiration = new CacheExpiration(TimeSpan.FromMinutes(options.Value.ExpireInMinutes), Clear);
     }
 
+    public void Dispose() => expiration.Dispose();
+
     protected override void OnAccess() => expiration.OnAccess();
 
     protected override void OnClear() => expiration.OnClear();
-
-    public void Dispose() => expiration.Dispose();
 }

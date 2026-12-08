@@ -9,7 +9,8 @@ public sealed record RegistryCredential(
     string? Password,
     string? IdentityToken,
     string? RegistryToken,
-    string Identity)
+    string Identity
+)
 {
     public bool HasBasic => !string.IsNullOrEmpty(Username) && Password is not null;
 

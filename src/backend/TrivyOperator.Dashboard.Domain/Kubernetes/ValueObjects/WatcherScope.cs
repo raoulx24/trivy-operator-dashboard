@@ -5,9 +5,6 @@ namespace TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 // ResourceLocation, which can differ (a cluster wide watcher sees resources from many namespaces)
 public readonly record struct WatcherScope
 {
-    public ContextName ContextName { get; init; } = new();
-    public NamespaceName NamespaceName { get; init; } = new();
-
     public WatcherScope(ContextName contextName, NamespaceName namespaceName)
     {
         ContextName = contextName;
@@ -19,6 +16,9 @@ public readonly record struct WatcherScope
         ContextName = new ContextName();
         NamespaceName = new NamespaceName();
     }
+
+    public ContextName ContextName { get; init; } = new();
+    public NamespaceName NamespaceName { get; init; } = new();
 
     public bool IsClusterWide => NamespaceName.IsClusterScoped;
 

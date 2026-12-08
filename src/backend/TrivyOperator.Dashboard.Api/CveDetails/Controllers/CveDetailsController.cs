@@ -31,7 +31,8 @@ public class CveDetailsController(ICveDetailsService cveDetailsService) : Contro
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: "Invalid CVE id",
-                detail: "Expected a CVE id - CVE-YYYY-NNNN (4 to 19 digits).");
+                detail: "Expected a CVE id - CVE-YYYY-NNNN (4 to 19 digits)."
+            );
         }
 
         if (outcome == CveDetailsLookupOutcomes.NotSubject)
@@ -39,7 +40,8 @@ public class CveDetailsController(ICveDetailsService cveDetailsService) : Contro
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "CVE not found",
-                detail: $"{cveId.Trim().ToUpperInvariant()} is not in the current vulnerability reports.");
+                detail: $"{cveId.Trim().ToUpperInvariant()} is not in the current vulnerability reports."
+            );
         }
 
         if (outcome == CveDetailsLookupOutcomes.NotListed)
@@ -47,7 +49,8 @@ public class CveDetailsController(ICveDetailsService cveDetailsService) : Contro
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "CVE details not found",
-                detail: $"The CVE details provider has no record of {cveId.Trim().ToUpperInvariant()} (yet).");
+                detail: $"The CVE details provider has no record of {cveId.Trim().ToUpperInvariant()} (yet)."
+            );
         }
 
         if (outcome == CveDetailsLookupOutcomes.Disabled)
@@ -55,12 +58,14 @@ public class CveDetailsController(ICveDetailsService cveDetailsService) : Contro
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "CVE details lookups are disabled",
-                detail: "CVE details lookups are disabled, or no vulnerability reports are enabled.");
+                detail: "CVE details lookups are disabled, or no vulnerability reports are enabled."
+            );
         }
 
         return Problem(
             statusCode: StatusCodes.Status500InternalServerError,
             title: "Unexpected CVE details lookup outcome",
-            detail: outcome.Value);
+            detail: outcome.Value
+        );
     }
 }

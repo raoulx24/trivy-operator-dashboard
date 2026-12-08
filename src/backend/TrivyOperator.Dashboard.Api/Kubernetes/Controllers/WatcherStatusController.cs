@@ -26,7 +26,8 @@ public class WatcherStatusController(IWatcherStatusService watcherStateInfoServi
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: "Invalid request",
-                detail: "KubernetesObjectType is required.");
+                detail: "KubernetesObjectType is required."
+            );
         }
 
         OperationResult result = await watcherStateInfoService.RecreateWatcher(
@@ -49,6 +50,7 @@ public class WatcherStatusController(IWatcherStatusService watcherStateInfoServi
         return Problem(
             statusCode: StatusCodes.Status422UnprocessableEntity,
             title: "Failed to recreate watcher",
-            detail: result.Message);
+            detail: result.Message
+        );
     }
 }

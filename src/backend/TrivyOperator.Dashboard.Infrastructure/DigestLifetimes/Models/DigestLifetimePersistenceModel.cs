@@ -10,7 +10,8 @@ public sealed record DigestLifetimePersistenceModel(
     DateTime? ClusterFirstSeenAt,
     DateTime? ClusterLastSeenAt,
     TagSightingPersistenceModel[] Tags,
-    string[]? Manifests);
+    string[]? Manifests
+);
 
 public sealed record TagSightingPersistenceModel(
     string Registry,
@@ -19,4 +20,5 @@ public sealed record TagSightingPersistenceModel(
     DateTime? ClusterFirstSeenAt,
     DateTime? ClusterLastSeenAt,
     DateTime? RegistryFirstSeenAt,
-    DateTime? RegistryLastSeenAt);
+    DateTime? RegistryLastSeenAt
+);

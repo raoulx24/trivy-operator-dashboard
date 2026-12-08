@@ -37,7 +37,8 @@ public static class CveDetailsServiceRegistrationExtensions
 
             case CveDetailsCompositionMode.NoVulnerabilityReports:
                 CompositionLogger.Logger?.LogInformation(
-                    "CVE Details related services are disabled - no vulnerability reports are enabled");
+                    "CVE Details related services are disabled - no vulnerability reports are enabled"
+                );
                 services.AddSingleton<ICveDetailsService, CveDetailsNullService>();
                 return;
 
@@ -45,23 +46,28 @@ public static class CveDetailsServiceRegistrationExtensions
                 CompositionLogger.Logger?.LogInformation("Adding CVE Details related services");
                 services.AddCveDetailsServices(
                     configuration,
-                    sp => new CveSubjectsCveDetailsSubjects(sp.GetRequiredService<ICveSubjects>()));
+                    sp => new CveSubjectsCveDetailsSubjects(sp.GetRequiredService<ICveSubjects>())
+                );
                 break;
 
             case CveDetailsCompositionMode.EnabledOnDemand:
                 CompositionLogger.Logger?.LogInformation(
-                    "Adding CVE Details related services - the CVEs are looked for in the vulnerability reports of the current context");
+                    "Adding CVE Details related services - the CVEs are looked for in the vulnerability reports of the current context"
+                );
                 services.AddCveDetailsServices(
                     configuration,
                     sp => new ReportEntriesCveDetailsSubjects(
                         sp.GetService<IResourceEntryProvider<VulnerabilityReportSlim, Digest>>(),
-                        sp.GetService<IResourceEntryProvider<ClusterVulnerabilityReportSlim, Uid>>()));
+                        sp.GetService<IResourceEntryProvider<ClusterVulnerabilityReportSlim, Uid>>()
+                    )
+                );
                 break;
 
             case CveDetailsCompositionMode.AnyCve:
                 CompositionLogger.Logger?.LogWarning(
-                    "Adding CVE Details related services - any CVE can be looked up (CveDetails:AllowAnyCve), the dashboard is a proxy to the provider");
-                services.AddCveDetailsServices(configuration, subjectsFactory: null);
+                    "Adding CVE Details related services - any CVE can be looked up (CveDetails:AllowAnyCve), the dashboard is a proxy to the provider"
+                );
+                services.AddCveDetailsServices(configuration, null);
                 break;
 
             default:
@@ -75,20 +81,21 @@ public static class CveDetailsServiceRegistrationExtensions
     private static void AddCveDetailsServices(
         this IServiceCollection services,
         IConfiguration configuration,
-        Func<IServiceProvider, ICveDetailsSubjects>? subjectsFactory)
+        Func<IServiceProvider, ICveDetailsSubjects>? subjectsFactory
+    )
     {
         // only Ok results, until the whole cache is not read for InMemoryCache:ExpireInMinutes
         services.AddSingleton<
-            ICache<CveId, CveSourceResult<CveDetailsInfo>>,
-            ExpiringCache<CveId, CveSourceResult<CveDetailsInfo>>>();
+            ICache<CveId, CveSourceResult<CveDetailsInfo>>, ExpiringCache<CveId, CveSourceResult<CveDetailsInfo>>>();
 
         services.AddCveDetailsProvider(configuration);
 
-        services.AddSingleton<ICveDetailsService>(sp =>
-            new CveDetailsService(
+        services.AddSingleton<ICveDetailsService>(sp => new CveDetailsService(
                 subjectsFactory?.Invoke(sp),
                 sp.GetRequiredService<ICache<CveId, CveSourceResult<CveDetailsInfo>>>(),
-                sp.GetRequiredService<ICveDetailsProvider>()));
+                sp.GetRequiredService<ICveDetailsProvider>()
+            )
+        );
     }
 
     // 3rd level - the provider chosen by CveDetails:Provider; an unknown one stops the startup, not a silent fallback
@@ -101,10 +108,13 @@ public static class CveDetailsServiceRegistrationExtensions
             CompositionLogger.Logger?.LogInformation("CVE Details provider: CVE.org");
 
             services.AddOptions<CveOrgOptions>().Bind(configuration.GetSection("CveDetails:CveOrg"));
-            services.AddHttpClient(CveOrgClient.HttpClientName, client =>
-            {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
-            });
+            services.AddHttpClient(
+                CveOrgClient.HttpClientName,
+                client =>
+                {
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
+                }
+            );
             services.AddSingleton<ICveDetailsProvider, CveOrgClient>();
 
             return;
@@ -116,16 +126,20 @@ public static class CveDetailsServiceRegistrationExtensions
 
             services.AddOptions<NvdOptions>().Bind(configuration.GetSection("CveDetails:Nvd"));
             services.AddSingleton<NvdRateLimiter>();
-            services.AddHttpClient(NvdClient.HttpClientName, client =>
-            {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
-            });
+            services.AddHttpClient(
+                NvdClient.HttpClientName,
+                client =>
+                {
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
+                }
+            );
             services.AddSingleton<ICveDetailsProvider, NvdClient>();
 
             return;
         }
 
         throw new InvalidOperationException(
-            $"CveDetails:Provider '{provider}' is not known - expected {CveDetailsProviders.CveOrg} or {CveDetailsProviders.Nvd}");
+            $"CveDetails:Provider '{provider}' is not known - expected {CveDetailsProviders.CveOrg} or {CveDetailsProviders.Nvd}"
+        );
     }
 }

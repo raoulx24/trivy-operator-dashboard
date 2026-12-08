@@ -11,12 +11,10 @@ namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<ExposedSecretReportDto>))]
 [JsonSerializable(typeof(ExposedSecretReportDto))]
 [JsonSerializable(typeof(IEnumerable<ExposedSecretReportDenormalizedDto>))]
 [JsonSerializable(typeof(IEnumerable<ExposedSecretReportImageDto>))]
 [JsonSerializable(typeof(ExposedSecretReportImageDto))]
 [JsonSerializable(typeof(IEnumerable<ExposedSecretReportImageMinimalDto>))]
-
 public partial class ExposedSecretReportsApiJsonContext : JsonSerializerContext;

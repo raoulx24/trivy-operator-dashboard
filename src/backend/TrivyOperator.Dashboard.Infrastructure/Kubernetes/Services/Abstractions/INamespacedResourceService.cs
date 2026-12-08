@@ -5,8 +5,8 @@ using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 
-public interface INamespacedResourceService<TKubernetesObject, TKubernetesObjectList>
-    : IKubernetesResourceService<TKubernetesObject>
+public interface
+    INamespacedResourceService<TKubernetesObject, TKubernetesObjectList> : IKubernetesResourceService<TKubernetesObject>
     where TKubernetesObject : IKubernetesObject<V1ObjectMeta>, IMetadata<V1ObjectMeta>
     where TKubernetesObjectList : IKubernetesObject<V1ListMeta>, IItems<TKubernetesObject>
 {

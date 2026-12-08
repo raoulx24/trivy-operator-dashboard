@@ -9,15 +9,16 @@ namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.PersistenceAggregato
 
 public abstract class ResourceAggregator<TKubernetesObject, TResource, TKey>(
     IResourceMapper<TKubernetesObject, TResource> mapper,
-    IResourceKeyProvider<TKubernetesObject, TKey> keyProvider)
-    : IResourceAggregator<TKubernetesObject, TResource, TKey>
+    IResourceKeyProvider<TKubernetesObject, TKey> keyProvider
+) : IResourceAggregator<TKubernetesObject, TResource, TKey>
     where TKubernetesObject : IKubernetesObject<V1ObjectMeta>
     where TResource : class, IEntity<TKey>
     where TKey : notnull
 {
     public IReadOnlyDictionary<TKey, TResource> Aggregate(
         IEnumerable<TKubernetesObject> resources,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         Dictionary<TKey, TResource> reports = new();
 
@@ -36,10 +37,11 @@ public abstract class ResourceAggregator<TKubernetesObject, TResource, TKey>(
 
         return reports;
     }
-    
+
     public async Task<IReadOnlyDictionary<TKey, TResource>> AggregateFromChannelAsync(
         ChannelReader<TKubernetesObject> reader,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         Dictionary<TKey, TResource> reports = new();
 

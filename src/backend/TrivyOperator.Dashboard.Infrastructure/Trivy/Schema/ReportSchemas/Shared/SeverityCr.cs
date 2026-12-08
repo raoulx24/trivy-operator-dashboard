@@ -7,5 +7,5 @@ public enum SeverityCr
     MEDIUM,
     LOW,
     UNKNOWN,
-    NONE
+    NONE,
 }

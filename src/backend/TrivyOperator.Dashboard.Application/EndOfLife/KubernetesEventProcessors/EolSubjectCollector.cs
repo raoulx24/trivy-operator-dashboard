@@ -39,7 +39,8 @@ public sealed class EolSubjectCollector<TReport, TKey>(
                 logger.LogWarning(
                     "Unknown event type {eventType} for {kubernetesObjectType}",
                     kubernetesEvent.PipelineEventType,
-                    typeof(TReport).Name);
+                    typeof(TReport).Name
+                );
                 break;
         }
 
@@ -64,7 +65,11 @@ public sealed class EolSubjectCollector<TReport, TKey>(
 
         if (subjects.TryAdd(subject, Timestamp.Now()))
         {
-            logger.LogDebug("New end of life subject {subject} from {kubernetesObjectType}", subject, typeof(TReport).Name);
+            logger.LogDebug(
+                "New end of life subject {subject} from {kubernetesObjectType}",
+                subject,
+                typeof(TReport).Name
+            );
         }
     }
 }

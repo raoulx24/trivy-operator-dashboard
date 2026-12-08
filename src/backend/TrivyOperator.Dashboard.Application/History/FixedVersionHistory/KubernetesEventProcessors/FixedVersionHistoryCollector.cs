@@ -32,8 +32,7 @@ public sealed class FixedVersionHistoryCollector<TReport, TKey>(
             {
                 PackageVulnerabilityKey key = new(vulnerability.Id, PackageKey.From(vulnerability.ScannedPackage));
 
-                if (!reportPairs.TryGetValue(key, out Vulnerability? current) ||
-                    vulnerability.Score > current.Score)
+                if (!reportPairs.TryGetValue(key, out Vulnerability? current) || vulnerability.Score > current.Score)
                 {
                     reportPairs[key] = vulnerability;
                 }
@@ -44,8 +43,10 @@ public sealed class FixedVersionHistoryCollector<TReport, TKey>(
                 return;
             }
 
-            IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState> states =
-                await store.GetStatesAsync(reportPairs.Keys, ctx);
+            IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState> states = await store.GetStatesAsync(
+                reportPairs.Keys,
+                ctx
+            );
 
             Timestamp now = new(DateTime.UtcNow);
             TimeSpan touchRefresh = TimeSpan.FromSeconds(Math.Max(0, options.CurrentValue.TouchRefreshInSeconds));
@@ -58,7 +59,8 @@ public sealed class FixedVersionHistoryCollector<TReport, TKey>(
                     new FixedVersionEntry(vulnerability.FixedVersion, report.LastSeenAt),
                     states.GetValueOrDefault(key),
                     now,
-                    touchRefresh);
+                    touchRefresh
+                );
 
                 if (write is not null)
                 {
@@ -78,7 +80,8 @@ public sealed class FixedVersionHistoryCollector<TReport, TKey>(
                 ex,
                 "Failed to record the fixed version history for {kubernetesObjectType} {reportId}",
                 typeof(TReport).Name,
-                report.Id);
+                report.Id
+            );
         }
     }
 }

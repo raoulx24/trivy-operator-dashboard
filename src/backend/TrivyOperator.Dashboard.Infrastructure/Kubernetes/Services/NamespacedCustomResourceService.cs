@@ -5,10 +5,9 @@ using System.Text.Json;
 using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.ClientFactory.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CustomResources;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services;
 
@@ -19,8 +18,11 @@ public class NamespacedCustomResourceService<TKubernetesObject>(
     ICrdFactory customResourceDefinitionFactory,
     IClusterScopedResourceService<V1Namespace, V1NamespaceList> namespaceService
 ) : NamespacedResourceService<TKubernetesObject, CustomResourceList<TKubernetesObject>>(
-    kubernetesClientFactory, contextProvider, contextResolver, namespaceService)
-
+    kubernetesClientFactory,
+    contextProvider,
+    contextResolver,
+    namespaceService
+)
     where TKubernetesObject : CustomResource
 {
     private CustomResourceDefinition Crd =>
@@ -137,7 +139,9 @@ public class NamespacedCustomResourceService<TKubernetesObject>(
         }
 
         if (watchException is not null)
+        {
             throw watchException;
+        }
     }
 
     public override Task<TKubernetesObject> GetResource(
@@ -162,7 +166,7 @@ public class NamespacedCustomResourceService<TKubernetesObject>(
     )
     {
         Exception? watchException = null;
-        
+
         IAsyncEnumerable<(WatchEventType, object)> watchStream = GetKubernetesClient()
             .CustomObjects.WatchListNamespacedCustomObjectAsync(
                 Crd.Group,
@@ -180,8 +184,10 @@ public class NamespacedCustomResourceService<TKubernetesObject>(
         {
             yield return CustomResourceJson.ToWatchEvent<TKubernetesObject>(type, item);
         }
-        
+
         if (watchException is not null)
+        {
             throw watchException;
+        }
     }
 }

@@ -12,6 +12,14 @@ internal sealed class CacheExpiration(TimeSpan expireAfter, Action clear) : IDis
     private Timer? expirationTimer;
     private DateTimeOffset lastAccess = DateTimeOffset.UtcNow;
 
+    public void Dispose()
+    {
+        lock (expirationLock)
+        {
+            StopExpirationTimer();
+        }
+    }
+
     // TODO: add in Options the possibility to switch between sliding or absolute expiration
 
     public bool IsStale()
@@ -45,14 +53,6 @@ internal sealed class CacheExpiration(TimeSpan expireAfter, Action clear) : IDis
         }
     }
 
-    public void Dispose()
-    {
-        lock (expirationLock)
-        {
-            StopExpirationTimer();
-        }
-    }
-
     private void Touch()
     {
         lastAccess = DateTimeOffset.UtcNow;
@@ -67,11 +67,7 @@ internal sealed class CacheExpiration(TimeSpan expireAfter, Action clear) : IDis
             return;
         }
 
-        expirationTimer = new Timer(
-            _ => CheckExpiration(),
-            null,
-            checkInterval,
-            checkInterval);
+        expirationTimer = new Timer(_ => CheckExpiration(), null, checkInterval, checkInterval);
     }
 
     private void CheckExpiration()

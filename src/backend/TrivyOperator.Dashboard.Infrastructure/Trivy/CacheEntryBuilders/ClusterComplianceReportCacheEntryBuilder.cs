@@ -5,7 +5,8 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs.Abs
 using TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.CacheEntries;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToPersistence;
-using ControlResultPersistenceModel = TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ControlResultPersistenceModel;
+using ControlResultPersistenceModel =
+    TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ControlResultPersistenceModel;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.CacheEntryBuilders;
 
@@ -25,14 +26,18 @@ public class ClusterComplianceReportCacheEntryBuilder(ICacheEntityCodec codec)
 
         return new CacheEntry<ClusterComplianceReport, Uid>
         {
-            Entry = entry with { ControlChecks = [], },
+            Entry = entry with
+            {
+                ControlChecks = [],
+            },
             EncodedDetails = codec.Encode(persistenceModels),
         };
     }
 
     public ClusterComplianceReport ToEntity(CacheEntry<ClusterComplianceReport, Uid> cacheEntry)
     {
-        ControlResultPersistenceModel[] persistenceModels = codec.Decode<ControlResultPersistenceModel[]>(cacheEntry.EncodedDetails);
+        ControlResultPersistenceModel[] persistenceModels =
+            codec.Decode<ControlResultPersistenceModel[]>(cacheEntry.EncodedDetails);
 
         int count = persistenceModels.Length;
         List<ControlResult> controlResults = new(count);

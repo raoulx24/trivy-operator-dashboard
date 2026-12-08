@@ -9,17 +9,19 @@ public sealed record ReleaseDto(
     string HtmlUrl,
     DateTime PublishedAt,
     DateTime CreatedAt,
-    bool IsLatest);
+    bool IsLatest
+);
 
 public static class GitHubReleaseExtensions
 {
     public static ReleaseDto ToReleaseDto(this Release release) =>
         new(
-            TagName: release.Version.Value,
-            Name: release.Name.Value,
-            Body: release.Description.Value,
-            HtmlUrl: release.Url.InitialValue,
-            PublishedAt: release.PublishedAt.Value,
-            CreatedAt: release.CreatedAt.Value,
-            IsLatest: release.IsLatest);
+            release.Version.Value,
+            release.Name.Value,
+            release.Description.Value,
+            release.Url.InitialValue,
+            release.PublishedAt.Value,
+            release.CreatedAt.Value,
+            release.IsLatest
+        );
 }

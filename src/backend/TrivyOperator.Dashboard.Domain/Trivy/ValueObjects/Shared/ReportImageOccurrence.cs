@@ -4,13 +4,17 @@ namespace TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 public sealed record ReportImageOccurrence(ReportMetadata Metadata, ContainerName Container, ImageMeta ImageMeta)
 {
-    public ReportImageOccurrence() : this(new ReportMetadata(), new ContainerName(), new ImageMeta())
-    { }
-    
+    public ReportImageOccurrence()
+        : this(new ReportMetadata(), new ContainerName(), new ImageMeta())
+    {
+    }
+
     public IReadOnlyList<ReportImageOccurrence> MergeInto(IReadOnlyList<ReportImageOccurrence>? others)
     {
         if (others is null)
+        {
             return [this,];
+        }
 
         List<ReportImageOccurrence> result = [.. others,];
 
@@ -33,10 +37,13 @@ public static class ReportImageOccurrenceCollectionExtensions
 {
     public static IReadOnlyList<ReportImageOccurrence> MergeInto(
         this IReadOnlyList<ReportImageOccurrence> current,
-        IReadOnlyList<ReportImageOccurrence>? others)
+        IReadOnlyList<ReportImageOccurrence>? others
+    )
     {
         if (others is null || others.Count == 0)
+        {
             return current;
+        }
 
         IReadOnlyList<ReportImageOccurrence> result = current;
 

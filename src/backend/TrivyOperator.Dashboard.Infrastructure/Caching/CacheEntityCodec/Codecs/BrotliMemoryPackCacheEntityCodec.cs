@@ -4,19 +4,18 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs.Abs
 
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs;
 
-public sealed class BrotliMemoryPackCacheEntityCodec(
-    CompressionLevel compressionLevel = CompressionLevel.Optimal)
+public sealed class BrotliMemoryPackCacheEntityCodec(CompressionLevel compressionLevel = CompressionLevel.Optimal)
     : ICacheEntityCodec
 {
     public const string Name = "BrotliMemoryPack";
-    
+
     public byte[] Encode<T>(T data)
     {
-        var bytes = MemoryPackSerializer.Serialize(data);
+        byte[] bytes = MemoryPackSerializer.Serialize(data);
 
         using MemoryStream output = new();
 
-        using (BrotliStream brotli = new BrotliStream(output, compressionLevel, true))
+        using (BrotliStream brotli = new(output, compressionLevel, true))
         {
             brotli.Write(bytes);
         }
@@ -32,10 +31,9 @@ public sealed class BrotliMemoryPackCacheEntityCodec(
 
         brotli.CopyTo(output);
 
-        return MemoryPackSerializer.Deserialize<T>(output.ToArray())
-               ?? throw new InvalidOperationException(
-                   $"Failed to deserialize '{typeof(T).FullName}'.");
+        return MemoryPackSerializer.Deserialize<T>(output.ToArray()) ??
+               throw new InvalidOperationException($"Failed to deserialize '{typeof(T).FullName}'.");
     }
-    
+
     public string CodecName => Name;
 }

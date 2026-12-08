@@ -13,12 +13,11 @@ public static class ObservabilityServiceRegistrationExtensions
     public static void AddObservabilityServices(
         this IServiceCollection services,
         IConfiguration configuration,
-        string applicationName)
-    {
-        services.AddOpenTelemetry(
-            configuration.GetSection("OpenTelemetry"),
-            applicationName.Replace(".", string.Empty).ToLowerInvariant());
-    }
+        string applicationName
+    ) => services.AddOpenTelemetry(
+        configuration.GetSection("OpenTelemetry"),
+        applicationName.Replace(".", string.Empty).ToLowerInvariant()
+    );
 
     private static void AddOpenTelemetry(
         this IServiceCollection services,

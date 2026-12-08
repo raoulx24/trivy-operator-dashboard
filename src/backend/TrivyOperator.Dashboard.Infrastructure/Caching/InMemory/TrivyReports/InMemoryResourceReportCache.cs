@@ -12,25 +12,24 @@ public class InMemoryResourceReportCache<TResource>(
     IResourceDictionaryCache<Uid, CacheEntry<TResource, Uid>> cache,
     ICacheEntryBuilder<TResource, Uid> cacheEntryBuilder,
     IKubernetesContextResolver contextResolver,
-    ILogger<InMemoryResourceReportCache<TResource>> logger)
-    : InMemoryTrivyReportCache<TResource, Uid>(cache, cacheEntryBuilder, contextResolver, logger)
-    where TResource: class, IResourceReport<TResource>
+    ILogger<InMemoryResourceReportCache<TResource>> logger
+) : InMemoryTrivyReportCache<TResource, Uid>(cache, cacheEntryBuilder, contextResolver, logger)
+    where TResource : class, IResourceReport<TResource>
 {
     public override Task ClearByNamespace(NamespaceName ns, CancellationToken ctx = default)
     {
         _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
-        
+
         logger.LogDebug(
             "ClearByNamespace - {objectType} - {cacheKey} - {namespace}",
             typeof(TResource).Name,
             contextName,
-            ns);
+            ns
+        );
 
         ctx.ThrowIfCancellationRequested();
 
-        if (!Cache.TryGetValue(
-                contextName,
-                out ConcurrentDictionary<Uid, CacheEntry<TResource, Uid>>? innerCache))
+        if (!Cache.TryGetValue(contextName, out ConcurrentDictionary<Uid, CacheEntry<TResource, Uid>>? innerCache))
         {
             return Task.CompletedTask;
         }
@@ -47,22 +46,16 @@ public class InMemoryResourceReportCache<TResource>(
 
         return Task.CompletedTask;
     }
-    
+
     public override Task Delete(Uid key, Uid uid, CancellationToken ctx = default)
     {
         _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
-        
-        logger.LogDebug(
-            "Delete - {objectType} - {cacheKey} - {uid}",
-            typeof(TResource).Name,
-            key,
-            uid);
+
+        logger.LogDebug("Delete - {objectType} - {cacheKey} - {uid}", typeof(TResource).Name, key, uid);
 
         ctx.ThrowIfCancellationRequested();
 
-        if (!Cache.TryGetValue(
-                contextName,
-                out ConcurrentDictionary<Uid, CacheEntry<TResource, Uid>>? innerCache))
+        if (!Cache.TryGetValue(contextName, out ConcurrentDictionary<Uid, CacheEntry<TResource, Uid>>? innerCache))
         {
             return Task.CompletedTask;
         }

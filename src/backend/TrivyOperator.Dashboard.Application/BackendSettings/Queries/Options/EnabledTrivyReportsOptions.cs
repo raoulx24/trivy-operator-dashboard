@@ -14,4 +14,5 @@ public class EnabledTrivyReportsOptions
     public bool InfraAssessmentReport { get; init; } = true;
     public bool SbomReport { get; init; } = true;
     public bool RbacAssessmentReport { get; init; } = true;
-    public bool VulnerabilityReport { get; init; } = true;}
+    public bool VulnerabilityReport { get; init; } = true;
+}

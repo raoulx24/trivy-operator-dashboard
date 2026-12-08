@@ -1,5 +1,4 @@
-﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 
@@ -18,6 +17,6 @@ public interface IConfigAuditReportService : IQueryService
         TrivyReportFilter filter,
         CancellationToken ctx = default
     );
-    
+
     Task<string[]> GetActiveNamespaces(CancellationToken ctx = default);
 }

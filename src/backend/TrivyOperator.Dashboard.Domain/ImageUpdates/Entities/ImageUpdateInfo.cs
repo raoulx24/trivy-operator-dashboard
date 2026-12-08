@@ -17,7 +17,8 @@ public sealed record ImageUpdateInfo(
     NewerTags NewerTags,
     string? ErrorMessage,
     Timestamp? CheckedAt,
-    Timestamp? TagCheckedAt)
+    Timestamp? TagCheckedAt
+)
 {
     public static ImageUpdateInfo Pending(ImageUpdateSubject subject) =>
         new(
@@ -30,7 +31,8 @@ public sealed record ImageUpdateInfo(
             NewerTags.None,
             null,
             null,
-            null);
+            null
+        );
 
     public static ImageUpdateInfo Excluded(ImageUpdateSubject subject, ImageExclusionReason reason) =>
         new(
@@ -43,7 +45,8 @@ public sealed record ImageUpdateInfo(
             NewerTags.None,
             null,
             null,
-            null);
+            null
+        );
 
     // the status follows the two checks: both pending -> Pending, both failed -> Error, otherwise Checked
     // errorMessage: the error(s) of the failed check(s), if any
@@ -55,7 +58,8 @@ public sealed record ImageUpdateInfo(
         NewerTagState newerTagState,
         NewerTags newerTags,
         Timestamp? newerTagsCheckedAt,
-        string? errorMessage)
+        string? errorMessage
+    )
     {
         ImageUpdateStatus status = (tagState, newerTagState) switch
         {
@@ -82,6 +86,7 @@ public sealed record ImageUpdateInfo(
             newerTags,
             errorMessage,
             checkedAt,
-            tagCheckedAt);
+            tagCheckedAt
+        );
     }
 }

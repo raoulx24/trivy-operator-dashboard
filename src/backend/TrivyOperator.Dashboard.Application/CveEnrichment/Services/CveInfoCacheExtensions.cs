@@ -16,7 +16,8 @@ public static class CveInfoCacheExtensions
         this ICache<CveId, CveInfo> infos,
         ICveSubjects subjects,
         CveId id,
-        Func<CveInfo, CveInfo> update)
+        Func<CveInfo, CveInfo> update
+    )
     {
         while (subjects.Contains(id))
         {

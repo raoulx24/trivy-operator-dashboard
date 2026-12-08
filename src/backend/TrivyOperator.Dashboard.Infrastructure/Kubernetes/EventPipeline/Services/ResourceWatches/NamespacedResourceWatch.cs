@@ -2,9 +2,9 @@
 using k8s.Models;
 using TrivyOperator.Dashboard.Application.Kubernetes.Namespaces.Abstractions;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.ResourceWatches.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.Services.Abstractions;
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.ResourceWatches;
 
@@ -29,13 +29,7 @@ public sealed class NamespacedResourceWatch<TKubernetesObjectList, TKubernetesOb
                 continueToken,
                 GetExcludedFieldSelector(scope),
                 cancellationToken
-            )
-            : resourceService.GetResourcePage(
-                scope.NamespaceName.Value,
-                pageSize,
-                continueToken,
-                cancellationToken
-            );
+            ) : resourceService.GetResourcePage(scope.NamespaceName.Value, pageSize, continueToken, cancellationToken);
 
     public IAsyncEnumerable<WatchEvent<TKubernetesObject>> GetWatchList(
         WatcherScope scope,
@@ -49,8 +43,7 @@ public sealed class NamespacedResourceWatch<TKubernetesObjectList, TKubernetesOb
                 timeoutSeconds,
                 GetExcludedFieldSelector(scope),
                 cancellationToken
-            )
-            : resourceService.GetResourceWatchList(
+            ) : resourceService.GetResourceWatchList(
                 scope.NamespaceName.Value,
                 resourceVersion,
                 timeoutSeconds,

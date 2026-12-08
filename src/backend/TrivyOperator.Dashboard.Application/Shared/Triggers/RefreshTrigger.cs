@@ -6,6 +6,12 @@ public abstract class RefreshTrigger : IDisposable
 {
     private readonly SemaphoreSlim signal = new(0, 1);
 
+    public void Dispose()
+    {
+        signal.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
     public void RequestRebuild()
     {
         try
@@ -21,10 +27,4 @@ public abstract class RefreshTrigger : IDisposable
     // waits until either the timeout elapses or a rebuild is requested
     // returns true if a rebuild was requested (and consumes the request)
     public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken ctx = default) => signal.WaitAsync(timeout, ctx);
-
-    public void Dispose()
-    {
-        signal.Dispose();
-        GC.SuppressFinalize(this);
-    }
 }

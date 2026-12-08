@@ -3,9 +3,11 @@ using System.Security.Cryptography;
 using System.Text;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
-using ComponentPersistenceModel = TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPersistenceModel;
+using ComponentPersistenceModel =
+    TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPersistenceModel;
 using LicensePersistenceModel = TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.LicensePersistenceModel;
-using ComponentPropertyPersistenceModel = TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPropertyPersistenceModel;
+using ComponentPropertyPersistenceModel =
+    TrivyOperator.Dashboard.Infrastructure.Trivy.PersistenceModels.ComponentPropertyPersistenceModel;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToPersistence;
 
@@ -14,61 +16,45 @@ namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToPersistence;
 // and on decode every component gets an id derived from the report key and its position.
 public static class ComponentPersistenceMapper
 {
-    public static ComponentPersistenceModel ToPersistenceModel(
-        this Component domain,
-        IReadOnlyDictionary<ComponentId, int> indexById)
-    {
-        return new ComponentPersistenceModel(
-            domain.Name.Value,
-            domain.Version.Value,
-            domain.Type.Value,
-            domain.Purl?.Value,
-            domain.Supplier?.Name,
-            domain.Supplier?.Email,
-            domain.Supplier?.Phone,
-            domain.Licenses
-                .Select(static x => new LicensePersistenceModel(
-                    x.Id,
-                    x.Name,
-                    x.Url?.ToString(),
-                    x.Expression))
-                .ToArray(),
-            domain.Properties
-                .Select(static x => new ComponentPropertyPersistenceModel(x.Name, x.Value))
-                .ToArray(),
-            domain.DependsOnIds
-                .Select(x => indexById.TryGetValue(x, out int index) ? index : -1)
-                .Where(static x => x >= 0)
-                .ToArray(),
-            domain.LayerIndex);
-    }
+    public static ComponentPersistenceModel
+        ToPersistenceModel(this Component domain, IReadOnlyDictionary<ComponentId, int> indexById) => new(
+        domain.Name.Value,
+        domain.Version.Value,
+        domain.Type.Value,
+        domain.Purl?.Value,
+        domain.Supplier?.Name,
+        domain.Supplier?.Email,
+        domain.Supplier?.Phone,
+        domain.Licenses.Select(static x => new LicensePersistenceModel(x.Id, x.Name, x.Url?.ToString(), x.Expression))
+            .ToArray(),
+        domain.Properties.Select(static x => new ComponentPropertyPersistenceModel(x.Name, x.Value)).ToArray(),
+        domain.DependsOnIds.Select(x => indexById.TryGetValue(x, out int index) ? index : -1)
+            .Where(static x => x >= 0)
+            .ToArray(),
+        domain.LayerIndex
+    );
 
-    public static Component ToDomain(this ComponentPersistenceModel dto, ComponentId id, ComponentId[] ids)
-    {
-        return new Component(
-            id,
-            new ComponentName(dto.Name),
-            new ComponentVersion(dto.Version),
-            new ComponentType(dto.Type),
-            dto.Purl is null ? null : new Purl(dto.Purl),
-            dto.SupplierName is null && dto.SupplierPhone is null && dto.SupplierEmail is null 
-                ? null
-                : new Supplier(
-                    dto.SupplierName,
-                    dto.SupplierEmail,
-                    dto.SupplierPhone),
-            dto.Licenses
-                .Select(static x => x.Expression is not null
-                    ? License.FromExpression(x.Expression)
-                    : License.FromIdOrName(x.Id, x.Name, x.Url is null ? null : new Uri(x.Url)))
-                .OfType<License>()
-                .ToArray(),
-            dto.Properties
-                .Select(static x => new ComponentProperty(x.Name, x.Value))
-                .ToArray(),
-            [.. dto.DependsOnIds.Where(x => x >= 0 && x < ids.Length).Select(x => ids[x])],
-            dto.LayerIndex);
-    }
+    public static Component ToDomain(this ComponentPersistenceModel dto, ComponentId id, ComponentId[] ids) => new(
+        id,
+        new ComponentName(dto.Name),
+        new ComponentVersion(dto.Version),
+        new ComponentType(dto.Type),
+        dto.Purl is null ? null : new Purl(dto.Purl),
+        dto.SupplierName is null && dto.SupplierPhone is null && dto.SupplierEmail is null ? null : new Supplier(
+            dto.SupplierName,
+            dto.SupplierEmail,
+            dto.SupplierPhone
+        ),
+        dto.Licenses
+            .Select(static x => x.Expression is not null ? License.FromExpression(x.Expression)
+                : License.FromIdOrName(x.Id, x.Name, x.Url is null ? null : new Uri(x.Url))
+            )
+            .OfType<License>()
+            .ToArray(),
+        dto.Properties.Select(static x => new ComponentProperty(x.Name, x.Value)).ToArray(),
+        [.. dto.DependsOnIds.Where(x => x >= 0 && x < ids.Length).Select(x => ids[x]),],
+        dto.LayerIndex
+    );
 
     // First occurrence wins when Trivy repeats a bom-ref.
     public static Dictionary<ComponentId, int> ToIndexById(IReadOnlyList<Component> components)

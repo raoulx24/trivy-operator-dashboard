@@ -10,9 +10,7 @@ public static class EpssMapper
     // items without a valid CVE id, score, percentile or date are skipped
     public static IReadOnlyList<EpssScore> ToDomain(this EpssResponse response) =>
     [
-        .. (response.Data ?? [])
-            .Select(static x => x.ToDomain())
-            .OfType<EpssScore>(),
+        .. (response.Data ?? []).Select(static x => x.ToDomain()).OfType<EpssScore>(),
     ];
 
     private static EpssScore? ToDomain(this EpssData data)
@@ -31,6 +29,5 @@ public static class EpssMapper
     }
 
     private static bool TryParseProbability(string? value, out double result) =>
-        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result) &&
-        result is >= 0 and <= 1;
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result) && result is >= 0 and <= 1;
 }

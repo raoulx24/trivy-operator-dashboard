@@ -29,7 +29,10 @@ public static class ScanOnDemandServiceRegistrationExtensions
 
             if (reason is not null)
             {
-                CompositionLogger.Logger?.LogWarning("Scan on demand is enabled in the settings, but disabled: {reason}", reason);
+                CompositionLogger.Logger?.LogWarning(
+                    "Scan on demand is enabled in the settings, but disabled: {reason}",
+                    reason
+                );
             }
             else
             {

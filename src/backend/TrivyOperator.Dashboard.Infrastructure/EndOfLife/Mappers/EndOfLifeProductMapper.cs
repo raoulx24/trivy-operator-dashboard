@@ -25,12 +25,10 @@ public static class EndOfLifeProductMapper
             details.Label ?? requestedId.Value,
             new ResourceUrl(details.Links?.Html),
             new ResourceUrl(details.Links?.ReleasePolicy),
-            new EolPhaseLabels(
-                details.Labels?.Eol ?? DefaultEolLabel,
-                details.Labels?.Eoas,
-                details.Labels?.Eoes),
+            new EolPhaseLabels(details.Labels?.Eol ?? DefaultEolLabel, details.Labels?.Eoas, details.Labels?.Eoes),
             [.. (details.Releases ?? []).Select(static x => x.ToDomain()),],
-            response.LastModified is { } lastModified ? new Timestamp(lastModified.UtcDateTime) : null);
+            response.LastModified is { } lastModified ? new Timestamp(lastModified.UtcDateTime) : null
+        );
     }
 
     private static EolRelease ToDomain(this EndOfLifeProductRelease release)
@@ -51,8 +49,11 @@ public static class EndOfLifeProductMapper
             release.EoasFrom,
             release.IsEoes,
             release.EoesFrom,
-            release.Latest is { Name: not null, } latest
-                ? new EolLatestVersion(latest.Name, latest.Date, new ResourceUrl(latest.Link))
-                : null);
+            release.Latest is { Name: not null, } latest ? new EolLatestVersion(
+                latest.Name,
+                latest.Date,
+                new ResourceUrl(latest.Link)
+            ) : null
+        );
     }
 }

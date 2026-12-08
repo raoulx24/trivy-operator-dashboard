@@ -19,30 +19,29 @@ public sealed class ScanOnDemandQueryNullService(string? unavailableReason) : IS
     public Task<ScanSubmitResult> SubmitAsync(
         ScanSubmitRequestDto request,
         string? requestedBy,
-        CancellationToken ctx = default)
-        => Task.FromResult(new ScanSubmitResult(null, [unavailableReason ?? NotEnabled,]));
+        CancellationToken ctx = default
+    ) => Task.FromResult(new ScanSubmitResult(null, [unavailableReason ?? NotEnabled,]));
 
-    public Task<IReadOnlyList<OnDemandScanDto>> GetScansAsync(CancellationToken ctx = default)
-        => Task.FromResult<IReadOnlyList<OnDemandScanDto>>([]);
+    public Task<IReadOnlyList<OnDemandScanDto>> GetScansAsync(CancellationToken ctx = default) =>
+        Task.FromResult<IReadOnlyList<OnDemandScanDto>>([]);
 
-    public Task<OnDemandScanDto?> GetScanAsync(string id, CancellationToken ctx = default)
-        => Task.FromResult<OnDemandScanDto?>(null);
+    public Task<OnDemandScanDto?> GetScanAsync(string id, CancellationToken ctx = default) =>
+        Task.FromResult<OnDemandScanDto?>(null);
 
-    public Task<ScanCancelResult> CancelScanAsync(string id, CancellationToken ctx = default)
-        => Task.FromResult(ScanCancelResult.NotFound);
+    public Task<ScanCancelResult> CancelScanAsync(string id, CancellationToken ctx = default) =>
+        Task.FromResult(ScanCancelResult.NotFound);
 
-    public Task<ScanDeleteResult> DeleteScanAsync(string id, CancellationToken ctx = default)
-        => Task.FromResult(ScanDeleteResult.NotFound);
+    public Task<ScanDeleteResult> DeleteScanAsync(string id, CancellationToken ctx = default) =>
+        Task.FromResult(ScanDeleteResult.NotFound);
 
-    public Task<OnDemandScanResultDto?> GetResultAsync(string digest, CancellationToken ctx = default)
-        => Task.FromResult<OnDemandScanResultDto?>(null);
+    public Task<OnDemandScanResultDto?> GetResultAsync(string digest, CancellationToken ctx = default) =>
+        Task.FromResult<OnDemandScanResultDto?>(null);
 
-    public Task<CycloneDxBom?> GetResultCycloneDxAsync(string digest, CancellationToken ctx = default)
-        => Task.FromResult<CycloneDxBom?>(null);
+    public Task<CycloneDxBom?> GetResultCycloneDxAsync(string digest, CancellationToken ctx = default) =>
+        Task.FromResult<CycloneDxBom?>(null);
 
-    public Task<SpdxBom?> GetResultSpdxAsync(string digest, CancellationToken ctx = default)
-        => Task.FromResult<SpdxBom?>(null);
+    public Task<SpdxBom?> GetResultSpdxAsync(string digest, CancellationToken ctx = default) =>
+        Task.FromResult<SpdxBom?>(null);
 
-    public Task DeleteResultAsync(string digest, CancellationToken ctx = default)
-        => Task.CompletedTask;
+    public Task DeleteResultAsync(string digest, CancellationToken ctx = default) => Task.CompletedTask;
 }

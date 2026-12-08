@@ -39,26 +39,31 @@ public static class HomeServiceRegistrationExtensions
     {
         // the providers of the report types that are not enabled are not registered (null)
         services.AddSingleton(sp => new HomeReportSources
-        {
-            VulnerabilityReports = sp.GetService<IResourceProvider<VulnerabilityReportSlim, Digest>>(),
-            ClusterVulnerabilityReports = sp.GetService<IResourceProvider<ClusterVulnerabilityReportSlim, Uid>>(),
-            VulnerabilityDefinitions = sp.GetKeyedService<InMemoryDetailRepository<VulnerabilityDefinition, VulnerabilityId>>(
-                DetailFamilies.Vulnerability),
-            PackageVulnerabilities = sp.GetKeyedService<InMemoryDetailRepository<PackageVulnerability, PackageVulnerabilityKey>>(
-                DetailFamilies.Vulnerability),
-            ImagePurls = sp.GetKeyedService<InMemoryDetailRepository<ImagePurls, Digest>>(DetailFamilies.Sbom),
-            PurlDetails = sp.GetKeyedService<InMemoryDetailRepository<PurlDetail, Purl>>(DetailFamilies.Sbom),
-            ConfigAuditReports = sp.GetService<IResourceProvider<ConfigAuditReport, Uid>>(),
-            ClusterConfigAuditReports = sp.GetService<IResourceProvider<ClusterConfigAuditReport, Uid>>(),
-            RbacAssessmentReports = sp.GetService<IResourceProvider<RbacAssessmentReport, Uid>>(),
-            ClusterRbacAssessmentReports = sp.GetService<IResourceProvider<ClusterRbacAssessmentReport, Uid>>(),
-            InfraAssessmentReports = sp.GetService<IResourceProvider<InfraAssessmentReport, Uid>>(),
-            ClusterInfraAssessmentReports = sp.GetService<IResourceProvider<ClusterInfraAssessmentReport, Uid>>(),
-            ExposedSecretReports = sp.GetService<IResourceProvider<ExposedSecretReport, Digest>>(),
-            ClusterComplianceReports = sp.GetService<IResourceProvider<ClusterComplianceReport, Uid>>(),
-            SbomReports = sp.GetService<IResourceProvider<SbomReport, Digest>>(),
-            ClusterSbomReports = sp.GetService<IResourceProvider<ClusterSbomReport, Uid>>(),
-        });
+            {
+                VulnerabilityReports = sp.GetService<IResourceProvider<VulnerabilityReportSlim, Digest>>(),
+                ClusterVulnerabilityReports = sp.GetService<IResourceProvider<ClusterVulnerabilityReportSlim, Uid>>(),
+                VulnerabilityDefinitions =
+                    sp.GetKeyedService<InMemoryDetailRepository<VulnerabilityDefinition, VulnerabilityId>>(
+                        DetailFamilies.Vulnerability
+                    ),
+                PackageVulnerabilities =
+                    sp.GetKeyedService<InMemoryDetailRepository<PackageVulnerability, PackageVulnerabilityKey>>(
+                        DetailFamilies.Vulnerability
+                    ),
+                ImagePurls = sp.GetKeyedService<InMemoryDetailRepository<ImagePurls, Digest>>(DetailFamilies.Sbom),
+                PurlDetails = sp.GetKeyedService<InMemoryDetailRepository<PurlDetail, Purl>>(DetailFamilies.Sbom),
+                ConfigAuditReports = sp.GetService<IResourceProvider<ConfigAuditReport, Uid>>(),
+                ClusterConfigAuditReports = sp.GetService<IResourceProvider<ClusterConfigAuditReport, Uid>>(),
+                RbacAssessmentReports = sp.GetService<IResourceProvider<RbacAssessmentReport, Uid>>(),
+                ClusterRbacAssessmentReports = sp.GetService<IResourceProvider<ClusterRbacAssessmentReport, Uid>>(),
+                InfraAssessmentReports = sp.GetService<IResourceProvider<InfraAssessmentReport, Uid>>(),
+                ClusterInfraAssessmentReports = sp.GetService<IResourceProvider<ClusterInfraAssessmentReport, Uid>>(),
+                ExposedSecretReports = sp.GetService<IResourceProvider<ExposedSecretReport, Digest>>(),
+                ClusterComplianceReports = sp.GetService<IResourceProvider<ClusterComplianceReport, Uid>>(),
+                SbomReports = sp.GetService<IResourceProvider<SbomReport, Digest>>(),
+                ClusterSbomReports = sp.GetService<IResourceProvider<ClusterSbomReport, Uid>>(),
+            }
+        );
 
         services.AddSingleton<ActiveVulnerabilityTableCache>();
         services.AddScoped<ActiveVulnerabilityTableBuilder>();

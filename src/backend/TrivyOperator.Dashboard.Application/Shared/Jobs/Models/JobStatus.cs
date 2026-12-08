@@ -16,4 +16,5 @@ public sealed record JobStatus(
     DateTime? NextRunAt,
     string? Summary,
     string? LastError,
-    int ConsecutiveFailures);
+    int ConsecutiveFailures
+);

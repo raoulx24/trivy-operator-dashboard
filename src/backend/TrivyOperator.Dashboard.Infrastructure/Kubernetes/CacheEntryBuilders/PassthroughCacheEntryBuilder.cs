@@ -7,17 +7,11 @@ namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.CacheEntryBuilders;
 public class PassthroughCacheEntryBuilder<TEntity, TId> : ICacheEntryBuilder<TEntity, TId>
     where TEntity : IEntity<TId>
 {
-    public CacheEntry<TEntity, TId> ToCacheEntry(TEntity entry)
+    public CacheEntry<TEntity, TId> ToCacheEntry(TEntity entry) => new()
     {
-        return new CacheEntry<TEntity, TId>
-        {
-            Entry = entry,
-            EncodedDetails = [],
-        };
-    }
+        Entry = entry,
+        EncodedDetails = [],
+    };
 
-    public TEntity ToEntity(CacheEntry<TEntity, TId> cacheEntry)
-    {
-        return cacheEntry.Entry;
-    }
+    public TEntity ToEntity(CacheEntry<TEntity, TId> cacheEntry) => cacheEntry.Entry;
 }

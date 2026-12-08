@@ -78,7 +78,8 @@ public sealed class ScanPodClient(
 
         try
         {
-            pod = await GetClient().CoreV1.ReadNamespacedPodAsync(podName.Value, Options.NamespaceName, cancellationToken: ctx);
+            pod = await GetClient()
+                .CoreV1.ReadNamespacedPodAsync(podName.Value, Options.NamespaceName, cancellationToken: ctx);
         }
         catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.NotFound)
         {
@@ -92,11 +93,13 @@ public sealed class ScanPodClient(
     {
         try
         {
-            await GetClient().CoreV1.DeleteNamespacedPodAsync(
-                podName.Value,
-                Options.NamespaceName,
-                gracePeriodSeconds: 0,
-                cancellationToken: ctx);
+            await GetClient()
+                .CoreV1.DeleteNamespacedPodAsync(
+                    podName.Value,
+                    Options.NamespaceName,
+                    gracePeriodSeconds: 0,
+                    cancellationToken: ctx
+                );
         }
         catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.NotFound)
         {
@@ -106,12 +109,17 @@ public sealed class ScanPodClient(
 
     public async Task<IReadOnlyList<ResourceName>> ListScanPodsAsync(CancellationToken ctx = default)
     {
-        V1PodList list = await GetClient().CoreV1.ListNamespacedPodAsync(
-            Options.NamespaceName,
-            labelSelector: ScanPodLabels.Selector(),
-            cancellationToken: ctx);
+        V1PodList list = await GetClient()
+            .CoreV1.ListNamespacedPodAsync(
+                Options.NamespaceName,
+                labelSelector: ScanPodLabels.Selector(),
+                cancellationToken: ctx
+            );
 
-        return [.. (list.Items ?? []).Select(static x => new ResourceName(x.Metadata?.Name)).Where(static x => x.IsValid),];
+        return
+        [
+            .. (list.Items ?? []).Select(static x => new ResourceName(x.Metadata?.Name)).Where(static x => x.IsValid),
+        ];
     }
 
     private static ScanPodStatus ToStatus(V1Pod pod)
@@ -128,8 +136,9 @@ public sealed class ScanPodClient(
             return new ScanPodStatus(phase, pod.Status?.Reason, pod.Status?.Message, true);
         }
 
-        V1ContainerState? initState = pod.Status?.InitContainerStatuses?
-            .FirstOrDefault(static x => x.Name == ScanPodLabels.InitContainerName)?.State;
+        V1ContainerState? initState = pod.Status?.InitContainerStatuses
+            ?.FirstOrDefault(static x => x.Name == ScanPodLabels.InitContainerName)
+            ?.State;
 
         if (initState?.Waiting is { } waiting)
         {
@@ -137,7 +146,8 @@ public sealed class ScanPodClient(
                 phase,
                 waiting.Reason,
                 waiting.Message,
-                waiting.Reason is not null && FailedWaitingReasons.Contains(waiting.Reason));
+                waiting.Reason is not null && FailedWaitingReasons.Contains(waiting.Reason)
+            );
         }
 
         // the init container is not supposed to end
@@ -147,7 +157,8 @@ public sealed class ScanPodClient(
                 phase,
                 terminated.Reason ?? "InitContainerTerminated",
                 terminated.Message ?? $"The init container ended with exit code {terminated.ExitCode}.",
-                true);
+                true
+            );
         }
 
         V1PodCondition? scheduled = pod.Status?.Conditions?.FirstOrDefault(static x => x.Type == "PodScheduled");

@@ -11,8 +11,7 @@ public class EventDispatcher<TResource, TEvent>(
 ) : IEventDispatcher<TResource>
 {
     // the stages, by priority (the lower first); the processors of a stage keep their registration order
-    private readonly IEventProcessor<TEvent>[][] stages = services
-        .GroupBy(service => service.Priority)
+    private readonly IEventProcessor<TEvent>[][] stages = services.GroupBy(service => service.Priority)
         .OrderBy(stage => stage.Key)
         .Select(stage => stage.ToArray())
         .ToArray();
@@ -43,10 +42,7 @@ public class EventDispatcher<TResource, TEvent>(
             return;
         }
 
-        logger.LogInformation(
-            "Event Dispatcher for {resourceType} is starting.",
-            typeof(TResource).Name
-        );
+        logger.LogInformation("Event Dispatcher for {resourceType} is starting.", typeof(TResource).Name);
         Task dispatcherQueueProcessor = ProcessChannelMessages(ctx);
 
         // nobody awaits the loop: a fault would otherwise be silent, and the events of this type would stop flowing
@@ -101,7 +97,7 @@ public class EventDispatcher<TResource, TEvent>(
         }
         catch (Exception ex)
         {
-            IEnumerable<Exception> exceptions = allProcessors.Exception?.InnerExceptions ?? [ex];
+            IEnumerable<Exception> exceptions = allProcessors.Exception?.InnerExceptions ?? [ex,];
             foreach (Exception exception in exceptions)
             {
                 logger.LogError(
@@ -127,4 +123,3 @@ public class EventDispatcher<TResource, TEvent>(
         }
     }
 }
-

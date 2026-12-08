@@ -7,9 +7,8 @@ using TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 namespace TrivyOperator.Dashboard.Application.ImageUpdates.Services;
 
 // the in-memory results read by the query service: every subject of the tick, and the ones no longer kept removed
-public sealed class ImageUpdateResultsCacheProcessor(
-    ICache<ImageUpdateSubject, ImageUpdateInfo> results
-) : IImageUpdateResultsProcessor
+public sealed class ImageUpdateResultsCacheProcessor(ICache<ImageUpdateSubject, ImageUpdateInfo> results)
+    : IImageUpdateResultsProcessor
 {
     public Task Process(ImageUpdateTickResults tickResults, CancellationToken ctx = default)
     {

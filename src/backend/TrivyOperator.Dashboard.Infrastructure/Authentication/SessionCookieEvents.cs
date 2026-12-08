@@ -1,6 +1,6 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Globalization;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Authentication;
 
@@ -17,7 +17,8 @@ public class SessionCookieEvents(ILogger<SessionCookieEvents> logger) : CookieAu
 
         logger.LogInformation(
             "Audit: signed in - {AuthenticatedUser}",
-            AuthenticatedUserDescriber.Describe(context.Principal));
+            AuthenticatedUserDescriber.Describe(context.Principal)
+        );
 
         return Task.CompletedTask;
     }
@@ -26,7 +27,8 @@ public class SessionCookieEvents(ILogger<SessionCookieEvents> logger) : CookieAu
     {
         logger.LogInformation(
             "Audit: signed out - {AuthenticatedUser}",
-            AuthenticatedUserDescriber.Describe(context.HttpContext.User));
+            AuthenticatedUserDescriber.Describe(context.HttpContext.User)
+        );
 
         return Task.CompletedTask;
     }

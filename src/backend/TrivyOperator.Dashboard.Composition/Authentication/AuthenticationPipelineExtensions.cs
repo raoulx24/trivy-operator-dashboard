@@ -19,20 +19,21 @@ public static class AuthenticationPipelineExtensions
 
         // the user on every log line written inside the request (the 401/403 too, hence before authorization)
         app.Use(async (context, next) =>
-        {
-            string? user = AuthenticatedUserDescriber.Describe(context.User);
-
-            if (user is null)
             {
-                await next(context);
-                return;
-            }
+                string? user = AuthenticatedUserDescriber.Describe(context.User);
 
-            using (LogContext.PushProperty("AuthenticatedUser", user))
-            {
-                await next(context);
+                if (user is null)
+                {
+                    await next(context);
+                    return;
+                }
+
+                using (LogContext.PushProperty("AuthenticatedUser", user))
+                {
+                    await next(context);
+                }
             }
-        });
+        );
 
         app.UseAuthorization();
     }

@@ -12,13 +12,13 @@ public class SummaryCr
 
     [JsonPropertyName("mediumCount")]
     public int MediumCount { get; init; }
-    
+
     [JsonPropertyName("lowCount")]
     public int LowCount { get; init; }
-    
+
     [JsonPropertyName("unknownCount")]
     public int? UnknownCount { get; init; }
-    
+
     [JsonPropertyName("noneCount")]
     public int? NoneCount { get; init; }
 }

@@ -2,6 +2,4 @@
 
 namespace TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
 
-public readonly record struct WatcherId(
-    Type WatchedKubernetesObjectType,
-    WatcherScope Scope);
+public readonly record struct WatcherId(Type WatchedKubernetesObjectType, WatcherScope Scope);

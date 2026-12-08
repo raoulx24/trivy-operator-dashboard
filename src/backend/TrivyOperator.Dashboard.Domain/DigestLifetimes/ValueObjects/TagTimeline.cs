@@ -24,7 +24,8 @@ public sealed record TagTimeline(
     TagBuild? UpstreamCurrent,
     bool UpstreamAhead,
     bool MixedRunning,
-    bool AwaitingRescan);
+    bool AwaitingRescan
+);
 
 // one build of a tag: a registry digest (an index with the platform manifests the reports may hold, or a single
 // manifest), or a digest seen only in the cluster
@@ -47,4 +48,5 @@ public sealed record TagBuild(
     Timestamp? ClusterLastSeenAt,
     bool IsRunning,
     bool IsDrift,
-    bool AwaitingRescan);
+    bool AwaitingRescan
+);

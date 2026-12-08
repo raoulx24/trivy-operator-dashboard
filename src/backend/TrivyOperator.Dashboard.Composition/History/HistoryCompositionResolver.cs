@@ -5,15 +5,14 @@ namespace TrivyOperator.Dashboard.Composition.History;
 
 internal static class HistoryCompositionResolver
 {
-    internal static HistoryCompositionMode Resolve(
-        IConfiguration configuration)
+    internal static HistoryCompositionMode Resolve(IConfiguration configuration)
     {
         Dictionary<string, bool> trivyReports = configuration.LoadEnabledTrivyReports();
         bool isVulnerabilityReportEnabled = trivyReports.GetValueOrDefault(nameof(VulnerabilityReport));
-        if (!isVulnerabilityReportEnabled 
-            || !configuration.LoadUseHistory() 
-            || configuration.LoadUseFileRepository() 
-            || !configuration.LoadUseDefaultContext())
+        if (!isVulnerabilityReportEnabled ||
+            !configuration.LoadUseHistory() ||
+            configuration.LoadUseFileRepository() ||
+            !configuration.LoadUseDefaultContext())
         {
             return HistoryCompositionMode.Disabled;
         }

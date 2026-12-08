@@ -35,8 +35,12 @@ public sealed class NamespacedWatchersStarter(
         NamespacePolicy namespacePolicy = namespacePolicyProvider.Get(contextName);
 
         WatcherScope[] scopes = namespacePolicy.Mode == WatchMode.ClusterWide
-            ? [new WatcherScope(contextName, new NamespaceName()),]
-            : [.. namespacePolicy.WatchedNamespaces.Select(namespaceName => new WatcherScope(contextName, namespaceName)),];
+            ? [new WatcherScope(contextName, new NamespaceName()),] :
+            [
+                .. namespacePolicy.WatchedNamespaces.Select(namespaceName =>
+                    new WatcherScope(contextName, namespaceName)
+                ),
+            ];
 
         logger.LogInformation(
             "Starting namespaced watchers - mode {mode} - {typeCount} types x {scopeCount} scopes",

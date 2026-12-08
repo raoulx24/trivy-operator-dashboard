@@ -32,8 +32,12 @@ public class AuthenticationController(IOptions<AuthenticationOptions> options) :
 
         // the OIDC handler redirects to RedirectUri as is, so "~/" is resolved here
         return Challenge(
-            new AuthenticationProperties { RedirectUri = Url.Content(target) },
-            OpenIdConnectDefaults.AuthenticationScheme);
+            new AuthenticationProperties
+            {
+                RedirectUri = Url.Content(target),
+            },
+            OpenIdConnectDefaults.AuthenticationScheme
+        );
     }
 
     // GET /auth/logout - GET so it can be typed; a cross-site logout (logout CSRF) is accepted as low risk.
@@ -47,8 +51,12 @@ public class AuthenticationController(IOptions<AuthenticationOptions> options) :
         }
 
         return SignOut(
-            new AuthenticationProperties { RedirectUri = Url.Content(AppRoot) },
+            new AuthenticationProperties
+            {
+                RedirectUri = Url.Content(AppRoot),
+            },
             CookieAuthenticationDefaults.AuthenticationScheme,
-            OpenIdConnectDefaults.AuthenticationScheme);
+            OpenIdConnectDefaults.AuthenticationScheme
+        );
     }
 }

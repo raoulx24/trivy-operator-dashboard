@@ -35,7 +35,8 @@ public sealed class HydratingSecurityAssessmentProvider<TReport, TSlim>(
                 "{missing} of {count} checks of {kubernetesObjectType} have no data yet",
                 ids.Count - found.Count,
                 ids.Count,
-                typeof(TReport).Name);
+                typeof(TReport).Name
+            );
         }
 
         List<TReport> result = new(slims.Count);
@@ -57,14 +58,12 @@ public sealed class HydratingSecurityAssessmentProvider<TReport, TSlim>(
 
     protected override TReport ToSummary(TSlim slim) => slim.Hydrate([]);
 
-    private static Check ToPlaceholder(CheckId id)
-    {
-        return new Check(
-            new Category(),
-            id,
-            new Description(),
-            new Remediation(),
-            Severities.Unknown,
-            new Title(id.Value));
-    }
+    private static Check ToPlaceholder(CheckId id) => new(
+        new Category(),
+        id,
+        new Description(),
+        new Remediation(),
+        Severities.Unknown,
+        new Title(id.Value)
+    );
 }

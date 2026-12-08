@@ -22,17 +22,17 @@ public class SameOriginRequestMiddleware(
     PublicAddress publicAddress,
     IOptions<AuthenticationOptions> authenticationOptions,
     IOptionsMonitor<OpenIdConnectOptions> oidcOptions,
-    ILogger<SameOriginRequestMiddleware> logger) : IMiddleware
+    ILogger<SameOriginRequestMiddleware> logger
+) : IMiddleware
 {
     private const string SecFetchSiteHeader = "Sec-Fetch-Site";
 
-    // the origin part of PublicBaseUrl (an origin has no path)
-    private readonly string? publicOrigin = publicAddress.Origin;
-
     // null with authentication off (no OIDC handler, nothing to exempt)
     private readonly PathString? oidcCallbackPath = authenticationOptions.Value.Enabled
-        ? oidcOptions.Get(OpenIdConnectDefaults.AuthenticationScheme).CallbackPath
-        : null;
+        ? oidcOptions.Get(OpenIdConnectDefaults.AuthenticationScheme).CallbackPath : null;
+
+    // the origin part of PublicBaseUrl (an origin has no path)
+    private readonly string? publicOrigin = publicAddress.Origin;
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
@@ -47,7 +47,8 @@ public class SameOriginRequestMiddleware(
             context.Request.Method,
             context.Request.Path.Value,
             origin,
-            secFetchSite);
+            secFetchSite
+        );
 
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
     }
@@ -71,7 +72,7 @@ public class SameOriginRequestMiddleware(
     // the same match as the OIDC handler (PathString equality: whole path, case-insensitive; the path base is already
     // split off), so exactly the requests the handler takes as its callback are exempt
     private bool IsOidcCallbackPost(HttpRequest request) =>
-        oidcCallbackPath is { HasValue: true } callbackPath &&
+        oidcCallbackPath is { HasValue: true, } callbackPath &&
         HttpMethods.IsPost(request.Method) &&
         request.Path == callbackPath;
 

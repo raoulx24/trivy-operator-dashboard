@@ -5,4 +5,5 @@ public record OidcClaimSettings(
     string NameClaimType,
     string RoleClaimType,
     string? GroupsClaimType,
-    bool GetClaimsFromUserInfoEndpoint);
+    bool GetClaimsFromUserInfoEndpoint
+);

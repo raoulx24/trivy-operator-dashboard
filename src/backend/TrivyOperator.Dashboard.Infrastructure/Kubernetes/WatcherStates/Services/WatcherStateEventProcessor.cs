@@ -1,4 +1,5 @@
-﻿using TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors.Abstractions;
+﻿using k8s.Autorest;
+using TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.Models;
 using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
@@ -6,7 +7,6 @@ using TrivyOperator.Dashboard.Application.Shared.Models;
 using TrivyOperator.Dashboard.Domain.Shared.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.EventPipeline.Services.WatchSessions.Failures.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Kubernetes.WatcherStates.Internals;
-using k8s.Autorest;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Kubernetes.WatcherStates.Services;
 
@@ -22,7 +22,7 @@ public class WatcherStateEventProcessor<TResource, TKey>(
     public Task ProcessEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx = default)
     {
         ctx.ThrowIfCancellationRequested();
-        
+
         switch (kubernetesEvent.PipelineEventType)
         {
             // the initial list is in progress: Yellow until Initialized, so a (re)created watcher is not
@@ -79,18 +79,20 @@ public class WatcherStateEventProcessor<TResource, TKey>(
     private void SetState(
         KubernetesEvent<TResource, TKey> kubernetesEvent,
         WatcherStateStatus status,
-        WatcherStateReason reason)
+        WatcherStateReason reason
+    )
     {
         WatcherId id = new(typeof(TResource), kubernetesEvent.Scope);
         WatcherStateInfo watcherStateInfo = new(
-            Id: id,
-            Status: status,
+            id,
+            status,
             // set on Error events only
-            LastException: kubernetesEvent.Failure?.Exception,
-            LastEventMoment: DateTime.UtcNow,
-            EventsGauge: eventsGauge.GetValue(kubernetesEvent.Scope),
-            Reason: reason,
-            LastExceptionHttpStatus: (kubernetesEvent.Failure?.Exception as HttpOperationException)?.Response?.StatusCode);
+            kubernetesEvent.Failure?.Exception,
+            DateTime.UtcNow,
+            eventsGauge.GetValue(kubernetesEvent.Scope),
+            reason,
+            (kubernetesEvent.Failure?.Exception as HttpOperationException)?.Response?.StatusCode
+        );
 
         cache[id] = watcherStateInfo;
     }

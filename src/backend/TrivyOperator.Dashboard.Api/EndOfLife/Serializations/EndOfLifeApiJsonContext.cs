@@ -11,9 +11,7 @@ namespace TrivyOperator.Dashboard.Api.EndOfLife.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IReadOnlyList<EolInfoDto>))]
 [JsonSerializable(typeof(EolInfoDto))]
 [JsonSerializable(typeof(EolReleaseDto))]
-
 public partial class EndOfLifeApiJsonContext : JsonSerializerContext;

@@ -2,8 +2,7 @@
 
 public interface IPersistenceMigration
 {
-    Task RunAsync(CancellationToken ctx = default);
-
     uint Order { get; }
     string Name { get; }
+    Task RunAsync(CancellationToken ctx = default);
 }

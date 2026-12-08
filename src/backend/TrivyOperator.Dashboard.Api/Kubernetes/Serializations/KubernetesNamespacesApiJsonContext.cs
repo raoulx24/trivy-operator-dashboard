@@ -10,7 +10,5 @@ namespace TrivyOperator.Dashboard.Api.Kubernetes.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<string>))]
-
 public partial class KubernetesNamespacesApiJsonContext : JsonSerializerContext;

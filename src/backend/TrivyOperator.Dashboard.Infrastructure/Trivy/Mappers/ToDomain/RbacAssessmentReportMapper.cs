@@ -6,14 +6,11 @@ using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.RbacAssessmentReports;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 
-public class RbacAssessmentReportMapper : 
-    IResourceMapper<RbacAssessmentReportCr, RbacAssessmentReport>,
+public class RbacAssessmentReportMapper : IResourceMapper<RbacAssessmentReportCr, RbacAssessmentReport>,
     IResourceKeyProvider<RbacAssessmentReportCr, Uid>
 {
-    public RbacAssessmentReport MapToDomain(RbacAssessmentReportCr cr, RbacAssessmentReport? existing)
-    {
-        return cr.ToSecurityAssessmentReport<RbacAssessmentReportCr, RbacAssessmentReport, Uid>(existing);
-    }
-    
     public Uid GetKey(RbacAssessmentReportCr kubernetesResource) => kubernetesResource.ToUidKey();
+
+    public RbacAssessmentReport MapToDomain(RbacAssessmentReportCr cr, RbacAssessmentReport? existing) =>
+        cr.ToSecurityAssessmentReport<RbacAssessmentReportCr, RbacAssessmentReport, Uid>(existing);
 }

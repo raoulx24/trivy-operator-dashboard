@@ -9,7 +9,7 @@ public class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor, Oi
     : ICurrentUser
 {
     private ClaimsPrincipal? Principal =>
-        httpContextAccessor.HttpContext?.User is { Identity.IsAuthenticated: true } user ? user : null;
+        httpContextAccessor.HttpContext?.User is { Identity.IsAuthenticated: true, } user ? user : null;
 
     public bool IsAuthenticationEnabled => true;
 
@@ -26,7 +26,8 @@ public class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor, Oi
     public IReadOnlyList<string> Groups => GetValues(claimSettings.GroupsClaimType);
 
     private IReadOnlyList<string> GetValues(string? claimType) =>
-        Principal is null || string.IsNullOrEmpty(claimType)
-            ? []
-            : Principal.FindAll(claimType).Select(claim => claim.Value).Distinct(StringComparer.Ordinal).ToList();
+        Principal is null || string.IsNullOrEmpty(claimType) ? [] : Principal.FindAll(claimType)
+            .Select(claim => claim.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
 }

@@ -7,16 +7,13 @@ using TrivyOperator.Dashboard.Domain.Shared.Stores.Abstractions;
 
 namespace TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors;
 
-public class ResourceStoreUpdater<TResource, TKey> (
+public class ResourceStoreUpdater<TResource, TKey>(
     IResourceStore<TResource, TKey> resourceStore,
     ILogger<ResourceStoreUpdater<TResource, TKey>> logger
 ) : IKubernetesEventProcessor<TResource, TKey>
     where TResource : class, IEntity<TKey>
 {
-    public async Task ProcessEvent(
-        KubernetesEvent<TResource, TKey> kubernetesEvent,
-        CancellationToken ctx
-    )
+    public async Task ProcessEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         switch (kubernetesEvent.PipelineEventType)
         {
@@ -51,11 +48,11 @@ public class ResourceStoreUpdater<TResource, TKey> (
                 break;
         }
     }
-    
+
     private async Task ProcessAddEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         TResource? resource = kubernetesEvent.Resource;
-        
+
         if (resource is null)
         {
             logger.LogWarning(
@@ -66,14 +63,14 @@ public class ResourceStoreUpdater<TResource, TKey> (
             return;
         }
 
-        await resourceStore.Upsert(resource, ctx);    
+        await resourceStore.Upsert(resource, ctx);
     }
 
     private async Task ProcessDeleteEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         TResource? resource = kubernetesEvent.Resource;
         Uid? resourceId = kubernetesEvent.ResourceId;
-        
+
         if (resource is null || resourceId is null)
         {
             logger.LogWarning(
@@ -83,10 +80,10 @@ public class ResourceStoreUpdater<TResource, TKey> (
             );
             return;
         }
-        
+
         await resourceStore.Delete(resource.Id, resourceId.Value, ctx);
     }
-    
+
     private async Task ProcessFlushedEvent(KubernetesEvent<TResource, TKey> kubernetesEvent, CancellationToken ctx)
     {
         // a cluster wide watcher holds resources from every namespace of the context
@@ -98,11 +95,10 @@ public class ResourceStoreUpdater<TResource, TKey> (
 
         await resourceStore.ClearByNamespace(kubernetesEvent.Location.NamespaceName, ctx);
     }
-    
-    private void ProcessInitEvent(KubernetesEvent<TResource, TKey> kubernetesEvent)
-    {
-        logger.LogDebug("ProcessInitEvent - for {watcherKey} - {kubernetesObjectType}. Nothing to do",
-            kubernetesEvent.Location,
-            typeof(TResource).Name);
-    }
+
+    private void ProcessInitEvent(KubernetesEvent<TResource, TKey> kubernetesEvent) => logger.LogDebug(
+        "ProcessInitEvent - for {watcherKey} - {kubernetesObjectType}. Nothing to do",
+        kubernetesEvent.Location,
+        typeof(TResource).Name
+    );
 }

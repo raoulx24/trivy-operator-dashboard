@@ -26,7 +26,8 @@ public class ImageUpdatesController(IImageUpdatesService imageUpdatesService) : 
         [FromQuery] string registry,
         [FromQuery] string repository,
         [FromQuery] string tag,
-        CancellationToken ctx) =>
+        CancellationToken ctx
+    ) =>
         Ok(await imageUpdatesService.GetTagBuilds(registry, repository, tag, ctx));
 
     [HttpPost("rebuild", Name = "RebuildImageUpdates")]

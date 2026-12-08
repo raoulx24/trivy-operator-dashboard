@@ -17,15 +17,16 @@ internal sealed partial class RepositoryMappingPattern
 
     private readonly string sourceRegistry;
     private readonly string[] sourceSegments;
-    private readonly string targetRegistry;
     private readonly string targetPath;
+    private readonly string targetRegistry;
 
     private RepositoryMappingPattern(
         string name,
         string sourceRegistry,
         string[] sourceSegments,
         string targetRegistry,
-        string targetPath)
+        string targetPath
+    )
     {
         Name = name;
         this.sourceRegistry = sourceRegistry;
@@ -47,7 +48,8 @@ internal sealed partial class RepositoryMappingPattern
         string name,
         RepositoryMappingOptions options,
         [NotNullWhen(true)] out RepositoryMappingPattern? pattern,
-        [NotNullWhen(false)] out string? error)
+        [NotNullWhen(false)] out string? error
+    )
     {
         pattern = null;
 
@@ -107,7 +109,8 @@ internal sealed partial class RepositoryMappingPattern
     public bool TryMap(
         ImageRepositoryKey repository,
         [NotNullWhen(true)] out string? registry,
-        [NotNullWhen(true)] out string? repositoryPath)
+        [NotNullWhen(true)] out string? repositoryPath
+    )
     {
         registry = null;
         repositoryPath = null;
@@ -149,7 +152,8 @@ internal sealed partial class RepositoryMappingPattern
         return segments.Length == sourceSegments.Length && Build(captures, out registry, out repositoryPath);
     }
 
-    public override string ToString() => $"{Name}: {sourceRegistry}/{string.Join('/', sourceSegments)} -> {targetRegistry}/{targetPath}";
+    public override string ToString() =>
+        $"{Name}: {sourceRegistry}/{string.Join('/', sourceSegments)} -> {targetRegistry}/{targetPath}";
 
     private bool Build(List<string> captures, out string registry, out string repositoryPath)
     {
@@ -165,7 +169,8 @@ internal sealed partial class RepositoryMappingPattern
     private static bool TrySplit(
         string? value,
         [NotNullWhen(true)] out string? registry,
-        [NotNullWhen(true)] out string? path)
+        [NotNullWhen(true)] out string? path
+    )
     {
         registry = null;
         path = null;

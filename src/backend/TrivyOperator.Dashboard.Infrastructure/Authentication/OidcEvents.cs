@@ -38,9 +38,14 @@ public class OidcEvents(PublicAddress publicAddress, ILogger<OidcEvents> logger)
         if (!string.IsNullOrEmpty(idToken) && context.Properties is not null)
         {
             context.Properties.StoreTokens(
-            [
-                new AuthenticationToken { Name = OpenIdConnectParameterNames.IdToken, Value = idToken },
-            ]);
+                [
+                    new AuthenticationToken
+                    {
+                        Name = OpenIdConnectParameterNames.IdToken,
+                        Value = idToken,
+                    },
+                ]
+            );
         }
 
         return Task.CompletedTask;
@@ -64,7 +69,8 @@ public class OidcEvents(PublicAddress publicAddress, ILogger<OidcEvents> logger)
         if (string.IsNullOrEmpty(context.ProtocolMessage.IssuerAddress))
         {
             context.Response.Redirect(
-                context.Properties?.RedirectUri ?? context.Request.PathBase.Add(new PathString("/")));
+                context.Properties?.RedirectUri ?? context.Request.PathBase.Add(new PathString("/"))
+            );
             context.HandleResponse();
             return Task.CompletedTask;
         }

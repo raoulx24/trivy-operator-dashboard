@@ -28,7 +28,8 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: "No info provided",
-                detail: "An image and at least one report type must be provided.");
+                detail: "An image and at least one report type must be provided."
+            );
         }
 
         // requestedBy: filled from the user's claims once authentication is in place
@@ -39,7 +40,8 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 title: "Scan not accepted",
-                detail: string.Join(" ", result.Errors));
+                detail: string.Join(" ", result.Errors)
+            );
         }
 
         return Accepted(new ScanSubmitResponseDto(result.Id!.Value.Value, result.IsExisting));
@@ -72,9 +74,11 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
 
         OnDemandScanDto? scan = await scanOnDemandQueryService.GetScanAsync(id, ct);
 
-        return scan is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"Scan '{id}' was not found.")
-            : Ok(scan);
+        return scan is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Not found",
+            detail: $"Scan '{id}' was not found."
+        ) : Ok(scan);
     }
 
     // the cancel is carried out by the runner right after (pod deleted, no result stored)
@@ -96,8 +100,13 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
             ScanCancelResult.AlreadyFinished => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Scan already finished",
-                detail: $"Scan '{id}' has already finished; there is nothing to cancel."),
-            _ => Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"Scan '{id}' was not found."),
+                detail: $"Scan '{id}' has already finished; there is nothing to cancel."
+            ),
+            _ => Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not found",
+                detail: $"Scan '{id}' was not found."
+            ),
         };
     }
 
@@ -119,8 +128,13 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
             ScanDeleteResult.NotFinished => Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 title: "Scan not finished",
-                detail: $"Scan '{id}' is still pending or running; only a finished scan can be deleted."),
-            _ => Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"Scan '{id}' was not found."),
+                detail: $"Scan '{id}' is still pending or running; only a finished scan can be deleted."
+            ),
+            _ => Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Not found",
+                detail: $"Scan '{id}' was not found."
+            ),
         };
     }
 
@@ -137,9 +151,11 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
 
         OnDemandScanResultDto? result = await scanOnDemandQueryService.GetResultAsync(digest, ct);
 
-        return result is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No scan result for '{digest}'.")
-            : Ok(result);
+        return result is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Not found",
+            detail: $"No scan result for '{digest}'."
+        ) : Ok(result);
     }
 
     // the result's SBOM as CycloneDX (json or xml, by the Accept header), like sbom-reports/grouped-by-image/{digest}/cyclonedx
@@ -157,9 +173,11 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
 
         CycloneDxBom? bom = await scanOnDemandQueryService.GetResultCycloneDxAsync(digest, ct);
 
-        return bom is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No SBOM in the scan result for '{digest}'.")
-            : Ok(bom);
+        return bom is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Not found",
+            detail: $"No SBOM in the scan result for '{digest}'."
+        ) : Ok(bom);
     }
 
     [HttpGet("results/{digest}/sbom/spdx", Name = "GetOnDemandScanResultSpdx")]
@@ -175,9 +193,11 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
 
         SpdxBom? bom = await scanOnDemandQueryService.GetResultSpdxAsync(digest, ct);
 
-        return bom is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not found", detail: $"No SBOM in the scan result for '{digest}'.")
-            : Ok(bom);
+        return bom is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Not found",
+            detail: $"No SBOM in the scan result for '{digest}'."
+        ) : Ok(bom);
     }
 
     [HttpDelete("results/{digest}", Name = "DeleteOnDemandScanResult")]
@@ -196,9 +216,9 @@ public class ScanOnDemandController(IScanOnDemandQueryService scanOnDemandQueryS
         return NoContent();
     }
 
-    private IActionResult NotEnabled()
-        => Problem(
-            statusCode: StatusCodes.Status404NotFound,
-            title: "Scan on demand is not enabled",
-            detail: scanOnDemandQueryService.UnavailableReason ?? "Scan on demand is not enabled in the settings.");
+    private IActionResult NotEnabled() => Problem(
+        statusCode: StatusCodes.Status404NotFound,
+        title: "Scan on demand is not enabled",
+        detail: scanOnDemandQueryService.UnavailableReason ?? "Scan on demand is not enabled in the settings."
+    );
 }

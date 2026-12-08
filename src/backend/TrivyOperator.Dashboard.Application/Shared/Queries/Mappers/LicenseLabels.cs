@@ -25,15 +25,17 @@ public static partial class LicenseLabels
 
         if (license.Id is { } id)
         {
-            return [id];
+            return [id,];
         }
 
         return license.Name is { } name ? Split(name) : [];
     }
 
     // the labels of several licenses, de-duplicated (ordinal), first occurrence order kept
-    public static IReadOnlyList<string> ToLabels(this IEnumerable<License> licenses)
-        => [.. licenses.SelectMany(static x => x.ToLabels()).Distinct(StringComparer.Ordinal)];
+    public static IReadOnlyList<string> ToLabels(this IEnumerable<License> licenses) =>
+    [
+        .. licenses.SelectMany(static x => x.ToLabels()).Distinct(StringComparer.Ordinal),
+    ];
 
     // one SPDX expression for several licenses (expressions and ids; names are not SPDX and are skipped):
     // a single term as it is, several joined with AND, the compound ones in parentheses; null when there is none
@@ -41,10 +43,7 @@ public static partial class LicenseLabels
     {
         string[] terms =
         [
-            .. licenses
-                .Select(static x => x.Expression ?? x.Id)
-                .OfType<string>()
-                .Distinct(StringComparer.Ordinal),
+            .. licenses.Select(static x => x.Expression ?? x.Id).OfType<string>().Distinct(StringComparer.Ordinal),
         ];
 
         return terms.Length switch
@@ -59,7 +58,7 @@ public static partial class LicenseLabels
     {
         if (!OperatorRegex().IsMatch(text))
         {
-            return [text];
+            return [text,];
         }
 
         return SplitCache.GetOrAdd(
@@ -71,7 +70,8 @@ public static partial class LicenseLabels
                     .Select(TrimOuterParentheses)
                     .Where(static part => part.Length > 0)
                     .Distinct(StringComparer.Ordinal),
-            ]);
+            ]
+        );
     }
 
     // "(MIT" -> "MIT", "Apache-2.0))" -> "Apache-2.0"; balanced ones are part of the text and stay ("Foo (bar)")

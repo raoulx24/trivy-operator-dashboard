@@ -8,15 +8,18 @@ public readonly record struct Purl
     private static readonly IReadOnlyDictionary<string, string> EmptyQualifiers =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public Purl(string? value)
     {
         Value = string.IsNullOrWhiteSpace(value) ? Sentinel : value.Trim();
     }
 
-    public Purl() : this(Sentinel) { }
+    public Purl()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     // Components are parsed on demand (not stored) to keep the struct a single string reference.
     // Format: pkg:type/namespace/name@version?qualifiers#subpath (https://github.com/package-url/purl-spec)
@@ -45,7 +48,8 @@ public readonly record struct Purl
 
     private static Components Parse(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value == Sentinel ||
+        if (string.IsNullOrWhiteSpace(value) ||
+            value == Sentinel ||
             !value.StartsWith(Scheme, StringComparison.OrdinalIgnoreCase))
         {
             return Components.Empty;
@@ -74,7 +78,11 @@ public readonly record struct Purl
         int typeEnd = remainder.IndexOf('/');
         if (typeEnd <= 0)
         {
-            return Components.Empty with { Qualifiers = qualifiers, Subpath = subpath };
+            return Components.Empty with
+            {
+                Qualifiers = qualifiers,
+                Subpath = subpath,
+            };
         }
 
         string type = remainder[..typeEnd].ToLowerInvariant();
@@ -90,9 +98,9 @@ public readonly record struct Purl
 
         int nameStart = remainder.LastIndexOf('/');
         string? name = NullIfEmpty(Decode(remainder[(nameStart + 1)..]));
-        string? @namespace = nameStart > 0
-            ? NullIfEmpty(string.Join('/', remainder[..nameStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Decode)))
-            : null;
+        string? @namespace = nameStart > 0 ? NullIfEmpty(
+            string.Join('/', remainder[..nameStart].Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Decode))
+        ) : null;
 
         return new Components(type, @namespace, name, version, qualifiers, subpath);
     }
@@ -123,13 +131,16 @@ public readonly record struct Purl
 
     private static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
 
+    public override string ToString() => Value;
+
     public readonly record struct Components(
         string? Type,
         string? Namespace,
         string? Name,
         string? Version,
         IReadOnlyDictionary<string, string> Qualifiers,
-        string? Subpath)
+        string? Subpath
+    )
     {
         internal static readonly Components Empty = new(null, null, null, null, EmptyQualifiers, null);
 
@@ -137,6 +148,4 @@ public readonly record struct Purl
 
         public string? Arch => Qualifiers.GetValueOrDefault("arch");
     }
-
-    public override string ToString() => Value;
 }

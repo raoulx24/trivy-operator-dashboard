@@ -12,4 +12,5 @@ namespace TrivyOperator.Dashboard.Application.ImageUpdates.Models;
 public sealed record ImageUpdateTickResults(
     Timestamp Now,
     IReadOnlyDictionary<ImageUpdateSubject, ImageUpdateInfo> Results,
-    IReadOnlyDictionary<Digest, IReadOnlySet<Digest>> IndexChildren);
+    IReadOnlyDictionary<Digest, IReadOnlySet<Digest>> IndexChildren
+);

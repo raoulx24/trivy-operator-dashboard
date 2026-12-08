@@ -25,7 +25,8 @@ public sealed class OnDemandScanService(
         string? imageReference,
         IReadOnlyCollection<ScanReportType> types,
         string? requestedBy,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         ScanRequestValidation validation = validator.Validate(imageReference, types);
 
@@ -39,7 +40,8 @@ public sealed class OnDemandScanService(
 
         // the same request while one is pending or running: that one (not atomic; two simultaneous submits may both pass)
         OnDemandScan? existing = active.FirstOrDefault(x =>
-            x.Image == image && x.RequestedReportTypes.SetEquals(validation.ReportTypes));
+            x.Image == image && x.RequestedReportTypes.SetEquals(validation.ReportTypes)
+        );
 
         if (existing is not null)
         {
@@ -50,7 +52,8 @@ public sealed class OnDemandScanService(
         {
             return new ScanSubmitResult(
                 null,
-                [$"There are already {active.Length} scans waiting or running; try again later.",]);
+                [$"There are already {active.Length} scans waiting or running; try again later.",]
+            );
         }
 
         OnDemandScan scan = new(
@@ -58,7 +61,8 @@ public sealed class OnDemandScanService(
             image,
             validation.ReportTypes,
             string.IsNullOrWhiteSpace(requestedBy) ? null : requestedBy.Trim(),
-            Timestamp.Now());
+            Timestamp.Now()
+        );
 
         await store.SaveScanAsync(scan, ctx);
         wakeUp.Signal();
@@ -68,13 +72,13 @@ public sealed class OnDemandScanService(
             "Scan {scanId} of {image} ({reportTypes}) submitted",
             scan.Id,
             image.FullName,
-            string.Join(", ", scan.RequestedReportTypes));
+            string.Join(", ", scan.RequestedReportTypes)
+        );
 
         return new ScanSubmitResult(scan.Id, []);
     }
 
-    public Task<OnDemandScan?> GetScanAsync(ScanId id, CancellationToken ctx = default)
-        => store.GetScanAsync(id, ctx);
+    public Task<OnDemandScan?> GetScanAsync(ScanId id, CancellationToken ctx = default) => store.GetScanAsync(id, ctx);
 
     public async Task<ScanCancelResult> CancelScanAsync(ScanId id, CancellationToken ctx = default)
     {
@@ -118,11 +122,10 @@ public sealed class OnDemandScanService(
         return ScanDeleteResult.Deleted;
     }
 
-    public Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default)
-        => store.GetScansAsync(ctx);
+    public Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default) => store.GetScansAsync(ctx);
 
-    public Task<OnDemandScanResult?> GetResultAsync(Digest digest, CancellationToken ctx = default)
-        => store.GetResultAsync(digest, ctx);
+    public Task<OnDemandScanResult?> GetResultAsync(Digest digest, CancellationToken ctx = default) =>
+        store.GetResultAsync(digest, ctx);
 
     // the scans pointing to the digest go too, so the list changes
     public async Task DeleteResultAsync(Digest digest, CancellationToken ctx = default)

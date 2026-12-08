@@ -45,10 +45,13 @@ public sealed class DigestLifetimeRegistryProcessor(
                 upstream,
                 null,
                 null,
-                new Dictionary<ImageTagKey, TagSighting> { [key] = TagSighting.SeenInRegistry(checkedAt, checkedAt), },
-                results.IndexChildren.TryGetValue(upstream, out IReadOnlySet<Digest>? children)
-                    ? children.ToFrozenSet()
-                    : DigestLifetime.NoManifests);
+                new Dictionary<ImageTagKey, TagSighting>
+                {
+                    [key] = TagSighting.SeenInRegistry(checkedAt, checkedAt),
+                },
+                results.IndexChildren.TryGetValue(upstream, out IReadOnlySet<Digest>? children) ? children.ToFrozenSet()
+                    : DigestLifetime.NoManifests
+            );
         }
 
         // the tags no longer kept are forgotten

@@ -20,15 +20,22 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
     where TEntry : class, IEntity<TKey>
     where TKey : notnull
 {
-    private readonly SemaphoreSlim refreshLock = new(1, 1);
     private static readonly ContextName DefaultContext = new();
+    private readonly SemaphoreSlim refreshLock = new(1, 1);
+
+    public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
+    {
+        await EnsureCacheLoaded(ctx);
+
+        return [.. cache[DefaultContext].Values.Select(static x => x.Entry),];
+    }
 
     public async Task<TTrivyReport?> GetResource(TKey key, CancellationToken ctx = default)
     {
         await EnsureCacheLoaded(ctx);
 
         CacheEntry<TEntry, TKey>? cacheEntry = cache[DefaultContext].GetValueOrDefault(key);
-        
+
         return cacheEntry is null ? null : cacheEntryBuilder.ToEntity(cacheEntry);
     }
 
@@ -38,9 +45,7 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
 
         return
         [
-            .. cache[DefaultContext]
-                .Values
-                .Select(cacheEntryBuilder.ToEntity),
+            .. cache[DefaultContext].Values.Select(cacheEntryBuilder.ToEntity),
         ];
     }
 
@@ -69,7 +74,7 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
         await EnsureCacheLoaded(ctx);
 
         CacheEntry<TEntry, TKey>? cacheEntry = cache[DefaultContext].GetValueOrDefault(key);
-        
+
         return cacheEntry is null ? null : cacheEntryBuilder.ToSummary(cacheEntry);
     }
 
@@ -79,9 +84,7 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
 
         return
         [
-            .. cache[DefaultContext]
-                .Values
-                .Select(cacheEntryBuilder.ToSummary),
+            .. cache[DefaultContext].Values.Select(cacheEntryBuilder.ToSummary),
         ];
     }
 
@@ -90,13 +93,6 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
         await EnsureCacheLoaded(ctx);
 
         return [.. cache[DefaultContext].Keys,];
-    }
-
-    public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
-    {
-        await EnsureCacheLoaded(ctx);
-
-        return [.. cache[DefaultContext].Values.Select(static x => x.Entry),];
     }
 
     public async Task Clear(CancellationToken ctx = default)
@@ -139,7 +135,10 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
 
             IReadOnlyDictionary<TKey, TTrivyReport> aggregated = await reportService.GetReportsAsync(ctx);
 
-            ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = new(Environment.ProcessorCount, aggregated.Count);
+            ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = new(
+                Environment.ProcessorCount,
+                aggregated.Count
+            );
 
             foreach ((TKey key, TTrivyReport value) in aggregated)
             {

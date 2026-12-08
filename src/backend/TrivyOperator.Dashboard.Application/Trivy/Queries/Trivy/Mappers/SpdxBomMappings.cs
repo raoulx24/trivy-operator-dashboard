@@ -11,15 +11,12 @@ public static class SpdxBomMappings
     public static SpdxBom ToSpdx(this SbomReport report, string? name = null)
     {
         ReportImageOccurrence occurrence = report.Occurrences.Count == 0
-            ? new ReportImageOccurrence()
-            : report.Occurrences[0];
+            ? new ReportImageOccurrence() : report.Occurrences[0];
 
         return new SpdxBom
         {
             Name = name ?? occurrence.ImageMeta.Repo.Value,
-
             DocumentNamespace = $"http://spdx.org/spdxdocs/{Guid.NewGuid()}",
-
             CreationInfo = new SpdxCreationInfo
             {
                 Created = report.SbomMetadata.GeneratedAt.Value,
@@ -29,26 +26,22 @@ public static class SpdxBomMappings
                     $"Organization: {report.Scanner.Vendor.Value}",
                 ],
             },
-
             Packages =
             [
                 .. report.Components.Select(component => new SpdxPackage
-                {
-                    SPDXID = $"SPDXRef-{component.Id.Value}",
-                    Name = component.Name.Value,
-                    VersionInfo = component.Version.Value,
-                    LicenseDeclared = component.Licenses.ToSpdxExpression() ?? "NOASSERTION",
-                    LicenseConcluded = "NOASSERTION",
-                }),
+                    {
+                        SPDXID = $"SPDXRef-{component.Id.Value}",
+                        Name = component.Name.Value,
+                        VersionInfo = component.Version.Value,
+                        LicenseDeclared = component.Licenses.ToSpdxExpression() ?? "NOASSERTION",
+                        LicenseConcluded = "NOASSERTION",
+                    }
+                ),
             ],
-
             Relationships =
             [
-                .. report.Components
-                    .Where(component => !component.DependsOnIds.IsDefaultOrEmpty)
-                    .SelectMany(component =>
-                        component.DependsOnIds.Select(dependencyId =>
-                            new SpdxRelationship
+                .. report.Components.Where(component => !component.DependsOnIds.IsDefaultOrEmpty)
+                    .SelectMany(component => component.DependsOnIds.Select(dependencyId => new SpdxRelationship
                             {
                                 SpdxElementId = $"SPDXRef-{component.Id.Value}",
                                 RelatedSpdxElement = $"SPDXRef-{dependencyId.Value}",

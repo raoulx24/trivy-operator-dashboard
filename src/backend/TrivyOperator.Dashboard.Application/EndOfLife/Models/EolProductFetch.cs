@@ -13,9 +13,13 @@ public sealed record EolProductFetch(
     string? ETag,
     string? ErrorMessage,
     Timestamp FetchedAt,
-    Timestamp NextFetchAt)
+    Timestamp NextFetchAt
+)
 {
     public bool IsDue(Timestamp now) => now >= NextFetchAt;
 
-    public EolProductFetch MarkStale() => this with { NextFetchAt = new Timestamp(DateTime.MinValue), };
+    public EolProductFetch MarkStale() => this with
+    {
+        NextFetchAt = new Timestamp(DateTime.MinValue),
+    };
 }

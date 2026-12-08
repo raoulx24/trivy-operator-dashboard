@@ -4,17 +4,18 @@ public readonly record struct ReleaseName
 {
     private const string Sentinel = "N/A";
 
-    public string Value { get => field ?? Sentinel; }
-    public bool IsValid => Value != Sentinel;
-
     public ReleaseName(string? value)
     {
-        Value = string.IsNullOrWhiteSpace(value)
-            ? Sentinel
-            : value.Trim();
+        Value = string.IsNullOrWhiteSpace(value) ? Sentinel : value.Trim();
     }
 
-    public ReleaseName() : this(Sentinel) { }
+    public ReleaseName()
+        : this(Sentinel)
+    {
+    }
+
+    public string Value => field ?? Sentinel;
+    public bool IsValid => Value != Sentinel;
 
     public override string ToString() => Value;
 }

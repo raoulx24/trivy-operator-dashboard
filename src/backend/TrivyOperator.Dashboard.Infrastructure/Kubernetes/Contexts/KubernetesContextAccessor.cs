@@ -29,9 +29,6 @@ public sealed class KubernetesContextAccessor : IKubernetesContextAccessor
 
     private sealed class ContextScope(ContextName? previous) : IDisposable
     {
-        public void Dispose()
-        {
-            Current.Value = previous;
-        }
+        public void Dispose() => Current.Value = previous;
     }
 }

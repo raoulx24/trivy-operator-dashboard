@@ -11,9 +11,7 @@ public static class KevMapper
     // entries without a valid CVE id or without dates are skipped (all of them are required by the schema)
     public static IReadOnlyList<KevEntry> ToDomain(this KevCatalogResponse response) =>
     [
-        .. (response.Vulnerabilities ?? [])
-            .Select(static x => x.ToDomain())
-            .OfType<KevEntry>(),
+        .. (response.Vulnerabilities ?? []).Select(static x => x.ToDomain()).OfType<KevEntry>(),
     ];
 
     private static KevEntry? ToDomain(this KevVulnerability vulnerability)
@@ -32,9 +30,9 @@ public static class KevMapper
             string.Equals(
                 vulnerability.KnownRansomwareCampaignUse?.Trim(),
                 KnownRansomwareCampaignUse,
-                StringComparison.OrdinalIgnoreCase)
-                ? true
-                : null,
-            vulnerability.RequiredAction?.Trim() ?? string.Empty);
+                StringComparison.OrdinalIgnoreCase
+            ) ? true : null,
+            vulnerability.RequiredAction?.Trim() ?? string.Empty
+        );
     }
 }

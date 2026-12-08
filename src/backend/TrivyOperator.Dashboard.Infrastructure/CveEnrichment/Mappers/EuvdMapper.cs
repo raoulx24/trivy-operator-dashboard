@@ -35,7 +35,6 @@ public static class EuvdMapper
             DateFormat,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-            out DateTime result)
-            ? new Timestamp(result)
-            : null;
+            out DateTime result
+        ) ? new Timestamp(result) : null;
 }

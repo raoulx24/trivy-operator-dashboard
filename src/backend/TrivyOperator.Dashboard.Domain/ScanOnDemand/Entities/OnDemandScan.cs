@@ -12,10 +12,13 @@ public sealed record OnDemandScan(
     ImageReference Image,
     IReadOnlySet<ScanReportType> RequestedReportTypes,
     string? RequestedBy,
-    Timestamp CreatedAt)
+    Timestamp CreatedAt
+)
 {
     public ScanState State { get; init; } = ScanState.Pending;
+
     public Timestamp UpdatedAt { get; init; } = CreatedAt;
+
     // when the pod was created; the timeout counts from here
     public Timestamp? StartedAt { get; init; }
     public Timestamp? FinishedAt { get; init; }
@@ -31,13 +34,20 @@ public sealed record OnDemandScan(
 
     public string? FailureMessage { get; init; }
 
-    public bool IsFinal => State is ScanState.Completed or ScanState.Failed or ScanState.TimedOut or ScanState.Cancelled;
+    public bool IsFinal =>
+        State is ScanState.Completed or ScanState.Failed or ScanState.TimedOut or ScanState.Cancelled;
 
     public OnDemandScan MarkRunning(ResourceName podName, Timestamp now)
     {
         EnsureState(ScanState.Pending);
 
-        return this with { State = ScanState.Running, PodName = podName, UpdatedAt = now, StartedAt = now, };
+        return this with
+        {
+            State = ScanState.Running,
+            PodName = podName,
+            UpdatedAt = now,
+            StartedAt = now,
+        };
     }
 
     public OnDemandScan MarkCompleted(Digest digest, IReadOnlySet<ScanReportType> produced, Timestamp now)
@@ -59,29 +69,44 @@ public sealed record OnDemandScan(
     {
         EnsureState(ScanState.Pending, ScanState.Running);
 
-        return this with { State = ScanState.Failed, FailureMessage = message, UpdatedAt = now, FinishedAt = now, };
+        return this with
+        {
+            State = ScanState.Failed,
+            FailureMessage = message,
+            UpdatedAt = now,
+            FinishedAt = now,
+        };
     }
 
     public OnDemandScan MarkTimedOut(Timestamp now)
     {
         EnsureState(ScanState.Running);
 
-        return this with { State = ScanState.TimedOut, UpdatedAt = now, FinishedAt = now, };
+        return this with
+        {
+            State = ScanState.TimedOut,
+            UpdatedAt = now,
+            FinishedAt = now,
+        };
     }
 
     public OnDemandScan MarkCancelled(Timestamp now)
     {
         EnsureState(ScanState.Pending, ScanState.Running);
 
-        return this with { State = ScanState.Cancelled, UpdatedAt = now, FinishedAt = now, };
+        return this with
+        {
+            State = ScanState.Cancelled,
+            UpdatedAt = now,
+            FinishedAt = now,
+        };
     }
 
     private void EnsureState(params ScanState[] allowed)
     {
         if (!allowed.Contains(State))
         {
-            throw new InvalidOperationException(
-                $"Scan {Id} is {State}; expected {string.Join(" or ", allowed)}.");
+            throw new InvalidOperationException($"Scan {Id} is {State}; expected {string.Join(" or ", allowed)}.");
         }
     }
 }

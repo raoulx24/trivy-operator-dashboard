@@ -7,41 +7,35 @@ using TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator;
 
-public sealed class PersistenceMigrationHistoryStore(
-    IDistributedCacheExecutor executor) : IPersistenceMigrationHistoryStore
+public sealed class PersistenceMigrationHistoryStore(IDistributedCacheExecutor executor)
+    : IPersistenceMigrationHistoryStore
 {
     private const string Key = "persistence:migrations";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        Converters = { new JsonStringEnumConverter(), },
+        Converters =
+        {
+            new JsonStringEnumConverter(),
+        },
     };
 
-    public async Task<PersistenceMigrationHistoryDto?> GetAsync(
-        string name,
-        CancellationToken ct = default)
+    public async Task<PersistenceMigrationHistoryDto?> GetAsync(string name, CancellationToken ct = default)
     {
-        RedisValue value = await executor.ExecuteAsync(
-            db => db.HashGetAsync(Key, name),
-            ct);
+        RedisValue value = await executor.ExecuteAsync(db => db.HashGetAsync(Key, name), ct);
 
         if (!value.HasValue)
+        {
             return null;
+        }
 
-        return JsonSerializer.Deserialize<PersistenceMigrationHistoryDto>(
-            value.ToString(),
-            JsonOptions);
+        return JsonSerializer.Deserialize<PersistenceMigrationHistoryDto>(value.ToString(), JsonOptions);
     }
 
-    public async Task SetAsync(
-        string name,
-        PersistenceMigrationHistoryDto historyDto,
-        CancellationToken ct = default)
+    public async Task SetAsync(string name, PersistenceMigrationHistoryDto historyDto, CancellationToken ct = default)
     {
         string value = JsonSerializer.Serialize(historyDto, JsonOptions);
 
-        await executor.ExecuteAsync(
-            db => db.HashSetAsync(Key, name, value),
-            ct);
+        await executor.ExecuteAsync(db => db.HashSetAsync(Key, name, value), ct);
     }
 }

@@ -11,7 +11,8 @@ public sealed record EolInfo(
     string? ErrorMessage,
     EolProduct? Product,
     EolRelease? Release,
-    Timestamp ResolvedAt)
+    Timestamp ResolvedAt
+)
 {
     public static EolInfo Pending(EolSubject subject) =>
         new(subject, EolStatus.Pending, null, null, null, null, Timestamp.Now());
@@ -19,7 +20,11 @@ public sealed record EolInfo(
     public static EolInfo Resolved(EolSubject subject, EolProduct product, EolRelease release) =>
         new(subject, EolStatus.Ok, null, null, product, release, Timestamp.Now());
 
-    public static EolInfo NotApplicable(EolSubject subject, EolNotApplicableReason reason, EolProduct? product = null) =>
+    public static EolInfo NotApplicable(
+        EolSubject subject,
+        EolNotApplicableReason reason,
+        EolProduct? product = null
+    ) =>
         new(subject, EolStatus.NotApplicable, reason, null, product, null, Timestamp.Now());
 
     public static EolInfo Failed(EolSubject subject, string? errorMessage) =>

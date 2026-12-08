@@ -9,8 +9,10 @@ namespace TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Services;
 public sealed class RegistryTokenCache
 {
     private const int SweepThreshold = 1024;
+
     // a token is not used in its last seconds, so it does not expire in flight
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromSeconds(10);
+
     // the token spec's default when expires_in is missing
     private static readonly TimeSpan DefaultLifetime = TimeSpan.FromSeconds(60);
 
@@ -49,7 +51,9 @@ public sealed class RegistryTokenCache
         {
             DateTime now = DateTime.UtcNow;
 
-            foreach (KeyValuePair<RegistryTokenKey, (string Token, DateTime ExpiresAt)> expired in tokens.Where(x => x.Value.ExpiresAt <= now))
+            foreach (KeyValuePair<RegistryTokenKey, (string Token, DateTime ExpiresAt)> expired in tokens.Where(x =>
+                         x.Value.ExpiresAt <= now
+                     ))
             {
                 tokens.TryRemove(expired.Key, out _);
             }

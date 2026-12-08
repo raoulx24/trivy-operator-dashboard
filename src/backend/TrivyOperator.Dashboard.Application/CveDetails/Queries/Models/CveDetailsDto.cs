@@ -17,7 +17,8 @@ public sealed record CveDetailsDto(
     DateTime? LastModified,
     IReadOnlyList<CveDetailsCvssDto>? Cvss,
     IReadOnlyList<string>? Weaknesses,
-    IReadOnlyList<CveDetailsReferenceDto>? References);
+    IReadOnlyList<CveDetailsReferenceDto>? References
+);
 
 // Source - who scored it: nvd@nist.gov, a CNA or an ADP
 public sealed record CveDetailsCvssDto(
@@ -25,11 +26,10 @@ public sealed record CveDetailsCvssDto(
     string Source,
     decimal BaseScore,
     int SeverityId,
-    string VectorString);
+    string VectorString
+);
 
-public sealed record CveDetailsReferenceDto(
-    string Url,
-    IReadOnlyList<string> Tags);
+public sealed record CveDetailsReferenceDto(string Url, IReadOnlyList<string> Tags);
 
 public static class CveDetailsDtoExtensions
 {
@@ -38,28 +38,22 @@ public static class CveDetailsDtoExtensions
         CveDetailsInfo? info = result.Data;
 
         return new CveDetailsDto(
-            CveId: id.Value,
-            Status: result.Status.Value,
-            ErrorMessage: result.ErrorMessage,
-            FetchedAt: result.FetchedAt.Value,
-            Description: info?.Description,
-            Published: info?.Published?.Value,
-            LastModified: info?.LastModified?.Value,
-            Cvss: info is null ? null : [.. info.Cvss.Select(static x => x.ToCveDetailsCvssDto()),],
-            Weaknesses: info?.Weaknesses,
-            References: info is null ? null : [.. info.References.Select(static x => x.ToCveDetailsReferenceDto()),]);
+            id.Value,
+            result.Status.Value,
+            result.ErrorMessage,
+            result.FetchedAt.Value,
+            info?.Description,
+            info?.Published?.Value,
+            info?.LastModified?.Value,
+            info is null ? null : [.. info.Cvss.Select(static x => x.ToCveDetailsCvssDto()),],
+            info?.Weaknesses,
+            info is null ? null : [.. info.References.Select(static x => x.ToCveDetailsReferenceDto()),]
+        );
     }
 
     private static CveDetailsCvssDto ToCveDetailsCvssDto(this CveDetailsCvss cvss) =>
-        new(
-            Version: cvss.Version,
-            Source: cvss.Source,
-            BaseScore: cvss.BaseScore,
-            SeverityId: cvss.Severity.Rank,
-            VectorString: cvss.VectorString);
+        new(cvss.Version, cvss.Source, cvss.BaseScore, cvss.Severity.Rank, cvss.VectorString);
 
     private static CveDetailsReferenceDto ToCveDetailsReferenceDto(this CveDetailsReference reference) =>
-        new(
-            Url: reference.Url.InitialValue,
-            Tags: reference.Tags);
+        new(reference.Url.InitialValue, reference.Tags);
 }

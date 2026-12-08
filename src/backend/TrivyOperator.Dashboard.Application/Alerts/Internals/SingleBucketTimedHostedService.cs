@@ -3,8 +3,10 @@ using TrivyOperator.Dashboard.Application.Alerts.Models;
 
 namespace TrivyOperator.Dashboard.Application.Alerts.Internals;
 
-public class SingleBucketTimedHostedService(ILogger<SingleBucketTimedHostedService> logger, IAlertPublisher alertPublisher)
-    : IHostedService, IDisposable
+public class SingleBucketTimedHostedService(
+    ILogger<SingleBucketTimedHostedService> logger,
+    IAlertPublisher alertPublisher
+) : IHostedService, IDisposable
 {
     private const string AlertEmitter = "SingleBucket";
     private readonly HashSet<string> _activeAlerts = [];

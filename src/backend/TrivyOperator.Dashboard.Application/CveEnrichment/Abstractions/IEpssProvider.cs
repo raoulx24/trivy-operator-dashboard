@@ -11,5 +11,6 @@ public interface IEpssProvider
     Task<CveProviderResult<EpssScore>> GetScores(
         string baseUrl,
         IReadOnlyCollection<CveId> ids,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

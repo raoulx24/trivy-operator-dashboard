@@ -5,10 +5,10 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.Distributed.Abstractions;
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.Distributed;
 
 public class DistributedCacheExecutor(
-    IDistributedCacheClientFactory factory, 
+    IDistributedCacheClientFactory factory,
     IOptions<DistributedCacheRetryOptions> options,
-    ILogger<DistributedCacheExecutor> logger)
-    : IDistributedCacheExecutor
+    ILogger<DistributedCacheExecutor> logger
+) : IDistributedCacheExecutor
 {
     // WARNING: This operation may be retried on transient Redis failures.
     // The provided delegate MUST be idempotent and safe to execute multiple times
@@ -55,24 +55,22 @@ public class DistributedCacheExecutor(
         }
     }
 
-    public async Task ExecuteAsync(Func<IDatabase, Task> action, CancellationToken ct = default)
-    {
-        await ExecuteAsync<object>(async db =>
-        {
-            await action(db);
-            return null!;
-        }, ct);
-    }
-    
-    private static TimeSpan BackoffDecorrelatedJitter(
-        TimeSpan previousDelay,
-        TimeSpan baseDelay,
-        TimeSpan maxDelay)
+    public async Task ExecuteAsync(Func<IDatabase, Task> action, CancellationToken ct = default) =>
+        await ExecuteAsync<object>(
+            async db =>
+            {
+                await action(db);
+                return null!;
+            },
+            ct
+        );
+
+    private static TimeSpan BackoffDecorrelatedJitter(TimeSpan previousDelay, TimeSpan baseDelay, TimeSpan maxDelay)
     {
         double minMs = baseDelay.TotalMilliseconds;
         double maxMs = previousDelay.TotalMilliseconds * 3;
 
-        double nextMs = Random.Shared.NextDouble() * (maxMs - minMs) + minMs;
+        double nextMs = (Random.Shared.NextDouble() * (maxMs - minMs)) + minMs;
         double capped = Math.Min(nextMs, maxDelay.TotalMilliseconds);
 
         return TimeSpan.FromMilliseconds(capped);

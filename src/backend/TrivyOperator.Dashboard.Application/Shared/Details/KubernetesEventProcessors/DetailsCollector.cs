@@ -46,7 +46,8 @@ public abstract class DetailsCollector<TReport, TKey>(
                 logger.LogWarning(
                     "Unknown event type {eventType} for {kubernetesObjectType}",
                     kubernetesEvent.PipelineEventType,
-                    typeof(TReport).Name);
+                    typeof(TReport).Name
+                );
                 break;
         }
     }

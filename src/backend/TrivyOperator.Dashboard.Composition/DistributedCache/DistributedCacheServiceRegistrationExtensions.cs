@@ -14,14 +14,17 @@ public static partial class DistributedCacheServiceRegistrationExtensions
     // the Redis/Valkey client; idempotent, so every feature that persists there can call it
     public static IServiceCollection AddDistributedCacheServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         if (services.Any(x => x.ServiceType == typeof(DistributedCacheConnectionProvider)))
         {
             return services;
         }
 
-        services.Configure<DistributedCacheClientOptions>(configuration.GetSection("History").GetSection("DistributedCache"));
+        services.Configure<DistributedCacheClientOptions>(
+            configuration.GetSection("History").GetSection("DistributedCache")
+        );
 
         // bound by hand: the deployments (Helm, static manifest) set the delays as "50ms" / "1s", which the
         // configuration binder cannot turn into a TimeSpan; both that and the TimeSpan format ("00:00:00.050") are accepted
@@ -30,11 +33,16 @@ public static partial class DistributedCacheServiceRegistrationExtensions
 
         services.AddOptions<DistributedCacheRetryOptions>()
             .Configure(options =>
-            {
-                options.MaxRetries = retrySection.GetValue("MaxRetries", options.MaxRetries);
-                options.InitialDelay = ParseDuration(retrySection["InitialDelay"], options.InitialDelay, "InitialDelay");
-                options.MaxDelay = ParseDuration(retrySection["MaxDelay"], options.MaxDelay, "MaxDelay");
-            })
+                {
+                    options.MaxRetries = retrySection.GetValue("MaxRetries", options.MaxRetries);
+                    options.InitialDelay = ParseDuration(
+                        retrySection["InitialDelay"],
+                        options.InitialDelay,
+                        "InitialDelay"
+                    );
+                    options.MaxDelay = ParseDuration(retrySection["MaxDelay"], options.MaxDelay, "MaxDelay");
+                }
+            )
             .ValidateOnStart();
 
         // one instance: the hosted service connects at startup, the client factory uses the same connection
@@ -78,7 +86,8 @@ public static partial class DistributedCacheServiceRegistrationExtensions
         }
 
         throw new InvalidOperationException(
-            $"{RetryOptionsPath}:{name} '{value}' is not a duration (e.g. 50ms, 1s or 00:00:00.050).");
+            $"{RetryOptionsPath}:{name} '{value}' is not a duration (e.g. 50ms, 1s or 00:00:00.050)."
+        );
     }
 
     [GeneratedRegex(@"^(?<amount>\d+(?:\.\d+)?)(?<unit>ms|s|m|h)$")]

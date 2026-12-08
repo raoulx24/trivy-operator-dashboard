@@ -1,4 +1,5 @@
 using TrivyOperator.Dashboard.Application.DigestLifetimes.Queries.Models;
+
 namespace TrivyOperator.Dashboard.Application.Home.Queries.Models;
 
 // the DTOs of the home page, one per widget; each one tells whether its data sources are available
@@ -12,7 +13,8 @@ public sealed record HomeTotalsDto(
     int ActiveVulnerabilities,
     int Images,
     int Namespaces,
-    int Workloads);
+    int Workloads
+);
 
 public sealed record HomeActiveVulnerabilityDto(
     string VulnerabilityId,
@@ -37,7 +39,8 @@ public sealed record HomeActiveVulnerabilityDto(
     IReadOnlyList<string> ImageNames,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // active vulnerabilities first seen since Since
 public sealed record HomeNewVulnerabilitiesDto(
@@ -46,7 +49,8 @@ public sealed record HomeNewVulnerabilitiesDto(
     DateTime Since,
     DateTime? FixTrackingStartedAt,
     HomeTotalsDto Totals,
-    IReadOnlyList<HomeActiveVulnerabilityDto> Items);
+    IReadOnlyList<HomeActiveVulnerabilityDto> Items
+);
 
 // one package of a new vulnerability: the row (vulnerability id, package) first seen since Since
 public sealed record HomeNewVulnerabilityPackageDto(
@@ -63,7 +67,8 @@ public sealed record HomeNewVulnerabilityPackageDto(
     DateTime? FixAppearedAt,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one vulnerability id of the new ones, everything: its packages first seen since Since (only these), and the images and
 // namespaces they run in (sorted, not capped)
@@ -86,7 +91,8 @@ public sealed record HomeNewVulnerabilityDetailItemDto(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // Item is null when the id has no row first seen since Since (in the severities and namespaces asked)
 public sealed record HomeNewVulnerabilityDetailDto(
@@ -95,7 +101,8 @@ public sealed record HomeNewVulnerabilityDetailDto(
     string VulnerabilityId,
     DateTime Since,
     string? Note,
-    HomeNewVulnerabilityDetailItemDto? Item);
+    HomeNewVulnerabilityDetailItemDto? Item
+);
 
 // active vulnerabilities whose fix appeared since Since (FixAppearedAt >= Since; the ones that came with their fix
 // are not here)
@@ -105,7 +112,8 @@ public sealed record HomeNewFixesDto(
     DateTime Since,
     DateTime? FixTrackingStartedAt,
     HomeTotalsDto Totals,
-    IReadOnlyList<HomeActiveVulnerabilityDto> Items);
+    IReadOnlyList<HomeActiveVulnerabilityDto> Items
+);
 
 // one package of a vulnerability with a new fix: the row (vulnerability id, package) whose fix appeared since Since
 public sealed record HomeNewFixPackageDto(
@@ -121,7 +129,8 @@ public sealed record HomeNewFixPackageDto(
     DateTime FixAppearedAt,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one vulnerability id with new fixes, everything: its packages whose fix appeared since Since (only these), and the
 // images and namespaces they run in (sorted, not capped)
@@ -143,7 +152,8 @@ public sealed record HomeNewFixDetailItemDto(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // Item is null when the id has no row with a fix that appeared since Since (in the severities and namespaces asked)
 public sealed record HomeNewFixDetailDto(
@@ -152,7 +162,8 @@ public sealed record HomeNewFixDetailDto(
     string VulnerabilityId,
     DateTime Since,
     string? Note,
-    HomeNewFixDetailItemDto? Item);
+    HomeNewFixDetailItemDto? Item
+);
 
 // fixable active vulnerabilities, oldest fix first
 public sealed record HomeFixWaitingDto(
@@ -160,7 +171,8 @@ public sealed record HomeFixWaitingDto(
     string? UnavailableReason,
     DateTime? FixTrackingStartedAt,
     HomeTotalsDto Totals,
-    IReadOnlyList<HomeActiveVulnerabilityDto> Items);
+    IReadOnlyList<HomeActiveVulnerabilityDto> Items
+);
 
 // one package of a vulnerability waiting for its fix to be applied: the row (vulnerability id, package) with a fix
 public sealed record HomeFixWaitingPackageDto(
@@ -178,7 +190,8 @@ public sealed record HomeFixWaitingPackageDto(
     DateTime? FixAppearedAt,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one vulnerability id waiting for fixes, everything: all its packages with a fix, and the images and namespaces they run
 // in (sorted, not capped)
@@ -200,7 +213,8 @@ public sealed record HomeFixWaitingDetailItemDto(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // Item is null when the id has no row with a fix running now (in the severities and namespaces asked)
 public sealed record HomeFixWaitingDetailDto(
@@ -208,7 +222,8 @@ public sealed record HomeFixWaitingDetailDto(
     string? UnavailableReason,
     string VulnerabilityId,
     string? Note,
-    HomeFixWaitingDetailItemDto? Item);
+    HomeFixWaitingDetailItemDto? Item
+);
 
 // known exploited (CISA KEV or ENISA EUVD) vulnerabilities running now, one item per vulnerability id
 // the list (widget): only what a row shows, the rest is in the detailed one
@@ -228,7 +243,8 @@ public sealed record HomeKnownExploitedItemDto(
     int FixablePackages,
     int Images,
     int Namespaces,
-    int Workloads);
+    int Workloads
+);
 
 public sealed record HomeKnownExploitedDto(
     bool IsAvailable,
@@ -236,7 +252,8 @@ public sealed record HomeKnownExploitedDto(
     DateTime Since,
     int NewSinceCount,
     HomeTotalsDto Totals,
-    IReadOnlyList<HomeKnownExploitedItemDto> Items);
+    IReadOnlyList<HomeKnownExploitedItemDto> Items
+);
 
 // one package of a known exploited vulnerability
 public sealed record HomeKnownExploitedPackageDto(
@@ -247,7 +264,8 @@ public sealed record HomeKnownExploitedPackageDto(
     int SeverityId,
     int Images,
     // the images that have it: indexes in the ImageNames of the item
-    IReadOnlyList<int> ImageIndexes);
+    IReadOnlyList<int> ImageIndexes
+);
 
 // one known exploited vulnerability id, everything: the KEV and EUVD data, its packages, and all the images and namespaces
 // (sorted, not capped)
@@ -276,7 +294,8 @@ public sealed record HomeKnownExploitedDetailItemDto(
     IReadOnlyList<IReadOnlyList<int>> ImageNamespaceIndexes,
     // per image (as ImageNames), its digests (several when the tag was pulled at different times), sorted; none for a
     // cluster scoped image
-    IReadOnlyList<IReadOnlyList<string>> ImageDigests);
+    IReadOnlyList<IReadOnlyList<string>> ImageDigests
+);
 
 // Item is null when the id (exact, case-insensitive) is not known exploited and running now (in the namespaces asked)
 public sealed record HomeKnownExploitedDetailDto(
@@ -285,7 +304,8 @@ public sealed record HomeKnownExploitedDetailDto(
     string VulnerabilityId,
     DateTime Since,
     string? Note,
-    HomeKnownExploitedDetailItemDto? Item);
+    HomeKnownExploitedDetailItemDto? Item
+);
 
 // the "Show all" table of the new vulnerabilities, the new fixes and the known exploited: one row per (vulnerability id,
 // package, image), denormalized (what the widgets show of the id and of the package next to the image)
@@ -312,19 +332,19 @@ public sealed record HomeVulnerabilityRowDto(
     string ImageName,
     // empty for a cluster scoped image
     string ImageDigest,
-    IReadOnlyList<string> NamespaceNames);
+    IReadOnlyList<string> NamespaceNames
+);
 
 public sealed record HomeVulnerabilityRowsDto(
     bool IsAvailable,
     string? UnavailableReason,
     DateTime Since,
     // by severity, vulnerability id, package and image; not capped
-    IReadOnlyList<HomeVulnerabilityRowDto> Items);
+    IReadOnlyList<HomeVulnerabilityRowDto> Items
+);
+
 // one image (one digest) running on an OS cycle; the digest is empty for a cluster scoped image
-public sealed record HomeBaseOsImageDto(
-    string ImageNameAndTag,
-    string ImageDigest,
-    string ImageRegistry);
+public sealed record HomeBaseOsImageDto(string ImageNameAndTag, string ImageDigest, string ImageRegistry);
 
 // one OS cycle (family + cycle, e.g. alpine 3.19 for the 3.19.0 and 3.19.1 images) with its end of life status
 // Version is the cycle; for an OS without end of life data it is the version as Trivy reports it
@@ -346,12 +366,10 @@ public sealed record HomeBaseOsItemDto(
     int Namespaces,
     int Workloads,
     IReadOnlyList<HomeBaseOsImageDto> ImageDetails,
-    IReadOnlyList<string> NamespaceNames);
+    IReadOnlyList<string> NamespaceNames
+);
 
-public sealed record HomeBaseOsDto(
-    bool IsAvailable,
-    string? UnavailableReason,
-    IReadOnlyList<HomeBaseOsItemDto> Items);
+public sealed record HomeBaseOsDto(bool IsAvailable, string? UnavailableReason, IReadOnlyList<HomeBaseOsItemDto> Items);
 
 // one row per running image and namespace, denormalized (OS family, OS cycle and its end of life date next to the image)
 // OsVersion is the version as Trivy reports it (e.g. 3.19.1); OsEolFrom comes from its end of life cycle (3.19)
@@ -366,12 +384,14 @@ public sealed record HomeBaseOsImageRowDto(
     string ImageName,
     string ImageTag,
     // empty for a cluster scoped image
-    string ImageDigest);
+    string ImageDigest
+);
 
 public sealed record HomeBaseOsImagesDto(
     bool IsAvailable,
     string? UnavailableReason,
-    IReadOnlyList<HomeBaseOsImageRowDto> Items);
+    IReadOnlyList<HomeBaseOsImageRowDto> Items
+);
 
 // failing checks grouped by check id; Resources = distinct reports (one per resource)
 // Evaluated = the reports of the same family (in the scope) whose resource kind is in a bin of a failing one: trivy keeps
@@ -387,13 +407,15 @@ public sealed record HomeFailingCheckDto(
     int Resources,
     int Evaluated,
     int Namespaces,
-    bool HasClusterScopedResources);
+    bool HasClusterScopedResources
+);
 
 public sealed record HomeFailingChecksDto(
     bool IsAvailable,
     string? UnavailableReason,
     int TotalChecks,
-    IReadOnlyList<HomeFailingCheckDto> Items);
+    IReadOnlyList<HomeFailingCheckDto> Items
+);
 
 // one failing check (a family and an id, exact), everything: the description, the remediation and one row per failing
 // resource (sorted, not capped); the rows are the ones of "where is... check"
@@ -412,7 +434,8 @@ public sealed record HomeFailingCheckDetailItemDto(
     // the namespaces with a failing resource, the most failing first (the cluster scoped ones, null, last)
     IReadOnlyList<HomeFailingCheckNamespaceDto> ByNamespace,
     // by namespace (cluster scoped ones last), resource kind, resource name
-    IReadOnlyList<HomeWhereIsCheckResourceDto> Rows);
+    IReadOnlyList<HomeWhereIsCheckResourceDto> Rows
+);
 
 // the failing and the evaluated resources of a check in one namespace (null = the cluster scoped ones); Evaluated as in
 // HomeFailingCheckDto, within the namespace
@@ -425,7 +448,8 @@ public sealed record HomeFailingCheckDetailDto(
     string Family,
     string CheckId,
     string? Note,
-    HomeFailingCheckDetailItemDto? Item);
+    HomeFailingCheckDetailItemDto? Item
+);
 
 // running images by the moment their digest was first seen by the history (based on history)
 public sealed record HomeOldestImageDto(
@@ -449,13 +473,15 @@ public sealed record HomeOldestImageDto(
     int FixableVulnerabilityIds,
     int KnownExploitedVulnerabilityIds,
     // the highest severity among those ids; null when the image has none
-    int? HighestSeverityId);
+    int? HighestSeverityId
+);
 
 public sealed record HomeOldestImagesDto(
     bool IsAvailable,
     string? UnavailableReason,
     DateTime? HistoryStartedAt,
-    IReadOnlyList<HomeOldestImageDto> Items);
+    IReadOnlyList<HomeOldestImageDto> Items
+);
 
 // distinct vulnerability ids of one severity with a published fix (a fixed version is listed) in the whole image; it
 // does not say that the newer tag carries the fix
@@ -486,7 +512,8 @@ public sealed record HomeImageUpdateItemDto(
     int Workloads,
     int Namespaces,
     IReadOnlyList<string> NamespaceNames,
-    bool AwaitingRescan);
+    bool AwaitingRescan
+);
 
 // the images (tags of digests) of the current context in the requested namespaces, with their image update results
 // the counts are over all of them; Items: the ones with a newer patch, minor or major tag or rebuilt upstream, most published
@@ -507,7 +534,8 @@ public sealed record HomeImageUpdatesDto(
     int NotChecked,
     int Failed,
     int Pending,
-    IReadOnlyList<HomeImageUpdateItemDto> Items);
+    IReadOnlyList<HomeImageUpdateItemDto> Items
+);
 
 // one tag alias over time (a runway lane), with all its known builds (oldest first, as far as retention keeps them)
 // - DriftsInRange / LastDriftAt: its drifts first seen in the range (from From) / its latest drift (any time)
@@ -529,14 +557,11 @@ public sealed record HomeTagDriftLaneDto(
     IReadOnlyList<TagBuildDto> Builds,
     int Workloads,
     int Namespaces,
-    IReadOnlyList<string> NamespaceNames);
+    IReadOnlyList<string> NamespaceNames
+);
 
 // the drifts of one UTC day (the drift events first seen that day, in the requested namespaces)
-public sealed record HomeTagDriftDayDto(
-    DateOnly Day,
-    int Drifts,
-    int FloatingDrifts,
-    int FoundByRegistry);
+public sealed record HomeTagDriftDayDto(DateOnly Day, int Drifts, int FloatingDrifts, int FoundByRegistry);
 
 // the tags running in the requested namespaces with a drift in the range, or upstream ahead, or mixed, or awaiting a
 // rescan (current states); mixed first, then upstream ahead, then awaiting a rescan, then the latest drift first; not
@@ -560,7 +585,8 @@ public sealed record HomeTagDriftDto(
     int MixedRunning,
     int AwaitingRescan,
     DateTime? RecordingStartedAt,
-    IReadOnlyList<HomeTagDriftLaneDto> Items);
+    IReadOnlyList<HomeTagDriftLaneDto> Items
+);
 
 // secrets of one type (the title of the rule that matched, e.g. "AWS Access Key ID") with the severity of the rule
 public sealed record HomeExposedSecretTypeCountDto(string Type, int SeverityId, int Count);
@@ -578,7 +604,8 @@ public sealed record HomeExposedSecretImageDto(
     int Workloads,
     int Namespaces,
     IReadOnlyList<string> NamespaceNames,
-    IReadOnlyList<HomeExposedSecretTypeCountDto> ByType);
+    IReadOnlyList<HomeExposedSecretTypeCountDto> ByType
+);
 
 // running images with exposed secrets, the worst first
 // ImagesScanned / LastScanAt: what the exposed secret reports cover (to tell "no secrets" from "no data"), in the
@@ -590,7 +617,8 @@ public sealed record HomeExposedSecretsDto(
     DateTime? LastScanAt,
     int TotalSecrets,
     int TotalImages,
-    IReadOnlyList<HomeExposedSecretImageDto> Items);
+    IReadOnlyList<HomeExposedSecretImageDto> Items
+);
 
 // active vulnerabilities grouped by package (PackageKey, i.e. purl without version)
 public sealed record HomePackageHotspotDto(
@@ -599,12 +627,14 @@ public sealed record HomePackageHotspotDto(
     int VulnerabilityIds,
     int FixableVulnerabilityIds,
     int Images,
-    int Namespaces);
+    int Namespaces
+);
 
 public sealed record HomePackageHotspotsDto(
     bool IsAvailable,
     string? UnavailableReason,
-    IReadOnlyList<HomePackageHotspotDto> Items);
+    IReadOnlyList<HomePackageHotspotDto> Items
+);
 
 // per vulnerability id with an EPSS score: reach against the EPSS percentile
 public sealed record HomeReachEpssItemDto(
@@ -613,26 +643,30 @@ public sealed record HomeReachEpssItemDto(
     double EpssPercentile,
     bool IsKnownExploited,
     int Images,
-    int Namespaces);
+    int Namespaces
+);
 
 public sealed record HomeReachEpssDto(
     bool IsAvailable,
     string? UnavailableReason,
-    IReadOnlyList<HomeReachEpssItemDto> Items);
+    IReadOnlyList<HomeReachEpssItemDto> Items
+);
 
 // data health
 public sealed record HomeWatcherIssueDto(
     string KubernetesObjectType,
     string? NamespaceName,
     string Status,
-    string MitigationMessage);
+    string MitigationMessage
+);
 
 public sealed record HomeReportFreshnessDto(
     // the report kind, e.g. VulnerabilityReport
     string Kind,
     int Count,
     DateTime? OldestScanAt,
-    DateTime? NewestScanAt);
+    DateTime? NewestScanAt
+);
 
 public sealed record HomeSourceStatusDto(
     // KEV, EPSS, EUVD, EOL
@@ -640,7 +674,8 @@ public sealed record HomeSourceStatusDto(
     bool IsEnabled,
     // the newest fetch seen in the entries (feed level status is not kept)
     DateTime? LastFetchedAt,
-    int ErrorCount);
+    int ErrorCount
+);
 
 // a background (timed) job, as it last reported (in memory: after a restart every job is NotRun until its first run)
 // - State: NotRun, Running, Ok, Failed, Skipped (switched off by its options; not a failure)
@@ -660,7 +695,8 @@ public sealed record HomeJobStatusDto(
     DateTime? NextRunAt,
     string? Summary,
     string? LastError,
-    int ConsecutiveFailures);
+    int ConsecutiveFailures
+);
 
 public sealed record HomeDataHealthDto(
     int WatchersTotal,
@@ -672,7 +708,9 @@ public sealed record HomeDataHealthDto(
     bool IsVrHistoryEnabled,
     DateTime? HistoryStartedAt,
     DateTime? FixTrackingStartedAt,
-    DateTime GeneratedAt);
+    DateTime GeneratedAt
+);
+
 // compliance: one row per cluster compliance report (CIS, NSA, PSS...)
 // PassCount / FailCount: the controls that pass / fail, as the report summary counts them; PassPercent = pass / (pass +
 // fail) * 100, null when the report has no controls
@@ -685,20 +723,18 @@ public sealed record HomeComplianceReportDto(
     int PassCount,
     int FailCount,
     double? PassPercent,
-    DateTime LastScanAt);
+    DateTime LastScanAt
+);
 
 // the reports sorted by name
 public sealed record HomeComplianceDto(
     bool IsAvailable,
     string? UnavailableReason,
-    IReadOnlyList<HomeComplianceReportDto> Items);
+    IReadOnlyList<HomeComplianceReportDto> Items
+);
 
 // a control that fails, TotalFail = the failing checks of the control as the report counts them
-public sealed record HomeComplianceControlDto(
-    string ControlId,
-    string Name,
-    int SeverityId,
-    int TotalFail);
+public sealed record HomeComplianceControlDto(string ControlId, string Name, int SeverityId, int TotalFail);
 
 // the worst failing controls of one report: the most failing checks first, then the most severe, then by control id;
 // only controls with failing checks; Items is capped by the limit, TotalFailingControls is not
@@ -710,4 +746,5 @@ public sealed record HomeComplianceWorstControlsDto(
     string Title,
     string Version,
     int TotalFailingControls,
-    IReadOnlyList<HomeComplianceControlDto> Items);
+    IReadOnlyList<HomeComplianceControlDto> Items
+);

@@ -8,6 +8,7 @@ public enum JobState
     Running,
     Ok,
     Failed,
+
     // switched off by its options at the time of the run (e.g. GraceInHours 0); not a failure
     Skipped,
 }

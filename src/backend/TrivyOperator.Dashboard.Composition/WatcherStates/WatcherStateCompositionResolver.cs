@@ -4,13 +4,9 @@ namespace TrivyOperator.Dashboard.Composition.WatcherStates;
 
 internal static class WatcherStateCompositionResolver
 {
-    internal static WatcherStateCompositionMode Resolve(
-        IConfiguration configuration)
-    {
-        return configuration.LoadUseDefaultContext()
-            ? WatcherStateCompositionMode.Enabled
+    internal static WatcherStateCompositionMode Resolve(IConfiguration configuration) =>
+        configuration.LoadUseDefaultContext() ? WatcherStateCompositionMode.Enabled
             : WatcherStateCompositionMode.Disabled;
-    }
 }
 
 internal enum WatcherStateCompositionMode

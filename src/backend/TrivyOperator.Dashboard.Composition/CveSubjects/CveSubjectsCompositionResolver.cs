@@ -21,8 +21,7 @@ internal static class CveSubjectsCompositionResolver
         }
 
         // the subjects come from the vulnerability definitions store, kept only for watched reports (default context)
-        return configuration.LoadWatchVulnerabilityReports()
-            ? CveSubjectsCompositionMode.Enabled
+        return configuration.LoadWatchVulnerabilityReports() ? CveSubjectsCompositionMode.Enabled
             : CveSubjectsCompositionMode.NoDefaultContext;
     }
 }

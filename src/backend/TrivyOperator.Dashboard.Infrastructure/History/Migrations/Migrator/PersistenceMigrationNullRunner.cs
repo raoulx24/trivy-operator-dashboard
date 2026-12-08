@@ -2,9 +2,7 @@
 
 namespace TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator;
 
-public sealed class PersistenceMigrationNullRunner
-    : IPersistenceMigrationRunner
+public sealed class PersistenceMigrationNullRunner : IPersistenceMigrationRunner
 {
-    public Task RunMigrationsAsync(CancellationToken ctx = default)
-        => Task.CompletedTask;
+    public Task RunMigrationsAsync(CancellationToken ctx = default) => Task.CompletedTask;
 }

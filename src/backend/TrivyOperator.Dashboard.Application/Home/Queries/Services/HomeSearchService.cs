@@ -23,12 +23,24 @@ public partial class HomeSearchService(
 {
     private const string NoVulnerabilityReports = "Vulnerability reports are not enabled";
     private const string NoSbom = "SBOM reports are not enabled";
-    private const string NoSecurityAssessments = "No security assessment reports (config audit, RBAC, infra) are enabled";
+
+    private const string NoSecurityAssessments =
+        "No security assessment reports (config audit, RBAC, infra) are enabled";
 
     // "CVE-" alone would match almost everything
     private const int MinVulnerabilityQueryLength = 4;
     private const int MinQueryLength = 3;
     private const int MinLicenseQueryLength = 2;
+
+    // ------------------------------------------------------------------------
+    // helpers
+    // ------------------------------------------------------------------------
+
+    private static readonly ActiveVulnerabilityTable EmptyTable = new()
+    {
+        Rows = [],
+        Images = new Dictionary<string, ActiveImage>(),
+    };
 
 
     // ------------------------------------------------------------------------
@@ -38,7 +50,8 @@ public partial class HomeSearchService(
     public async Task<HomeWhereIsVulnerabilityDto> FindVulnerability(
         string query,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string q = query.Trim();
 
@@ -59,28 +72,28 @@ public partial class HomeSearchService(
         [
             .. VulnerabilityGroups(table, scope, id => id.StartsWith(q, StringComparison.OrdinalIgnoreCase))
                 .Select(group =>
-                {
-                    ActiveVulnerability first = group.First();
-                    HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
+                    {
+                        ActiveVulnerability first = group.First();
+                        HomeReach reach = scope.GetReach(group.SelectMany(x => x.ImageKeys));
 
-                    return new HomeWhereIsVulnerabilityItemDto(
-                        VulnerabilityId: group.Key.Value,
-                        Title: first.Title,
-                        SeverityId: group.Min(x => x.Severity.Rank),
-                        IsKnownExploited: first.IsKnownExploited,
-                        PackagesBySeverity:
-                        [
-                            .. group
-                                .GroupBy(x => x.Severity.Rank)
-                                .OrderBy(x => x.Key)
-                                .Select(x => new HomeWhereIsVulnerabilitySeverityDto(x.Key, x.Count())),
-                        ],
-                        Packages: group.Count(),
-                        FixablePackages: group.Count(x => x.HasFix),
-                        Images: reach.ImageKeys.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        Workloads: reach.Workloads.Count);
-                })
+                        return new HomeWhereIsVulnerabilityItemDto(
+                            group.Key.Value,
+                            first.Title,
+                            group.Min(x => x.Severity.Rank),
+                            first.IsKnownExploited,
+                            [
+                                .. group.GroupBy(x => x.Severity.Rank)
+                                    .OrderBy(x => x.Key)
+                                    .Select(x => new HomeWhereIsVulnerabilitySeverityDto(x.Key, x.Count())),
+                            ],
+                            group.Count(),
+                            group.Count(x => x.HasFix),
+                            reach.ImageKeys.Count,
+                            reach.Namespaces.Count,
+                            reach.Workloads.Count
+                        );
+                    }
+                )
                 .OrderByDescending(x => string.Equals(x.VulnerabilityId, q, StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(x => x.Images)
                 .ThenBy(x => x.SeverityId)
@@ -99,7 +112,8 @@ public partial class HomeSearchService(
     public async Task<HomeWhereIsVulnerabilityDetailDto> FindVulnerabilityDetailed(
         string vulnerabilityId,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string id = vulnerabilityId.Trim();
 
@@ -114,7 +128,8 @@ public partial class HomeSearchService(
         IGrouping<VulnerabilityId, ActiveVulnerability>? group = VulnerabilityGroups(
                 table,
                 scope,
-                x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase))
+                x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase)
+            )
             .FirstOrDefault();
 
         if (group is null)
@@ -124,7 +139,8 @@ public partial class HomeSearchService(
                 null,
                 id,
                 "Not found. Trivy may report it under another id (e.g. a GHSA or a distro advisory); aliases are not known here.",
-                null);
+                null
+            );
         }
 
         ActiveVulnerability first = group.First();
@@ -133,58 +149,53 @@ public partial class HomeSearchService(
         HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
 
         HomeWhereIsVulnerabilityDetailItemDto item = new(
-            VulnerabilityId: group.Key.Value,
-            Title: first.Title,
-            SeverityId: group.Min(x => x.Severity.Rank),
-            IsKnownExploited: first.IsKnownExploited,
-            KevDateAdded: first.KevDateAdded,
-            EpssPercentile: first.EpssPercentile,
-            Packages:
+            group.Key.Value,
+            first.Title,
+            group.Min(x => x.Severity.Rank),
+            first.IsKnownExploited,
+            first.KevDateAdded,
+            first.EpssPercentile,
             [
-                .. group
-                    .Select(row => new HomeWhereIsVulnerabilityPackageDto(
-                        PackageKey: row.Key.PackageKey.Value,
-                        PackageName: row.PackageName.Value,
-                        InstalledVersions: HomeImageRelations.InstalledVersionsInScope(row, scope, table),
-                        FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-                        SeverityId: row.Severity.Rank,
-                        Images: scope.GetReach(row).ImageKeys.Count,
-                        ImageIndexes:
-                        [
-                            .. scope.GetReach(row).ImageKeys
-                                .Select(key => relations.ImageIndexes[ToImageName(key, table)])
-                                .Distinct()
-                                .Order(),
-                        ]))
+                .. group.Select(row => new HomeWhereIsVulnerabilityPackageDto(
+                            row.Key.PackageKey.Value,
+                            row.PackageName.Value,
+                            HomeImageRelations.InstalledVersionsInScope(row, scope, table),
+                            row.HasFix ? row.FixedVersion!.Value.Value : null,
+                            row.Severity.Rank,
+                            scope.GetReach(row).ImageKeys.Count,
+                            [
+                                .. scope.GetReach(row)
+                                    .ImageKeys.Select(key => relations.ImageIndexes[ToImageName(key, table)])
+                                    .Distinct()
+                                    .Order(),
+                            ]
+                        )
+                    )
                     .OrderBy(x => x.SeverityId)
                     .ThenByDescending(x => x.Images),
             ],
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests);
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests
+        );
 
         return new HomeWhereIsVulnerabilityDetailDto(true, null, id, null, item);
     }
-
-    // the rows in scope whose id is accepted, by id
-    private static IEnumerable<IGrouping<VulnerabilityId, ActiveVulnerability>> VulnerabilityGroups(
-        ActiveVulnerabilityTable table,
-        HomeScope scope,
-        Func<string, bool> acceptsId) =>
-        table.Rows
-            .Where(x => acceptsId(x.Key.VulnerabilityId.Value) && scope.Contains(x))
-            .GroupBy(x => x.Key.VulnerabilityId);
 
     // ------------------------------------------------------------------------
     // package
     // ------------------------------------------------------------------------
 
     // one item per package version: the packages of the sbom (or, without it, the vulnerable ones) that match
-    public async Task<HomeWhereIsPackageDto> FindPackage(string query, HomeFilter filter, CancellationToken ctx = default)
+    public async Task<HomeWhereIsPackageDto> FindPackage(
+        string query,
+        HomeFilter filter,
+        CancellationToken ctx = default
+    )
     {
         string q = query.Trim();
         string source = sources.HasSbom ? "Sbom" : "VulnerabilityReports";
@@ -208,28 +219,32 @@ public partial class HomeSearchService(
             await CollectPackageVersions(table, scope, matcher.Matches, ctx);
 
         // the active vulnerabilities of a version of a package: the rows of the package found in that version
-        ILookup<string, ActiveVulnerability> rowsByPackageKey = table.Rows.ToLookup(x => x.Key.PackageKey.Value, StringComparer.Ordinal);
+        ILookup<string, ActiveVulnerability> rowsByPackageKey = table.Rows.ToLookup(
+            x => x.Key.PackageKey.Value,
+            StringComparer.Ordinal
+        );
 
         List<HomeWhereIsPackageItemDto> items =
         [
-            .. matches.Values
-                .Select(match =>
-                {
-                    HomeReach reach = scope.GetReach(match.ImageKeys);
-                    ActiveVulnerability[] vulnerable = VulnerabilitiesOf(match, rowsByPackageKey[match.PackageKey]);
+            .. matches.Values.Select(match =>
+                    {
+                        HomeReach reach = scope.GetReach(match.ImageKeys);
+                        ActiveVulnerability[] vulnerable = VulnerabilitiesOf(match, rowsByPackageKey[match.PackageKey]);
 
-                    return new HomeWhereIsPackageItemDto(
-                        PackageKey: match.PackageKey,
-                        Version: match.Version,
-                        Purl: ToPurl(match.PackageKey, match.Version),
-                        Name: match.Name,
-                        Type: match.Type,
-                        Images: reach.ImageKeys.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        Workloads: reach.Workloads.Count,
-                        VulnerabilityIds: vulnerable.Length,
-                        MaxSeverityId: vulnerable.Length == 0 ? null : vulnerable.Min(x => x.Severity.Rank));
-                })
+                        return new HomeWhereIsPackageItemDto(
+                            match.PackageKey,
+                            match.Version,
+                            ToPurl(match.PackageKey, match.Version),
+                            match.Name,
+                            match.Type,
+                            reach.ImageKeys.Count,
+                            reach.Namespaces.Count,
+                            reach.Workloads.Count,
+                            vulnerable.Length,
+                            vulnerable.Length == 0 ? null : vulnerable.Min(x => x.Severity.Rank)
+                        );
+                    }
+                )
                 .OrderByDescending(x => string.Equals(x.Name, q, StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(x => x.Images)
                 .ThenBy(x => x.PackageKey, StringComparer.Ordinal)
@@ -245,7 +260,8 @@ public partial class HomeSearchService(
         string packageKey,
         string version,
         HomeFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         string key = packageKey.Trim();
         string versionValue = version.Trim();
@@ -262,10 +278,10 @@ public partial class HomeSearchService(
             await CollectPackageVersions(
                 table,
                 scope,
-                (matchKey, _, matchVersion) =>
-                    string.Equals(matchKey, key, StringComparison.Ordinal) &&
-                    string.Equals(matchVersion, versionValue, StringComparison.Ordinal),
-                ctx);
+                (matchKey, _, matchVersion) => string.Equals(matchKey, key, StringComparison.Ordinal) &&
+                                               string.Equals(matchVersion, versionValue, StringComparison.Ordinal),
+                ctx
+            );
 
         if (!matches.TryGetValue((key, versionValue), out PackageVersionMatch? match))
         {
@@ -275,7 +291,8 @@ public partial class HomeSearchService(
                 key,
                 versionValue,
                 "Not found: this version of the package does not run now.",
-                null);
+                null
+            );
         }
 
         HomeReach reach = scope.GetReach(match.ImageKeys);
@@ -285,19 +302,20 @@ public partial class HomeSearchService(
         [
             .. VulnerabilitiesOf(match, table.Rows.Where(x => x.Key.PackageKey.Value == key))
                 .Select(row => new HomeWhereIsPackageVulnerabilityDto(
-                    VulnerabilityId: row.Key.VulnerabilityId.Value,
-                    Title: row.Title,
-                    SeverityId: row.Severity.Rank,
-                    FixedVersion: row.HasFix ? row.FixedVersion!.Value.Value : null,
-                    IsKnownExploited: row.IsKnownExploited,
-                    ImageIndexes:
-                    [
-                        .. row.ImageKeysByInstalledVersion[versionValue]
-                            .Where(reach.ImageKeys.Contains)
-                            .Select(imageKey => relations.ImageIndexes[ToImageName(imageKey, table)])
-                            .Distinct()
-                            .Order(),
-                    ]))
+                        row.Key.VulnerabilityId.Value,
+                        row.Title,
+                        row.Severity.Rank,
+                        row.HasFix ? row.FixedVersion!.Value.Value : null,
+                        row.IsKnownExploited,
+                        [
+                            .. row.ImageKeysByInstalledVersion[versionValue]
+                                .Where(reach.ImageKeys.Contains)
+                                .Select(imageKey => relations.ImageIndexes[ToImageName(imageKey, table)])
+                                .Distinct()
+                                .Order(),
+                        ]
+                    )
+                )
                 .OrderBy(x => x.SeverityId)
                 .ThenByDescending(x => x.ImageIndexes.Count)
                 .ThenBy(x => x.VulnerabilityId, StringComparer.Ordinal),
@@ -312,8 +330,7 @@ public partial class HomeSearchService(
 
             licenses =
             [
-                .. match.Purls
-                    .Select(x => purlDetails.GetValueOrDefault(x))
+                .. match.Purls.Select(x => purlDetails.GetValueOrDefault(x))
                     .OfType<PurlDetail>()
                     .SelectMany(x => x.Licenses)
                     .SelectMany(LicenseLabels.ToLabels)
@@ -323,24 +340,296 @@ public partial class HomeSearchService(
         }
 
         HomeWhereIsPackageDetailItemDto item = new(
-            PackageKey: key,
-            Version: versionValue,
-            Purl: ToPurl(key, versionValue),
-            Name: match.Name,
-            Type: match.Type,
-            Licenses: licenses,
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            MaxSeverityId: vulnerabilities.Length == 0 ? null : vulnerabilities.Min(x => x.SeverityId),
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests,
-            Vulnerabilities: vulnerabilities);
+            key,
+            versionValue,
+            ToPurl(key, versionValue),
+            match.Name,
+            match.Type,
+            licenses,
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            vulnerabilities.Length == 0 ? null : vulnerabilities.Min(x => x.SeverityId),
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests,
+            vulnerabilities
+        );
 
         return new HomeWhereIsPackageDetailDto(true, null, key, versionValue, note, item);
     }
+
+    // ------------------------------------------------------------------------
+    // license
+    // ------------------------------------------------------------------------
+
+    // one item per license: the licenses of the sbom packages that match (substring)
+    public async Task<HomeWhereIsLicenseDto> FindLicense(
+        string query,
+        HomeFilter filter,
+        CancellationToken ctx = default
+    )
+    {
+        string q = query.Trim();
+
+        string? reason = LicenseUnavailableReason();
+
+        if (reason is not null)
+        {
+            return new HomeWhereIsLicenseDto(false, reason, q, null, 0, []);
+        }
+
+        if (q.Length < MinLicenseQueryLength)
+        {
+            return new HomeWhereIsLicenseDto(true, null, q, TooShort(MinLicenseQueryLength), 0, []);
+        }
+
+        ActiveVulnerabilityTable table = await GetTable(ctx);
+        HomeScope scope = new(table, filter.Namespaces);
+
+        (Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense, string? note) =
+            await CollectLicenses(
+                table,
+                scope,
+                license => license.Contains(q, StringComparison.OrdinalIgnoreCase),
+                ctx
+            );
+
+        List<HomeWhereIsLicenseItemDto> items =
+        [
+            .. byLicense.Select(license =>
+                    {
+                        HomeReach reach = scope.GetReach(license.Value.Values.SelectMany(x => x.ImageKeys));
+
+                        return new HomeWhereIsLicenseItemDto(
+                            license.Key,
+                            license.Value.Count,
+                            reach.ImageKeys.Count,
+                            reach.Namespaces.Count,
+                            reach.Workloads.Count
+                        );
+                    }
+                )
+                .OrderByDescending(x => string.Equals(x.License, q, StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(x => x.Images)
+                .ThenBy(x => x.License, StringComparer.Ordinal),
+        ];
+
+        return new HomeWhereIsLicenseDto(true, null, q, note, items.Count, [.. items.Take(filter.Limit),]);
+    }
+
+    // one license (exact match on its label) with all its package versions, images and namespaces
+    public async Task<HomeWhereIsLicenseDetailDto> FindLicenseDetailed(
+        string license,
+        HomeFilter filter,
+        CancellationToken ctx = default
+    )
+    {
+        string label = license.Trim();
+
+        string? reason = LicenseUnavailableReason();
+
+        if (reason is not null)
+        {
+            return new HomeWhereIsLicenseDetailDto(false, reason, label, null, null);
+        }
+
+        ActiveVulnerabilityTable table = await GetTable(ctx);
+        HomeScope scope = new(table, filter.Namespaces);
+
+        (Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense, string? note) =
+            await CollectLicenses(table, scope, x => string.Equals(x, label, StringComparison.Ordinal), ctx);
+
+        if (!byLicense.TryGetValue(label, out Dictionary<(string Key, string Version), PackageVersionMatch>? packages))
+        {
+            return new HomeWhereIsLicenseDetailDto(
+                true,
+                null,
+                label,
+                "Not found: this license does not run now.",
+                null
+            );
+        }
+
+        HomeReach reach = scope.GetReach(packages.Values.SelectMany(x => x.ImageKeys));
+        HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
+
+        HomeWhereIsLicensePackageDto[] versions =
+        [
+            .. packages.Values.Select(match =>
+                    {
+                        int[] imageIndexes =
+                        [
+                            .. match.ImageKeys.Where(reach.ImageKeys.Contains)
+                                .Select(imageKey => relations.ImageIndexes[ToImageName(imageKey, table)])
+                                .Distinct()
+                                .Order(),
+                        ];
+
+                        return new HomeWhereIsLicensePackageDto(
+                            match.PackageKey,
+                            match.Version,
+                            ToPurl(match.PackageKey, match.Version),
+                            match.Name,
+                            match.Type,
+                            imageIndexes.Length,
+                            imageIndexes
+                        );
+                    }
+                )
+                .OrderByDescending(x => x.Images)
+                .ThenBy(x => x.PackageKey, StringComparer.Ordinal)
+                .ThenBy(x => x.Version, StringComparer.Ordinal),
+        ];
+
+        HomeWhereIsLicenseDetailItemDto item = new(
+            label,
+            versions.Length,
+            reach.ImageKeys.Count,
+            reach.Namespaces.Count,
+            reach.Workloads.Count,
+            relations.NamespaceNames,
+            relations.ImageNames,
+            relations.ImageNamespaceIndexes,
+            relations.ImageDigests,
+            versions
+        );
+
+        return new HomeWhereIsLicenseDetailDto(true, null, label, note, item);
+    }
+
+    // ------------------------------------------------------------------------
+    // check
+    // ------------------------------------------------------------------------
+
+    public async Task<HomeWhereIsCheckDto> FindCheck(string query, HomeFilter filter, CancellationToken ctx = default)
+    {
+        string q = query.Trim();
+
+        if (!sources.HasSecurityAssessmentReports)
+        {
+            return new HomeWhereIsCheckDto(false, NoSecurityAssessments, q, null, 0, []);
+        }
+
+        if (q.Length < MinQueryLength)
+        {
+            return new HomeWhereIsCheckDto(true, null, q, TooShort(MinQueryLength), 0, []);
+        }
+
+        // the scope works on the reports here, the table is not needed
+        HomeScope scope = new(EmptyTable, filter.Namespaces);
+        string normalizedQuery = NormalizeCheckId(q);
+
+        List<(HomeWhereIsCheckItemDto Item, bool IsIdMatch)> matches =
+        [
+            .. CheckGroups(
+                    await assessmentReportsLoader.Load(ctx),
+                    scope,
+                    (check, _) => IsCheckMatch(check, q, normalizedQuery)
+                )
+                .Select(group =>
+                    {
+                        Check check = group.First().Check;
+                        HomeAssessmentReport[] reports = DistinctReports(group);
+
+                        HomeWhereIsCheckItemDto item = new(
+                            group.Key.Family,
+                            group.Key.CheckId.Value,
+                            check.Title.Value,
+                            check.Severity.Rank,
+                            reports.Length,
+                            CountNamespaces(reports)
+                        );
+
+                        return (item, NormalizeCheckId(group.Key.CheckId.Value) == normalizedQuery);
+                    }
+                ),
+        ];
+
+        List<HomeWhereIsCheckItemDto> items =
+        [
+            .. matches.OrderByDescending(x => x.IsIdMatch)
+                .ThenBy(x => x.Item.SeverityId)
+                .ThenByDescending(x => x.Item.Resources)
+                .ThenBy(x => x.Item.CheckId, StringComparer.Ordinal)
+                .Select(x => x.Item),
+        ];
+
+        return new HomeWhereIsCheckDto(true, null, q, null, items.Count, [.. items.Take(filter.Limit),]);
+    }
+
+    // one check (family and id, exact), one row per failing resource
+    public async Task<HomeWhereIsCheckDetailDto> FindCheckDetailed(
+        string family,
+        string checkId,
+        HomeFilter filter,
+        CancellationToken ctx = default
+    )
+    {
+        string familyValue = family.Trim();
+        string id = checkId.Trim();
+
+        if (!sources.HasSecurityAssessmentReports)
+        {
+            return new HomeWhereIsCheckDetailDto(false, NoSecurityAssessments, familyValue, id, null, null);
+        }
+
+        HomeScope scope = new(EmptyTable, filter.Namespaces);
+
+        IGrouping<(string Family, CheckId CheckId), (HomeAssessmentReport Report, Check Check)>? group = CheckGroups(
+                await assessmentReportsLoader.Load(ctx),
+                scope,
+                (check, report) => string.Equals(report.Family, familyValue, StringComparison.Ordinal) &&
+                                   string.Equals(check.CheckId.Value, id, StringComparison.Ordinal)
+            )
+            .FirstOrDefault();
+
+        if (group is null)
+        {
+            return new HomeWhereIsCheckDetailDto(
+                true,
+                null,
+                familyValue,
+                id,
+                "Not found: this check does not fail now.",
+                null
+            );
+        }
+
+        Check first = group.First().Check;
+        HomeAssessmentReport[] reports = DistinctReports(group);
+
+        HomeWhereIsCheckDetailItemDto item = new(
+            group.Key.Family,
+            group.Key.CheckId.Value,
+            first.Title.Value,
+            first.Severity.Rank,
+            first.Category.Value,
+            first.Description.Value,
+            first.Remediation.Value,
+            reports.Length,
+            CountNamespaces(reports),
+            [
+                .. reports.Select(ToResource)
+                    .OrderBy(x => x.NamespaceName is null)
+                    .ThenBy(x => x.NamespaceName, StringComparer.Ordinal)
+                    .ThenBy(x => x.ResourceKind, StringComparer.Ordinal)
+                    .ThenBy(x => x.ResourceName, StringComparer.Ordinal),
+            ]
+        );
+
+        return new HomeWhereIsCheckDetailDto(true, null, familyValue, id, null, item);
+    }
+
+    // the rows in scope whose id is accepted, by id
+    private static IEnumerable<IGrouping<VulnerabilityId, ActiveVulnerability>> VulnerabilityGroups(
+        ActiveVulnerabilityTable table,
+        HomeScope scope,
+        Func<string, bool> acceptsId
+    ) =>
+        table.Rows.Where(x => acceptsId(x.Key.VulnerabilityId.Value) && scope.Contains(x))
+            .GroupBy(x => x.Key.VulnerabilityId);
 
     // the (package key, version) pairs in scope that the filter accepts, with their images (and purls, from the sbom):
     // the sbom when there is one (all the packages, and how many running images have none yet is in the note), else the
@@ -350,13 +639,15 @@ public partial class HomeSearchService(
             ActiveVulnerabilityTable table,
             HomeScope scope,
             Func<string, string, string, bool> accepts,
-            CancellationToken ctx)
+            CancellationToken ctx
+        )
     {
         Dictionary<(string Key, string Version), PackageVersionMatch> matches = [];
 
         if (sources.HasSbom)
         {
-            (IReadOnlyDictionary<Digest, ImagePurls> imagePurls, int imagesWithoutSbom) = await GetImagePurls(table, scope, ctx);
+            (IReadOnlyDictionary<Digest, ImagePurls> imagePurls, int imagesWithoutSbom) =
+                await GetImagePurls(table, scope, ctx);
 
             foreach ((Digest digest, ImagePurls purls) in imagePurls)
             {
@@ -393,7 +684,8 @@ public partial class HomeSearchService(
                             row.Key.PackageKey.Value,
                             row.PackageName.Value,
                             new Purl(row.Key.PackageKey.Value).Type,
-                            version)
+                            version
+                        )
                         .Add(imageKey, null);
                 }
             }
@@ -407,7 +699,8 @@ public partial class HomeSearchService(
         string packageKey,
         string name,
         string? type,
-        string version)
+        string version
+    )
     {
         if (!matches.TryGetValue((packageKey, version), out PackageVersionMatch? match))
         {
@@ -421,11 +714,13 @@ public partial class HomeSearchService(
     // the rows of the package that were found in this version, in the images of the match
     private static ActiveVulnerability[] VulnerabilitiesOf(
         PackageVersionMatch match,
-        IEnumerable<ActiveVulnerability> rowsOfPackage) =>
+        IEnumerable<ActiveVulnerability> rowsOfPackage
+    ) =>
     [
-        .. rowsOfPackage
-            .Where(row => row.ImageKeysByInstalledVersion.TryGetValue(match.Version, out HashSet<string>? imageKeys) &&
-                          imageKeys.Any(match.ImageKeys.Contains)),
+        .. rowsOfPackage.Where(row =>
+            row.ImageKeysByInstalledVersion.TryGetValue(match.Version, out HashSet<string>? imageKeys) &&
+            imageKeys.Any(match.ImageKeys.Contains)
+        ),
     ];
 
     // the package key with the version before the qualifiers: pkg:deb/ubuntu/libc6?distro=ubuntu-22.04 + 2.35-1
@@ -439,10 +734,175 @@ public partial class HomeSearchService(
 
         int qualifiers = packageKey.IndexOf('?', StringComparison.Ordinal);
 
-        return qualifiers < 0
-            ? $"{packageKey}@{version}"
+        return qualifiers < 0 ? $"{packageKey}@{version}"
             : $"{packageKey[..qualifiers]}@{version}{packageKey[qualifiers..]}";
     }
+
+    // the licenses need the sbom, and the images and namespaces come from the vulnerability reports
+    private string? LicenseUnavailableReason() =>
+        !sources.HasVulnerabilityReports ? NoVulnerabilityReports : !sources.HasSbom ? NoSbom : null;
+
+    // license label -> its package versions (with images and purls) in scope, for the licenses that the filter accepts
+    private async
+        Task<(Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> ByLicense, string? Note
+            )> CollectLicenses(
+            ActiveVulnerabilityTable table,
+            HomeScope scope,
+            Func<string, bool> accepts,
+            CancellationToken ctx
+        )
+    {
+        (IReadOnlyDictionary<Digest, ImagePurls> imagePurls, int imagesWithoutSbom) =
+            await GetImagePurls(table, scope, ctx);
+
+        Dictionary<Purl, HashSet<string>> imageKeysByPurl = [];
+
+        foreach ((Digest digest, ImagePurls purls) in imagePurls)
+        {
+            foreach (Purl purl in purls.Purls)
+            {
+                if (!imageKeysByPurl.TryGetValue(purl, out HashSet<string>? imageKeys))
+                {
+                    imageKeys = [];
+                    imageKeysByPurl[purl] = imageKeys;
+                }
+
+                imageKeys.Add(digest.Value);
+            }
+        }
+
+        IReadOnlyDictionary<Purl, PurlDetail> purlDetails =
+            await sources.PurlDetails!.GetDetails(imageKeysByPurl.Keys, ctx);
+
+        Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense =
+            new(StringComparer.Ordinal);
+
+        foreach ((Purl purl, PurlDetail detail) in purlDetails)
+        {
+            foreach (string license in detail.Licenses.ToLabels())
+            {
+                if (!accepts(license))
+                {
+                    continue;
+                }
+
+                if (!byLicense.TryGetValue(
+                        license,
+                        out Dictionary<(string Key, string Version), PackageVersionMatch>? packages
+                    ))
+                {
+                    packages = [];
+                    byLicense[license] = packages;
+                }
+
+                Purl.Components components = purl.Parse();
+
+                PackageVersionMatch match = GetVersionMatch(
+                    packages,
+                    PackageKey.FromPurl(purl)?.Value ?? purl.Value,
+                    components.Name ?? purl.Value,
+                    components.Type,
+                    components.Version ?? string.Empty
+                );
+
+                foreach (string imageKey in imageKeysByPurl[purl])
+                {
+                    match.Add(imageKey, purl);
+                }
+            }
+        }
+
+        return (byLicense, WithoutSbomNote(imagesWithoutSbom));
+    }
+
+    // the sbom purls of the running images in scope, and how many of them have no sbom yet
+    private async Task<(IReadOnlyDictionary<Digest, ImagePurls> ImagePurls, int ImagesWithoutSbom)> GetImagePurls(
+        ActiveVulnerabilityTable table,
+        HomeScope scope,
+        CancellationToken ctx
+    )
+    {
+        Digest[] digests =
+        [
+            .. table.Images.Values.Where(x => x.Digest is not null && scope.Contains(x)).Select(x => x.Digest!.Value),
+        ];
+
+        IReadOnlyDictionary<Digest, ImagePurls> imagePurls = await sources.ImagePurls!.GetDetails(digests, ctx);
+
+        return (imagePurls, digests.Length - imagePurls.Count);
+    }
+
+    // the failing checks of the reports in scope that are accepted, by (family, check id)
+    private static IEnumerable<IGrouping<(string Family, CheckId CheckId), (HomeAssessmentReport Report, Check Check)>>
+        CheckGroups(
+            IEnumerable<HomeAssessmentReport> reports,
+            HomeScope scope,
+            Func<Check, HomeAssessmentReport, bool> accepts
+        ) =>
+        reports.Where(report => scope.Contains(report.NamespaceName, report.IsClusterScoped))
+            .SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
+            .Where(x => accepts(x.Check, x.Report))
+            .GroupBy(x => (x.Report.Family, x.Check.CheckId));
+
+    private static HomeAssessmentReport[] DistinctReports(
+        IEnumerable<(HomeAssessmentReport Report, Check Check)> group
+    ) =>
+        [.. group.Select(x => x.Report).DistinctBy(x => x.Uid),];
+
+    private static int CountNamespaces(IEnumerable<HomeAssessmentReport> reports) =>
+        reports.Where(x => !x.IsClusterScoped).Select(x => x.NamespaceName).Distinct().Count();
+
+    private static bool IsCheckMatch(Check check, string query, string normalizedQuery) =>
+        NormalizeCheckId(check.CheckId.Value) == normalizedQuery ||
+        check.CheckId.Value.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        check.Title.Value.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    // KSV014, KSV-0014, AVD-KSV-0014 -> KSV14: Trivy reports the same check with different id formats
+    private static string NormalizeCheckId(string checkId)
+    {
+        string value = checkId.Trim().ToUpperInvariant();
+
+        if (value.StartsWith("AVD-", StringComparison.Ordinal))
+        {
+            value = value[4..];
+        }
+
+        value = value.Replace("-", string.Empty, StringComparison.Ordinal);
+
+        Match match = CheckIdRegex().Match(value);
+
+        return match.Success && int.TryParse(match.Groups[2].Value, out int number) ? $"{match.Groups[1].Value}{number}"
+            : value;
+    }
+
+    [GeneratedRegex("^([A-Z]+)([0-9]+)$")]
+    private static partial Regex CheckIdRegex();
+
+    // the assessed resource: the owner of the report when there is one, else the report
+    private static HomeWhereIsCheckResourceDto ToResource(HomeAssessmentReport report)
+    {
+        OwnerReference? owner = report.Metadata.OwnerReferences.Count > 0 ? report.Metadata.OwnerReferences[0] : null;
+
+        return new HomeWhereIsCheckResourceDto(
+            report.Kind,
+            report.IsClusterScoped ? null : report.NamespaceName.Value,
+            owner?.Kind.Value ?? report.Kind,
+            owner?.Name.Value ?? report.Metadata.Name.Value
+        );
+    }
+
+    private Task<ActiveVulnerabilityTable> GetTable(CancellationToken ctx) =>
+        tableCache.GetOrBuild(tableBuilder.Build, ctx);
+
+    private static string TooShort(int minLength) => $"Type at least {minLength} characters.";
+
+    private static string? WithoutSbomNote(int imagesWithoutSbom) =>
+        imagesWithoutSbom switch
+        {
+            0 => null,
+            1 => "1 running image has no SBOM report yet, it is not searched.",
+            _ => $"{imagesWithoutSbom} running images have no SBOM report yet, they are not searched.",
+        };
 
     private sealed class PackageVersionMatch(string packageKey, string name, string? type, string version)
     {
@@ -477,412 +937,14 @@ public partial class HomeSearchService(
 
             int at = query.IndexOf('@');
 
-            return at < 0
-                ? new PackageMatcher(query, null, null)
+            return at < 0 ? new PackageMatcher(query, null, null)
                 : new PackageMatcher(query[..at], query[(at + 1)..], null);
         }
 
         public bool Matches(string packageKey, string name, string version) =>
-            NameSubstring is not null
-                ? name.Contains(NameSubstring, StringComparison.OrdinalIgnoreCase)
+            NameSubstring is not null ? name.Contains(NameSubstring, StringComparison.OrdinalIgnoreCase)
                 : packageKey.StartsWith(KeyPrefix!, StringComparison.OrdinalIgnoreCase) &&
-                  (string.IsNullOrEmpty(VersionPrefix) || version.StartsWith(VersionPrefix, StringComparison.OrdinalIgnoreCase));
+                  (string.IsNullOrEmpty(VersionPrefix) ||
+                   version.StartsWith(VersionPrefix, StringComparison.OrdinalIgnoreCase));
     }
-
-    // ------------------------------------------------------------------------
-    // license
-    // ------------------------------------------------------------------------
-
-    // one item per license: the licenses of the sbom packages that match (substring)
-    public async Task<HomeWhereIsLicenseDto> FindLicense(string query, HomeFilter filter, CancellationToken ctx = default)
-    {
-        string q = query.Trim();
-
-        string? reason = LicenseUnavailableReason();
-
-        if (reason is not null)
-        {
-            return new HomeWhereIsLicenseDto(false, reason, q, null, 0, []);
-        }
-
-        if (q.Length < MinLicenseQueryLength)
-        {
-            return new HomeWhereIsLicenseDto(true, null, q, TooShort(MinLicenseQueryLength), 0, []);
-        }
-
-        ActiveVulnerabilityTable table = await GetTable(ctx);
-        HomeScope scope = new(table, filter.Namespaces);
-
-        (Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense, string? note) =
-            await CollectLicenses(table, scope, license => license.Contains(q, StringComparison.OrdinalIgnoreCase), ctx);
-
-        List<HomeWhereIsLicenseItemDto> items =
-        [
-            .. byLicense
-                .Select(license =>
-                {
-                    HomeReach reach = scope.GetReach(license.Value.Values.SelectMany(x => x.ImageKeys));
-
-                    return new HomeWhereIsLicenseItemDto(
-                        License: license.Key,
-                        Packages: license.Value.Count,
-                        Images: reach.ImageKeys.Count,
-                        Namespaces: reach.Namespaces.Count,
-                        Workloads: reach.Workloads.Count);
-                })
-                .OrderByDescending(x => string.Equals(x.License, q, StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(x => x.Images)
-                .ThenBy(x => x.License, StringComparer.Ordinal),
-        ];
-
-        return new HomeWhereIsLicenseDto(true, null, q, note, items.Count, [.. items.Take(filter.Limit),]);
-    }
-
-    // one license (exact match on its label) with all its package versions, images and namespaces
-    public async Task<HomeWhereIsLicenseDetailDto> FindLicenseDetailed(
-        string license,
-        HomeFilter filter,
-        CancellationToken ctx = default)
-    {
-        string label = license.Trim();
-
-        string? reason = LicenseUnavailableReason();
-
-        if (reason is not null)
-        {
-            return new HomeWhereIsLicenseDetailDto(false, reason, label, null, null);
-        }
-
-        ActiveVulnerabilityTable table = await GetTable(ctx);
-        HomeScope scope = new(table, filter.Namespaces);
-
-        (Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense, string? note) =
-            await CollectLicenses(table, scope, x => string.Equals(x, label, StringComparison.Ordinal), ctx);
-
-        if (!byLicense.TryGetValue(label, out Dictionary<(string Key, string Version), PackageVersionMatch>? packages))
-        {
-            return new HomeWhereIsLicenseDetailDto(true, null, label, "Not found: this license does not run now.", null);
-        }
-
-        HomeReach reach = scope.GetReach(packages.Values.SelectMany(x => x.ImageKeys));
-        HomeImageRelations relations = HomeImageRelations.Build(reach, scope, table);
-
-        HomeWhereIsLicensePackageDto[] versions =
-        [
-            .. packages.Values
-                .Select(match =>
-                {
-                    int[] imageIndexes =
-                    [
-                        .. match.ImageKeys
-                            .Where(reach.ImageKeys.Contains)
-                            .Select(imageKey => relations.ImageIndexes[ToImageName(imageKey, table)])
-                            .Distinct()
-                            .Order(),
-                    ];
-
-                    return new HomeWhereIsLicensePackageDto(
-                        PackageKey: match.PackageKey,
-                        Version: match.Version,
-                        Purl: ToPurl(match.PackageKey, match.Version),
-                        Name: match.Name,
-                        Type: match.Type,
-                        Images: imageIndexes.Length,
-                        ImageIndexes: imageIndexes);
-                })
-                .OrderByDescending(x => x.Images)
-                .ThenBy(x => x.PackageKey, StringComparer.Ordinal)
-                .ThenBy(x => x.Version, StringComparer.Ordinal),
-        ];
-
-        HomeWhereIsLicenseDetailItemDto item = new(
-            License: label,
-            Packages: versions.Length,
-            Images: reach.ImageKeys.Count,
-            Namespaces: reach.Namespaces.Count,
-            Workloads: reach.Workloads.Count,
-            NamespaceNames: relations.NamespaceNames,
-            ImageNames: relations.ImageNames,
-            ImageNamespaceIndexes: relations.ImageNamespaceIndexes,
-            ImageDigests: relations.ImageDigests,
-            PackageVersions: versions);
-
-        return new HomeWhereIsLicenseDetailDto(true, null, label, note, item);
-    }
-
-    // the licenses need the sbom, and the images and namespaces come from the vulnerability reports
-    private string? LicenseUnavailableReason() =>
-        !sources.HasVulnerabilityReports ? NoVulnerabilityReports
-        : !sources.HasSbom ? NoSbom
-        : null;
-
-    // license label -> its package versions (with images and purls) in scope, for the licenses that the filter accepts
-    private async Task<(Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> ByLicense, string? Note)>
-        CollectLicenses(
-            ActiveVulnerabilityTable table,
-            HomeScope scope,
-            Func<string, bool> accepts,
-            CancellationToken ctx)
-    {
-        (IReadOnlyDictionary<Digest, ImagePurls> imagePurls, int imagesWithoutSbom) = await GetImagePurls(table, scope, ctx);
-
-        Dictionary<Purl, HashSet<string>> imageKeysByPurl = [];
-
-        foreach ((Digest digest, ImagePurls purls) in imagePurls)
-        {
-            foreach (Purl purl in purls.Purls)
-            {
-                if (!imageKeysByPurl.TryGetValue(purl, out HashSet<string>? imageKeys))
-                {
-                    imageKeys = [];
-                    imageKeysByPurl[purl] = imageKeys;
-                }
-
-                imageKeys.Add(digest.Value);
-            }
-        }
-
-        IReadOnlyDictionary<Purl, PurlDetail> purlDetails = await sources.PurlDetails!.GetDetails(imageKeysByPurl.Keys, ctx);
-
-        Dictionary<string, Dictionary<(string Key, string Version), PackageVersionMatch>> byLicense = new(StringComparer.Ordinal);
-
-        foreach ((Purl purl, PurlDetail detail) in purlDetails)
-        {
-            foreach (string license in detail.Licenses.ToLabels())
-            {
-                if (!accepts(license))
-                {
-                    continue;
-                }
-
-                if (!byLicense.TryGetValue(license, out Dictionary<(string Key, string Version), PackageVersionMatch>? packages))
-                {
-                    packages = [];
-                    byLicense[license] = packages;
-                }
-
-                Purl.Components components = purl.Parse();
-
-                PackageVersionMatch match = GetVersionMatch(
-                    packages,
-                    PackageKey.FromPurl(purl)?.Value ?? purl.Value,
-                    components.Name ?? purl.Value,
-                    components.Type,
-                    components.Version ?? string.Empty);
-
-                foreach (string imageKey in imageKeysByPurl[purl])
-                {
-                    match.Add(imageKey, purl);
-                }
-            }
-        }
-
-        return (byLicense, WithoutSbomNote(imagesWithoutSbom));
-    }
-
-    // the sbom purls of the running images in scope, and how many of them have no sbom yet
-    private async Task<(IReadOnlyDictionary<Digest, ImagePurls> ImagePurls, int ImagesWithoutSbom)> GetImagePurls(
-        ActiveVulnerabilityTable table,
-        HomeScope scope,
-        CancellationToken ctx)
-    {
-        Digest[] digests =
-        [
-            .. table.Images.Values
-                .Where(x => x.Digest is not null && scope.Contains(x))
-                .Select(x => x.Digest!.Value),
-        ];
-
-        IReadOnlyDictionary<Digest, ImagePurls> imagePurls = await sources.ImagePurls!.GetDetails(digests, ctx);
-
-        return (imagePurls, digests.Length - imagePurls.Count);
-    }
-
-    // ------------------------------------------------------------------------
-    // check
-    // ------------------------------------------------------------------------
-
-    public async Task<HomeWhereIsCheckDto> FindCheck(string query, HomeFilter filter, CancellationToken ctx = default)
-    {
-        string q = query.Trim();
-
-        if (!sources.HasSecurityAssessmentReports)
-        {
-            return new HomeWhereIsCheckDto(false, NoSecurityAssessments, q, null, 0, []);
-        }
-
-        if (q.Length < MinQueryLength)
-        {
-            return new HomeWhereIsCheckDto(true, null, q, TooShort(MinQueryLength), 0, []);
-        }
-
-        // the scope works on the reports here, the table is not needed
-        HomeScope scope = new(EmptyTable, filter.Namespaces);
-        string normalizedQuery = NormalizeCheckId(q);
-
-        List<(HomeWhereIsCheckItemDto Item, bool IsIdMatch)> matches =
-        [
-            .. CheckGroups(await assessmentReportsLoader.Load(ctx), scope, (check, _) => IsCheckMatch(check, q, normalizedQuery))
-                .Select(group =>
-                {
-                    Check check = group.First().Check;
-                    HomeAssessmentReport[] reports = DistinctReports(group);
-
-                    HomeWhereIsCheckItemDto item = new(
-                        Family: group.Key.Family,
-                        CheckId: group.Key.CheckId.Value,
-                        Title: check.Title.Value,
-                        SeverityId: check.Severity.Rank,
-                        Resources: reports.Length,
-                        Namespaces: CountNamespaces(reports));
-
-                    return (item, NormalizeCheckId(group.Key.CheckId.Value) == normalizedQuery);
-                }),
-        ];
-
-        List<HomeWhereIsCheckItemDto> items =
-        [
-            .. matches
-                .OrderByDescending(x => x.IsIdMatch)
-                .ThenBy(x => x.Item.SeverityId)
-                .ThenByDescending(x => x.Item.Resources)
-                .ThenBy(x => x.Item.CheckId, StringComparer.Ordinal)
-                .Select(x => x.Item),
-        ];
-
-        return new HomeWhereIsCheckDto(true, null, q, null, items.Count, [.. items.Take(filter.Limit),]);
-    }
-
-    // one check (family and id, exact), one row per failing resource
-    public async Task<HomeWhereIsCheckDetailDto> FindCheckDetailed(
-        string family,
-        string checkId,
-        HomeFilter filter,
-        CancellationToken ctx = default)
-    {
-        string familyValue = family.Trim();
-        string id = checkId.Trim();
-
-        if (!sources.HasSecurityAssessmentReports)
-        {
-            return new HomeWhereIsCheckDetailDto(false, NoSecurityAssessments, familyValue, id, null, null);
-        }
-
-        HomeScope scope = new(EmptyTable, filter.Namespaces);
-
-        IGrouping<(string Family, CheckId CheckId), (HomeAssessmentReport Report, Check Check)>? group = CheckGroups(
-                await assessmentReportsLoader.Load(ctx),
-                scope,
-                (check, report) => string.Equals(report.Family, familyValue, StringComparison.Ordinal) &&
-                                   string.Equals(check.CheckId.Value, id, StringComparison.Ordinal))
-            .FirstOrDefault();
-
-        if (group is null)
-        {
-            return new HomeWhereIsCheckDetailDto(true, null, familyValue, id, "Not found: this check does not fail now.", null);
-        }
-
-        Check first = group.First().Check;
-        HomeAssessmentReport[] reports = DistinctReports(group);
-
-        HomeWhereIsCheckDetailItemDto item = new(
-            Family: group.Key.Family,
-            CheckId: group.Key.CheckId.Value,
-            Title: first.Title.Value,
-            SeverityId: first.Severity.Rank,
-            Category: first.Category.Value,
-            Description: first.Description.Value,
-            Remediation: first.Remediation.Value,
-            Resources: reports.Length,
-            Namespaces: CountNamespaces(reports),
-            Rows:
-            [
-                .. reports
-                    .Select(ToResource)
-                    .OrderBy(x => x.NamespaceName is null)
-                    .ThenBy(x => x.NamespaceName, StringComparer.Ordinal)
-                    .ThenBy(x => x.ResourceKind, StringComparer.Ordinal)
-                    .ThenBy(x => x.ResourceName, StringComparer.Ordinal),
-            ]);
-
-        return new HomeWhereIsCheckDetailDto(true, null, familyValue, id, null, item);
-    }
-
-    // the failing checks of the reports in scope that are accepted, by (family, check id)
-    private static IEnumerable<IGrouping<(string Family, CheckId CheckId), (HomeAssessmentReport Report, Check Check)>>
-        CheckGroups(
-            IEnumerable<HomeAssessmentReport> reports,
-            HomeScope scope,
-            Func<Check, HomeAssessmentReport, bool> accepts) =>
-        reports
-            .Where(report => scope.Contains(report.NamespaceName, report.IsClusterScoped))
-            .SelectMany(report => report.Checks.Select(check => (Report: report, Check: check)))
-            .Where(x => accepts(x.Check, x.Report))
-            .GroupBy(x => (x.Report.Family, x.Check.CheckId));
-
-    private static HomeAssessmentReport[] DistinctReports(IEnumerable<(HomeAssessmentReport Report, Check Check)> group) =>
-        [.. group.Select(x => x.Report).DistinctBy(x => x.Uid),];
-
-    private static int CountNamespaces(IEnumerable<HomeAssessmentReport> reports) =>
-        reports.Where(x => !x.IsClusterScoped).Select(x => x.NamespaceName).Distinct().Count();
-
-    private static bool IsCheckMatch(Check check, string query, string normalizedQuery) =>
-        NormalizeCheckId(check.CheckId.Value) == normalizedQuery ||
-        check.CheckId.Value.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-        check.Title.Value.Contains(query, StringComparison.OrdinalIgnoreCase);
-
-    // KSV014, KSV-0014, AVD-KSV-0014 -> KSV14: Trivy reports the same check with different id formats
-    private static string NormalizeCheckId(string checkId)
-    {
-        string value = checkId.Trim().ToUpperInvariant();
-
-        if (value.StartsWith("AVD-", StringComparison.Ordinal))
-        {
-            value = value[4..];
-        }
-
-        value = value.Replace("-", string.Empty, StringComparison.Ordinal);
-
-        Match match = CheckIdRegex().Match(value);
-
-        return match.Success && int.TryParse(match.Groups[2].Value, out int number)
-            ? $"{match.Groups[1].Value}{number}"
-            : value;
-    }
-
-    [GeneratedRegex("^([A-Z]+)([0-9]+)$")]
-    private static partial Regex CheckIdRegex();
-
-    // the assessed resource: the owner of the report when there is one, else the report
-    private static HomeWhereIsCheckResourceDto ToResource(HomeAssessmentReport report)
-    {
-        OwnerReference? owner = report.Metadata.OwnerReferences.Count > 0
-            ? report.Metadata.OwnerReferences[0]
-            : (OwnerReference?)null;
-
-        return new HomeWhereIsCheckResourceDto(
-            ReportKind: report.Kind,
-            NamespaceName: report.IsClusterScoped ? null : report.NamespaceName.Value,
-            ResourceKind: owner?.Kind.Value ?? report.Kind,
-            ResourceName: owner?.Name.Value ?? report.Metadata.Name.Value);
-    }
-
-    // ------------------------------------------------------------------------
-    // helpers
-    // ------------------------------------------------------------------------
-
-    private static readonly ActiveVulnerabilityTable EmptyTable = new() { Rows = [], Images = new Dictionary<string, ActiveImage>(), };
-
-    private Task<ActiveVulnerabilityTable> GetTable(CancellationToken ctx) =>
-        tableCache.GetOrBuild(tableBuilder.Build, ctx);
-
-    private static string TooShort(int minLength) => $"Type at least {minLength} characters.";
-
-    private static string? WithoutSbomNote(int imagesWithoutSbom) =>
-        imagesWithoutSbom switch
-        {
-            0 => null,
-            1 => "1 running image has no SBOM report yet, it is not searched.",
-            _ => $"{imagesWithoutSbom} running images have no SBOM report yet, they are not searched.",
-        };
 }

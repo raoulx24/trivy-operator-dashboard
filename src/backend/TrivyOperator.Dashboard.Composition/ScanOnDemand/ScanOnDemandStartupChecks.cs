@@ -28,7 +28,8 @@ public static class ScanOnDemandStartupChecks
     public static async Task RunScanOnDemandStartupChecksAsync(
         this WebApplication app,
         IConfiguration configuration,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         if (!ScanOnDemandCompositionResolver.IsEnabled(configuration))
         {
@@ -84,14 +85,18 @@ public static class ScanOnDemandStartupChecks
             return;
         }
 
-        CompositionLogger.Logger?.LogInformation("Scan on demand is enabled, in namespace {namespaceName}", namespaceName);
+        CompositionLogger.Logger?.LogInformation(
+            "Scan on demand is enabled, in namespace {namespaceName}",
+            namespaceName
+        );
     }
 
     private static async Task CheckNamespaceAsync(
         k8s.Kubernetes client,
         NamespaceName namespaceName,
         List<string> errors,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         try
         {
@@ -106,7 +111,8 @@ public static class ScanOnDemandStartupChecks
             // not fatal: the permission checks below tell whether the namespace can be used
             CompositionLogger.Logger?.LogWarning(
                 "The scan namespace {namespaceName} could not be read (forbidden); its existence is not checked",
-                namespaceName);
+                namespaceName
+            );
         }
     }
 
@@ -116,7 +122,8 @@ public static class ScanOnDemandStartupChecks
         NamespaceName namespaceName,
         ICrdFactory crdFactory,
         List<string> errors,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         List<(string Group, string Resource, string Verb)> checks =
         [
@@ -147,7 +154,8 @@ public static class ScanOnDemandStartupChecks
                         },
                     },
                 },
-                cancellationToken: ctx);
+                cancellationToken: ctx
+            );
 
             if (review.Status?.Allowed != true)
             {

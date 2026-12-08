@@ -12,21 +12,24 @@ public static class HomeNames
 
     public static IReadOnlyList<string> ToNamespaceNames(
         IEnumerable<NamespaceName> namespaces,
-        int limit = MaxNamesPerItem) =>
+        int limit = MaxNamesPerItem
+    ) =>
         [.. namespaces.Select(x => x.Value).Order(StringComparer.Ordinal).Take(limit),];
 
     public static IReadOnlyList<HomeBaseOsImageDto> ToBaseOsImages(
         IEnumerable<string> imageKeys,
         ActiveVulnerabilityTable table,
-        int limit) =>
+        int limit
+    ) =>
     [
-        .. imageKeys
-            .Select(key => table.Images.GetValueOrDefault(key))
+        .. imageKeys.Select(key => table.Images.GetValueOrDefault(key))
             .OfType<ActiveImage>()
             .Select(image => new HomeBaseOsImageDto(
-                ImageNameAndTag: $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}",
-                ImageDigest: image.Digest?.Value ?? string.Empty,
-                ImageRegistry: image.ImageMeta.Registry.Value))
+                    $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}",
+                    image.Digest?.Value ?? string.Empty,
+                    image.ImageMeta.Registry.Value
+                )
+            )
             .Distinct()
             .OrderBy(x => x.ImageNameAndTag, StringComparer.Ordinal)
             .ThenBy(x => x.ImageDigest, StringComparer.Ordinal)
@@ -36,19 +39,15 @@ public static class HomeNames
     // the name an image has in the lists: repo:tag (the key itself for an image the table does not know)
     public static string ToImageName(string imageKey, ActiveVulnerabilityTable table) =>
         table.Images.TryGetValue(imageKey, out ActiveImage? image)
-            ? $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}"
-            : imageKey;
+            ? $"{image.ImageMeta.Repo.Value}:{image.ImageMeta.Tag.Value}" : imageKey;
 
     public static IReadOnlyList<string> ToImageNames(
         IEnumerable<string> imageKeys,
         ActiveVulnerabilityTable table,
-        int limit = MaxNamesPerItem) =>
+        int limit = MaxNamesPerItem
+    ) =>
     [
-        .. imageKeys
-            .Select(key => ToImageName(key, table))
-            .Distinct()
-            .Order(StringComparer.Ordinal)
-            .Take(limit),
+        .. imageKeys.Select(key => ToImageName(key, table)).Distinct().Order(StringComparer.Ordinal).Take(limit),
     ];
 
     // per image name (as imageNames, from ToImageNames), the digests of the images of that name, sorted; none for a
@@ -56,12 +55,14 @@ public static class HomeNames
     public static IReadOnlyList<IReadOnlyList<string>> ToImageDigests(
         IEnumerable<string> imageKeys,
         ActiveVulnerabilityTable table,
-        IReadOnlyList<string> imageNames)
+        IReadOnlyList<string> imageNames
+    )
     {
         Dictionary<string, int> imageIndexes = imageNames
             .Select((name, index) => (name, index))
             .ToDictionary(x => x.name, x => x.index);
-        SortedSet<string>[] digestsOfImage = [.. imageNames.Select(_ => new SortedSet<string>(StringComparer.Ordinal)),];
+        SortedSet<string>[] digestsOfImage =
+            [.. imageNames.Select(_ => new SortedSet<string>(StringComparer.Ordinal)),];
 
         foreach (string imageKey in imageKeys)
         {

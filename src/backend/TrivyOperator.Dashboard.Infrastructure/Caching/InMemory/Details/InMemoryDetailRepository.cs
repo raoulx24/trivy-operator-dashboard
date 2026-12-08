@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using Microsoft.Extensions.Options;
+using System.Collections.Concurrent;
 using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.Options;
 using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
@@ -15,8 +15,8 @@ public class InMemoryDetailRepository<TDetail, TId>(
     IResourceDictionaryCache<TId, DetailEntry<TDetail>> cache,
     IKubernetesContextResolver contextResolver,
     IOptionsMonitor<DetailsOptions> options,
-    ILogger<InMemoryDetailRepository<TDetail, TId>> logger)
-    : IDetailRepository<TDetail, TId>
+    ILogger<InMemoryDetailRepository<TDetail, TId>> logger
+) : IDetailRepository<TDetail, TId>
     where TDetail : class, IDetail<TId>
     where TId : notnull
 {
@@ -28,7 +28,8 @@ public class InMemoryDetailRepository<TDetail, TId>(
 
         ConcurrentDictionary<TId, DetailEntry<TDetail>> innerCache = cache.GetOrAdd(
             contextName,
-            _ => new ConcurrentDictionary<TId, DetailEntry<TDetail>>());
+            _ => new ConcurrentDictionary<TId, DetailEntry<TDetail>>()
+        );
 
         Timestamp now = Timestamp.Now();
         TimeSpan touchRefresh = TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.TouchRefreshInSeconds));
@@ -89,7 +90,8 @@ public class InMemoryDetailRepository<TDetail, TId>(
         ContextName contextName,
         TId id,
         DetailEntry<TDetail> expected,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         ctx.ThrowIfCancellationRequested();
 
@@ -99,13 +101,10 @@ public class InMemoryDetailRepository<TDetail, TId>(
         }
 
         // removes only when the stored entry is still the expected instance
-        return Task.FromResult(
-            innerCache.TryRemove(new KeyValuePair<TId, DetailEntry<TDetail>>(id, expected)));
+        return Task.FromResult(innerCache.TryRemove(new KeyValuePair<TId, DetailEntry<TDetail>>(id, expected)));
     }
 
-    public Task<IReadOnlyDictionary<TId, TDetail>> GetDetails(
-        IEnumerable<TId> ids,
-        CancellationToken ctx = default)
+    public Task<IReadOnlyDictionary<TId, TDetail>> GetDetails(IEnumerable<TId> ids, CancellationToken ctx = default)
     {
         ctx.ThrowIfCancellationRequested();
 
@@ -135,7 +134,8 @@ public class InMemoryDetailRepository<TDetail, TId>(
     }
 
     public Task<IReadOnlyDictionary<ContextName, IReadOnlyDictionary<TId, DetailEntry<TDetail>>>> GetEntries(
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         ctx.ThrowIfCancellationRequested();
 
@@ -146,6 +146,7 @@ public class InMemoryDetailRepository<TDetail, TId>(
             result[context.Key] = context.Value.ToDictionary(static x => x.Key, static x => x.Value);
         }
 
-        return Task.FromResult<IReadOnlyDictionary<ContextName, IReadOnlyDictionary<TId, DetailEntry<TDetail>>>>(result);
+        return Task
+            .FromResult<IReadOnlyDictionary<ContextName, IReadOnlyDictionary<TId, DetailEntry<TDetail>>>>(result);
     }
 }

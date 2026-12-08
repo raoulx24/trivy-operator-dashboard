@@ -14,13 +14,15 @@ public interface IHomeTimelineService : IQueryService
     Task<HomeHistoryDriftNormalizedDto> GetHistoryDriftNormalized(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // the same data as the new images, normalized (lists and indexes): what the boxes and the graph are made of
     Task<HomeNewImagesNormalizedDto> GetNewImagesNormalized(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // default range: the history retention (KeepDays), as the history drift
     Task<HomeNewImagesDto> GetNewImages(int? days, HomeFilter filter, CancellationToken ctx = default);
@@ -29,7 +31,8 @@ public interface IHomeTimelineService : IQueryService
     Task<HomeNewVulnerabilitiesSummaryDto> GetNewVulnerabilitiesSummary(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     Task<HomeNewFixesSummaryDto> GetNewFixesSummary(int? days, HomeFilter filter, CancellationToken ctx = default);
 
@@ -37,5 +40,6 @@ public interface IHomeTimelineService : IQueryService
     Task<HomeKnownExploitedSummaryDto> GetKnownExploitedSummary(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

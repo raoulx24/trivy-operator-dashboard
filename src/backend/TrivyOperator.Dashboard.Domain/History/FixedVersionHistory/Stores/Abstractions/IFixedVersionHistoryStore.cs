@@ -10,7 +10,8 @@ public interface IFixedVersionHistoryStore
     // the states of the given pairs (missing pairs are not in the result), in one round trip
     Task<IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionState>> GetStatesAsync(
         IReadOnlyCollection<PackageVulnerabilityKey> keys,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // applies the recorder's decisions, in one round trip
     Task ApplyAsync(IReadOnlyCollection<FixedVersionWrite> writes, CancellationToken ctx = default);
@@ -19,7 +20,8 @@ public interface IFixedVersionHistoryStore
     // round trip
     Task<IReadOnlyDictionary<PackageVulnerabilityKey, FixedVersionTimeline>> GetTimelinesAsync(
         IReadOnlyCollection<PackageVulnerabilityKey> keys,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 
     // the moment the history started recording (set once, with the first write); null when nothing was written yet
     // the entries carry the reports' moments, so a baseline older than this is a pair that existed before the
@@ -27,7 +29,10 @@ public interface IFixedVersionHistoryStore
     Task<Timestamp?> GetTrackingStartedAtAsync(CancellationToken ctx = default);
 
     // all entries of a pair, oldest first (the first one is the baseline)
-    Task<IReadOnlyList<FixedVersionEntry>> GetEntriesAsync(PackageVulnerabilityKey key, CancellationToken ctx = default);
+    Task<IReadOnlyList<FixedVersionEntry>> GetEntriesAsync(
+        PackageVulnerabilityKey key,
+        CancellationToken ctx = default
+    );
 
     // the changes (not the baselines) at or after from, oldest first
     Task<IReadOnlyList<FixedVersionChange>> GetChangesAsync(Timestamp from, CancellationToken ctx = default);

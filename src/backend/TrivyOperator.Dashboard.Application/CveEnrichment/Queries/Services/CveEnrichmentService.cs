@@ -3,10 +3,9 @@ using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Models;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.CveSubjects.Abstractions;
+using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Domain.CveEnrichment.Entities;
 using TrivyOperator.Dashboard.Domain.Shared.ValueObjects;
-using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 
 namespace TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services;
 
@@ -14,7 +13,8 @@ namespace TrivyOperator.Dashboard.Application.CveEnrichment.Queries.Services;
 public class CveEnrichmentService(
     ICveSubjects subjects,
     ICache<CveId, CveInfo> infos,
-    ICveEnrichmentRefreshTrigger trigger) : QueryService, ICveEnrichmentService
+    ICveEnrichmentRefreshTrigger trigger
+) : QueryService, ICveEnrichmentService
 {
     public Task<IReadOnlyList<CveInfoDto>> GetAll(CancellationToken ctx = default)
     {
@@ -33,8 +33,7 @@ public class CveEnrichmentService(
         CveId id = new(cveId);
 
         CveInfoDto? result = id.IsValid && subjects.TryGetLastSeen(id, out Timestamp lastSeen)
-            ? GetCveInfo(id).ToCveInfoDto(id, lastSeen)
-            : null;
+            ? GetCveInfo(id).ToCveInfoDto(id, lastSeen) : null;
 
         return Task.FromResult(result);
     }

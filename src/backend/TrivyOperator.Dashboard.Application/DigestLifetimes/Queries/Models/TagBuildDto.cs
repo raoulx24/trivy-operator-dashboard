@@ -21,7 +21,8 @@ public sealed record TagBuildDto(
     DateTime? ClusterLastSeenAt,
     bool IsRunning,
     bool IsDrift,
-    bool AwaitingRescan);
+    bool AwaitingRescan
+);
 
 public static class TagBuildDtoExtensions
 {
@@ -37,5 +38,6 @@ public static class TagBuildDtoExtensions
             build.ClusterLastSeenAt?.Value,
             build.IsRunning,
             build.IsDrift,
-            build.AwaitingRescan);
+            build.AwaitingRescan
+        );
 }

@@ -18,7 +18,8 @@ namespace TrivyOperator.Dashboard.Application.ImageUpdates.Services;
 // entry is logged, once) only when the options change
 public sealed class RegistryEndpointResolver(
     IOptionsMonitor<ImageUpdatesOptions> options,
-    ILogger<RegistryEndpointResolver> logger) : IRegistryEndpointResolver
+    ILogger<RegistryEndpointResolver> logger
+) : IRegistryEndpointResolver
 {
     private const string DockerHubApiHost = "registry-1.docker.io";
 
@@ -81,7 +82,12 @@ public sealed class RegistryEndpointResolver(
                 continue;
             }
 
-            if (RepositoryMappingPattern.TryParse(name, entry, out RepositoryMappingPattern? pattern, out string? error))
+            if (RepositoryMappingPattern.TryParse(
+                    name,
+                    entry,
+                    out RepositoryMappingPattern? pattern,
+                    out string? error
+                ))
             {
                 patterns.Add(pattern);
             }
@@ -93,11 +99,16 @@ public sealed class RegistryEndpointResolver(
 
         ParsedMappings result = new(
             current,
-            [.. patterns.OrderByDescending(static x => x.Specificity).ThenBy(static x => x.Name, StringComparer.Ordinal)],
+            [
+                .. patterns.OrderByDescending(static x => x.Specificity)
+                    .ThenBy(static x => x.Name, StringComparer.Ordinal),
+            ],
             BuildFingerprint(current),
             new HashSet<string>(
                 current.RepositoryMappings.Keys.Where(name => patterns.All(x => x.Name != name)),
-                StringComparer.OrdinalIgnoreCase));
+                StringComparer.OrdinalIgnoreCase
+            )
+        );
 
         if (cached is null || cached.Fingerprint != result.Fingerprint)
         {
@@ -117,16 +128,30 @@ public sealed class RegistryEndpointResolver(
     {
         StringBuilder builder = new();
 
-        foreach ((string source, string target) in current.RegistryMappings.OrderBy(static x => x.Key, StringComparer.OrdinalIgnoreCase))
+        foreach ((string source, string target) in current.RegistryMappings.OrderBy(
+                     static x => x.Key,
+                     StringComparer.OrdinalIgnoreCase
+                 ))
         {
-            builder.Append("r|").Append(source.Trim().ToLowerInvariant()).Append('|').Append(target.Trim().ToLowerInvariant()).Append('\n');
+            builder.Append("r|")
+                .Append(source.Trim().ToLowerInvariant())
+                .Append('|')
+                .Append(target.Trim().ToLowerInvariant())
+                .Append('\n');
         }
 
-        foreach ((string name, RepositoryMappingOptions entry) in current.RepositoryMappings.OrderBy(static x => x.Key, StringComparer.OrdinalIgnoreCase))
+        foreach ((string name, RepositoryMappingOptions entry) in current.RepositoryMappings.OrderBy(
+                     static x => x.Key,
+                     StringComparer.OrdinalIgnoreCase
+                 ))
         {
-            builder.Append("p|").Append(name.ToLowerInvariant()).Append('|')
-                .Append((entry?.Source ?? string.Empty).Trim().ToLowerInvariant()).Append('|')
-                .Append((entry?.Target ?? string.Empty).Trim().ToLowerInvariant()).Append('\n');
+            builder.Append("p|")
+                .Append(name.ToLowerInvariant())
+                .Append('|')
+                .Append((entry?.Source ?? string.Empty).Trim().ToLowerInvariant())
+                .Append('|')
+                .Append((entry?.Target ?? string.Empty).Trim().ToLowerInvariant())
+                .Append('\n');
         }
 
         return builder.ToString();
@@ -157,8 +182,7 @@ public sealed class RegistryEndpointResolver(
                 return false;
             }
 
-            target = normalizedTarget == ImageReference.DefaultRegistryAlias
-                ? ImageReference.DefaultRegistry
+            target = normalizedTarget == ImageReference.DefaultRegistryAlias ? ImageReference.DefaultRegistry
                 : normalizedTarget;
 
             return true;
@@ -171,5 +195,6 @@ public sealed class RegistryEndpointResolver(
         ImageUpdatesOptions Options,
         IReadOnlyList<RepositoryMappingPattern> Patterns,
         string Fingerprint,
-        IReadOnlySet<string> Errors);
+        IReadOnlySet<string> Errors
+    );
 }

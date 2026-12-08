@@ -17,9 +17,19 @@ public sealed class HomeAssessmentReportsLoader(HomeReportSources sources)
         await Add(sources.ConfigAuditReports, "ConfigAudit", false, x => (x.Metadata, x.LastSeenAt, x.Checks));
         await Add(sources.ClusterConfigAuditReports, "ConfigAudit", true, x => (x.Metadata, x.LastSeenAt, x.Checks));
         await Add(sources.RbacAssessmentReports, "RbacAssessment", false, x => (x.Metadata, x.LastSeenAt, x.Checks));
-        await Add(sources.ClusterRbacAssessmentReports, "RbacAssessment", true, x => (x.Metadata, x.LastSeenAt, x.Checks));
+        await Add(
+            sources.ClusterRbacAssessmentReports,
+            "RbacAssessment",
+            true,
+            x => (x.Metadata, x.LastSeenAt, x.Checks)
+        );
         await Add(sources.InfraAssessmentReports, "InfraAssessment", false, x => (x.Metadata, x.LastSeenAt, x.Checks));
-        await Add(sources.ClusterInfraAssessmentReports, "InfraAssessment", true, x => (x.Metadata, x.LastSeenAt, x.Checks));
+        await Add(
+            sources.ClusterInfraAssessmentReports,
+            "InfraAssessment",
+            true,
+            x => (x.Metadata, x.LastSeenAt, x.Checks)
+        );
 
         return result;
 
@@ -27,7 +37,8 @@ public sealed class HomeAssessmentReportsLoader(HomeReportSources sources)
             IResourceProvider<TReport, Uid>? provider,
             string family,
             bool isClusterScoped,
-            Func<TReport, (ReportMetadata Metadata, Timestamp LastSeenAt, IReadOnlyList<Check> Checks)> select)
+            Func<TReport, (ReportMetadata Metadata, Timestamp LastSeenAt, IReadOnlyList<Check> Checks)> select
+        )
         {
             if (provider is null)
             {
@@ -38,13 +49,16 @@ public sealed class HomeAssessmentReportsLoader(HomeReportSources sources)
             {
                 (ReportMetadata metadata, Timestamp lastSeenAt, IReadOnlyList<Check> checks) = select(report);
 
-                result.Add(new HomeAssessmentReport(
-                    family,
-                    typeof(TReport).Name,
-                    metadata,
-                    isClusterScoped,
-                    lastSeenAt,
-                    checks));
+                result.Add(
+                    new HomeAssessmentReport(
+                        family,
+                        typeof(TReport).Name,
+                        metadata,
+                        isClusterScoped,
+                        lastSeenAt,
+                        checks
+                    )
+                );
             }
         }
     }
@@ -58,7 +72,8 @@ public sealed record HomeAssessmentReport(
     ReportMetadata Metadata,
     bool IsClusterScoped,
     Timestamp LastSeenAt,
-    IReadOnlyList<Check> Checks)
+    IReadOnlyList<Check> Checks
+)
 {
     public Uid Uid => Metadata.Uid;
     public NamespaceName NamespaceName => Metadata.NamespaceName;

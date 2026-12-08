@@ -7,9 +7,8 @@ namespace TrivyOperator.Dashboard.Infrastructure.Caching.InMemory.Details.Sboms;
 
 // the PurlDetails in use: the purls of the ImagePurls store
 // (an image removed by the housekeeping frees its purls on a later housekeeping run)
-public class InMemoryPurlDetailReferenceProvider(
-    IResourceDictionaryCache<Digest, DetailEntry<ImagePurls>> cache
-) : InMemoryDetailEntryReferenceProvider<ImagePurls, Digest, Purl>(cache)
+public class InMemoryPurlDetailReferenceProvider(IResourceDictionaryCache<Digest, DetailEntry<ImagePurls>> cache)
+    : InMemoryDetailEntryReferenceProvider<ImagePurls, Digest, Purl>(cache)
 {
     protected override IEnumerable<Purl> GetIds(ImagePurls imagePurls) => imagePurls.Purls;
 }

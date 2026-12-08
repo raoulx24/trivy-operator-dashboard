@@ -14,8 +14,9 @@ public interface IResourceAggregator<TKubernetesObject, TResource, TKey>
         IEnumerable<TKubernetesObject> resources,
         CancellationToken cancellationToken = default
     );
-    
+
     Task<IReadOnlyDictionary<TKey, TResource>> AggregateFromChannelAsync(
         ChannelReader<TKubernetesObject> reader,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 }

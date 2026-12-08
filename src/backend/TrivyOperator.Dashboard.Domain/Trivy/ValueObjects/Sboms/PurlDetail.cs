@@ -20,9 +20,12 @@ public sealed record PurlDetail : IDetail<Purl>
         Licenses = licenses;
     }
 
+    public IReadOnlyList<License> Licenses { get; }
+
     public Purl Id { get; }
 
-    public IReadOnlyList<License> Licenses { get; }
+    public bool Equals(PurlDetail? other) =>
+        other is not null && Id == other.Id && Licenses.SequenceEqual(other.Licenses);
 
     // licenses: expressions as they are, else by id, else by name (no url); duplicates are removed, the order is
     // ordinal (expressions, then ids, then names), so the same set gives the same shared list
@@ -32,9 +35,9 @@ public sealed record PurlDetail : IDetail<Purl>
         License[] slim =
         [
             .. licenses
-                .Select(static x => x.IsExpression ? x
-                    : x.Id is not null ? License.FromIdOrName(x.Id, null, null)
-                    : License.FromIdOrName(null, x.Name, null))
+                .Select(static x => x.IsExpression ? x : x.Id is not null ? License.FromIdOrName(x.Id, null, null)
+                    : License.FromIdOrName(null, x.Name, null)
+                )
                 .OfType<License>()
                 .Distinct()
                 .OrderBy(static x => Rank(x))
@@ -46,22 +49,21 @@ public sealed record PurlDetail : IDetail<Purl>
             return new PurlDetail(id, []);
         }
 
-        string key = string.Join('\n', slim.Select(static x => x.IsExpression ? $"e:{x.Expression}"
-            : x.Id is not null ? $"i:{x.Id}"
-            : $"n:{x.Name}"));
+        string key = string.Join(
+            '\n',
+            slim.Select(static x =>
+                x.IsExpression ? $"e:{x.Expression}" : x.Id is not null ? $"i:{x.Id}" : $"n:{x.Name}"
+            )
+        );
 
         License[] shared = LicenseListPool.GetOrAdd(
             key,
-            static (_, list) => [.. list.Select(static x => LicensePool.GetOrAdd(x, x))],
-            slim);
+            static (_, list) => [.. list.Select(static x => LicensePool.GetOrAdd(x, x)),],
+            slim
+        );
 
         return new PurlDetail(id, shared);
     }
-
-    public bool Equals(PurlDetail? other)
-        => other is not null &&
-           Id == other.Id &&
-           Licenses.SequenceEqual(other.Licenses);
 
     public override int GetHashCode() => Id.GetHashCode();
 

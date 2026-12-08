@@ -17,7 +17,8 @@ public sealed record DigestLifetime(
     Timestamp? ClusterFirstSeenAt,
     Timestamp? ClusterLastSeenAt,
     IReadOnlyDictionary<ImageTagKey, TagSighting> Tags,
-    IReadOnlySet<Digest> Manifests)
+    IReadOnlySet<Digest> Manifests
+)
 {
     public static readonly IReadOnlySet<Digest> NoManifests = FrozenSet<Digest>.Empty;
 
@@ -33,14 +34,18 @@ public sealed record DigestLifetime(
     {
         if (other.Digest != Digest)
         {
-            throw new ArgumentException($"Cannot merge the lifetime of {other.Digest} into the one of {Digest}.", nameof(other));
+            throw new ArgumentException(
+                $"Cannot merge the lifetime of {other.Digest} into the one of {Digest}.",
+                nameof(other)
+            );
         }
 
         return MergeTags(other.Tags) with
         {
             ClusterFirstSeenAt = Timestamps.Min(ClusterFirstSeenAt, other.ClusterFirstSeenAt),
             ClusterLastSeenAt = Timestamps.Max(ClusterLastSeenAt, other.ClusterLastSeenAt),
-            Manifests = other.Manifests.IsSubsetOf(Manifests) ? Manifests : Manifests.Union(other.Manifests).ToFrozenSet(),
+            Manifests = other.Manifests.IsSubsetOf(Manifests) ? Manifests
+                : Manifests.Union(other.Manifests).ToFrozenSet(),
         };
     }
 
@@ -54,6 +59,9 @@ public sealed record DigestLifetime(
             tags[key] = tags.TryGetValue(key, out TagSighting? existing) ? existing.Merge(sighting) : sighting;
         }
 
-        return this with { Tags = tags, };
+        return this with
+        {
+            Tags = tags,
+        };
     }
 }

@@ -43,7 +43,10 @@ public static class DigestLifetimeServiceRegistrationExtensions
     }
 
     // 2nd level - services registration
-    private static void AddDistributedCacheDigestLifetimeServices(this IServiceCollection services, IConfiguration configuration)
+    private static void AddDistributedCacheDigestLifetimeServices(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         services.AddDistributedCacheServices(configuration);
 

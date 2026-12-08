@@ -10,10 +10,14 @@ public sealed record CveCatalogFetch<T>(
     string? Validator,
     string? ErrorMessage,
     Timestamp FetchedAt,
-    Timestamp NextFetchAt)
+    Timestamp NextFetchAt
+)
     where T : class
 {
     public bool IsDue(Timestamp now) => now >= NextFetchAt;
 
-    public CveCatalogFetch<T> MarkStale() => this with { NextFetchAt = new Timestamp(DateTime.MinValue), };
+    public CveCatalogFetch<T> MarkStale() => this with
+    {
+        NextFetchAt = new Timestamp(DateTime.MinValue),
+    };
 }

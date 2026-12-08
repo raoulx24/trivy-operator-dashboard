@@ -11,9 +11,7 @@ namespace TrivyOperator.Dashboard.Api.Trivy.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IEnumerable<ClusterComplianceReportDto>))]
 [JsonSerializable(typeof(ClusterComplianceReportDto))]
 [JsonSerializable(typeof(IEnumerable<ClusterComplianceReportDenormalizedDto>))]
-
 public partial class ClusterComplianceReportsApiJsonContext : JsonSerializerContext;

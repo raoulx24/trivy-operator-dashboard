@@ -12,7 +12,6 @@ namespace TrivyOperator.Dashboard.Api.Home.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(IReadOnlyList<string>))]
 [JsonSerializable(typeof(HomeTotalsDto))]
 [JsonSerializable(typeof(HomeActiveVulnerabilityDto))]
@@ -86,7 +85,6 @@ namespace TrivyOperator.Dashboard.Api.Home.Serializations;
 [JsonSerializable(typeof(HomeComplianceDto))]
 [JsonSerializable(typeof(HomeComplianceControlDto))]
 [JsonSerializable(typeof(HomeComplianceWorstControlsDto))]
-
 [JsonSerializable(typeof(HomeWhereIsVulnerabilityPackageDto))]
 [JsonSerializable(typeof(HomeWhereIsVulnerabilitySeverityDto))]
 [JsonSerializable(typeof(HomeWhereIsVulnerabilityItemDto))]
@@ -108,5 +106,4 @@ namespace TrivyOperator.Dashboard.Api.Home.Serializations;
 [JsonSerializable(typeof(HomeWhereIsCheckDto))]
 [JsonSerializable(typeof(HomeWhereIsCheckDetailItemDto))]
 [JsonSerializable(typeof(HomeWhereIsCheckDetailDto))]
-
 public partial class HomeApiJsonContext : JsonSerializerContext;

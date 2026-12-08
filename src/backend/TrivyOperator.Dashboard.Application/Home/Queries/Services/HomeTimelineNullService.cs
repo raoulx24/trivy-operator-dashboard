@@ -15,16 +15,20 @@ public class HomeTimelineNullService : QueryNullService, IHomeTimelineService
     public Task<HomeHistoryDriftNormalizedDto> GetHistoryDriftNormalized(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(
-            new HomeHistoryDriftNormalizedDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [], [], [], []));
+            new HomeHistoryDriftNormalizedDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [], [], [], [])
+        );
 
     public Task<HomeNewImagesNormalizedDto> GetNewImagesNormalized(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(
-            new HomeNewImagesNormalizedDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [], [], []));
+            new HomeNewImagesNormalizedDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [], [], [])
+        );
 
     public Task<HomeNewImagesDto> GetNewImages(int? days, HomeFilter filter, CancellationToken ctx = default) =>
         Task.FromResult(new HomeNewImagesDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), null, []));
@@ -32,15 +36,23 @@ public class HomeTimelineNullService : QueryNullService, IHomeTimelineService
     public Task<HomeNewVulnerabilitiesSummaryDto> GetNewVulnerabilitiesSummary(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
-        Task.FromResult(new HomeNewVulnerabilitiesSummaryDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), []));
+        CancellationToken ctx = default
+    ) =>
+        Task.FromResult(
+            new HomeNewVulnerabilitiesSummaryDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), [])
+        );
 
-    public Task<HomeNewFixesSummaryDto> GetNewFixesSummary(int? days, HomeFilter filter, CancellationToken ctx = default) =>
+    public Task<HomeNewFixesSummaryDto> GetNewFixesSummary(
+        int? days,
+        HomeFilter filter,
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeNewFixesSummaryDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), []));
 
     public Task<HomeKnownExploitedSummaryDto> GetKnownExploitedSummary(
         int? days,
         HomeFilter filter,
-        CancellationToken ctx = default) =>
+        CancellationToken ctx = default
+    ) =>
         Task.FromResult(new HomeKnownExploitedSummaryDto(false, Reason, DateOnly.FromDateTime(DateTime.UtcNow), []));
 }

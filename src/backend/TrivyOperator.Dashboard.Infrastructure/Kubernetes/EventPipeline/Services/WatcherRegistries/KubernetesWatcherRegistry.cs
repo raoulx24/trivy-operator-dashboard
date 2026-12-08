@@ -24,9 +24,7 @@ public class KubernetesWatcherRegistry<TKubernetesObjectList, TKubernetesObject>
     where TKubernetesObjectList : IKubernetesObject<V1ListMeta>, IItems<TKubernetesObject>
 {
     protected readonly ConcurrentDictionary<
-        WatcherScope,
-        KubernetesWatchSession<TKubernetesObjectList, TKubernetesObject>
-    > Sessions = [];
+        WatcherScope, KubernetesWatchSession<TKubernetesObjectList, TKubernetesObject>> Sessions = [];
 
     private readonly ConcurrentDictionary<WatcherScope, SemaphoreSlim> scopeLocks = [];
 

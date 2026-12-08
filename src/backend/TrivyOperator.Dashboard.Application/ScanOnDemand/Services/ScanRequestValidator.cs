@@ -12,8 +12,8 @@ namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Services;
 // registry patterns: see RegistryPatternList; the deny list wins over the allow list
 public sealed class ScanRequestValidator : IScanRequestValidator
 {
-    private readonly FrozenSet<ScanReportType> allowedReportTypes;
     private readonly RegistryPatternList allowList;
+    private readonly FrozenSet<ScanReportType> allowedReportTypes;
     private readonly RegistryPatternList denyList;
 
     public ScanRequestValidator(IOptions<ScanOnDemandOptions> options, ILogger<ScanRequestValidator> logger)
@@ -28,7 +28,10 @@ public sealed class ScanRequestValidator : IScanRequestValidator
             }
             else
             {
-                logger.LogWarning("ScanOnDemand:AllowedReportTypes contains an unknown report type: {reportType}", value);
+                logger.LogWarning(
+                    "ScanOnDemand:AllowedReportTypes contains an unknown report type: {reportType}",
+                    value
+                );
             }
         }
 
@@ -84,8 +87,8 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         return new ScanRequestValidation(image, reportTypes, errors);
     }
 
-    private static string[] Split(string? value)
-        => string.IsNullOrWhiteSpace(value)
-            ? []
-            : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    private static string[] Split(string? value) => string.IsNullOrWhiteSpace(value) ? [] : value.Split(
+        ',',
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+    );
 }

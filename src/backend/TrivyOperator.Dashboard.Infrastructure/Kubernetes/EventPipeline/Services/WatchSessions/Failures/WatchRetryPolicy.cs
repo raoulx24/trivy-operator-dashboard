@@ -15,8 +15,9 @@ public sealed class WatchRetryPolicy(IOptions<WatchersOptions> options) : IWatch
         {
             // the first 410 re-lists at once; a re-list that keeps hitting 410 backs off
             WatchFailureCategory.Gone when failure.ConsecutiveFailures <= 1 => TimeSpan.Zero,
-            WatchFailureCategory.Forbidden or WatchFailureCategory.NotFound =>
-                TimeSpan.FromSeconds(Math.Max(1, watchersOptions.PermanentFailureRetrySeconds)),
+            WatchFailureCategory.Forbidden or WatchFailureCategory.NotFound => TimeSpan.FromSeconds(
+                Math.Max(1, watchersOptions.PermanentFailureRetrySeconds)
+            ),
             _ => GetBackoff(failure.ConsecutiveFailures, watchersOptions),
         };
 
@@ -37,8 +38,8 @@ public sealed class WatchRetryPolicy(IOptions<WatchersOptions> options) : IWatch
             WatchFailureCategory.Forbidden or WatchFailureCategory.NotFound => true,
             // a 410 is handled by re-listing, throttling is the server asking us to slow down
             WatchFailureCategory.Gone or WatchFailureCategory.Throttled => false,
-            _ => failure.ConsecutiveFailures >= watchersOptions.RedAfterConsecutiveFailures
-                 || DateTime.UtcNow - failure.FailingSince >= TimeSpan.FromSeconds(watchersOptions.RedAfterSeconds),
+            _ => failure.ConsecutiveFailures >= watchersOptions.RedAfterConsecutiveFailures ||
+                 DateTime.UtcNow - failure.FailingSince >= TimeSpan.FromSeconds(watchersOptions.RedAfterSeconds),
         };
     }
 
@@ -54,6 +55,6 @@ public sealed class WatchRetryPolicy(IOptions<WatchersOptions> options) : IWatch
 
         double half = stepSeconds / 2;
 
-        return TimeSpan.FromSeconds(half + Random.Shared.NextDouble() * half);
+        return TimeSpan.FromSeconds(half + (Random.Shared.NextDouble() * half));
     }
 }

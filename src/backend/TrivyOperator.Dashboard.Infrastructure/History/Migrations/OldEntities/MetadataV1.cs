@@ -1,5 +1,4 @@
-﻿using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
-using TrivyOperator.Dashboard.Infrastructure.History.Models;
+﻿using TrivyOperator.Dashboard.Infrastructure.History.Models;
 
 namespace TrivyOperator.Dashboard.Infrastructure.History.Migrations.OldEntities;
 
@@ -14,35 +13,31 @@ public sealed class MetadataV1
     public int MediumCount { get; init; }
     public int LowCount { get; init; }
     public int UnknownCount { get; init; }
-    
+
     public int[] AddedCvesDeltas { get; init; } = [];
     public int[] DroppedCvesDeltas { get; init; } = [];
 }
 
 public static class MetadataV1Mapper
 {
-    public static HistoryMetadataPersistenceModel ToPersistence(this MetadataV1 source, string vulnerabilitiesHash)
-    {
-        return new HistoryMetadataPersistenceModel(
-            NamespaceNames:
+    public static HistoryMetadataPersistenceModel ToPersistence(this MetadataV1 source, string vulnerabilitiesHash) =>
+        new(
             [
                 source.NamespaceName.Value,
             ],
-            Registry: source.ImageRegistry,
-            Repository: source.ImageName,
-            Tag: source.ImageTag,
-            Current:
+            source.ImageRegistry,
+            source.ImageName,
+            source.ImageTag,
             [
                 source.CriticalCount,
                 source.HighCount,
                 source.MediumCount,
                 source.LowCount,
                 source.UnknownCount,
-                0
+                0,
             ],
-            VulnerabilitiesHash: vulnerabilitiesHash,
-            AddedCvesDeltas: source.AddedCvesDeltas,
-            DroppedCvesDeltas: source.DroppedCvesDeltas
+            vulnerabilitiesHash,
+            source.AddedCvesDeltas,
+            source.DroppedCvesDeltas
         );
-    }
 }

@@ -12,7 +12,12 @@ public interface IImageUpdatesService : IQueryService
     Task<IReadOnlyList<ImageUpdateInfoDto>> GetByDigest(string digest, CancellationToken ctx = default);
 
     // the builds of one tag (its history), as far as the digest lifetimes keep them
-    Task<ImageTagBuildsDto> GetTagBuilds(string registry, string repository, string tag, CancellationToken ctx = default);
+    Task<ImageTagBuildsDto> GetTagBuilds(
+        string registry,
+        string repository,
+        string tag,
+        CancellationToken ctx = default
+    );
 
     // marks every tag digest and tag list as due and wakes up the processing
     void RequestRebuild();

@@ -1,11 +1,7 @@
-﻿using Serilog;
-using Serilog.Extensions.Logging;
-using System.Runtime.InteropServices;
-using TrivyOperator.Dashboard.Application.CveDetails.Options;
+﻿using TrivyOperator.Dashboard.Application.CveDetails.Options;
 using TrivyOperator.Dashboard.Application.Hosting.Options;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
-using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace TrivyOperator.Dashboard.Composition.Configuration;
 
@@ -17,27 +13,25 @@ public static class TrivyDashboardConfigurationReader
     {
         // appsettings.{Environment}.json is optional; for local dev, appsettings.Development.json is git ignored
         // and never published
-        string environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
-                                 ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
-                                 ?? "Production";
+        string environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ??
+                                 Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
 
-        IConfigurationBuilder configurationBuilder =
-            new ConfigurationBuilder().AddJsonFile("appsettings.json", true)
-                .AddJsonFile($"appsettings.{environmentName}.json", true)
-                .AddJsonFile("serilog.config.json", true)
-                .AddEnvironmentVariables();
+        IConfigurationBuilder configurationBuilder = new ConfigurationBuilder().AddJsonFile("appsettings.json", true)
+            .AddJsonFile($"appsettings.{environmentName}.json", true)
+            .AddJsonFile("serilog.config.json", true)
+            .AddEnvironmentVariables();
         IConfiguration configuration = configurationBuilder.Build();
 
         // end of life product mappings: the shipped defaults, then an optional file (e.g. mounted from a configmap)
         // merged over them per key; both are reloaded on change
         // in k8s, use DOTNET_USE_POLLING_FILE_WATCHER=true and no subPath mount
-        configurationBuilder.AddJsonFile(DefaultEndOfLifeConfigFile, optional: true, reloadOnChange: true);
+        configurationBuilder.AddJsonFile(DefaultEndOfLifeConfigFile, true, true);
 
         string? endOfLifeConfigFile = configuration.GetValue<string>("EndOfLife:ProductMappingsFile");
 
         if (!string.IsNullOrWhiteSpace(endOfLifeConfigFile))
         {
-            configurationBuilder.AddJsonFile(endOfLifeConfigFile, optional: true, reloadOnChange: true);
+            configurationBuilder.AddJsonFile(endOfLifeConfigFile, true, true);
         }
 
         // image updates mappings: an optional file (e.g. mounted from a configmap) with ImageUpdates:RegistryMappings
@@ -46,7 +40,7 @@ public static class TrivyDashboardConfigurationReader
 
         if (!string.IsNullOrWhiteSpace(imageUpdatesMappingsFile))
         {
-            configurationBuilder.AddJsonFile(imageUpdatesMappingsFile, optional: true, reloadOnChange: true);
+            configurationBuilder.AddJsonFile(imageUpdatesMappingsFile, true, true);
         }
 
         configuration = configurationBuilder.Build();
@@ -68,7 +62,7 @@ public static class TrivyDashboardConfigurationReader
 
         return configuration;
     }
-    
+
     internal static Dictionary<string, bool> LoadEnabledTrivyReports(this IConfiguration configuration)
     {
         Dictionary<string, bool> result = new(StringComparer.OrdinalIgnoreCase);
@@ -103,53 +97,50 @@ public static class TrivyDashboardConfigurationReader
 
         return result;
     }
-    
-    internal static bool LoadUseDefaultContext(this IConfiguration config)
-        => config.GetValue<bool>("Kubernetes:UseDefaultContext");
-    
-    internal static bool LoadUseFileRepository(this IConfiguration config)
-        => !string.IsNullOrEmpty(config.GetValue<string>("FileRepository:BasePath"));
-    
-    internal static bool LoadUseStaticNamespaceService(this IConfiguration config)
-        => !string.IsNullOrWhiteSpace(config.GetValue<string>("Kubernetes:NamespaceList"));
-    
-    internal static bool LoadUseHistory(this IConfiguration config)
-        => config.GetValue<bool>("History:Enabled");
-    
-    internal static bool LoadUseScanOnDemand(this IConfiguration config)
-        => config.GetValue("ScanOnDemand:Enabled", false);
 
-    internal static bool LoadUseAuthentication(this IConfiguration config)
-        => config.GetValue("Authentication:Enabled", false);
+    internal static bool LoadUseDefaultContext(this IConfiguration config) =>
+        config.GetValue<bool>("Kubernetes:UseDefaultContext");
+
+    internal static bool LoadUseFileRepository(this IConfiguration config) =>
+        !string.IsNullOrEmpty(config.GetValue<string>("FileRepository:BasePath"));
+
+    internal static bool LoadUseStaticNamespaceService(this IConfiguration config) =>
+        !string.IsNullOrWhiteSpace(config.GetValue<string>("Kubernetes:NamespaceList"));
+
+    internal static bool LoadUseHistory(this IConfiguration config) => config.GetValue<bool>("History:Enabled");
+
+    internal static bool LoadUseScanOnDemand(this IConfiguration config) =>
+        config.GetValue("ScanOnDemand:Enabled", false);
+
+    internal static bool LoadUseAuthentication(this IConfiguration config) =>
+        config.GetValue("Authentication:Enabled", false);
 
     // the top-level PublicBaseUrl, parsed; throws for an invalid value (startup failure); https only in production
-    internal static PublicAddress LoadPublicAddress(this IConfiguration config, IHostEnvironment environment)
-        => PublicAddress.Parse(config.Get<PublicAddressOptions>()?.PublicBaseUrl, environment.IsProduction());
+    internal static PublicAddress LoadPublicAddress(this IConfiguration config, IHostEnvironment environment) =>
+        PublicAddress.Parse(config.Get<PublicAddressOptions>()?.PublicBaseUrl, environment.IsProduction());
 
-    internal static bool LoadUseGithub(this IConfiguration config)
-        => config.GetValue<bool>("GitHub:ServerCheckForUpdates");
+    internal static bool LoadUseGithub(this IConfiguration config) =>
+        config.GetValue<bool>("GitHub:ServerCheckForUpdates");
 
-    internal static bool LoadUseEndOfLife(this IConfiguration config)
-        => config.GetValue("EndOfLife:Enabled", true);
+    internal static bool LoadUseEndOfLife(this IConfiguration config) => config.GetValue("EndOfLife:Enabled", true);
 
-    internal static bool LoadUseImageUpdates(this IConfiguration config)
-        => config.GetValue("ImageUpdates:Enabled", true);
+    internal static bool LoadUseImageUpdates(this IConfiguration config) =>
+        config.GetValue("ImageUpdates:Enabled", true);
 
-    internal static bool LoadUseCveEnrichment(this IConfiguration config)
-        => config.GetValue("CveEnrichment:Enabled", true);
+    internal static bool LoadUseCveEnrichment(this IConfiguration config) =>
+        config.GetValue("CveEnrichment:Enabled", true);
 
-    internal static bool LoadUseCveEnrichmentSource(this IConfiguration config, string source)
-        => config.GetValue($"CveEnrichment:{source}:Enabled", true);
+    internal static bool LoadUseCveEnrichmentSource(this IConfiguration config, string source) =>
+        config.GetValue($"CveEnrichment:{source}:Enabled", true);
 
-    internal static bool LoadUseCveDetails(this IConfiguration config)
-        => config.GetValue("CveDetails:Enabled", true);
+    internal static bool LoadUseCveDetails(this IConfiguration config) => config.GetValue("CveDetails:Enabled", true);
 
-    internal static bool LoadCveDetailsAllowAnyCve(this IConfiguration config)
-        => config.GetValue("CveDetails:AllowAnyCve", false);
+    internal static bool LoadCveDetailsAllowAnyCve(this IConfiguration config) =>
+        config.GetValue("CveDetails:AllowAnyCve", false);
 
     // CveOrg (default) or Nvd - checked by the composition
-    internal static string LoadCveDetailsProvider(this IConfiguration config)
-        => config.GetValue("CveDetails:Provider", CveDetailsProviders.CveOrg)!.Trim();
+    internal static string LoadCveDetailsProvider(this IConfiguration config) =>
+        config.GetValue("CveDetails:Provider", CveDetailsProviders.CveOrg)!.Trim();
 
     // VulnerabilityReport or ClusterVulnerabilityReport - the only sources of CVEs and OS info
     internal static bool LoadUseAnyVulnerabilityReport(this IConfiguration config)
@@ -162,15 +153,13 @@ public static class TrivyDashboardConfigurationReader
 
     // the vulnerability reports are watched (event pipeline, slim reports and their details stores) only in the
     // default context; in the file repository and multi-context modes they are read on demand
-    internal static bool LoadWatchVulnerabilityReports(this IConfiguration config)
-        => !config.LoadUseFileRepository() && config.LoadUseDefaultContext();
-    
+    internal static bool LoadWatchVulnerabilityReports(this IConfiguration config) =>
+        !config.LoadUseFileRepository() && config.LoadUseDefaultContext();
+
     internal static int GetPort(this IConfiguration configuration, string key, int defaultPort)
     {
         string? value = configuration[key];
 
-        return int.TryParse(value, out int port) && port is >= 1024 and <= 65535
-            ? port
-            : defaultPort;
+        return int.TryParse(value, out int port) && port is >= 1024 and <= 65535 ? port : defaultPort;
     }
 }

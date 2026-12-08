@@ -11,14 +11,18 @@ public sealed record FixedVersionTimeline(
     PackageVulnerabilityKey Key,
     FixedVersionEntry Latest,
     Timestamp FirstAt,
-    Timestamp? FixSince)
+    Timestamp? FixSince
+)
 {
     // the moment the current fix appeared after the pair was first seen; null when there is no fix now or when the
     // fix was already there at the baseline (then it did not "appear", it came with the pair)
     public Timestamp? FixAppearedAt => FixSince is { } fixSince && fixSince > FirstAt ? fixSince : null;
 
     // entries oldest first; null when there are none
-    public static FixedVersionTimeline? FromEntries(PackageVulnerabilityKey key, IReadOnlyList<FixedVersionEntry> entries)
+    public static FixedVersionTimeline? FromEntries(
+        PackageVulnerabilityKey key,
+        IReadOnlyList<FixedVersionEntry> entries
+    )
     {
         if (entries.Count == 0)
         {

@@ -6,14 +6,8 @@ using TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.SbomReports;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Mappers.ToDomain;
 
-public class SbomReportMapper :
-    IResourceMapper<SbomReportCr, SbomReport>,
-    IResourceKeyProvider<SbomReportCr, Digest>
+public class SbomReportMapper : IResourceMapper<SbomReportCr, SbomReport>, IResourceKeyProvider<SbomReportCr, Digest>
 {
-    public SbomReport MapToDomain(SbomReportCr cr, SbomReport? existing)
-    {
-        return cr.ToSbom(existing);
-    }
-    
     public Digest GetKey(SbomReportCr kubernetesResource) => kubernetesResource.ToDigestKey();
+    public SbomReport MapToDomain(SbomReportCr cr, SbomReport? existing) => cr.ToSbom(existing);
 }

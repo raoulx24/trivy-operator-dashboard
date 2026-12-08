@@ -1,6 +1,5 @@
 ﻿using TrivyOperator.Dashboard.Application.CveDetails.Queries.Models;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
-using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 
 namespace TrivyOperator.Dashboard.Application.CveDetails.Queries.Services;

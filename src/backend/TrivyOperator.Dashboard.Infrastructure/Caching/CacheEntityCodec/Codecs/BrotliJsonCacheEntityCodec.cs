@@ -4,15 +4,16 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs.Abs
 
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.CacheEntityCodec.Codecs;
 
-public sealed class BrotliJsonCacheEntityCodec(CompressionLevel compressionLevel = CompressionLevel.Optimal) : ICacheEntityCodec
+public sealed class BrotliJsonCacheEntityCodec(CompressionLevel compressionLevel = CompressionLevel.Optimal)
+    : ICacheEntityCodec
 {
     public const string Name = "BrotliJson";
-    
+
     public byte[] Encode<T>(T data)
     {
         using MemoryStream output = new();
 
-        using (BrotliStream brotli = new(output, compressionLevel, leaveOpen: true))
+        using (BrotliStream brotli = new(output, compressionLevel, true))
         {
             JsonSerializer.Serialize(brotli, data);
         }
@@ -27,8 +28,7 @@ public sealed class BrotliJsonCacheEntityCodec(CompressionLevel compressionLevel
 
         T? result = JsonSerializer.Deserialize<T>(brotli);
 
-        return result ?? throw new JsonException(
-            $"Failed to deserialize '{typeof(T).FullName}'.");
+        return result ?? throw new JsonException($"Failed to deserialize '{typeof(T).FullName}'.");
     }
 
     public string CodecName => Name;

@@ -9,7 +9,7 @@ public class ComponentCr
 
     [JsonPropertyName("group")]
     public string? Group { get; init; }
-    
+
     [JsonPropertyName("hashes")]
     public HashCr[]? Hashes { get; init; }
 

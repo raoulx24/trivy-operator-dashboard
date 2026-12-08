@@ -30,7 +30,8 @@ public sealed class CveEnrichmentHousekeepingHostedService(
         {
             try
             {
-                TimeSpan interval = TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
+                TimeSpan interval =
+                    TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
                 await Task.Delay(interval, ctx);
             }
             catch (OperationCanceledException)
@@ -47,7 +48,8 @@ public sealed class CveEnrichmentHousekeepingHostedService(
                 logger.LogError(
                     ex,
                     "Error occurred while CVE enrichment housekeeping - {exceptionMessage}",
-                    ex.Message);
+                    ex.Message
+                );
             }
         }
     }
@@ -69,7 +71,8 @@ public sealed class CveEnrichmentHousekeepingHostedService(
             logger.LogDebug(
                 "CVE enrichment housekeeping - {dropped} enrichments dropped, {count} left.",
                 dropped,
-                infos.Count);
+                infos.Count
+            );
         }
     }
 }

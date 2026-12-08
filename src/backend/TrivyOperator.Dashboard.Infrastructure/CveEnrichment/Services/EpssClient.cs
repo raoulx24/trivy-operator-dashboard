@@ -1,6 +1,6 @@
-﻿using System.Net;
+﻿using Microsoft.Extensions.Options;
+using System.Net;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Abstractions;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Models;
 using TrivyOperator.Dashboard.Application.CveEnrichment.Options;
@@ -21,14 +21,16 @@ namespace TrivyOperator.Dashboard.Infrastructure.CveEnrichment.Services;
 public class EpssClient(
     HttpClient httpClient,
     IOptionsMonitor<CveEnrichmentOptions> options,
-    ILogger<EpssClient> logger) : IEpssProvider
+    ILogger<EpssClient> logger
+) : IEpssProvider
 {
     private const int MaxCveParameterLength = 1900;
 
     public async Task<CveProviderResult<EpssScore>> GetScores(
         string baseUrl,
         IReadOnlyCollection<CveId> ids,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         List<EpssScore> scores = [];
 
@@ -50,7 +52,8 @@ public class EpssClient(
     private async Task<CveProviderResult<EpssScore>> GetChunk(
         string baseUrl,
         IReadOnlyList<CveId> ids,
-        CancellationToken ctx)
+        CancellationToken ctx
+    )
     {
         string cveParameter = string.Join(',', ids.Select(static x => x.Value));
         // limit is set explicitly - the api default (100) would cut a larger chunk
@@ -71,14 +74,16 @@ public class EpssClient(
             if (!response.IsSuccessStatusCode)
             {
                 return CveProviderResult<EpssScore>.Error(
-                    $"{baseUrl} returned {(int)response.StatusCode} {response.ReasonPhrase}");
+                    $"{baseUrl} returned {(int)response.StatusCode} {response.ReasonPhrase}"
+                );
             }
 
             await using Stream content = await response.Content.ReadAsStreamAsync(timeoutCts.Token);
             EpssResponse? epssResponse = await JsonSerializer.DeserializeAsync(
                 content,
                 CveEnrichmentJsonContext.Default.EpssResponse,
-                timeoutCts.Token);
+                timeoutCts.Token
+            );
 
             if (epssResponse?.Data is null)
             {

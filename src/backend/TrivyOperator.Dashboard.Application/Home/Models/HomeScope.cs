@@ -54,4 +54,5 @@ public sealed class HomeScope(ActiveVulnerabilityTable table, IReadOnlyCollectio
 public sealed record HomeReach(
     IReadOnlySet<string> ImageKeys,
     IReadOnlySet<NamespaceName> Namespaces,
-    IReadOnlySet<Uid> Workloads);
+    IReadOnlySet<Uid> Workloads
+);

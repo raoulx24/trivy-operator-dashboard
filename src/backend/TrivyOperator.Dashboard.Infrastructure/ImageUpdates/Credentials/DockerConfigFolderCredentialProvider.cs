@@ -20,16 +20,17 @@ namespace TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Credentials;
 // the most specific key wins (longest path, then no wildcard); between equal ones, the later file (ordinal by name)
 public sealed partial class DockerConfigFolderCredentialProvider(
     IOptionsMonitor<ImageUpdatesOptions> options,
-    ILogger<DockerConfigFolderCredentialProvider> logger) : IRegistryCredentialProvider
+    ILogger<DockerConfigFolderCredentialProvider> logger
+) : IRegistryCredentialProvider
 {
     private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(60);
+    private readonly Dictionary<string, FileState> files = new(StringComparer.Ordinal);
 
     private readonly Lock syncRoot = new();
-    private readonly Dictionary<string, FileState> files = new(StringComparer.Ordinal);
     private CredentialEntry[] entries = [];
-    private string? loadedFolder;
-    private DateTime loadedAt = DateTime.MinValue;
     private string? lastFolderWarning;
+    private DateTime loadedAt = DateTime.MinValue;
+    private string? loadedFolder;
 
     public RegistryCredential? Find(string registry, string repositoryPath)
     {
@@ -92,7 +93,8 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                     "Image updates credentials loaded from {folder}: {count} entries from {files} files",
                     folder,
                     entries.Length,
-                    files.Count);
+                    files.Count
+                );
             }
 
             return entries;
@@ -106,10 +108,13 @@ public sealed partial class DockerConfigFolderCredentialProvider(
 
         try
         {
-            paths = [.. Directory.EnumerateFileSystemEntries(folder)
-                .Where(static x => !Path.GetFileName(x).StartsWith("..", StringComparison.Ordinal))
-                .Where(File.Exists)
-                .Order(StringComparer.Ordinal),];
+            paths =
+            [
+                .. Directory.EnumerateFileSystemEntries(folder)
+                    .Where(static x => !Path.GetFileName(x).StartsWith("..", StringComparison.Ordinal))
+                    .Where(File.Exists)
+                    .Order(StringComparer.Ordinal),
+            ];
             lastFolderWarning = null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -121,7 +126,8 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                 logger.LogWarning(
                     "Image updates credentials folder {folder} cannot be read - {message}. The previous credentials are kept.",
                     folder,
-                    warning);
+                    warning
+                );
                 lastFolderWarning = warning;
             }
 
@@ -191,7 +197,8 @@ public sealed partial class DockerConfigFolderCredentialProvider(
         logger.LogWarning(
             "Image updates credentials file {file} {problem}. Its previous entries (if any) are kept.",
             path,
-            problem);
+            problem
+        );
 
         return new FileState(content ?? previous?.Content, previous?.Entries ?? [], problem);
     }
@@ -211,7 +218,8 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                         "Image updates credentials: {key} is in {earlierFile} and {laterFile}; the later file wins.",
                         entry.NormalizedKey,
                         earlier,
-                        path);
+                        path
+                    );
                 }
 
                 keySources[entry.NormalizedKey] = path;
@@ -232,19 +240,20 @@ public sealed partial class DockerConfigFolderCredentialProvider(
         }
 
         JsonElement auths = document.RootElement.TryGetProperty("auths", out JsonElement value) &&
-                            value.ValueKind == JsonValueKind.Object
-            ? value
-            : document.RootElement;
+                            value.ValueKind == JsonValueKind.Object ? value : document.RootElement;
 
         List<CredentialEntry> result = [];
         string fileName = Path.GetFileName(path);
 
         foreach (JsonProperty property in auths.EnumerateObject())
         {
-            if (property.Value.ValueKind != JsonValueKind.Object ||
-                !TryParseKey(property.Name, out CredentialKey key))
+            if (property.Value.ValueKind != JsonValueKind.Object || !TryParseKey(property.Name, out CredentialKey key))
             {
-                logger.LogWarning("Image updates credentials file {file}: entry {key} is skipped.", path, property.Name);
+                logger.LogWarning(
+                    "Image updates credentials file {file}: entry {key} is skipped.",
+                    path,
+                    property.Name
+                );
                 continue;
             }
 
@@ -260,7 +269,8 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                     logger.LogWarning(
                         "Image updates credentials file {file}: entry {key} has an invalid auth value and is skipped.",
                         path,
-                        property.Name);
+                        property.Name
+                    );
                     continue;
                 }
 
@@ -279,14 +289,16 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                 password,
                 GetString(property.Value, "identitytoken"),
                 GetString(property.Value, "registrytoken"),
-                $"{fileName}:{key}");
+                $"{fileName}:{key}"
+            );
 
             if (!credential.HasBasic && credential.IdentityToken is null && credential.RegistryToken is null)
             {
                 logger.LogWarning(
                     "Image updates credentials file {file}: entry {key} has no usable credential and is skipped.",
                     path,
-                    property.Name);
+                    property.Name
+                );
                 continue;
             }
 
@@ -298,15 +310,14 @@ public sealed partial class DockerConfigFolderCredentialProvider(
 
     private static string? GetString(JsonElement element, string name) =>
         element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
+            ? value.GetString() : null;
 
     private static bool TryParseKey(string raw, out CredentialKey key)
     {
         key = default;
         string value = raw.Trim().ToLowerInvariant();
 
-        foreach (string scheme in (string[])["https://", "http://"])
+        foreach (string scheme in (string[])["https://", "http://",])
         {
             if (value.StartsWith(scheme, StringComparison.Ordinal))
             {
@@ -317,7 +328,7 @@ public sealed partial class DockerConfigFolderCredentialProvider(
 
         value = value.TrimEnd('/');
 
-        foreach (string apiVersion in (string[])["/v1", "/v2"])
+        foreach (string apiVersion in (string[])["/v1", "/v2",])
         {
             if (value.EndsWith(apiVersion, StringComparison.Ordinal))
             {
@@ -361,17 +372,19 @@ public sealed partial class DockerConfigFolderCredentialProvider(
 
     private readonly record struct CredentialKey(string Host, string? Port, string Path)
     {
-        public override string ToString()
-            => $"{Host}{(Port is null ? string.Empty : $":{Port}")}{(Path.Length == 0 ? string.Empty : $"/{Path}")}";
+        public override string ToString() =>
+            $"{Host}{(Port is null ? string.Empty : $":{Port}")}{(Path.Length == 0 ? string.Empty : $"/{Path}")}";
     }
 
     private sealed class CredentialEntry(CredentialKey key, RegistryCredential credential)
     {
-        private readonly string[] hostLabels = key.Host.Split('.');
         private readonly bool hasWildcard = key.Host.Contains('*');
+        private readonly string[] hostLabels = key.Host.Split('.');
 
         public RegistryCredential Credential { get; } = credential;
         public string NormalizedKey { get; } = key.ToString();
+
+        private int KeyPathLength => key.Path.Length;
 
         public bool Matches(string host, string? port, string repositoryPath)
         {
@@ -407,8 +420,6 @@ public sealed partial class DockerConfigFolderCredentialProvider(
 
             return byPath != 0 ? byPath : (!hasWildcard).CompareTo(!other.hasWildcard);
         }
-
-        private int KeyPathLength => key.Path.Length;
 
         private static bool LabelMatches(string pattern, string label)
         {

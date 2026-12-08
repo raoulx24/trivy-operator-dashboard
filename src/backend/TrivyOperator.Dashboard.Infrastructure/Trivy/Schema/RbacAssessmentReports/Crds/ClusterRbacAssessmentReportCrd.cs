@@ -1,5 +1,4 @@
-﻿
-using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CustomResources;
+﻿using TrivyOperator.Dashboard.Infrastructure.Kubernetes.CustomResources;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.RbacAssessmentReports.Crds;
 

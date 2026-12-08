@@ -16,7 +16,7 @@ public sealed class WatcherStateCacheTimedHostedService(
     ILogger<WatcherStateCacheTimedHostedService> logger
 ) : IHostedService, IDisposable
 {
-    private readonly TimeSpan timeFrame = TimeSpan.FromSeconds(options.Value.WatchTimeoutInSeconds * 1.1 + 60);
+    private readonly TimeSpan timeFrame = TimeSpan.FromSeconds((options.Value.WatchTimeoutInSeconds * 1.1) + 60);
 
     private bool disposed;
     private Task? executingTask;
@@ -60,7 +60,7 @@ public sealed class WatcherStateCacheTimedHostedService(
         {
             await executingTask.WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
-        
+
         logger.LogInformation("Watcher State Cache Timed Hosted Service stopped.");
     }
 
@@ -91,11 +91,14 @@ public sealed class WatcherStateCacheTimedHostedService(
             WatcherStateInfo[] expiredWatcherStates =
             [
                 .. cache.Select(kvp => kvp.Value)
-                    .Where(x => x.Status == WatcherStateStatus.Green && DateTime.UtcNow - x.LastEventMoment > timeFrame),
+                    .Where(x => x.Status == WatcherStateStatus.Green && DateTime.UtcNow - x.LastEventMoment > timeFrame
+                    ),
             ];
 
             if (expiredWatcherStates.Length == 0)
+            {
                 return;
+            }
 
             // get all registered watcher registries
             Dictionary<Type, IKubernetesWatcherRegistry> watcherRegistries = [];
@@ -117,9 +120,7 @@ public sealed class WatcherStateCacheTimedHostedService(
                 Type watchedKubernetesObjectType =
                     knownKubernetesTypeFactory.Get(expiredWatcherState.Id.WatchedKubernetesObjectType.Name);
 
-                if (watcherRegistries.TryGetValue(
-                        watchedKubernetesObjectType,
-                        out IKubernetesWatcherRegistry? watcher))
+                if (watcherRegistries.TryGetValue(watchedKubernetesObjectType, out IKubernetesWatcherRegistry? watcher))
                 {
                     await watcher.RecreateWatcher(expiredWatcherState.Id.Scope, ctx);
                 }

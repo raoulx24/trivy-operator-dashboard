@@ -8,7 +8,8 @@ public sealed record CveInfo(
     CveId Id,
     CveSourceResult<KevEntry>? Kev,
     CveSourceResult<EpssScore>? Epss,
-    CveSourceResult<EuvdEntry>? Euvd)
+    CveSourceResult<EuvdEntry>? Euvd
+)
 {
     public static CveInfo Empty(CveId id) => new(id, null, null, null);
 }

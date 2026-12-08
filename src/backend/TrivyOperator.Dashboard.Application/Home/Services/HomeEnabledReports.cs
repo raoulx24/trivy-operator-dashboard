@@ -29,25 +29,27 @@ public sealed class HomeEnabledReports(
     IExposedSecretReportService exposedSecretReportService,
     ISbomReportService sbomReportService,
     IClusterSbomReportService clusterSbomReportService,
-    IClusterComplianceReportService clusterComplianceReportService)
+    IClusterComplianceReportService clusterComplianceReportService
+)
 {
     // the names of the report types (as in the Kind of a report), in the order the page lists them
     public IReadOnlyList<string> Kinds { get; } =
     [
         .. new (string Kind, bool IsEnabled)[]
-        {
-            (nameof(VulnerabilityReport), vulnerabilityReportService.IsEnabled),
-            (nameof(ClusterVulnerabilityReport), clusterVulnerabilityReportService.IsEnabled),
-            (nameof(ConfigAuditReport), configAuditReportService.IsEnabled),
-            (nameof(ClusterConfigAuditReport), clusterConfigAuditReportService.IsEnabled),
-            (nameof(RbacAssessmentReport), rbacAssessmentReportService.IsEnabled),
-            (nameof(ClusterRbacAssessmentReport), clusterRbacAssessmentReportService.IsEnabled),
-            (nameof(InfraAssessmentReport), infraAssessmentReportService.IsEnabled),
-            (nameof(ClusterInfraAssessmentReport), clusterInfraAssessmentReportService.IsEnabled),
-            (nameof(ExposedSecretReport), exposedSecretReportService.IsEnabled),
-            (nameof(SbomReport), sbomReportService.IsEnabled),
-            (nameof(ClusterSbomReport), clusterSbomReportService.IsEnabled),
-            (nameof(ClusterComplianceReport), clusterComplianceReportService.IsEnabled),
-        }.Where(x => x.IsEnabled).Select(x => x.Kind),
+            {
+                (nameof(VulnerabilityReport), vulnerabilityReportService.IsEnabled),
+                (nameof(ClusterVulnerabilityReport), clusterVulnerabilityReportService.IsEnabled),
+                (nameof(ConfigAuditReport), configAuditReportService.IsEnabled),
+                (nameof(ClusterConfigAuditReport), clusterConfigAuditReportService.IsEnabled),
+                (nameof(RbacAssessmentReport), rbacAssessmentReportService.IsEnabled),
+                (nameof(ClusterRbacAssessmentReport), clusterRbacAssessmentReportService.IsEnabled),
+                (nameof(InfraAssessmentReport), infraAssessmentReportService.IsEnabled),
+                (nameof(ClusterInfraAssessmentReport), clusterInfraAssessmentReportService.IsEnabled),
+                (nameof(ExposedSecretReport), exposedSecretReportService.IsEnabled),
+                (nameof(SbomReport), sbomReportService.IsEnabled),
+                (nameof(ClusterSbomReport), clusterSbomReportService.IsEnabled),
+                (nameof(ClusterComplianceReport), clusterComplianceReportService.IsEnabled),
+            }.Where(x => x.IsEnabled)
+            .Select(x => x.Kind),
     ];
 }

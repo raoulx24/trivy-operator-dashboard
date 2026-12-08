@@ -39,7 +39,7 @@ public sealed class GitHubReleaseCacheTimedHostedService(
 
         stoppingCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         jobs.Register(new JobDefinition(JobName, JobName, TimeSpan.FromMinutes(timeFrameInMinutes)));
-        timer =new Timer(Execute, null, TimeSpan.Zero, TimeSpan.FromMinutes(timeFrameInMinutes));
+        timer = new Timer(Execute, null, TimeSpan.Zero, TimeSpan.FromMinutes(timeFrameInMinutes));
 
         return Task.CompletedTask;
     }
@@ -64,7 +64,7 @@ public sealed class GitHubReleaseCacheTimedHostedService(
         {
             await executingTask.WaitAsync(cancellationToken).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
-        
+
         logger.LogInformation("GitHub Release Cache Timed Hosted Service stopped.");
     }
 
@@ -114,7 +114,7 @@ public sealed class GitHubReleaseCacheTimedHostedService(
                 options.Value.BaseTrivyDashboardRepoUrl,
                 cancellationToken
             );
-            
+
             if (latestRelease != null)
             {
                 releases =

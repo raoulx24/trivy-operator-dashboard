@@ -9,7 +9,8 @@ public sealed record ScanReports(
     Digest ImageDigest,
     VulnerabilityReport? VulnerabilityReport,
     ExposedSecretReport? ExposedSecretReport,
-    SbomReport? SbomReport)
+    SbomReport? SbomReport
+)
 {
     public IReadOnlySet<ScanReportType> Present
     {

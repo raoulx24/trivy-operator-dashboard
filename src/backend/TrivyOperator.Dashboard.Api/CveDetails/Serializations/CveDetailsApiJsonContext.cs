@@ -11,9 +11,7 @@ namespace TrivyOperator.Dashboard.Api.CveDetails.Serializations;
 )]
 [JsonSerializable(typeof(ProblemDetails))]
 [JsonSerializable(typeof(ValidationProblemDetails))]
-
 [JsonSerializable(typeof(CveDetailsDto))]
 [JsonSerializable(typeof(CveDetailsCvssDto))]
 [JsonSerializable(typeof(CveDetailsReferenceDto))]
-
 public partial class CveDetailsApiJsonContext : JsonSerializerContext;

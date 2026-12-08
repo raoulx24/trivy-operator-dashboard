@@ -11,11 +11,9 @@ internal static class KubernetesCompositionResolver
             return KubernetesCompositionMode.Disabled;
         }
 
-        return configuration.LoadUseDefaultContext()
-            ? KubernetesCompositionMode.DefaultContext
+        return configuration.LoadUseDefaultContext() ? KubernetesCompositionMode.DefaultContext
             : KubernetesCompositionMode.MultiContext;
     }
-
 }
 
 internal enum KubernetesCompositionMode

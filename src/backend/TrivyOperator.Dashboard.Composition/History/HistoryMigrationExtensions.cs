@@ -1,4 +1,4 @@
-﻿﻿using TrivyOperator.Dashboard.Composition.DistributedCache;
+﻿using TrivyOperator.Dashboard.Composition.DistributedCache;
 using TrivyOperator.Dashboard.Infrastructure.History.Migrations;
 using TrivyOperator.Dashboard.Infrastructure.History.Migrations.Migrator.Abstractions;
 

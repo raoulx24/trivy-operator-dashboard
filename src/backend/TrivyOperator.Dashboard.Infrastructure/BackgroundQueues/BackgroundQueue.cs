@@ -7,9 +7,9 @@ namespace TrivyOperator.Dashboard.Infrastructure.BackgroundQueues;
 public class BackgroundQueue<TObject> : IBackgroundQueue<TObject>
     where TObject : class
 {
+    private readonly BoundedChannelOptions boundedChannelOptions;
     private readonly ILogger<BackgroundQueue<TObject>> logger;
     private Channel<TObject>? queue;
-    private readonly BoundedChannelOptions boundedChannelOptions;
 
     public BackgroundQueue(IOptions<BackgroundQueueOptions> options, ILogger<BackgroundQueue<TObject>> logger)
     {
@@ -23,10 +23,7 @@ public class BackgroundQueue<TObject> : IBackgroundQueue<TObject>
         logger.LogDebug("Started BackgroundQueue for {objectType}.", typeof(TObject).Name);
     }
 
-    public void StartQueue()
-    {
-        queue ??= Channel.CreateBounded<TObject>(boundedChannelOptions);
-    }
+    public void StartQueue() => queue ??= Channel.CreateBounded<TObject>(boundedChannelOptions);
 
     public async ValueTask QueueBackgroundWorkItemAsync(TObject enqueuedObject, CancellationToken ctx = default)
     {
@@ -71,13 +68,7 @@ public class BackgroundQueue<TObject> : IBackgroundQueue<TObject>
         return null;
     }
 
-    private void LogQueue() => logger.LogDebug(
-        "Queueing {objectType}",
-        typeof(TObject).Name
-    );
+    private void LogQueue() => logger.LogDebug("Queueing {objectType}", typeof(TObject).Name);
 
-    private void LogDequeue() => logger.LogDebug(
-        "Dequeued {objectType}",
-        typeof(TObject).Name
-    );
+    private void LogDequeue() => logger.LogDebug("Dequeued {objectType}", typeof(TObject).Name);
 }

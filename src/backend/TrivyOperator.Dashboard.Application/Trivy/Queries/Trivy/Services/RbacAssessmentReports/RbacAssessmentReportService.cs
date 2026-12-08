@@ -1,5 +1,4 @@
-﻿using TrivyOperator.Dashboard.Application.Shared.Queries;
-using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
+﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Services;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.RbacAssessmentReports.Abstractions;
@@ -10,41 +9,47 @@ using TrivyOperator.Dashboard.Domain.Trivy.Entities;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.RbacAssessmentReports;
 
-public class RbacAssessmentReportService(
-    IResourceProvider<RbacAssessmentReport, Uid> resourceProvider
-) : QueryService, IRbacAssessmentReportService
+public class RbacAssessmentReportService(IResourceProvider<RbacAssessmentReport, Uid> resourceProvider)
+    : QueryService, IRbacAssessmentReportService
 {
     public async Task<IEnumerable<RbacAssessmentReportDto>> GetRbacAssessmentReportDtos(
         TrivyReportFilter filter,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
-        IReadOnlyList<RbacAssessmentReport> reports = await TrivyQuerySupport.GetResources(resourceProvider, filter, ctx);
+        IReadOnlyList<RbacAssessmentReport> reports = await TrivyQuerySupport.GetResources(
+            resourceProvider,
+            filter,
+            ctx
+        );
 
         return reports.Select(x => x.ToDto(filter));
     }
-    
+
     public async Task<RbacAssessmentReportDto?> GetRbacAssessmentReportDtoByUid(
         string uid,
-        CancellationToken ctx = default)
+        CancellationToken ctx = default
+    )
     {
         RbacAssessmentReport? report = await resourceProvider.GetResource(new Uid(uid), ctx);
-        
+
         return report?.ToDto();
     }
 
-    public async Task<IEnumerable<RbacAssessmentReportDenormalizedDto>>
-        GetRbacAssessmentReportDenormalizedDtos(
-            string? namespaceName = null,
-            CancellationToken ctx = default)
+    public async Task<IEnumerable<RbacAssessmentReportDenormalizedDto>> GetRbacAssessmentReportDenormalizedDtos(
+        string? namespaceName = null,
+        CancellationToken ctx = default
+    )
     {
         IReadOnlyList<RbacAssessmentReport> result = await TrivyQuerySupport.GetResources(
-            resourceProvider, 
+            resourceProvider,
             namespaceName,
-            ctx);
+            ctx
+        );
 
         return result.SelectMany(report => report.ToDenormalizedDtos());
     }
-    
+
     public async Task<string[]> GetActiveNamespaces(CancellationToken ctx = default)
     {
         IReadOnlySet<string> result = await TrivyQuerySupport.GetActiveNamespaces(resourceProvider, ctx);

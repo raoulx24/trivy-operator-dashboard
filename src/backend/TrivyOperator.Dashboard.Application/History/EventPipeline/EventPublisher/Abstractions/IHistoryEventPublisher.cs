@@ -4,7 +4,7 @@ using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
 namespace TrivyOperator.Dashboard.Application.History.EventPipeline.EventPublisher.Abstractions;
 
 public interface IHistoryEventPublisher<in THistoryResource>
-where THistoryResource : class
+    where THistoryResource : class
 {
     Task Publish(
         ResourceLocation key,

@@ -2,10 +2,10 @@
 
 public readonly record struct NamespaceNameV1
 {
-    public string Value { get; }
-
     public NamespaceNameV1(string value)
     {
         Value = value.ToLowerInvariant();
     }
+
+    public string Value { get; }
 }

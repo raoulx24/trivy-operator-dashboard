@@ -12,10 +12,22 @@ public sealed class JobStatusRegistry : IJobStatusRegistry
         statuses.AddOrUpdate(
             definition.Name,
             _ => New(definition.Name, definition.Group, definition.Interval),
-            (_, current) => current with { Group = definition.Group, Interval = definition.Interval, });
+            (_, current) => current with
+            {
+                Group = definition.Group,
+                Interval = definition.Interval,
+            }
+        );
 
     public void Started(string name) =>
-        Update(name, current => current with { State = JobState.Running, LastStartedAt = DateTime.UtcNow, });
+        Update(
+            name,
+            current => current with
+            {
+                State = JobState.Running,
+                LastStartedAt = DateTime.UtcNow,
+            }
+        );
 
     public void Succeeded(string name, string? summary = null, DateTime? nextRunAt = null) =>
         Update(
@@ -34,7 +46,8 @@ public sealed class JobStatusRegistry : IJobStatusRegistry
                     LastError = null,
                     ConsecutiveFailures = 0,
                 };
-            });
+            }
+        );
 
     public void Failed(string name, string error, DateTime? nextRunAt = null) =>
         Update(
@@ -51,7 +64,8 @@ public sealed class JobStatusRegistry : IJobStatusRegistry
                     LastError = error,
                     ConsecutiveFailures = current.ConsecutiveFailures + 1,
                 };
-            });
+            }
+        );
 
     public void Skipped(string name, string reason) =>
         Update(
@@ -67,7 +81,8 @@ public sealed class JobStatusRegistry : IJobStatusRegistry
                     NextRunAt = NextRun(current, now, null),
                     Summary = reason,
                 };
-            });
+            }
+        );
 
     public IReadOnlyList<JobStatus> GetAll() =>
         [.. statuses.Values.OrderBy(x => x.Group, StringComparer.Ordinal).ThenBy(x => x.Name, StringComparer.Ordinal),];

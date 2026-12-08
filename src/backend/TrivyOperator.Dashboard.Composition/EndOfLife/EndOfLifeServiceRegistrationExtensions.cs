@@ -39,7 +39,8 @@ public static class EndOfLifeServiceRegistrationExtensions
 
             case EndOfLifeCompositionMode.NoVulnerabilityReports:
                 CompositionLogger.Logger?.LogInformation(
-                    "End of Life related services are disabled - no vulnerability reports are enabled");
+                    "End of Life related services are disabled - no vulnerability reports are enabled"
+                );
                 services.AddScoped<IEndOfLifeService, EndOfLifeNullService>();
                 return;
 
@@ -68,9 +69,10 @@ public static class EndOfLifeServiceRegistrationExtensions
         services.AddSingleton<IEndOfLifeRefreshTrigger, EndOfLifeRefreshTrigger>();
 
         services.AddHttpClient<IEndOfLifeProvider, EndOfLifeClient>(client =>
-        {
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
-        });
+            {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd(Constants.UserAgentName);
+            }
+        );
 
         services.AddHostedService<EndOfLifeTimedHostedService>();
 

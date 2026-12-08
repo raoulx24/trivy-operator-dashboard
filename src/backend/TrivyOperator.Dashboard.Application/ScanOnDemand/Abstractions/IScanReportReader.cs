@@ -10,5 +10,6 @@ public interface IScanReportReader
     Task<ScanReports> ReadAsync(
         ResourceName podName,
         IReadOnlySet<ScanReportType> types,
-        CancellationToken ctx = default);
+        CancellationToken ctx = default
+    );
 }

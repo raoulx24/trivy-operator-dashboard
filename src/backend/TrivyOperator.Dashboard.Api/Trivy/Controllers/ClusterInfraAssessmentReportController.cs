@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TrivyOperator.Dashboard.Application.Shared.Queries;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
-using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Services.ClusterInfraAssessmentReports.Abstractions;
+using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Shared;
 
 namespace TrivyOperator.Dashboard.Api.Trivy.Controllers;
 
@@ -13,12 +13,14 @@ public class ClusterInfraAssessmentReportController(
 ) : ControllerBase
 {
     [HttpGet(Name = "GetClusterInfraAssessmentReportDtos")]
-    [ProducesResponseType(typeof(IEnumerable<ClusterInfraAssessmentReportDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IEnumerable<ClusterInfraAssessmentReportDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> Get(
-        [FromQuery] string? excludedSeverities,
-        CancellationToken ctx = default)
+    public async Task<IActionResult> Get([FromQuery] string? excludedSeverities, CancellationToken ctx = default)
     {
         QueryResponse<TrivyReportFilter> filter = TrivyReportFilter.Create(null, excludedSeverities);
 
@@ -32,24 +34,24 @@ public class ClusterInfraAssessmentReportController(
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetByUid(
-        string uid,
-        CancellationToken ctx = default)
+    public async Task<IActionResult> GetByUid(string uid, CancellationToken ctx = default)
     {
         ClusterInfraAssessmentReportDto? result =
-            await clusterInfraAssessmentReportService
-                .GetClusterInfraAssessmentReportDtoByUid(uid, ctx);
+            await clusterInfraAssessmentReportService.GetClusterInfraAssessmentReportDtoByUid(uid, ctx);
 
-        return result is null
-            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Cluster infra assessment report not found")
-            : Ok(result);
+        return result is null ? Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Cluster infra assessment report not found"
+        ) : Ok(result);
     }
 
     [HttpGet("denormalized", Name = "GetClusterInfraAssessmentReportDenormalizedDtos")]
-    [ProducesResponseType(typeof(IEnumerable<ClusterInfraAssessmentReportDenormalizedDto>), StatusCodes.Status200OK, "application/json")]
+    [ProducesResponseType(
+        typeof(IEnumerable<ClusterInfraAssessmentReportDenormalizedDto>),
+        StatusCodes.Status200OK,
+        "application/json"
+    )]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError, "application/problem+json")]
-    public async Task<IActionResult> GetDenormalized(
-        CancellationToken ctx = default) =>
-        Ok(await clusterInfraAssessmentReportService
-            .GetClusterInfraAssessmentReportDenormalizedDtos(ctx));
+    public async Task<IActionResult> GetDenormalized(CancellationToken ctx = default) =>
+        Ok(await clusterInfraAssessmentReportService.GetClusterInfraAssessmentReportDenormalizedDtos(ctx));
 }

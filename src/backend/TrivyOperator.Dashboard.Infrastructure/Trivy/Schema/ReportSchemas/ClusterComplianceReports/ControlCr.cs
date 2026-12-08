@@ -10,7 +10,7 @@ public class ControlCr
 
     [JsonPropertyName("commands")]
     public CheckCr[]? Commands { get; init; }
-    
+
     [JsonPropertyName("defaultStatus")]
     public string? DefaultStatus { get; init; }
 

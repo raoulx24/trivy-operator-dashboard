@@ -86,14 +86,16 @@ public sealed class DigestLifetimeRetentionTimedHostedService(
 
         // the lifetimes are read before the reports: a digest that starts running in between is in the reports
         IReadOnlyDictionary<Digest, DigestLifetime> lifetimes = await store.GetAllAsync(ctx);
-        HashSet<Digest> running = [.. (await vulnerabilityReports.GetResources(ctx)).Select(static x => x.ImageDigest),];
+        HashSet<Digest> running =
+            [.. (await vulnerabilityReports.GetResources(ctx)).Select(static x => x.ImageDigest),];
 
         Digest[] expired =
         [
             .. lifetimes.Values
                 .Where(x => (x.LastSeenAt is not { } last || last < cutoff) &&
                             !running.Contains(x.Digest) &&
-                            !x.Manifests.Any(running.Contains))
+                            !x.Manifests.Any(running.Contains)
+                )
                 .Select(static x => x.Digest),
         ];
 
@@ -104,12 +106,14 @@ public sealed class DigestLifetimeRetentionTimedHostedService(
             logger.LogInformation(
                 "Digest lifetimes retention - {removed} digests not seen since {cutoff} removed",
                 removed,
-                cutoff);
+                cutoff
+            );
         }
 
         jobs.Succeeded(
             JobName,
             removed > 0 ? $"{removed} removed" : "nothing to remove",
-            DateTime.UtcNow + GetInterval());
+            DateTime.UtcNow + GetInterval()
+        );
     }
 }

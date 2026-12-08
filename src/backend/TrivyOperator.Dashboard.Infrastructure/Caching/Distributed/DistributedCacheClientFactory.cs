@@ -3,7 +3,8 @@ using TrivyOperator.Dashboard.Infrastructure.Caching.Distributed.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.Distributed;
 
-public sealed class DistributedCacheClientFactory(DistributedCacheConnectionProvider provider) : IDistributedCacheClientFactory
+public sealed class DistributedCacheClientFactory(DistributedCacheConnectionProvider provider)
+    : IDistributedCacheClientFactory
 {
     public async Task<IDatabase> GetDatabase(CancellationToken ct = default)
     {

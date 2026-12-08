@@ -7,14 +7,14 @@ using TrivyOperator.Dashboard.Api.Alerts.Serializations;
 using TrivyOperator.Dashboard.Api.AppVersions.Serializations;
 using TrivyOperator.Dashboard.Api.Authentication.Serializations;
 using TrivyOperator.Dashboard.Api.BackendSettings.Serializations;
+using TrivyOperator.Dashboard.Api.CveDetails.Serializations;
 using TrivyOperator.Dashboard.Api.CveEnrichment.Serializations;
 using TrivyOperator.Dashboard.Api.EndOfLife.Serializations;
-using TrivyOperator.Dashboard.Api.ImageOverview.Serializations;
-using TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 using TrivyOperator.Dashboard.Api.History.Serializations;
 using TrivyOperator.Dashboard.Api.Home.Serializations;
+using TrivyOperator.Dashboard.Api.ImageOverview.Serializations;
+using TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 using TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
-using TrivyOperator.Dashboard.Api.CveDetails.Serializations;
 using TrivyOperator.Dashboard.Api.Serialization;
 using TrivyOperator.Dashboard.Api.Trivy.Serializations;
 using TrivyOperator.Dashboard.Application.Hosting.Options;
@@ -26,7 +26,8 @@ using TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 using JsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 using IPNetwork = System.Net.IPNetwork;
 using KubernetesApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.KubernetesApiJsonContext;
-using KubernetesNamespacesApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.KubernetesNamespacesApiJsonContext;
+using KubernetesNamespacesApiJsonContext =
+    TrivyOperator.Dashboard.Api.Kubernetes.Serializations.KubernetesNamespacesApiJsonContext;
 using WatcherStatusApiJsonContext = TrivyOperator.Dashboard.Api.Kubernetes.Serializations.WatcherStatusApiJsonContext;
 
 
@@ -37,7 +38,8 @@ public static class ApiServiceRegistrationExtensions
     public static void AddApiServices(
         this IServiceCollection services,
         IConfiguration configuration,
-        IHostEnvironment environment)
+        IHostEnvironment environment
+    )
     {
         services.Configure<JsonOptions>(options => ConfigureJson(options.SerializerOptions));
 
@@ -67,15 +69,14 @@ public static class ApiServiceRegistrationExtensions
             services.AddEndpointsApiExplorer();
 
             services.AddSwaggerGen(options =>
-            {
-                options.SupportNonNullableReferenceTypes();
-            });
+                {
+                    options.SupportNonNullableReferenceTypes();
+                }
+            );
         }
 
-        services
-            .AddControllersWithViews(ConfigureMvcOptions)
-            .AddJsonOptions(options =>
-                ConfigureJson(options.JsonSerializerOptions));
+        services.AddControllersWithViews(ConfigureMvcOptions)
+            .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
     }
 
     // who may set X-Forwarded-*; both lists empty: everybody (the middleware's rule when both are empty)
@@ -86,47 +87,49 @@ public static class ApiServiceRegistrationExtensions
             configuration.GetSection("ForwardedHeaders").Get<TrustedProxyOptions>() ?? new TrustedProxyOptions();
 
         List<IPNetwork> knownNetworks = SplitList(trustedProxyOptions.KnownNetworks)
-            .Select(value => IPNetwork.TryParse(value, out IPNetwork network)
-                ? network
+            .Select(value => IPNetwork.TryParse(value, out IPNetwork network) ? network
                 : throw new InvalidOperationException(
-                    $"ForwardedHeaders:KnownNetworks: '{value}' is not a CIDR (e.g. 10.244.0.0/16)"))
+                    $"ForwardedHeaders:KnownNetworks: '{value}' is not a CIDR (e.g. 10.244.0.0/16)"
+                )
+            )
             .ToList();
         List<IPAddress> knownProxies = SplitList(trustedProxyOptions.KnownProxies)
-            .Select(value => IPAddress.TryParse(value, out IPAddress? address)
-                ? address
-                : throw new InvalidOperationException($"ForwardedHeaders:KnownProxies: '{value}' is not an IP address"))
+            .Select(value => IPAddress.TryParse(value, out IPAddress? address) ? address
+                : throw new InvalidOperationException($"ForwardedHeaders:KnownProxies: '{value}' is not an IP address")
+            )
             .ToList();
 
         if (knownNetworks.Count == 0 && knownProxies.Count == 0 && configuration.LoadUseAuthentication())
         {
             CompositionLogger.Logger?.LogWarning(
                 "ForwardedHeaders:KnownNetworks and KnownProxies are empty - X-Forwarded-* headers are trusted from " +
-                "anybody reaching the pod (client IP in the logs, scheme and host can be faked); set the ingress networks");
+                "anybody reaching the pod (client IP in the logs, scheme and host can be faked); set the ingress networks"
+            );
         }
 
         services.Configure<ForwardedHeadersOptions>(options =>
-        {
-            // X-Forwarded-Prefix: the ingress path (e.g. NGINX: nginx.ingress.kubernetes.io/x-forwarded-prefix), set as
-            // the request path base; PublicBaseUrl with a path wins over it (UseApiPipeline)
-            options.ForwardedHeaders =
-                ForwardedHeaders.XForwardedFor |
-                ForwardedHeaders.XForwardedProto |
-                ForwardedHeaders.XForwardedHost |
-                ForwardedHeaders.XForwardedPrefix;
-
-            options.KnownIPNetworks.Clear();
-            options.KnownProxies.Clear();
-
-            foreach (IPNetwork network in knownNetworks)
             {
-                options.KnownIPNetworks.Add(network);
-            }
+                // X-Forwarded-Prefix: the ingress path (e.g. NGINX: nginx.ingress.kubernetes.io/x-forwarded-prefix), set as
+                // the request path base; PublicBaseUrl with a path wins over it (UseApiPipeline)
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor |
+                                           ForwardedHeaders.XForwardedProto |
+                                           ForwardedHeaders.XForwardedHost |
+                                           ForwardedHeaders.XForwardedPrefix;
 
-            foreach (IPAddress proxy in knownProxies)
-            {
-                options.KnownProxies.Add(proxy);
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+
+                foreach (IPNetwork network in knownNetworks)
+                {
+                    options.KnownIPNetworks.Add(network);
+                }
+
+                foreach (IPAddress proxy in knownProxies)
+                {
+                    options.KnownProxies.Add(proxy);
+                }
             }
-        });
+        );
     }
 
     // CORS and the same-origin check share one origin rule; with authentication on or off
@@ -143,18 +146,19 @@ public static class ApiServiceRegistrationExtensions
 
         CompositionLogger.Logger?.LogInformation(
             "Cross-origin requests allowed from: {AllowedOrigins}",
-            configuredOrigins.Count > 0 ? string.Join(", ", configuredOrigins) : "none");
+            configuredOrigins.Count > 0 ? string.Join(", ", configuredOrigins) : "none"
+        );
 
         services.AddSingleton(allowedOriginsPolicy);
         services.AddSingleton<SameOriginRequestMiddleware>();
 
-        services.AddCors(options =>
-            options.AddDefaultPolicy(configurePolicy =>
-                configurePolicy
-                    .SetIsOriginAllowed(allowedOriginsPolicy.IsAllowed)
+        services.AddCors(options => options.AddDefaultPolicy(configurePolicy =>
+                configurePolicy.SetIsOriginAllowed(allowedOriginsPolicy.IsAllowed)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
-                    .AllowCredentials()));
+                    .AllowCredentials()
+            )
+        );
     }
 
     private static IEnumerable<string> SplitList(string? value) =>

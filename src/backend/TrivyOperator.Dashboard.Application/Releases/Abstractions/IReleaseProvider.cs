@@ -1,5 +1,4 @@
-﻿
-using TrivyOperator.Dashboard.Domain.Releases.Entities;
+﻿using TrivyOperator.Dashboard.Domain.Releases.Entities;
 
 namespace TrivyOperator.Dashboard.Application.Releases.Abstractions;
 
