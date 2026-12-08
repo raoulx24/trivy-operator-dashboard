@@ -49,7 +49,7 @@ git commit -m "style: apply jb cleanupcode to backend"
 ```
 
 ```powershell
-"$(git rev-parse HEAD)" | Add-Content -Encoding ascii .git-blame-ignore-revs
+Add-Content -Encoding ascii .git-blame-ignore-revs "$(git rev-parse HEAD)"
 ```
 
 ```powershell
@@ -123,6 +123,31 @@ npm install
 ```sh
 npm run lint
 npm run lint:fix
+```
+
+`lint:fix` runs ESLint (`--fix`) and then Prettier (`--write`). ESLint errors stop it before Prettier runs; use
+`npm run prettier:fix` to run Prettier alone.
+
+A mass reformat must be its own commit, containing nothing else. After building (`npm run build`), commit it and add its
+hash to [.git-blame-ignore-revs](.git-blame-ignore-revs) so `git blame` skips it (see "Code cleanup" in the Backend
+section for the setup):
+
+```powershell
+git add -u src/frontend
+```
+
+```powershell
+git commit -m "style: apply prettier to frontend"
+```
+
+```powershell
+Add-Content -Encoding ascii .git-blame-ignore-revs "$(git rev-parse HEAD)"
+```
+
+To redo a run after changing a rule (discards uncommitted changes under `src/frontend`):
+
+```powershell
+git restore -- src/frontend
 ```
 
 ## Build
