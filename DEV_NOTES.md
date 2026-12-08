@@ -12,6 +12,63 @@
 - If needed, the [k8s.create.kubeconfig.for.sa.ps1](tools/k8s.create.kubeconfig.for.sa.ps1) script can be used for the
   creation of custom kube config file(s).
 
+## Code cleanup (JetBrains cleanupcode)
+
+The tool is pinned in [dotnet-tools.json](src/backend/dotnet-tools.json); rules come from
+[.editorconfig](src/backend/.editorconfig).
+
+```powershell
+dotnet tool restore
+```
+
+Run from `src/backend` (personal/global Rider settings are disabled so the result is reproducible):
+
+```powershell
+dotnet jb cleanupcode TrivyOperator.Dashboard.sln --include="**/*.cs" --disable-settings-layers="GlobalAll;GlobalPerProduct;SolutionPersonal;ProjectPersonal" --no-updates
+```
+
+To redo a run after changing a rule (discards uncommitted changes under `src/backend`):
+
+```powershell
+git restore -- src/backend
+```
+
+Commit the cleanup as its own commit, containing nothing else, then add its hash to
+[.git-blame-ignore-revs](.git-blame-ignore-revs) so `git blame` skips it:
+
+```powershell
+dotnet build src/backend/TrivyOperator.Dashboard.sln
+```
+
+```powershell
+git add -u src/backend
+```
+
+```powershell
+git commit -m "style: apply jb cleanupcode to backend"
+```
+
+```powershell
+"$(git rev-parse HEAD)" | Add-Content -Encoding ascii .git-blame-ignore-revs
+```
+
+```powershell
+git add .git-blame-ignore-revs
+```
+
+```powershell
+git commit -m "chore: add .git-blame-ignore-revs"
+```
+
+Once per clone, enable it locally (GitHub reads the file automatically):
+
+```powershell
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
+
+Notes: do not rebase/amend the cleanup commit afterwards (its hash would change), and do not squash-merge it
+(the hash would disappear); use a merge or rebase merge.
+
 # Frontend
 
 ## Windows with nvm
