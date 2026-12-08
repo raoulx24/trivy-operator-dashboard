@@ -25,7 +25,7 @@ export class NavBarVisibilityService {
   // overlaying it, which would cover the first controls of the page (e.g. the search box)
   private readonly atTop = signal(window.scrollY <= 0);
   readonly isAtTop = this.atTop.asReadonly();
-  readonly collapsed =computed(() => this.hideRequested() && (this.hidden() || !this.atTop()));
+  readonly collapsed = computed(() => this.hideRequested() && (this.hidden() || !this.atTop()));
 
   hide(owner: object) {
     if (this.owners().has(owner)) return;

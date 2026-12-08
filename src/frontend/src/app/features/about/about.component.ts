@@ -15,8 +15,8 @@ import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.compo
 import { VersionUtils } from '@shared/utils/version.utils';
 import { AboutCredits } from './about.types';
 
-import { injectLogger } from '@core/logging/inject-logger';
 import { findNavEntry } from '@core/layout/nav-menu/nav-menu.items';
+import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';

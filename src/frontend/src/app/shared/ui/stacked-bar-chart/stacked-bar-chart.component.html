@@ -1,28 +1,31 @@
 @if (width() > 0) {
   <svg
+    role="img"
     class="stacked-bar-chart"
-    [style.--grow-time]="grow() + 'ms'"
+    [attr.height]="height()"
+    [attr.width]="width()"
     [style.--chart-height]="height() + 'px'"
-    [attr.width]="width()" [attr.height]="height()" role="img">
+    [style.--grow-time]="grow() + 'ms'"
+  >
     @for (bar of bars(); track bar.index) {
       <g
         class="column"
-        [class.has-value]="bar.total > 0"
         [class.clickable]="clickable() && bar.total > 0"
+        [class.has-value]="bar.total > 0"
         (click)="onBarClick(bar)"
         (mouseenter)="tipShow.emit({ context: tipContext(bar), event: $event })"
-        (mousemove)="tipMove.emit($event)"
         (mouseleave)="tipHide.emit()"
+        (mousemove)="tipMove.emit($event)"
       >
         <!-- the slot: the hit area of the column, and the track when it is highlighted -->
         <rect
-          class="slot"
-          [class.highlighted]="bar.highlighted"
-          [attr.x]="bar.x"
           y="0"
-          [attr.width]="bar.width"
+          class="slot"
           [attr.height]="height()"
           [attr.rx]="trackRadius"
+          [attr.width]="bar.width"
+          [attr.x]="bar.x"
+          [class.highlighted]="bar.highlighted"
         />
         @if (bar.total > 0) {
           <!-- a bar with new data is re-created (a loop of one), so that its growth runs again when the data is received -->
@@ -40,15 +43,14 @@
         } @else {
           <rect
             class="dash"
-            [attr.x]="bar.x"
-            [attr.y]="height() - dashHeight"
-            [attr.width]="bar.width"
             [attr.height]="dashHeight"
             [attr.rx]="dashHeight / 2"
+            [attr.width]="bar.width"
+            [attr.x]="bar.x"
+            [attr.y]="height() - dashHeight"
           />
         }
       </g>
     }
   </svg>
 }
-

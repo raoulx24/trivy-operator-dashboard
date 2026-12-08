@@ -5,14 +5,14 @@ import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal
 import { SbomReportService } from '@api/services/sbom-report.service';
 import { sbomReportDenormalizedColumns } from '../sbom-reports.constants';
 
-import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
+import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { SelectedDtosEvent, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
-import { namespacedArrayColumns } from '@shared/constants/generic.constants';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
+import { namespacedArrayColumns } from '@shared/constants/generic.constants';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 
 // one row per image, in all its namespaces: the namespaces joined, for sorting and filtering in trivy table
 type SbomReportImageMinimalTableDto = SbomReportImageMinimalDto & {

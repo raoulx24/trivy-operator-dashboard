@@ -77,7 +77,11 @@ export class SbomNavigatorComponent {
   protected readonly dimmedNodeIds = computed<ReadonlySet<string> | null>(() => {
     const matched = this.matchedBomRefs();
     if (!matched) return null;
-    return new Set(this.graph().nodes.map((x) => x.id).filter((id) => !matched.has(id)));
+    return new Set(
+      this.graph()
+        .nodes.map((x) => x.id)
+        .filter((id) => !matched.has(id)),
+    );
   });
 
   // the bomRef to refocus generic-sbom on

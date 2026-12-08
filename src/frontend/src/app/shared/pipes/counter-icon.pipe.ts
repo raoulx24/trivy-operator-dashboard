@@ -20,6 +20,6 @@ export class CounterIconPipe implements PipeTransform {
       // return 'pi pi-arrow-circle-down';
     }
 
-    return "";
+    return '';
   }
 }

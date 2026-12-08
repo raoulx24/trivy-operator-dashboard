@@ -4,10 +4,10 @@
   [expanded]="isExpanded()"
   [fillGap]="!isExpanded()"
   [help]="help"
+  [hideNavWhenExpanded]="true"
   [hint]="hint()"
   [refreshable]="true"
   [state]="state()"
-  [hideNavWhenExpanded]="true"
   (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
@@ -20,7 +20,8 @@
         <div class="flex flex-wrap items-baseline gap-x-2">
           <span class="text-3xl font-semibold">{{ daysLabel(longestDays()) }}</span>
           <span class="tod-text-muted-color"
-            >longest; <span class="tod-headline-num">{{ t.vulnerabilityIds }}</span> {{ t.vulnerabilityIds === 1 ? 'id' : 'ids' }} waiting</span
+            >longest; <span class="tod-headline-num">{{ t.vulnerabilityIds }}</span>
+            {{ t.vulnerabilityIds === 1 ? 'id' : 'ids' }} waiting</span
           >
           @if (undatedIds() > 0) {
             <span
@@ -33,7 +34,13 @@
 
         <!-- the ids by waiting bucket -->
         <div class="flex flex-col gap-1">
-          <app-meter-group [todChartTip]="idsMeterTip" [animate]="true" [max]="idCount()" [segments]="mix()" [showValues]="true" />
+          <app-meter-group
+            [animate]="true"
+            [max]="idCount()"
+            [segments]="mix()"
+            [showValues]="true"
+            [todChartTip]="idsMeterTip"
+          />
           <div class="flex justify-between text-xs tod-text-muted-color">
             @for (b of buckets; track b.label) {
               <span>{{ b.label }}</span>
@@ -58,8 +65,8 @@
                 <span class="tod-fix-waiting-track">
                   <span
                     class="tod-fix-waiting-bar"
-                    [style.background]="bucketColor(g.days)"
                     [style.--tod-grow-delay]="(i < 3 ? i : 3) * 150 + 'ms'"
+                    [style.background]="bucketColor(g.days)"
                     [style.width.%]="barPercent(g.days)"
                   ></span>
                 </span>
@@ -77,10 +84,7 @@
     <!-- expanded, as tall as its row of the page, expandedMinHeight at least: on the left the
          filter box and the timeline of all the entries (it takes the rest of the height and scrolls in it), on the right the
          selected entry and its images, namespaces and packages -->
-    <div
-      class="grid grid-cols-[minmax(0,1fr)_20rem] gap-3 pt-2 flex-1"
-      [style.min-height]="expandedMinHeight"
-    >
+    <div class="grid grid-cols-[minmax(0,1fr)_20rem] gap-3 pt-2 flex-1" [style.min-height]="expandedMinHeight">
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs tod-text-muted-color">
@@ -108,16 +112,16 @@
           <div class="absolute inset-0 flex flex-col gap-2">
             <div class="tod-content-border min-h-0 shrink overflow-hidden py-2">
               <app-span-timeline
-              scale="log"
-              [labelWidth]="labelWidth()"
-              [maxHeight]="timelineHeight()"
-              [rows]="timelineRows()"
-              [ticks]="timelineTicks"
-              [valueWidth]="56"
-              [(selectedId)]="selectedKey"
-            />
+                scale="log"
+                [labelWidth]="labelWidth()"
+                [maxHeight]="timelineHeight()"
+                [rows]="timelineRows()"
+                [ticks]="timelineTicks"
+                [valueWidth]="56"
+                [(selectedId)]="selectedKey"
+              />
             </div>
-            <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Fix waiting timeline" />
+            <app-network-fill seed="Fix waiting timeline" class="flex-1 min-h-0 -mt-2" />
           </div>
         </div>
       </div>
@@ -186,7 +190,10 @@
         <!-- what the selected entry is made of: the rest of the height in three, each list scrolls in its box -->
         @if (selectedGroup()) {
           <ng-container
-            *ngTemplateOutlet="listBox; context: { title: 'Images for selected', items: selectedImages(), images: true }"
+            *ngTemplateOutlet="
+              listBox;
+              context: { title: 'Images for selected', items: selectedImages(), images: true }
+            "
           />
           <ng-container
             *ngTemplateOutlet="
@@ -250,7 +257,7 @@
 
 <!-- a list of the selected entry in a box that takes its share of the height (the list, laid out absolutely, scrolls in
      it): names (plain), images (the name, its update pill and link), or packages with the installed and the fixed version -->
-<ng-template #listBox let-items="items" let-plain="plain" let-images="images" let-title="title">
+<ng-template #listBox let-images="images" let-items="items" let-plain="plain" let-title="title">
   <div class="relative flex-1 min-h-0">
     <div class="absolute inset-0">
       <app-trivy-box class="h-full">
@@ -283,7 +290,7 @@
 <!-- nothing to show: no fixable vulnerability runs now (with the severities and namespaces of the filter) -->
 <ng-template #empty>
   <div class="flex flex-col items-center justify-center gap-1 py-6 px-2 text-center">
-    <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+    <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
     <span class="text-sm font-medium">No fixes waiting</span>
     <span class="text-xs tod-text-muted-color"
       >No vulnerability with a fix runs now in the selected severities and namespaces.</span
@@ -294,8 +301,12 @@
 <!-- the popover of a segment of a meter: what it is, how many ids, and its share -->
 <ng-template #idsMeterTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
-    <div>{{ ctx.value }}{{ ctx.max !== undefined ? " of " + ctx.max : "" }} ids</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
+    <div>{{ ctx.value }}{{ ctx.max !== undefined ? ' of ' + ctx.max : '' }} ids</div>
+    <div class="tod-text-inverted-muted-color">
+      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total
+    </div>
   </div>
 </ng-template>

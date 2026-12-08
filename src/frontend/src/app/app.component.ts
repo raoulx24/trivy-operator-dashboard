@@ -13,9 +13,9 @@ import {
 import { RouterOutlet } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 
+import { NavMenuComponent } from '@core/layout/nav-menu/nav-menu.component';
 import { CurrentPageService } from '@core/services/current-page.service';
 import { NavBarVisibilityService } from '@core/services/nav-bar-visibility.service';
-import { NavMenuComponent } from '@core/layout/nav-menu/nav-menu.component';
 import { VulnerabilityTagDialogsComponent } from '@shared/ui/vulnerability-tag-dialogs/vulnerability-tag-dialogs.component';
 
 @Component({

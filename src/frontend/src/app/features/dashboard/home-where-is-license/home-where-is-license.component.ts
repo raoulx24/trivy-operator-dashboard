@@ -10,11 +10,11 @@ import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { SelectedDtosEvent, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
-import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
-import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
-import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
+import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
+import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
+import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 
 interface PackageRow {
   // the place of the package version in the package versions of the detail
@@ -81,11 +81,46 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
 
   // "Show all": every license found (the rows of the list, up to 500), flat, in a table
   protected readonly allRowsColumns: TrivyTableColumn[] = [
-    { field: 'license', header: 'License', isFilterable: true, isSortable: true, style: 'width: 40%', renderType: 'standard' },
-    { field: 'packages', header: 'Packages', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'images', header: 'Images', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'namespaces', header: 'Namespaces', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'workloads', header: 'Workloads', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
+    {
+      field: 'license',
+      header: 'License',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 40%',
+      renderType: 'standard',
+    },
+    {
+      field: 'packages',
+      header: 'Packages',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'images',
+      header: 'Images',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'namespaces',
+      header: 'Namespaces',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'workloads',
+      header: 'Workloads',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
   ];
 
   // what the selects of the namespaces and the images need (a license has no first kind)
@@ -94,18 +129,52 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
 
     return d
       ? {
-          packages: d.packageVersions.map((p) => ({ packageName: `${p.name} ${p.version}`, imageIndexes: p.imageIndexes })),
-          imageNames: d.imageNames, imageNamespaceIndexes: d.imageNamespaceIndexes, namespaceNames: d.namespaceNames }
+          packages: d.packageVersions.map((p) => ({
+            packageName: `${p.name} ${p.version}`,
+            imageIndexes: p.imageIndexes,
+          })),
+          imageNames: d.imageNames,
+          imageNamespaceIndexes: d.imageNamespaceIndexes,
+          namespaceNames: d.namespaceNames,
+        }
       : undefined;
   });
 
   private readonly homeService = inject(HomeService);
 
   protected readonly packageColumns: TrivyTableColumn[] = [
-    { field: 'name', header: 'Package', isFilterable: false, isSortable: true, style: 'width: 40%', renderType: 'standard' },
-    { field: 'version', header: 'Version', isFilterable: false, isSortable: true, style: 'width: 30%', renderType: 'standard' },
-    { field: 'type', header: 'Type', isFilterable: false, isSortable: true, style: 'width: 6rem', renderType: 'standard' },
-    { field: 'images', header: 'Images', isFilterable: false, isSortable: true, style: 'width: 6rem; text-align: right', renderType: 'standard' },
+    {
+      field: 'name',
+      header: 'Package',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 40%',
+      renderType: 'standard',
+    },
+    {
+      field: 'version',
+      header: 'Version',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 30%',
+      renderType: 'standard',
+    },
+    {
+      field: 'type',
+      header: 'Type',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 6rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'images',
+      header: 'Images',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 6rem; text-align: right',
+      renderType: 'standard',
+    },
   ];
 
   // the package versions, all of them: the selected namespace and image fade the ones that have none of the images they let
@@ -115,7 +184,8 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
     const d = this.detail();
     const namespace = this.selectedNamespace();
     const image = this.selectedImage();
-    const inNamespace = (i: number): boolean => namespace === null || (d?.imageNamespaceIndexes[i]?.includes(namespace) ?? false);
+    const inNamespace = (i: number): boolean =>
+      namespace === null || (d?.imageNamespaceIndexes[i]?.includes(namespace) ?? false);
 
     return (d?.packageVersions ?? []).map((p, index) => ({
       index,
@@ -146,11 +216,18 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
     return this.detail()?.packageVersions[index]?.imageIndexes;
   }
 
-  protected override fetchList(query: string, namespaces: string[] | undefined, limit: number): Observable<HomeWhereIsLicenseDto> {
+  protected override fetchList(
+    query: string,
+    namespaces: string[] | undefined,
+    limit: number,
+  ): Observable<HomeWhereIsLicenseDto> {
     return this.homeService.getHomeWhereIsLicense({ query, namespaces, limit });
   }
 
-  protected override fetchDetail(item: HomeWhereIsLicenseItemDto, namespaces: string[] | undefined): Observable<HomeWhereIsLicenseDetailDto> {
+  protected override fetchDetail(
+    item: HomeWhereIsLicenseItemDto,
+    namespaces: string[] | undefined,
+  ): Observable<HomeWhereIsLicenseDetailDto> {
     return this.homeService.getHomeWhereIsLicenseDetailed({ license: item.license, namespaces });
   }
 

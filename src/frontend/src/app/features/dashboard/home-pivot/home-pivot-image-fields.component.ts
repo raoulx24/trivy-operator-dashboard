@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { ButtonModule } from 'primeng/button';
 
 import { HomeImageHistoryService } from './home-image-history.service';
 import { HomeImageLinksComponent } from './home-image-links.component';
@@ -28,13 +28,13 @@ import { PivotImage } from './home-pivot.types';
           @if (target() !== 'report') {
             <p-button
               class="text-sm tod-button-compact tod-icon-button inline-flex"
-              size="small"
-              severity="secondary"
               [text]="true"
               [rounded]="true"
               [ariaLabel]="'Open the vulnerability reports history of ' + image.name"
               [todPopover]="'Open the vulnerability reports history'"
               (onClick)="imageHistory.open(image.digest)"
+              size="small"
+              severity="secondary"
             >
               <ng-template #icon>
                 <app-icon name="safety_check" />
@@ -44,13 +44,13 @@ import { PivotImage } from './home-pivot.types';
           @if (target() !== 'history') {
             <p-button
               class="text-sm tod-button-compact tod-icon-button inline-flex"
-              size="small"
-              severity="secondary"
               [text]="true"
               [rounded]="true"
               [ariaLabel]="'Open the vulnerability report of ' + image.name"
               [todPopover]="'Open the vulnerability report'"
               (onClick)="imageHistory.openReport(image.digest)"
+              size="small"
+              severity="secondary"
             >
               <ng-template #icon>
                 <app-icon name="security" />

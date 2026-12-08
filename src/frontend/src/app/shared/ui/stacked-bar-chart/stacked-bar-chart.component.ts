@@ -116,7 +116,9 @@ export class StackedBarChartComponent {
     }
 
     const spread = Math.max(0, this.animationDuration() - this.grow());
-    const delays = new Map(order.map((column, i) => [column, order.length > 1 ? (i / (order.length - 1)) * spread : 0]));
+    const delays = new Map(
+      order.map((column, i) => [column, order.length > 1 ? (i / (order.length - 1)) * spread : 0]),
+    );
     this.delayCache = { key, id: ++this.delayCacheId, delays };
     return this.delayCache;
   }

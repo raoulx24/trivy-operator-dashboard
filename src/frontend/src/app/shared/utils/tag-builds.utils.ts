@@ -1,5 +1,9 @@
 import { TagBuildDto } from '@api/models/tag-build-dto';
-import { SpanTimelineLegendItem, SpanTimelineMarker, SpanTimelineSegment } from '@shared/ui/span-timeline/span-timeline.types';
+import {
+  SpanTimelineLegendItem,
+  SpanTimelineMarker,
+  SpanTimelineSegment,
+} from '@shared/ui/span-timeline/span-timeline.types';
 
 // the builds of a tag (TagBuildDto, oldest first) drawn on a span timeline (ages in days back from now), and their texts;
 // shared by the Rebuilds widget and the history of the image updates page
@@ -79,14 +83,39 @@ export const tagBuildMarkers = (builds: TagBuildDto[], nowMs: number): SpanTimel
     })),
   ...builds
     .filter((b) => b.isDrift)
-    .map((b) => ({ at: ageInDays(b.firstSeenAt, nowMs), kind: 'tick' as const, label: `Rebuilt: ${shortDigest(b.digest)}` })),
+    .map((b) => ({
+      at: ageInDays(b.firstSeenAt, nowMs),
+      kind: 'tick' as const,
+      label: `Rebuilt: ${shortDigest(b.digest)}`,
+    })),
 ];
 
 export const TAG_BUILDS_LEGEND: SpanTimelineLegendItem[] = [
-  { kind: 'bar', label: 'build', color: 'var(--tod-rebuild-segment)', description: 'The build the tag pointed to, from when it was first found to the next rebuild (the newest to today).' },
-  { kind: 'bar', label: 'next build', color: 'var(--tod-rebuild-segment-alt)', description: 'The build after it, in the other blue: the color changes at each rebuild. Where an older build still ran after the rebuild (a later report showed it), the bar is split in stripes, one per build.' },
-  { kind: 'bar', label: 'not run here', color: 'var(--tod-rebuild-registry)', description: 'A build only the registry saw: it never ran here.' },
-  { kind: 'diamond', label: 'registry first', description: 'The registry pointed the tag to this build before any report showed it.' },
+  {
+    kind: 'bar',
+    label: 'build',
+    color: 'var(--tod-rebuild-segment)',
+    description:
+      'The build the tag pointed to, from when it was first found to the next rebuild (the newest to today).',
+  },
+  {
+    kind: 'bar',
+    label: 'next build',
+    color: 'var(--tod-rebuild-segment-alt)',
+    description:
+      'The build after it, in the other blue: the color changes at each rebuild. Where an older build still ran after the rebuild (a later report showed it), the bar is split in stripes, one per build.',
+  },
+  {
+    kind: 'bar',
+    label: 'not run here',
+    color: 'var(--tod-rebuild-registry)',
+    description: 'A build only the registry saw: it never ran here.',
+  },
+  {
+    kind: 'diamond',
+    label: 'registry first',
+    description: 'The registry pointed the tag to this build before any report showed it.',
+  },
   { kind: 'tick', label: 'rebuild', description: 'A new build of the tag (its first sighting by either source).' },
 ];
 

@@ -1,41 +1,75 @@
 @if (width() > 0) {
   <svg
-    class="step-select"
     role="slider"
     tabindex="0"
-    [attr.width]="width()"
-    [attr.height]="height"
+    class="step-select"
     [attr.aria-label]="ariaLabel() || null"
-    [attr.aria-valuemin]="min()"
     [attr.aria-valuemax]="max()"
+    [attr.aria-valuemin]="min()"
     [attr.aria-valuenow]="selected()"
+    [attr.height]="height"
+    [attr.width]="width()"
     (click)="onClick($event)"
     (keydown)="onKeydown($event)"
   >
     <!-- the area of a click: the line and the legend -->
-    <rect x="0" y="0" [attr.width]="width()" [attr.height]="height" fill="transparent" />
+    <rect fill="transparent" x="0" y="0" [attr.height]="height" [attr.width]="width()" />
 
     <!-- the line; dashed where nothing can be selected -->
-    <line class="track" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="lineY" [attr.y2]="lineY" [attr.stroke-width]="thin" />
+    <line
+      class="track"
+      [attr.stroke-width]="thin"
+      [attr.x1]="left"
+      [attr.x2]="right()"
+      [attr.y1]="lineY"
+      [attr.y2]="lineY"
+    />
     @if (lowerX() > left) {
-      <line class="blocked" [attr.x1]="left" [attr.x2]="lowerX()" [attr.y1]="lineY" [attr.y2]="lineY" [attr.stroke-width]="thin" />
+      <line
+        class="blocked"
+        [attr.stroke-width]="thin"
+        [attr.x1]="left"
+        [attr.x2]="lowerX()"
+        [attr.y1]="lineY"
+        [attr.y2]="lineY"
+      />
     }
     @if (upperX() < right()) {
-      <line class="blocked" [attr.x1]="upperX()" [attr.x2]="right()" [attr.y1]="lineY" [attr.y2]="lineY" [attr.stroke-width]="thin" />
+      <line
+        class="blocked"
+        [attr.stroke-width]="thin"
+        [attr.x1]="upperX()"
+        [attr.x2]="right()"
+        [attr.y1]="lineY"
+        [attr.y2]="lineY"
+      />
     }
 
     <!-- from the start to the selected value -->
-    <line class="fill" [attr.x1]="left" [attr.x2]="dotX()" [attr.y1]="lineY" [attr.y2]="lineY" [attr.stroke-width]="thick" />
+    <line
+      class="fill"
+      [attr.stroke-width]="thick"
+      [attr.x1]="left"
+      [attr.x2]="dotX()"
+      [attr.y1]="lineY"
+      [attr.y2]="lineY"
+    />
     <circle class="dot" [attr.cx]="dotX()" [attr.cy]="lineY" [attr.r]="dotRadius" />
 
     @for (tick of ticks(); track tick.value) {
-      <line class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" [attr.y1]="lineY + dotRadius + 2" [attr.y2]="lineY + dotRadius + 2 + tickHeight" />
+      <line
+        class="tick"
+        [attr.x1]="tick.x"
+        [attr.x2]="tick.x"
+        [attr.y1]="lineY + dotRadius + 2"
+        [attr.y2]="lineY + dotRadius + 2 + tickHeight"
+      />
       <text
-        class="tod-chart-label tod-chart-label-muted legend"
-        [class.blocked-text]="!tick.selectable"
         text-anchor="middle"
+        class="tod-chart-label tod-chart-label-muted legend"
         [attr.x]="tick.x"
         [attr.y]="legendY"
+        [class.blocked-text]="!tick.selectable"
       >
         {{ tick.text }}
       </text>

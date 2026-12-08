@@ -9,10 +9,10 @@ import { LaneStripComponent } from '@shared/ui/lane-strip/lane-strip.component';
 import { LaneStripCellClick, LaneStripLane, LaneStripSelection } from '@shared/ui/lane-strip/lane-strip.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 
 // the lanes, in order; the widget the lane opens on its day is the one of the same key
 export type SinceLastVisitLane = 'vulnerabilities' | 'fixes' | 'exploited' | 'drift' | 'images' | 'rebuilds';
@@ -180,7 +180,9 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
         (this.newVulnerabilities.value()?.days ?? []).map((d) => ({ day: d.day, value: d.activeVulnerabilities })),
       ),
       fixes: perDay((this.newFixes.value()?.days ?? []).map((d) => ({ day: d.day, value: d.activeVulnerabilities }))),
-      exploited: perDay((this.knownExploited.value()?.days ?? []).map((d) => ({ day: d.day, value: d.vulnerabilityIds }))),
+      exploited: perDay(
+        (this.knownExploited.value()?.days ?? []).map((d) => ({ day: d.day, value: d.vulnerabilityIds })),
+      ),
       drift: perDay(driftDays.map((d) => ({ day: d.day, value: d.added }))),
       images: perDay(imageDays.map((d) => ({ day: d.day, value: d.images }))),
       rebuilds: perDay((this.rebuilds()?.dto?.days ?? []).map((d) => ({ day: d.day, value: d.drifts }))),
@@ -201,7 +203,10 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   protected readonly state = computed<HomeWidgetState>(() => {
     const ownError = this.newVulnerabilities.error() ?? this.newFixes.error() ?? this.knownExploited.error();
     const error =
-      this.drift()?.error ?? this.images()?.error ?? this.rebuilds()?.error ?? (ownError ? ((ownError as Error)?.message ?? 'request failed') : undefined);
+      this.drift()?.error ??
+      this.images()?.error ??
+      this.rebuilds()?.error ??
+      (ownError ? ((ownError as Error)?.message ?? 'request failed') : undefined);
     if (error) {
       return { error };
     }

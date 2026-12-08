@@ -94,7 +94,7 @@ export interface TrivyTableColumn extends Column {
     // a raised chevron button telling whether the row is selected (down: not selected, up: selected), for a page that
     // shows more of the selected row below the table; a click on it toggles the selection of the row, like a click on the row
     | 'selectionChevron';
-    extraFields?: string[];
+  extraFields?: string[];
 }
 
 // 'tagList' render type - the row field holds a TagListItem[], one tag each (primary or secondary)

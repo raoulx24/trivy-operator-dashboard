@@ -23,7 +23,9 @@ export abstract class PersistenceService {
 
   // called once at app startup, before anything reads. A remote store loads its data here so that the reads below
   // can stay synchronous; the browser store has nothing to load.
-  async init(): Promise<void> {}
+  async init(): Promise<void> {
+    // nothing to load by default
+  }
 
   // --- typed helpers ---
 

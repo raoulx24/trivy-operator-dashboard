@@ -4,12 +4,12 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { SbomReportImageDto } from '@api/models/sbom-report-image-dto';
-import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
+import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
 import { SbomReportService } from '@api/services/sbom-report.service';
 
-import { TreeNode } from 'primeng/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
+import { TreeNode } from 'primeng/api';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
@@ -65,8 +65,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  protected readonly dataDtosLoader =
-    ()=> this.service.getSbomReportImageMinimalDtos();
+  protected readonly dataDtosLoader = () => this.service.getSbomReportImageMinimalDtos();
 
   ngOnInit() {
     const state = history.state;
@@ -88,9 +87,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   onGetDataDtos(dtos: SbomReportImageMinimalDto[]) {
     this.dataDtos = dtos;
     if (this.isPreselected) {
-      const queryDto = dtos.find(
-        (x) => x.digest == this.queryDigest,
-      );
+      const queryDto = dtos.find((x) => x.digest == this.queryDigest);
       if (queryDto) {
         this.selectedImageId = queryDto.uid;
       }

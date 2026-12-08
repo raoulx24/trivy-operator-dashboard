@@ -10,56 +10,62 @@
       </span>
     } @else {
       <app-paired-options-selector
-        class="block w-full"
         firstOverlayAppendTo="body"
         panelStyleClass="tod-home-filter-panel"
         selectClass="tod-home-filter-select"
+        class="block w-full"
         [dataDtos]="namespacedImageDtos()"
-        [secondOptionPlaceholder]="imagePlaceholder()"
+        [disabled]="isWalkingEnabledInternal()"
         [firstOptionPlaceholder]="namespacePlaceholder()"
         [firstOptionWider]="firstSelectorLonger()"
-        [disabled]="isWalkingEnabledInternal()"
+        [secondOptionPlaceholder]="imagePlaceholder()"
         [(selectedUid)]="firstSelectedTrivyReportId"
       />
     }
   </div>
   <div class="tod-home-filter-group tod-home-filter-group-grow">
     <span class="text-xs leading-none tod-text-muted-color">With</span>
-      <app-paired-options-selector
-        class="block w-full"
-        firstOverlayAppendTo="body"
-        panelStyleClass="tod-home-filter-panel"
-        selectClass="tod-home-filter-select"
-        [dataDtos]="namespacedImageDtos()"
-        [secondOptionPlaceholder]="imagePlaceholder()"
-        [firstOptionPlaceholder]="namespacePlaceholder()"
-        [firstOptionWider]="firstSelectorLonger()"
-        [disabled]="isWalkingEnabledInternal()"
-        [(selectedUid)]="secondSelectedTrivyReportId"
-      />
+    <app-paired-options-selector
+      firstOverlayAppendTo="body"
+      panelStyleClass="tod-home-filter-panel"
+      selectClass="tod-home-filter-select"
+      class="block w-full"
+      [dataDtos]="namespacedImageDtos()"
+      [disabled]="isWalkingEnabledInternal()"
+      [firstOptionPlaceholder]="namespacePlaceholder()"
+      [firstOptionWider]="firstSelectorLonger()"
+      [secondOptionPlaceholder]="imagePlaceholder()"
+      [(selectedUid)]="secondSelectedTrivyReportId"
+    />
   </div>
   @if (!fixedFirstLabel()) {
     <div class="tod-home-filter-group">
       <span class="text-xs leading-none tod-text-muted-color">Actions</span>
       <div class="tod-page-toolbar-actions">
         @if (!isWalkingEnabledInternal()) {
-          <app-pill-button leadingIcon="pi-arrow-right-arrow-left"
-                           label="Swap"
-                           title="Swap the two sides"
-                           [disabled]="(!firstSelectedTrivyReportId() || !secondSelectedTrivyReportId())"
-                           [ripple]="true"
-                           (pressed)="swapFirstAndSecond()" />
+          <app-pill-button
+            label="Swap"
+            leadingIcon="pi-arrow-right-arrow-left"
+            title="Swap the two sides"
+            [disabled]="!firstSelectedTrivyReportId() || !secondSelectedTrivyReportId()"
+            [ripple]="true"
+            (pressed)="swapFirstAndSecond()"
+          />
         } @else {
-          <app-pill-button leadingIcon="pi-arrow-left"
-                           label="Walk left"
-                           [disabled]="!canWalkLeft()"
-                           [ripple]="true"
-                           (pressed)="walk('left')" />
-          <app-pill-button leadingIcon="pi-arrow-right"
-                           label="Walk right"
-                           [disabled]="!canWalkRight()"
-                           [ripple]="true"
-                           (pressed)="walk('right')" />
+          <app-pill-button
+            label="Walk left"
+            leadingIcon="pi-arrow-left"
+            [disabled]="!canWalkLeft()"
+            [ripple]="true"
+            (pressed)="walk('left')"
+          />
+          <app-pill-button
+            label="Walk right"
+            leadingIcon="pi-arrow-right"
+            [disabled]="!canWalkRight()"
+            [ripple]="true"
+            (pressed)="walk('right')"
+          />
         }
       </div>
     </div>
@@ -67,10 +73,10 @@
   @if (searchSpec(); as spec) {
     <!-- its own id: the dialog opens over a page whose toolbar has a search box too -->
     <div class="tod-home-filter-group">
-      <label class="text-xs leading-none tod-text-muted-color" for="tod-compare-search">Search</label>
+      <label for="tod-compare-search" class="text-xs leading-none tod-text-muted-color">Search</label>
       <app-search-box
-        class="w-68"
         inputId="tod-compare-search"
+        class="w-68"
         [placeholder]="spec.placeholder"
         [title]="spec.title ?? ''"
         [(value)]="appliedSearch"
@@ -79,10 +85,10 @@
   }
   <div class="tod-home-filter-group">
     <span class="text-xs leading-none tod-text-muted-color">Rows</span>
-    <label class="tod-home-filter-switch" todPopover="On: only the rows that differ between the two sides">
+    <label todPopover="On: only the rows that differ between the two sides" class="tod-home-filter-switch">
       <p-toggleswitch
-        class="tod-home-filter-switch-control"
         ariaLabel="Only modified"
+        class="tod-home-filter-switch-control"
         [ngModel]="showOnlyModified()"
         (ngModelChange)="showOnlyModified.set($event)"
       />
@@ -101,4 +107,3 @@
     [trivyTableColumns]="comparedTableColumns()"
   />
 </div>
-

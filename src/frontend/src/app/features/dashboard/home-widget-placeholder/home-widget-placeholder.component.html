@@ -1,21 +1,19 @@
 <app-home-widget-frame
-  [heading]="heading()"
-  [hint]="hint()"
-  [state]="state()"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  (expandToggle)="toggleExpand()"
-  [refreshable]="true"
-  (refreshRequested)="onRefresh()"
   [fillGap]="false"
+  [heading]="heading()"
+  [hint]="hint()"
+  [refreshable]="true"
+  [state]="state()"
+  (expandToggle)="toggleExpand()"
+  (refreshRequested)="onRefresh()"
 >
   @if (searchPlaceholder()) {
     <app-home-search-box [placeholder]="searchPlaceholder()" [(query)]="query" (search)="onSearch()" />
   }
 
-  <div class="home-placeholder-body flex-1 text-sm p-2">
-    Here it should be: {{ description() }}
-  </div>
+  <div class="home-placeholder-body flex-1 text-sm p-2">Here it should be: {{ description() }}</div>
 
   <!-- a real control for the widget, shown between the explanation and the source -->
   <ng-content />

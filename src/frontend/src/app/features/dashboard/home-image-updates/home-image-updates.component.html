@@ -1,13 +1,13 @@
 <app-home-widget-frame
   heading="Image updates"
-  [help]="help"
-  [hint]="hint()"
-  [state]="state()"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  [refreshable]="true"
   [fillGap]="!isExpanded()"
+  [help]="help"
   [hideNavWhenExpanded]="true"
+  [hint]="hint()"
+  [refreshable]="true"
+  [state]="state()"
   (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
@@ -16,7 +16,7 @@
       @if (!hasChecked()) {
         <!-- nothing could be checked: not the same as "nothing to update" -->
         <div class="flex flex-col items-center gap-1 py-4 text-center">
-          <app-icon [name]="'mystery'" [class]="'tod-home-empty-shield'" />
+          <app-icon [class]="'tod-home-empty-shield'" [name]="'mystery'" />
           <span class="font-semibold">No image could be checked yet</span>
           <span class="text-xs tod-text-muted-color">{{ coverage() }}</span>
         </div>
@@ -31,51 +31,57 @@
           <div>
             <app-row-scroller [visibleRows]="maxVisibleImages">
               @for (item of items(); track item.digest + item.tag) {
-                  <div
-                    class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
-                    [style.height.px]="rowHeight"
-                  >
-                    <div class="flex items-center gap-x-2">
-                      <span class="flex items-center gap-x-2 min-w-0 flex-1">
-                        <span
-                          class="font-medium truncate min-w-0 cursor-pointer"
-                          [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest"
-                          (click)="canExpand() && toggleExpand()"
-                        >
-                          {{ imageName(item) }}
-                        </span>
-                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap" [todPopover]="item.namespaceNames.join(', ')">
-                          · {{ namespacesText(item) }}
-                        </span>
-                        <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap">
-                          · {{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}
-                        </span>
+                <div
+                  class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
+                  [style.height.px]="rowHeight"
+                >
+                  <div class="flex items-center gap-x-2">
+                    <span class="flex items-center gap-x-2 min-w-0 flex-1">
+                      <span
+                        class="font-medium truncate min-w-0 cursor-pointer"
+                        [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest"
+                        (click)="canExpand() && toggleExpand()"
+                      >
+                        {{ imageName(item) }}
                       </span>
-                      <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
-                    </div>
-
-                    <span class="flex items-center gap-x-4">
-                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap">
-                        @if (item.newerPatch) {
-                          <span class="tod-text-muted-color">patch</span>
-                          <span class="font-medium">{{ item.newerPatch }}</span>
-                        }
-                        @if (item.newerMinor) {
-                          <span class="tod-text-muted-color">minor</span>
-                          <span class="font-medium">{{ item.newerMinor }}</span>
-                        }
+                      <span
+                        class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap"
+                        [todPopover]="item.namespaceNames.join(', ')"
+                      >
+                        · {{ namespacesText(item) }}
                       </span>
-                      <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap" [todPopover]="fixesText(item)">
-                        @if (item.fixPublished.length > 0) {
-                          <span class="tod-text-muted-color">published fixes</span>
-                          <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
-                        } @else {
-                          <span class="tod-text-muted-color">no published fix</span>
-                        }
+                      <span class="text-xs tod-text-muted-color shrink-0 whitespace-nowrap">
+                        · {{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}
                       </span>
                     </span>
+                    <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
                   </div>
-                }
+
+                  <span class="flex items-center gap-x-4">
+                    <span class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap">
+                      @if (item.newerPatch) {
+                        <span class="tod-text-muted-color">patch</span>
+                        <span class="font-medium">{{ item.newerPatch }}</span>
+                      }
+                      @if (item.newerMinor) {
+                        <span class="tod-text-muted-color">minor</span>
+                        <span class="font-medium">{{ item.newerMinor }}</span>
+                      }
+                    </span>
+                    <span
+                      class="flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap"
+                      [todPopover]="fixesText(item)"
+                    >
+                      @if (item.fixPublished.length > 0) {
+                        <span class="tod-text-muted-color">published fixes</span>
+                        <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
+                      } @else {
+                        <span class="tod-text-muted-color">no published fix</span>
+                      }
+                    </span>
+                  </span>
+                </div>
+              }
             </app-row-scroller>
           </div>
         }
@@ -90,7 +96,9 @@
           <div class="flex flex-col gap-1">
             <app-home-search-box placeholder="Search for image, registry, namespace" [(query)]="filterText" />
             @if (noMatch()) {
-              <span class="text-xs tod-text-muted-color px-1">No match for "{{ filterText().trim() }}" in the kinds shown</span>
+              <span class="text-xs tod-text-muted-color px-1"
+                >No match for "{{ filterText().trim() }}" in the kinds shown</span
+              >
             }
           </div>
 
@@ -102,79 +110,95 @@
                  the widget (and its row) taller -->
             <div class="relative flex-1 min-h-0">
               <div class="absolute inset-0 flex flex-col gap-2">
-              <div class="tod-content-border min-h-0 shrink overflow-auto">
-                <table class="w-full text-sm border-collapse">
-                  <!-- two rows: the groups (versions, reach) over their columns; the other columns span both rows -->
-                  <thead class="sticky top-0 z-10 bg-[var(--p-content-background)]">
-                    <tr class="text-left text-xs tod-text-muted-color">
-                      <th class="font-medium px-2 py-1.5 align-bottom" rowspan="2">Image</th>
-                      <th
-                        class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
-                        rowspan="2"
-                        todPopover="Does the tag still point to the running digest (unchanged), or to another one (rebuilt upstream)?"
-                      >
-                        Tag digest
-                      </th>
-                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="4">
-                        <span class="block border-b border-[var(--p-content-border-color)] pb-1">Versions</span>
-                      </th>
-                      <th
-                        class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
-                        rowspan="2"
-                        todPopover="Vulnerabilities with a published fix (selected severities)"
-                      >
-                        Published fixes
-                      </th>
-                      <th class="font-medium px-2 pt-1.5 pb-1 text-center" colspan="2" todPopover="The namespaces and workloads running the digest">
-                        <span class="block border-b border-[var(--p-content-border-color)] pb-1">Reach</span>
-                      </th>
-                      <th class="px-2 py-1.5" rowspan="2"></th>
-                    </tr>
-                    <tr class="text-left text-xs tod-text-muted-color">
-                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The running tag">Current</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with the same major and minor">Patch</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with the same major">Minor</th>
-                      <th class="font-medium px-2 pb-1.5 w-28" todPopover="The newest tag with a greater major">Major</th>
-                      <th class="font-medium px-2 pb-1.5">Namespaces</th>
-                      <th class="font-medium px-2 pb-1.5 text-right">Workloads</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of expandedItems(); track item.digest + item.tag) {
-                      <tr class="border-t border-[var(--p-content-border-color)] align-top">
-                        <td class="px-2 py-1.5 min-w-0">
-                          <span class="font-medium break-all" [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest">
-                            {{ imageName(item) }}
-                          </span>
-                          <br />
-                          <span class="text-xs tod-text-muted-color break-all">{{ item.registry }}</span>
-                        </td>
-                        <td class="px-2 py-1.5 whitespace-nowrap">{{ tagStateLabel(item) }}</td>
-                        <!-- the four versions: the running one muted, the newer ones in the text color -->
-                        <td class="px-2 py-1.5 w-28 break-all tod-text-muted-color">{{ item.tag }}</td>
-                        <td class="px-2 py-1.5 w-28 break-all font-medium">{{ item.newerPatch ?? '–' }}</td>
-                        <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMinor ?? '–' }}</td>
-                        <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMajor ?? '–' }}</td>
-                        <td class="px-2 py-1.5 whitespace-nowrap" [todPopover]="fixesText(item)">
-                          @if (item.fixPublished.length > 0) {
-                            <span class="inline-flex items-center gap-1">
-                              <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
-                            </span>
-                          } @else {
-                            <span class="tod-text-muted-color">–</span>
-                          }
-                        </td>
-                        <td class="px-2 py-1.5 max-w-56 break-words">{{ item.namespaceNames.join(', ') }}</td>
-                        <td class="px-2 py-1.5 text-right tabular-nums">{{ item.workloads }}</td>
-                        <td class="px-2 py-1 text-right">
-                          <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
-                        </td>
+                <div class="tod-content-border min-h-0 shrink overflow-auto">
+                  <table class="w-full text-sm border-collapse">
+                    <!-- two rows: the groups (versions, reach) over their columns; the other columns span both rows -->
+                    <thead class="sticky top-0 z-10 bg-[var(--p-content-background)]">
+                      <tr class="text-left text-xs tod-text-muted-color">
+                        <th rowspan="2" class="font-medium px-2 py-1.5 align-bottom">Image</th>
+                        <th
+                          rowspan="2"
+                          todPopover="Does the tag still point to the running digest (unchanged), or to another one (rebuilt upstream)?"
+                          class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
+                        >
+                          Tag digest
+                        </th>
+                        <th colspan="4" class="font-medium px-2 pt-1.5 pb-1 text-center">
+                          <span class="block border-b border-[var(--p-content-border-color)] pb-1">Versions</span>
+                        </th>
+                        <th
+                          rowspan="2"
+                          todPopover="Vulnerabilities with a published fix (selected severities)"
+                          class="font-medium px-2 py-1.5 whitespace-nowrap align-bottom"
+                        >
+                          Published fixes
+                        </th>
+                        <th
+                          colspan="2"
+                          todPopover="The namespaces and workloads running the digest"
+                          class="font-medium px-2 pt-1.5 pb-1 text-center"
+                        >
+                          <span class="block border-b border-[var(--p-content-border-color)] pb-1">Reach</span>
+                        </th>
+                        <th rowspan="2" class="px-2 py-1.5"></th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              <app-network-fill class="flex-1 min-h-0" seed="Image updates table" />
+                      <tr class="text-left text-xs tod-text-muted-color">
+                        <th todPopover="The running tag" class="font-medium px-2 pb-1.5 w-28">Current</th>
+                        <th
+                          todPopover="The newest tag with the same major and minor"
+                          class="font-medium px-2 pb-1.5 w-28"
+                        >
+                          Patch
+                        </th>
+                        <th todPopover="The newest tag with the same major" class="font-medium px-2 pb-1.5 w-28">
+                          Minor
+                        </th>
+                        <th todPopover="The newest tag with a greater major" class="font-medium px-2 pb-1.5 w-28">
+                          Major
+                        </th>
+                        <th class="font-medium px-2 pb-1.5">Namespaces</th>
+                        <th class="font-medium px-2 pb-1.5 text-right">Workloads</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of expandedItems(); track item.digest + item.tag) {
+                        <tr class="border-t border-[var(--p-content-border-color)] align-top">
+                          <td class="px-2 py-1.5 min-w-0">
+                            <span
+                              class="font-medium break-all"
+                              [todPopover]="item.registry + '/' + imageName(item) + '@' + item.digest"
+                            >
+                              {{ imageName(item) }}
+                            </span>
+                            <br />
+                            <span class="text-xs tod-text-muted-color break-all">{{ item.registry }}</span>
+                          </td>
+                          <td class="px-2 py-1.5 whitespace-nowrap">{{ tagStateLabel(item) }}</td>
+                          <!-- the four versions: the running one muted, the newer ones in the text color -->
+                          <td class="px-2 py-1.5 w-28 break-all tod-text-muted-color">{{ item.tag }}</td>
+                          <td class="px-2 py-1.5 w-28 break-all font-medium">{{ item.newerPatch ?? '–' }}</td>
+                          <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMinor ?? '–' }}</td>
+                          <td class="px-2 py-1.5 w-28 break-all">{{ item.newerMajor ?? '–' }}</td>
+                          <td class="px-2 py-1.5 whitespace-nowrap" [todPopover]="fixesText(item)">
+                            @if (item.fixPublished.length > 0) {
+                              <span class="inline-flex items-center gap-1">
+                                <ng-container *ngTemplateOutlet="fixTags; context: { $implicit: item }" />
+                              </span>
+                            } @else {
+                              <span class="tod-text-muted-color">–</span>
+                            }
+                          </td>
+                          <td class="px-2 py-1.5 max-w-56 break-words">{{ item.namespaceNames.join(', ') }}</td>
+                          <td class="px-2 py-1.5 text-right tabular-nums">{{ item.workloads }}</td>
+                          <td class="px-2 py-1 text-right">
+                            <ng-container *ngTemplateOutlet="openPageButton; context: { $implicit: item }" />
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-network-fill seed="Image updates table" class="flex-1 min-h-0" />
               </div>
             </div>
           }
@@ -229,7 +253,9 @@
   <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1">
     <span class="flex items-baseline gap-2">
       <span class="text-3xl font-semibold">{{ d.withNewerPatch }}</span>
-      <span class="text-sm tod-text-muted-color">{{ d.withNewerPatch === 1 ? 'image' : 'images' }} with a newer patch</span>
+      <span class="text-sm tod-text-muted-color"
+        >{{ d.withNewerPatch === 1 ? 'image' : 'images' }} with a newer patch</span
+      >
     </span>
     <span class="text-sm tod-text-muted-color">
       <span class="tod-headline-num">{{ d.withNewerPatchAndFix }}</span> of them with a published fix
@@ -246,7 +272,7 @@
 <!-- every checked image is current: the list is empty -->
 <ng-template #allCurrent>
   <div class="flex flex-col items-center gap-1 py-4 text-center">
-    <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+    <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
     <span class="font-semibold">Every checked image is on its newest patch and minor tag</span>
   </div>
 </ng-template>
@@ -258,20 +284,20 @@
       class="text-xs"
       [rounded]="true"
       [style]="fix.severityId | severityCssStyleById: 1"
-      [value]="'' + fix.vulnerabilityIds"
       [todPopover]="fix.severityId | severityNameById"
+      [value]="'' + fix.vulnerabilityIds"
     />
   }
 </ng-template>
 
 <ng-template #openPageButton let-item>
   <p-button
-    class="tod-button-compact tod-icon-button inline-flex shrink-0"
-    size="small"
     severity="secondary"
-    [text]="true"
-    [rounded]="true"
+    size="small"
+    class="tod-button-compact tod-icon-button inline-flex shrink-0"
     [ariaLabel]="'Open the image updates of ' + imageName(item)"
+    [rounded]="true"
+    [text]="true"
     [todPopover]="'Open the image updates of this image'"
     (onClick)="openPage(item)"
   >

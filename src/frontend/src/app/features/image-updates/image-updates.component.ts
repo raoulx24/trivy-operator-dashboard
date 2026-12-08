@@ -5,23 +5,22 @@ import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
-import { ImageUpdateInfoDto } from '@api/models/image-update-info-dto';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
-import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
+import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { injectLogger } from '@core/logging/inject-logger';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
+import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
-import { PersistenceService } from '@core/persistence/persistence.service';
+import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { SelectedDtosEvent } from '@shared/ui/trivy-table/trivy-table.types';
 import { ImageTagHistoryComponent, ImageTagHistorySubject } from './image-tag-history/image-tag-history.component';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
-import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
-import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
-import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
-import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 
 import {
   imageReference,
@@ -106,7 +105,11 @@ export class ImageUpdatesComponent {
       ? this.rows().filter(
           (x) =>
             (!hideSkipped || Number(x.status) !== STATUS_EXCLUDED) &&
-            (!updatesOnly || !!x.newerPatch || !!x.newerMinor || !!x.newerMajor || Number(x.tagState) === TAG_STATE_MOVED),
+            (!updatesOnly ||
+              !!x.newerPatch ||
+              !!x.newerMinor ||
+              !!x.newerMajor ||
+              Number(x.tagState) === TAG_STATE_MOVED),
         )
       : this.rows();
   });
@@ -196,7 +199,12 @@ export class ImageUpdatesComponent {
 
   // the toolbar (in the nav bar): Check all again; the toggles are its filters (the search is in the header of the table)
   protected readonly toolbarActions: PageToolbarAction[] = [
-    { id: 'checkAllAgain', label: 'Check all again', icon: 'pi pi-replay', title: 'Check every image again (registry calls)' },
+    {
+      id: 'checkAllAgain',
+      label: 'Check all again',
+      icon: 'pi pi-replay',
+      title: 'Check every image again (registry calls)',
+    },
   ];
 
   // the toggles that differ from their defaults, for the badge of the collapsed Filters button (null: both at default)
@@ -285,7 +293,8 @@ export class ImageUpdatesComponent {
           // in a new tab: this page stays as it is
           next: () => window.open(this.router.serializeUrl(this.router.createUrlTree(['/scan-on-demand'])), '_blank'),
           error: (error: unknown) => {
-            const body = error instanceof HttpErrorResponse ? (error.error as { detail?: string; title?: string } | null) : null;
+            const body =
+              error instanceof HttpErrorResponse ? (error.error as { detail?: string; title?: string } | null) : null;
             this.log.error(body?.detail ?? body?.title ?? 'The scan could not be submitted.', { error });
           },
         }),

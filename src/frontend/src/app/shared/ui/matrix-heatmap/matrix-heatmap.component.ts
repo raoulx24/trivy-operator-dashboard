@@ -12,15 +12,15 @@ import {
   signal,
 } from '@angular/core';
 
-import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
+import { PopoverService } from '../popover/popover.service';
 
 import {
   MatrixHeatmapCell,
   MatrixHeatmapCellRef,
-  MatrixHeatmapRowDto,
   MatrixHeatmapClick,
   MatrixHeatmapColumnLabel,
+  MatrixHeatmapRowDto,
   MatrixHeatmapRowLabel,
   MatrixHeatmapTipContext,
 } from './matrix-heatmap.types';

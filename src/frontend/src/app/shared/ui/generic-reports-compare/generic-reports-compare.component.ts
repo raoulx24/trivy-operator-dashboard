@@ -1,19 +1,19 @@
 import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { SearchBoxComponent } from '../search-box/search-box.component';
-import { CompareSearchSpec, ReportSearchUtils } from '@shared/utils/report-search.utils';
-import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
-import { PairedOptionsSelectorComponent } from '../paired-options-selector/paired-options-selector.component';
-import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
-import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
-import { PillButtonComponent } from '../pill-button/pill-button.component';
-import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { FormsModule } from '@angular/forms';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { StringUtils } from '@shared/utils/string.utils';
-import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
+import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { CompareSearchSpec, ReportSearchUtils } from '@shared/utils/report-search.utils';
+import { StringUtils } from '@shared/utils/string.utils';
+import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { PairedOptionsSelectorComponent } from '../paired-options-selector/paired-options-selector.component';
+import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
+import { PillButtonComponent } from '../pill-button/pill-button.component';
+import { SearchBoxComponent } from '../search-box/search-box.component';
+import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
+import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
+import { ComparableWorkingItem, TrivyReportCompareService } from './trivy-report-compare.service';
 
 type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
   first?: boolean;
@@ -23,7 +23,8 @@ type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
 
 @Component({
   selector: 'app-generic-reports-compare',
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     PairedOptionsSelectorComponent,
     PillButtonComponent,
     TrivyTableComponent,
@@ -57,7 +58,6 @@ export class GenericReportsCompareComponent<
   // all the compared rows; the switch of the modified rows and the search are applied by trivyReportDetailsCompared
   protected fullTrivyReportDetailsCompared = signal<TrivyReportDetailComparedDto[]>([]);
 
-
   compareIsCollapseAllVisible = input<boolean | undefined>(false);
   compareStateKey = input<string | undefined>(undefined);
   compareExtraClasses = input<string | undefined>(undefined);
@@ -81,10 +81,10 @@ export class GenericReportsCompareComponent<
 
   protected isWalkingEnabledInternal = computed(() => {
     return this.walkingIsEnabled() && !this.isDependantOnExternalData();
-  })
+  });
 
   protected canWalkLeft = computed(() => this.canWalk('left'));
-  protected canWalkRight = computed(() => this.canWalk('right'))
+  protected canWalkRight = computed(() => this.canWalk('right'));
 
   protected trivyReportDetailsCompared = computed(() => {
     const rows = this.showOnlyModified()
@@ -143,7 +143,6 @@ export class GenericReportsCompareComponent<
       this.fullTrivyReportDetailsCompared.set(compared);
     });
 
-
     effect(() => {
       const compareStateKey = this.compareStateKey();
       if (!compareStateKey) return;
@@ -173,8 +172,8 @@ export class GenericReportsCompareComponent<
     const secondId = this.secondSelectedTrivyReportId();
     if (!firstId || !secondId) return;
 
-    const firstIndex = list.findIndex(x => x.uid === firstId);
-    const secondIndex = list.findIndex(x => x.uid === secondId);
+    const firstIndex = list.findIndex((x) => x.uid === firstId);
+    const secondIndex = list.findIndex((x) => x.uid === secondId);
 
     // Template guarantees adjacency, so we don't validate it here.
 
@@ -201,8 +200,8 @@ export class GenericReportsCompareComponent<
     const secondId = this.secondSelectedTrivyReportId();
     if (!firstId || !secondId) return false;
 
-    const firstIndex = list.findIndex(x => x.uid === firstId);
-    const secondIndex = list.findIndex(x => x.uid === secondId);
+    const firstIndex = list.findIndex((x) => x.uid === firstId);
+    const secondIndex = list.findIndex((x) => x.uid === secondId);
 
     if (direction === 'left') {
       return firstIndex > 0;
@@ -220,19 +219,16 @@ export class GenericReportsCompareComponent<
     this.secondSelectedTrivyReportId.set(first);
   }
 
-  private postProcessComparedData<
-    TDetail extends TrivyReportComparableDetail
-  >(
-    compared: ComparableWorkingItem<TDetail>[]
+  private postProcessComparedData<TDetail extends TrivyReportComparableDetail>(
+    compared: ComparableWorkingItem<TDetail>[],
   ): ComparableWorkingItem<TDetail>[] {
-
     const severityFields = this.comparedTableColumns()
-      .filter(col => col.renderType === 'severityStackedBadge')
-      .map(col => col.field as string);
+      .filter((col) => col.renderType === 'severityStackedBadge')
+      .map((col) => col.field as string);
 
     if (severityFields.length === 0) return compared;
 
-    return compared.map(row => {
+    return compared.map((row) => {
       const clone = { ...row };
       const rowAny = clone as Record<string, any>;
 
@@ -256,5 +252,4 @@ export class GenericReportsCompareComponent<
       return clone;
     });
   }
-
 }

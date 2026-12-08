@@ -27,7 +27,12 @@ const NAV_SECTIONS: NavSection[] = [
     expanded: true,
     entries: [
       { label: 'Vulnerabilities', icon: 'security', route: 'vulnerability-reports', reportId: 'vr' },
-      { label: 'Vulnerabilities History', icon: 'safety_check', route: 'vulnerability-reports-history', reportId: 'vrh' },
+      {
+        label: 'Vulnerabilities History',
+        icon: 'safety_check',
+        route: 'vulnerability-reports-history',
+        reportId: 'vrh',
+      },
       { label: 'SBOMs', icon: 'graph_3', route: 'sbom-reports', reportId: 'sr' },
       { label: 'Config Audits', icon: 'assignment', route: 'config-audit-reports', reportId: 'car' },
       { label: 'Exposed Secrets', icon: 'key_off', route: 'exposed-secret-reports', reportId: 'esr' },
@@ -42,7 +47,12 @@ const NAV_SECTIONS: NavSection[] = [
     entries: [
       { label: 'Vulnerabilities', icon: 'security', route: 'cluster-vulnerability-reports', reportId: 'cvr' },
       { label: 'SBOMs', icon: 'graph_3', route: 'cluster-sbom-reports', reportId: 'csr' },
-      { label: 'RBAC Assessments', icon: 'admin_panel_settings', route: 'cluster-rbac-assessment-reports', reportId: 'crar' },
+      {
+        label: 'RBAC Assessments',
+        icon: 'admin_panel_settings',
+        route: 'cluster-rbac-assessment-reports',
+        reportId: 'crar',
+      },
       { label: 'Compliance', icon: 'policy', route: 'cluster-compliance-reports', reportId: 'ccr' },
       { label: 'Config Audits', icon: 'assignment', route: 'cluster-config-audit-reports', reportId: 'ccar' },
       { label: 'Infra Assessments', icon: 'host', route: 'cluster-infra-assessment-reports', reportId: 'ciar' },
@@ -79,10 +89,9 @@ const NAV_SECTIONS: NavSection[] = [
 export const createDrawerNavigator =
   (router: Router, isDrawerVisible: WritableSignal<boolean>) =>
   (route: string): void => {
-
     router.navigate([route]);
 
-    setTimeout((() => isDrawerVisible.set(false)), 300 );
+    setTimeout(() => isDrawerVisible.set(false), 300);
   };
 
 /** The nav entry (label, icon) of a route, if the route is in the menu: the icon of a report is the one of its menu entry. */
@@ -93,10 +102,7 @@ export const findNavEntry = (route: string): NavEntry | undefined =>
 export const findSectionIdForRoute = (route: string | null): string | undefined =>
   route === null ? undefined : NAV_SECTIONS.find((section) => section.entries.some((e) => e.route === route))?.label;
 
-export const buildNavMenuItems = (
-  enabledReports: string[],
-  navigate: (route: string) => void,
-): MenuItem[] => {
+export const buildNavMenuItems = (enabledReports: string[], navigate: (route: string) => void): MenuItem[] => {
   const toMenuItem = (entry: NavEntry): MenuItem => ({
     // the route doubles as the id, so the template can tell which entry is the active page
     id: entry.route,
@@ -108,14 +114,12 @@ export const buildNavMenuItems = (
 
   return [
     toMenuItem(HOME_ENTRY),
-    ...NAV_SECTIONS.map(
-      (section): MenuItem => ({
-        id: section.label,
-        label: section.label,
-        icon: section.icon,
-        expanded: section.expanded,
-        items: section.entries.map(toMenuItem),
-      }),
-    ),
+    ...NAV_SECTIONS.map((section): MenuItem => ({
+      id: section.label,
+      label: section.label,
+      icon: section.icon,
+      expanded: section.expanded,
+      items: section.entries.map(toMenuItem),
+    })),
   ];
 };

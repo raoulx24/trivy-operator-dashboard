@@ -62,7 +62,12 @@ export function eolRelative(ms: number, today: number): string {
 
 // the state of an OS cycle on a day (all in ms): end of life passed; risky (the end of life is in less than riskDays
 // days, whatever the support phase); only security fixes (end of active support passed); supported
-export function eolStateOf(eol: number, eoas: number | undefined, today: number, riskDays = EOL_RISK_DAYS): EolRunwayState {
+export function eolStateOf(
+  eol: number,
+  eoas: number | undefined,
+  today: number,
+  riskDays = EOL_RISK_DAYS,
+): EolRunwayState {
   if (eol <= today) return 'eol';
   if ((eol - today) / DAY_MS < riskDays) return 'risky';
   return eoas !== undefined && eoas <= today ? 'eoas' : 'supported';

@@ -1,10 +1,20 @@
-<div class="lane-strip flex items-start" [style.--lane-cell]="cellSize() + 'px'" [style.--lane-gap]="cellGap() + 'px'" [style.--lit-fade]="fade() + 'ms'">
+<div
+  class="lane-strip flex items-start"
+  [style.--lane-cell]="cellSize() + 'px'"
+  [style.--lane-gap]="cellGap() + 'px'"
+  [style.--lit-fade]="fade() + 'ms'"
+>
   <div class="lane-captions tod-text-muted-color">
     @for (row of rows(); track $index) {
       <div class="lane-caption" [todPopover]="row.lane.caption">{{ row.lane.caption }}</div>
     }
     @if (hasMarks() && rows().length > 0) {
-      <div class="mark-caption" [style.height.px]="markRowHeight" [style.margin-top.px]="markOffset" [todPopover]="marksCaption() + (marksNote() ? ' ' + marksNote() : '')">
+      <div
+        class="mark-caption"
+        [style.height.px]="markRowHeight"
+        [style.margin-top.px]="markOffset"
+        [todPopover]="marksCaption() + (marksNote() ? ' ' + marksNote() : '')"
+      >
         {{ marksCaption() }}
         @if (marksNote()) {
           <span class="mark-note">{{ marksNote() }}</span>
@@ -13,95 +23,107 @@
     }
   </div>
 
-  <app-scroller class="block min-w-0 flex-1" startAt="end">
-    <svg class="lane-grid" [attr.width]="width() + 2 * edgePad" [attr.height]="height()" role="img">
+  <app-scroller startAt="end" class="block min-w-0 flex-1">
+    <svg role="img" class="lane-grid" [attr.height]="height()" [attr.width]="width() + 2 * edgePad">
       <!-- the strip is inset by edgePad: the scroller clips what is outside the svg, and the first and last columns grow
            (hover, selection ring) -->
       <g [attr.transform]="'translate(' + edgePad + ' 0)'">
-      <!-- a lane with new values is re-created, so that its animation runs again when the data is received -->
-      @for (row of rows(); track row.key; let laneIndex = $index) {
-        @for (cell of row.cells; track cell.columnIndex) {
-          <g
-            class="cell-group"
-            [class.lit]="cell.litDelay !== null"
-            [style.--lit-delay]="cell.litDelay !== null ? cell.litDelay + 'ms' : null"
-            [class.has-value]="cell.value > 0"
-            [class.clickable]="clickable() && cell.value > 0"
-            [class.selected]="cell.selected"
-            (click)="onCellClick(row, laneIndex, cell)"
-            (mouseenter)="tipShow.emit({ context: tipContext(row, laneIndex, cell), event: $event })"
-            (mousemove)="tipMove.emit($event)"
-            (mouseleave)="tipHide.emit()"
-          >
-            <rect
-              class="lane-cell"
-              [style.fill]="cell.background"
-              [attr.x]="cell.columnIndex * step() + 0.5"
-              [attr.y]="laneIndex * step() + 0.5"
-              [attr.width]="cellSize() - 1"
-              [attr.height]="cellSize() - 1"
-              rx="4"
-            />
-            @if (cell.selected) {
+        <!-- a lane with new values is re-created, so that its animation runs again when the data is received -->
+        @for (row of rows(); track row.key; let laneIndex = $index) {
+          @for (cell of row.cells; track cell.columnIndex) {
+            <g
+              class="cell-group"
+              [class.clickable]="clickable() && cell.value > 0"
+              [class.has-value]="cell.value > 0"
+              [class.lit]="cell.litDelay !== null"
+              [class.selected]="cell.selected"
+              [style.--lit-delay]="cell.litDelay !== null ? cell.litDelay + 'ms' : null"
+              (click)="onCellClick(row, laneIndex, cell)"
+              (mouseenter)="tipShow.emit({ context: tipContext(row, laneIndex, cell), event: $event })"
+              (mouseleave)="tipHide.emit()"
+              (mousemove)="tipMove.emit($event)"
+            >
               <rect
-                class="ring"
-                [attr.x]="cell.columnIndex * step() + 1.5"
-                [attr.y]="laneIndex * step() + 1.5"
-                [attr.width]="cellSize() - 3"
-                [attr.height]="cellSize() - 3"
-                rx="3"
-                stroke-width="2"
+                rx="4"
+                class="lane-cell"
+                [attr.height]="cellSize() - 1"
+                [attr.width]="cellSize() - 1"
+                [attr.x]="cell.columnIndex * step() + 0.5"
+                [attr.y]="laneIndex * step() + 0.5"
+                [style.fill]="cell.background"
               />
-              <rect
-                class="ring-inner"
-                [attr.x]="cell.columnIndex * step() + 3"
-                [attr.y]="laneIndex * step() + 3"
-                [attr.width]="cellSize() - 6"
-                [attr.height]="cellSize() - 6"
-                rx="1.5"
-                stroke-width="1"
-              />
-            }
-            @if (cell.emphasis1Path) {
-              <path class="visit" [attr.d]="cell.emphasis1Path" />
-            }
-            @if (cell.emphasis2Path) {
-              <path class="corner" [attr.d]="cell.emphasis2Path" />
-            }
-          </g>
+              @if (cell.selected) {
+                <rect
+                  rx="3"
+                  stroke-width="2"
+                  class="ring"
+                  [attr.height]="cellSize() - 3"
+                  [attr.width]="cellSize() - 3"
+                  [attr.x]="cell.columnIndex * step() + 1.5"
+                  [attr.y]="laneIndex * step() + 1.5"
+                />
+                <rect
+                  rx="1.5"
+                  stroke-width="1"
+                  class="ring-inner"
+                  [attr.height]="cellSize() - 6"
+                  [attr.width]="cellSize() - 6"
+                  [attr.x]="cell.columnIndex * step() + 3"
+                  [attr.y]="laneIndex * step() + 3"
+                />
+              }
+              @if (cell.emphasis1Path) {
+                <path class="visit" [attr.d]="cell.emphasis1Path" />
+              }
+              @if (cell.emphasis2Path) {
+                <path class="corner" [attr.d]="cell.emphasis2Path" />
+              }
+            </g>
+          }
         }
-      }
 
-      <!-- the marks, in one track under the lanes: a bar per run of consecutive columns, on a dashed line; on top, an
+        <!-- the marks, in one track under the lanes: a bar per run of consecutive columns, on a dashed line; on top, an
            invisible hover area per marked column for its popover -->
-      @if (rows().length > 0 && hasMarks()) {
-        @if (markTrack().xSplit > markTrack().x1) {
-          <line class="mark-track sparse" [attr.x1]="markTrack().x1" [attr.x2]="markTrack().xSplit" [attr.y1]="markTrack().y" [attr.y2]="markTrack().y" />
-        }
-        <line class="mark-track" [attr.x1]="markTrack().xSplit" [attr.x2]="markTrack().x2" [attr.y1]="markTrack().y" [attr.y2]="markTrack().y" />
-        @for (bar of markBars(); track bar.first) {
-          <rect
-            class="mark"
-            [attr.x]="bar.x"
-            [attr.y]="bar.y"
-            [attr.width]="bar.width"
-            [attr.height]="bar.height"
-            [attr.rx]="markRadius"
+        @if (rows().length > 0 && hasMarks()) {
+          @if (markTrack().xSplit > markTrack().x1) {
+            <line
+              class="mark-track sparse"
+              [attr.x1]="markTrack().x1"
+              [attr.x2]="markTrack().xSplit"
+              [attr.y1]="markTrack().y"
+              [attr.y2]="markTrack().y"
+            />
+          }
+          <line
+            class="mark-track"
+            [attr.x1]="markTrack().xSplit"
+            [attr.x2]="markTrack().x2"
+            [attr.y1]="markTrack().y"
+            [attr.y2]="markTrack().y"
           />
+          @for (bar of markBars(); track bar.first) {
+            <rect
+              class="mark"
+              [attr.height]="bar.height"
+              [attr.rx]="markRadius"
+              [attr.width]="bar.width"
+              [attr.x]="bar.x"
+              [attr.y]="bar.y"
+            />
+          }
+          @for (hit of markHits(); track hit.column) {
+            <rect
+              class="mark-hit"
+              [attr.height]="hit.height"
+              [attr.width]="hit.width"
+              [attr.x]="hit.x"
+              [attr.y]="hit.y"
+              (mouseenter)="tipShow.emit({ context: markTipContext(hit.column), event: $event })"
+              (mouseleave)="tipHide.emit()"
+              (mousemove)="tipMove.emit($event)"
+            />
+          }
         }
-        @for (hit of markHits(); track hit.column) {
-          <rect
-            class="mark-hit"
-            [attr.x]="hit.x"
-            [attr.y]="hit.y"
-            [attr.width]="hit.width"
-            [attr.height]="hit.height"
-            (mouseenter)="tipShow.emit({ context: markTipContext(hit.column), event: $event })"
-            (mousemove)="tipMove.emit($event)"
-            (mouseleave)="tipHide.emit()"
-          />
-        }
-      }
       </g>
     </svg>
   </app-scroller>
@@ -115,4 +137,3 @@
     }
   </div>
 </div>
-

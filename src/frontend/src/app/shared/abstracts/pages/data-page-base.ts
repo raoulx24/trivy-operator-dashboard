@@ -1,6 +1,6 @@
 import { effect, inject } from '@angular/core';
-import { CurrentPageService } from '@core/services/current-page.service';
 import { injectLogger } from '@core/logging/inject-logger';
+import { CurrentPageService } from '@core/services/current-page.service';
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { Observable } from 'rxjs';
 

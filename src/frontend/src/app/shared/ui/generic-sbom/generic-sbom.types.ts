@@ -1,5 +1,5 @@
-import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { SbomReportDetailDto } from '@api/models/sbom-report-detail-dto';
+import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 
 export interface GenericSbomReportDto {
   uid: string;
@@ -12,7 +12,7 @@ export interface GenericSbomReportDetailDto extends SbomReportDetailDto {
   group?: string;
 }
 
-export interface GenericSbomReportMinimalDto extends SbomReportImageMinimalDto { }
+export interface GenericSbomReportMinimalDto extends SbomReportImageMinimalDto {}
 
 /** Lookups over the details of the current report, built once per report instead of scanning per node. */
 export interface SbomIndex {

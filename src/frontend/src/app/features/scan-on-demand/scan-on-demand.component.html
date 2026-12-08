@@ -17,39 +17,41 @@
           (refresh)="loadScans()"
         >
           <ng-template appToolbarSubject caption="What to scan" icon="pi pi-search" let-mode>
-            <span class="tod-toolbar-field tod-sod-image-field" [class.tod-sod-image-field-compact]="mode === 'compact'"
+            <span
+              class="tod-toolbar-field tod-sod-image-field"
+              [class.tod-sod-image-field-compact]="mode === 'compact'"
               [class.tod-sod-image-field-inline]="mode === 'inline'"
             >
               <input
-                pInputText
                 id="sod-image"
+                aria-label="Image to scan"
                 autocomplete="off"
+                pInputText
+                placeholder="registry/repository:tag or @sha256:..."
                 pSize="small"
                 class="tod-pill-input"
-                placeholder="registry/repository:tag or @sha256:..."
-                aria-label="Image to scan"
-                [class.p-invalid]="!!formError()"
-                [attr.aria-invalid]="!!formError()"
                 [attr.aria-describedby]="formError() ? 'sod-image-error' : null"
+                [attr.aria-invalid]="!!formError()"
+                [class.p-invalid]="!!formError()"
                 [ngModel]="image()"
-                (ngModelChange)="onImageChange($event)"
                 (keydown.enter)="submitForm()"
+                (ngModelChange)="onImageChange($event)"
               />
               @if (formError(); as error) {
-                <small id="sod-image-error" class="tod-toolbar-field-error" role="alert">{{ error }}</small>
+                <small id="sod-image-error" role="alert" class="tod-toolbar-field-error">{{ error }}</small>
               }
             </span>
           </ng-template>
           <ng-template appToolbarFilter caption="What to collect" [changed]="changedTypes()">
             <p-selectbutton
-              class="tod-select-button-xs inline-flex w-fit"
               optionLabel="label"
               optionValue="value"
               size="small"
+              class="tod-select-button-xs inline-flex w-fit"
               [allowEmpty]="false"
               [multiple]="true"
-              [options]="typeOptions()"
               [ngModel]="selectedTypes()"
+              [options]="typeOptions()"
               (ngModelChange)="onTypesChange($event)"
             />
           </ng-template>
@@ -59,11 +61,11 @@
         <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
           <app-trivy-table
             [dataDtos]="visibleRows()"
+            [externalFilterLabel]="search() ? 'Search' : null"
             [extraClasses]="'trivy-fill'"
             [isLoading]="isScansLoading()"
             [stateKey]="'Scan On Demand - Scans (inspect first)'"
             [totalRowCount]="rows().length"
-            [externalFilterLabel]="search() ? 'Search' : null"
             [trivyTableColumns]="columns"
             (refreshRequested)="loadScans()"
             (rowActionRequested)="onRowAction($event)"
@@ -71,9 +73,9 @@
             <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
             <app-search-box
               ng-table-header
-              class="w-112 max-w-full"
               placeholder="Image, digest, state or message…"
               title="Looks in the image, the digest, the state and the message"
+              class="w-112 max-w-full"
               [value]="search()"
               (valueChange)="search.set($event)"
             />

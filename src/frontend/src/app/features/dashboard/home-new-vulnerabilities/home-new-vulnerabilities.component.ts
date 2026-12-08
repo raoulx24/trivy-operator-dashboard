@@ -14,9 +14,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { forkJoin, map } from 'rxjs';
 import { Scroller, ScrollerModule } from 'primeng/scroller';
 import { TagModule } from 'primeng/tag';
+import { forkJoin, map } from 'rxjs';
 
 import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerability-dto';
 import { HomeNewVulnerabilityDetailDto } from '@api/models/home-new-vulnerability-detail-dto';
@@ -26,40 +26,35 @@ import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.serv
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
+import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
+import { LayeredGraphColumn, LayeredGraphEdge, LayeredGraphNode } from '@shared/ui/layered-graph/layered-graph.types';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
 import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { StackedBarChartComponent } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.component';
-import { StackedBarClick, StackedBarColumn, StackedBarSeries } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
-import {
-  LayeredGraphColumn,
-  LayeredGraphEdge,
-  LayeredGraphNode,
-} from '@shared/ui/layered-graph/layered-graph.types';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
+import { StackedBarChartComponent } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.component';
+import {
+  StackedBarClick,
+  StackedBarColumn,
+  StackedBarSeries,
+} from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
+import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
 
-import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
-import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
-import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
-import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import {
-  HomeSelectedNodesComponent,
-  SelectedImage,
-  SelectedNamespace,
-  SelectedPackage,
-} from '../home-pivot/home-selected-nodes.component';
-import { matchesFilter } from '../home-search-box/home-list-filter';
-import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
-import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
-import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
-import { dayRange, firstDayIndex, severityColor, severityName, severityTextColor, windowDaysLabel } from '../home-collapsed/home-collapsed';
+  dayRange,
+  firstDayIndex,
+  severityColor,
+  severityName,
+  severityTextColor,
+  windowDaysLabel,
+} from '../home-collapsed/home-collapsed';
 import {
   HomeListSort,
   HomeListSortKey,
@@ -69,16 +64,27 @@ import {
   sortRows,
   sortTitleOf,
 } from '../home-list-sort/home-list-sort';
-import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
+import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
+import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
+import {
+  HomeSelectedNodesComponent,
+  SelectedImage,
+  SelectedNamespace,
+  SelectedPackage,
+} from '../home-pivot/home-selected-nodes.component';
+import { matchesFilter } from '../home-search-box/home-list-filter';
+import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import {
   HomeVulnerabilityTableRow,
   homeVulnerabilityColumns,
   openHomeVulnerabilityRowReport,
   toHomeVulnerabilityTableRows,
 } from '../home-vulnerability-rows/home-vulnerability-rows';
-import { IconComponent } from '@shared/ui/icon/icon.component';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
-
+import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
+import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // New active vulnerabilities: the (vulnerability id, package) rows first seen in the window of the page
 // - the filters of the page (window, severities, namespaces) come as inputs; a change of them, or of refresh, reloads it
@@ -91,7 +97,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-home-new-vulnerabilities',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     IconComponent,
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
@@ -288,7 +295,8 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       severity: (x) => facts.worst.get(x.vulnerabilityId.toLowerCase()) ?? x.severityId,
       name: (x) => x.vulnerabilityId,
     });
-  });  protected readonly noMatch = computed(
+  });
+  protected readonly noMatch = computed(
     () => this.isFiltering() && !this.isSearching() && this.items().length === 0 && this.allItems().length > 0,
   );
   // the server sends at most expandedLimit rows: a filter over them says so when there are more
@@ -299,7 +307,6 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       : '';
   });
   protected readonly totals = computed(() => this.shown().value()?.totals);
-
 
   // the selected id, all of its data (only while expanded); the filters are those of the list
   private readonly detailData = rxResource({
@@ -389,7 +396,10 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       localRefresh: this.localRefresh(),
     }),
     stream: ({ params }) =>
-      this.homeService.getHomeNewVulnerabilitiesSummary({ severities: params.severities, namespaces: params.namespaces }),
+      this.homeService.getHomeNewVulnerabilitiesSummary({
+        severities: params.severities,
+        namespaces: params.namespaces,
+      }),
   });
 
   // the new ids of the days before the window (an id new on several days counts on each of them)
@@ -444,7 +454,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
 
     // the list is filtered by the day, and its first id is selected
     this.selectedDay.set(date);
-    this.pick({ match: (x) => (x.firstSeenAt?.substring(0, 10)) === date });
+    this.pick({ match: (x) => x.firstSeenAt?.substring(0, 10) === date });
   }
 
   protected onBarClicked(event: StackedBarClick): void {
@@ -602,7 +612,10 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
       if (!first || this.pendingPick()) {
         return;
       }
-      if ((!id && this.autoSelect) || (id && this.expandedData.hasValue() && !this.items().some((x) => x.vulnerabilityId === id))) {
+      if (
+        (!id && this.autoSelect) ||
+        (id && this.expandedData.hasValue() && !this.items().some((x) => x.vulnerabilityId === id))
+      ) {
         this.autoSelect = false;
         this.selectedId.set(first.vulnerabilityId);
       }
@@ -701,11 +714,17 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   // The images are the many and the long names: their column is wider, and from graphImagesTwoColumnsOver images on it has
   // two sub-columns
   protected readonly graphColumns = computed<LayeredGraphColumn[]>(() => {
-    const twoColumns = (this.detail()?.imageNames.length ?? 0) > HomeNewVulnerabilitiesComponent.graphImagesTwoColumnsOver;
+    const twoColumns =
+      (this.detail()?.imageNames.length ?? 0) > HomeNewVulnerabilitiesComponent.graphImagesTwoColumnsOver;
 
     return [
       // 20% longer than the default node (160px)
-      { label: 'Packages', color: 'var(--tod-layered-graph-package)', textColor: 'var(--tod-layered-graph-package-text)', width: 192 },
+      {
+        label: 'Packages',
+        color: 'var(--tod-layered-graph-package)',
+        textColor: 'var(--tod-layered-graph-package-text)',
+        width: 192,
+      },
       {
         label: 'Images',
         color: 'var(--tod-layered-graph-image)',
@@ -713,7 +732,11 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
         width: twoColumns ? 210 : 280,
         subColumns: twoColumns ? 2 : 1,
       },
-      { label: 'Namespaces', color: 'var(--tod-layered-graph-namespace)', textColor: 'var(--tod-layered-graph-namespace-text)' },
+      {
+        label: 'Namespaces',
+        color: 'var(--tod-layered-graph-namespace)',
+        textColor: 'var(--tod-layered-graph-namespace-text)',
+      },
     ];
   });
 
@@ -727,7 +750,9 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
     const edges: LayeredGraphEdge[] = [];
     // the value of an image is its namespaces, that of a namespace its images
     const imagesOfNamespace = new Array<number>(d.namespaceNames.length).fill(0);
-    d.imageNamespaceIndexes.forEach((list) => list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)));
+    d.imageNamespaceIndexes.forEach((list) =>
+      list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)),
+    );
 
     d.packages.forEach((p, i) => {
       nodes.push({ id: `p:${i}`, column: 0, label: p.packageName, value: p.images, weight: p.images });

@@ -6,13 +6,13 @@
       <span boxTitleEnd class="inline-flex items-center gap-1 min-w-0">
         <span class="image-overview-digest truncate" [todPopover]="dto.imageDigest">{{ shortDigest() }}</span>
         <p-button
-          class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
-          icon="pi pi-copy"
-          size="small"
-          severity="secondary"
           ariaLabel="Copy the digest"
-          [text]="true"
+          icon="pi pi-copy"
+          severity="secondary"
+          size="small"
+          class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
           [rounded]="true"
+          [text]="true"
           [todPopover]="'Copy the digest'"
           (onClick)="copyDigest()"
         />
@@ -20,26 +20,35 @@
 
       <div class="flex flex-col gap-3 text-sm">
         <span class="tod-text-muted-color text-xs break-all">
-          {{ imageFull() }}@if (osText()) { · {{ osText() }} }
+          {{ imageFull() }}
+          @if (osText()) {
+            · {{ osText() }}
+          }
         </span>
 
         @if (tags().length) {
           <div class="flex flex-wrap items-center gap-2">
             @for (tag of tags(); track tag.label) {
               @if (tag.open; as open) {
-                <button type="button" class="tod-pill-button" [style.color]="tag.color" [todPopover]="tag.tip" (click)="open()">
+                <button
+                  type="button"
+                  class="tod-pill-button"
+                  [style.color]="tag.color"
+                  [todPopover]="tag.tip"
+                  (click)="open()"
+                >
                   {{ tag.label }}
                   <i class="pi pi-external-link"></i>
                 </button>
               } @else {
                 <p-tag
-                  class="tod-state-tag-inverted"
                   styleClass="text-xs"
+                  class="tod-state-tag-inverted"
+                  [icon]="tag.isDisagreement ? 'pi pi-exclamation-triangle' : ''"
                   [rounded]="true"
                   [style]="{ background: tag.color }"
-                  [icon]="tag.isDisagreement ? 'pi pi-exclamation-triangle' : ''"
-                  [value]="tag.label"
                   [todPopover]="tag.tip"
+                  [value]="tag.label"
                 />
               }
             }
@@ -53,17 +62,17 @@
       <span boxTitle>Reports</span>
 
       <div class="image-overview-cards">
-        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.vulnerabilityReport">
+        <app-trivy-box [class.image-overview-dimmed]="!dto.vulnerabilityReport" [isCompact]="true">
           <span boxTitle>Vulnerability</span>
           @if (dto.vulnerabilityReport) {
             <p-button
-              boxTitleEnd
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              size="small"
-              severity="secondary"
               ariaLabel="Open the vulnerability report"
-              [text]="true"
+              boxTitleEnd
+              severity="secondary"
+              size="small"
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
               [rounded]="true"
+              [text]="true"
               [todPopover]="'Open the vulnerability report'"
               (onClick)="openPage('vulnerability-reports')"
             >
@@ -73,42 +82,47 @@
           @if (dto.vulnerabilityReport; as vr) {
             @if (vulnerabilityTotal() === 0) {
               <div class="flex flex-col items-center gap-1 py-1 text-center">
-                <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+                <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
                 <span class="font-semibold">None found</span>
               </div>
             } @else {
-            <div class="flex flex-wrap gap-1">
-              <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
-            </div>
-            <div class="image-overview-meters">
-              <span class="tod-text-muted-color text-xs">All</span>
-              <app-meter-group [todChartTip]="meterTip" [animate]="true" [height]="8" [segments]="vulnerabilitySegments()" />
-              <span class="tod-text-muted-color text-xs">Fixable</span>
-              <app-meter-group
-                [todChartTip]="meterTip"
-                [animate]="true"
-                [height]="8"
-                [segments]="fixableSegments()"
-                [max]="vulnerabilityTotal()"
-              />
-            </div>
+              <div class="flex flex-wrap gap-1">
+                <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
+              </div>
+              <div class="image-overview-meters">
+                <span class="tod-text-muted-color text-xs">All</span>
+                <app-meter-group
+                  [animate]="true"
+                  [height]="8"
+                  [segments]="vulnerabilitySegments()"
+                  [todChartTip]="meterTip"
+                />
+                <span class="tod-text-muted-color text-xs">Fixable</span>
+                <app-meter-group
+                  [animate]="true"
+                  [height]="8"
+                  [max]="vulnerabilityTotal()"
+                  [segments]="fixableSegments()"
+                  [todChartTip]="meterTip"
+                />
+              </div>
             }
           } @else {
             <span class="text-sm tod-text-muted-color">Not available</span>
           }
         </app-trivy-box>
 
-        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.exposedSecretReport">
+        <app-trivy-box [class.image-overview-dimmed]="!dto.exposedSecretReport" [isCompact]="true">
           <span boxTitle>Exposed secrets</span>
           @if (dto.exposedSecretReport) {
             <p-button
-              boxTitleEnd
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              size="small"
-              severity="secondary"
               ariaLabel="Open the exposed secret report"
-              [text]="true"
+              boxTitleEnd
+              severity="secondary"
+              size="small"
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
               [rounded]="true"
+              [text]="true"
               [todPopover]="'Open the exposed secret report'"
               (onClick)="openPage('exposed-secret-reports')"
             >
@@ -121,11 +135,11 @@
                 <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: es, ids: secretSeverityIds }" />
               </div>
               <div class="pt-2">
-                <app-meter-group [todChartTip]="meterTip" [animate]="true" [height]="8" [segments]="secretSegments()" />
+                <app-meter-group [animate]="true" [height]="8" [segments]="secretSegments()" [todChartTip]="meterTip" />
               </div>
             } @else {
               <div class="flex flex-col items-center gap-1 py-1 text-center">
-                <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+                <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
                 <span class="font-semibold">None found</span>
               </div>
             }
@@ -134,17 +148,17 @@
           }
         </app-trivy-box>
 
-        <app-trivy-box [isCompact]="true" [class.image-overview-dimmed]="!dto.sbomReport">
+        <app-trivy-box [class.image-overview-dimmed]="!dto.sbomReport" [isCompact]="true">
           <span boxTitle>SBOM</span>
           @if (dto.sbomReport) {
             <p-button
-              boxTitleEnd
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              size="small"
-              severity="secondary"
               ariaLabel="Open the SBOM report"
-              [text]="true"
+              boxTitleEnd
+              severity="secondary"
+              size="small"
+              class="text-sm tod-button-compact tod-icon-button inline-flex"
               [rounded]="true"
+              [text]="true"
               [todPopover]="'Open the SBOM report'"
               (onClick)="openPage('sbom-reports')"
             >
@@ -156,7 +170,12 @@
               <span class="text-sm">{{ sbom.components }} components</span>
               @if (ecosystemSegments().length) {
                 <div class="pt-1">
-                  <app-meter-group [todChartTip]="componentsTip" [animate]="true" [height]="8" [segments]="ecosystemSegments()" />
+                  <app-meter-group
+                    [animate]="true"
+                    [height]="8"
+                    [segments]="ecosystemSegments()"
+                    [todChartTip]="componentsTip"
+                  />
                 </div>
                 <span class="text-xs tod-text-muted-color">{{ ecosystemLegend() }}</span>
               }
@@ -175,7 +194,8 @@
     <app-trivy-box>
       <span boxTitle>Referring workloads</span>
       <span boxTitleEnd class="tod-text-muted-color">
-        {{ workloadRows().length }} {{ workloadRows().length === 1 ? 'workload' : 'workloads' }} · {{ namespaceCount() }}
+        {{ workloadRows().length }} {{ workloadRows().length === 1 ? 'workload' : 'workloads' }} ·
+        {{ namespaceCount() }}
         {{ namespaceCount() === 1 ? 'namespace' : 'namespaces' }}
       </span>
 
@@ -196,13 +216,13 @@
       <app-trivy-box>
         <span boxTitle>Vulnerability history</span>
         <p-button
-          boxTitleEnd
-          class="text-sm tod-button-compact tod-icon-button inline-flex"
-          size="small"
-          severity="secondary"
           ariaLabel="Open the vulnerability reports history"
-          [text]="true"
+          boxTitleEnd
+          severity="secondary"
+          size="small"
+          class="text-sm tod-button-compact tod-icon-button inline-flex"
           [rounded]="true"
+          [text]="true"
           [todPopover]="'Open the vulnerability reports history'"
           (onClick)="openPage('vulnerability-reports-history')"
         >
@@ -210,12 +230,18 @@
         </p-button>
 
         <div class="flex flex-col gap-3 text-sm">
-          <span>{{ history.firstSeenAt.slice(0, 10) }} → now · {{ history.entries }} {{ history.entries === 1 ? 'entry' : 'entries' }}</span>
+          <span
+            >{{ history.firstSeenAt.slice(0, 10) }} → now · {{ history.entries }}
+            {{ history.entries === 1 ? 'entry' : 'entries' }}</span
+          >
 
           <div class="image-overview-drifts">
             <div class="flex flex-col gap-1">
               <span class="tod-text-muted-color">
-                Last drift @if (history.lastDrift; as last) { · {{ last.moment.slice(0, 10) }} }
+                Last drift
+                @if (history.lastDrift; as last) {
+                  · {{ last.moment.slice(0, 10) }}
+                }
               </span>
               @if (history.lastDrift; as last) {
                 <ng-container *ngTemplateOutlet="driftCells; context: { $implicit: last.drift }" />
@@ -225,9 +251,7 @@
             </div>
 
             <div class="flex flex-col gap-1">
-              <span class="tod-text-muted-color">
-                All drifts · {{ history.drifts }}
-              </span>
+              <span class="tod-text-muted-color"> All drifts · {{ history.drifts }} </span>
               <ng-container *ngTemplateOutlet="driftCells; context: { $implicit: history.allDrifts }" />
             </div>
 
@@ -235,10 +259,10 @@
             <app-mini-bar-chart
               class="image-overview-history-chart"
               [dataDtos]="history.chart"
-              [minHistoryDays]="historyDays()"
-              [highlightedDays]="historyDays()"
-              [height]="72"
               [gap]="0.5"
+              [height]="72"
+              [highlightedDays]="historyDays()"
+              [minHistoryDays]="historyDays()"
             />
           </div>
         </div>
@@ -252,25 +276,43 @@
 <!-- the popover of a meter segment -->
 <ng-template #meterTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
-    <div>{{ ctx.value }}{{ ctx.max !== undefined ? " of " + ctx.max : "" }} findings</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the {{ ctx.max !== undefined ? "total" : "findings" }}</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
+    <div>{{ ctx.value }}{{ ctx.max !== undefined ? ' of ' + ctx.max : '' }} findings</div>
+    <div class="tod-text-inverted-muted-color">
+      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the
+      {{ ctx.max !== undefined ? 'total' : 'findings' }}
+    </div>
   </div>
 </ng-template>
 
 <!-- the popover of a segment of the SBOM ecosystems meter -->
 <ng-template #componentsTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
     <div>{{ ctx.value }} components</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the components</div>
+    <div class="tod-text-inverted-muted-color">
+      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the components
+    </div>
   </div>
 </ng-template>
 
 <!-- the severity pills of a findings count (the ids of SeverityUtils, in order) -->
-<ng-template #severityTags let-severities let-ids="ids">
+<ng-template #severityTags let-ids="ids" let-severities>
   @for (id of ids; track id) {
-    @let count = id === 0 ? severities.critical : id === 1 ? severities.high : id === 2 ? severities.medium : id === 3 ? severities.low : severities.unknown;
+    @let count =
+      id === 0
+        ? severities.critical
+        : id === 1
+          ? severities.high
+          : id === 2
+            ? severities.medium
+            : id === 3
+              ? severities.low
+              : severities.unknown;
     <p-tag [rounded]="true" [style]="id | severityCssStyleById: count" [value]="'' + count" />
   }
 </ng-template>
@@ -282,9 +324,19 @@
       @let added = drift.added[id] ?? 0;
       @let dropped = drift.dropped[id] ?? 0;
       <div class="flex flex-col items-center gap-2">
-        <p-tag [rounded]="true" icon="pi pi-arrow-up" [style]="id | severityDifCssStyleById: added" [value]="'' + added" />
+        <p-tag
+          icon="pi pi-arrow-up"
+          [rounded]="true"
+          [style]="id | severityDifCssStyleById: added"
+          [value]="'' + added"
+        />
         <div class="w-full border-t border-[var(--p-content-border-color)]"></div>
-        <p-tag [rounded]="true" icon="pi pi-arrow-down" [style]="id | severityDifCssStyleById: -dropped" [value]="'' + dropped" />
+        <p-tag
+          icon="pi pi-arrow-down"
+          [rounded]="true"
+          [style]="id | severityDifCssStyleById: -dropped"
+          [value]="'' + dropped"
+        />
       </div>
     }
   </div>

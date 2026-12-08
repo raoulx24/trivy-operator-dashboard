@@ -1,18 +1,18 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ViewChild,
-  computed,
-  input,
-  signal,
-  inject,
-  ComponentRef,
-  OnChanges,
-  AfterViewInit,
-  OnDestroy,
-} from '@angular/core';
 import { Overlay, OverlayModule, OverlayPositionBuilder, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ComponentRef,
+  OnChanges,
+  OnDestroy,
+  ViewChild,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 import { SeverityCssStyleByIdPipe } from '../../pipes/severity-css-style-by-id.pipe';
 import { MiniBarChartDataDto } from './mini-bar-chart.types';
@@ -82,7 +82,6 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
       }
     }
 
-
     // Convert map back to sorted array of days
     const uniqueDays = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
@@ -139,30 +138,28 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
   bars = computed(() =>
     this.internalDataDtos().map((d) => {
       const added = d.addedCount;
-      const removed = d.droppedCount.map(v => -v); // convert to negative
+      const removed = d.droppedCount.map((v) => -v); // convert to negative
 
       return [...added, ...removed]; // 10 values total
-    })
+    }),
   );
-
 
   protected stackExtents = computed(() =>
     this.internalDataDtos().map((d) => {
       const values = [
         ...d.addedCount,
-        ...d.droppedCount.map(v => -v)
+        ...d.droppedCount.map((v) => -v),
       ];
 
-      const positive = values.filter(v => v > 0).reduce((a, b) => a + b, 0);
-      const negative = values.filter(v => v < 0).reduce((a, b) => a + b, 0);
+      const positive = values.filter((v) => v > 0).reduce((a, b) => a + b, 0);
+      const negative = values.filter((v) => v < 0).reduce((a, b) => a + b, 0);
 
       return { positive, negative };
-    })
+    }),
   );
 
-
-  protected minTotal = computed(() => Math.min(0, ...this.stackExtents().map(e => e.negative)));
-  protected maxTotal = computed(() => Math.max(0, ...this.stackExtents().map(e => e.positive)));
+  protected minTotal = computed(() => Math.min(0, ...this.stackExtents().map((e) => e.negative)));
+  protected maxTotal = computed(() => Math.max(0, ...this.stackExtents().map((e) => e.positive)));
 
   // baseline Y (0 value)
   protected zeroY = computed(() => {
@@ -187,7 +184,6 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
 
     return days.map((_, i) => i >= startIndex);
   });
-
 
   private overlayRef?: OverlayRef;
 
@@ -229,14 +225,13 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
     this.showTooltip(row, event);
   }
 
-
   private showTooltip(row: MiniBarChartDataDto, event: MouseEvent) {
     this.tooltipLocked.set(true);
 
     const positionStrategy = this.overlayPositionBuilder
       .flexibleConnectedTo({ x: event.clientX + 3, y: event.clientY + 3 })
       .withPositions([
-        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top' }
+        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top' },
       ]);
 
     // Create overlay if needed
@@ -268,14 +263,8 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
       this.overlayRef.detach();
     }
     this.tooltipLocked.set(false);
-    if (this.hoveredIndex === index)
-      this.hoveredIndex = undefined;
+    if (this.hoveredIndex === index) this.hoveredIndex = undefined;
   }
-
-
-
-
-
 
   // Helper methods for stacking bars
   getPositiveStack(stack: number[]) {
@@ -327,10 +316,7 @@ export class MiniBarChartComponent implements OnChanges, AfterViewInit, OnDestro
   }
 
   hasData(d: MiniBarChartDataDto): boolean {
-    return (
-      d.addedCount.some(v => v !== 0) ||
-      d.droppedCount.some(v => v !== 0)
-    );
+    return d.addedCount.some((v) => v !== 0) || d.droppedCount.some((v) => v !== 0);
   }
 
   private sumArrays(a: number[], b: number[]): number[] {

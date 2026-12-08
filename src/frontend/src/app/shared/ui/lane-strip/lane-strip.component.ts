@@ -1,18 +1,18 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  model,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
 import { cornerMarkerPath } from '../corner-marker/corner-marker-path';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
-import { ScrollerComponent } from '../scroller/scroller.component';
 import { PopoverDirective } from '../popover/popover.directive';
+import { ScrollerComponent } from '../scroller/scroller.component';
 
-import { LaneStripCell, LaneStripCellClick, LaneStripLane, LaneStripRow, LaneStripSelection, LaneStripTipContext } from './lane-strip.types';
+import {
+  LaneStripCell,
+  LaneStripCellClick,
+  LaneStripLane,
+  LaneStripRow,
+  LaneStripSelection,
+  LaneStripTipContext,
+} from './lane-strip.types';
 
 // the steps of color of a non-empty cell: the levels of the activity heatmap (quantiles of the values of the lane, the
 // --tod-heatmap-level-N colors)
@@ -81,7 +81,6 @@ export class LaneStripComponent {
   readonly tipShow = output<ChartTip<LaneStripTipContext>>();
   readonly tipMove = output<MouseEvent>();
   readonly tipHide = output<void>();
-
 
   protected readonly step = computed(() => this.cellSize() + this.cellGap());
 

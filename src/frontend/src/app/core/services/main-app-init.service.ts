@@ -4,14 +4,14 @@ import { firstValueFrom, forkJoin, Observable, timeout } from 'rxjs';
 import { AppVersion } from '@api/models';
 import { BackendSettingsDto } from '@api/models/backend-settings-dto';
 import { BackendSettingsService } from '@api/services/backend-settings.service';
+import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils';
+import { injectLogger } from '../logging/inject-logger';
 import { trivyMigrations } from '../migration/migration.constants';
+import { MigrationService } from '../migration/migration.service';
+import { PersistenceService } from '../persistence/persistence.service';
 import { CurrentUserStateService } from './current-user.service';
 import { DarkModeService } from './dark-mode.service';
-import { injectLogger } from '../logging/inject-logger';
-import { MigrationService } from '../migration/migration.service';
 import { SettingsService } from './settings.service';
-import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils';
-import { PersistenceService } from '../persistence/persistence.service';
 
 @Injectable({
   providedIn: 'root',

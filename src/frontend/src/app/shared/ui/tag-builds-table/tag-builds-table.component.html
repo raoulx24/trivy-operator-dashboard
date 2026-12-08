@@ -4,9 +4,24 @@
       <tr class="text-left tod-text-muted-color">
         <th class="font-medium px-1.5 py-1 whitespace-nowrap">Build</th>
         <th class="font-medium px-1.5 py-1 whitespace-nowrap">First seen</th>
-        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="Who saw it first: the registry (image updates) or the cluster (a report)">Found by</th>
-        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="How long after the registry the cluster first showed it">Lag</th>
-        <th class="font-medium px-1.5 py-1 whitespace-nowrap" todPopover="From the first to the last report that showed it">In cluster</th>
+        <th
+          todPopover="Who saw it first: the registry (image updates) or the cluster (a report)"
+          class="font-medium px-1.5 py-1 whitespace-nowrap"
+        >
+          Found by
+        </th>
+        <th
+          todPopover="How long after the registry the cluster first showed it"
+          class="font-medium px-1.5 py-1 whitespace-nowrap"
+        >
+          Lag
+        </th>
+        <th
+          todPopover="From the first to the last report that showed it"
+          class="font-medium px-1.5 py-1 whitespace-nowrap"
+        >
+          In cluster
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -20,8 +35,8 @@
             {{ shortDigest(row.build.digest) }}
             @if (row.build.awaitingRescan) {
               <span
-                class="tod-text-muted-color font-normal"
                 todPopover="Its last report is from before the next build: the next scan tells whether it still runs"
+                class="tod-text-muted-color font-normal"
               >
                 · rescan pending
               </span>
@@ -29,13 +44,19 @@
               <span class="tod-text-muted-color font-normal">· running</span>
             }
             @if (row.isCurrent) {
-              <span class="tod-text-muted-color font-normal" todPopover="The build of the selected image">· this image</span>
+              <span todPopover="The build of the selected image" class="tod-text-muted-color font-normal"
+                >· this image</span
+              >
             }
           </td>
           <td class="px-1.5 py-1 whitespace-nowrap">
             {{ row.build.firstSeenAt.substring(0, 16).replace('T', ' ') }}
             @if (!row.build.isDrift) {
-              <span class="tod-text-muted-color font-normal" todPopover="The first build known for the tag: not a rebuild">· first</span>
+              <span
+                todPopover="The first build known for the tag: not a rebuild"
+                class="tod-text-muted-color font-normal"
+                >· first</span
+              >
             }
           </td>
           <td class="px-1.5 py-1 whitespace-nowrap">{{ row.build.foundBy === 'Registry' ? 'registry' : 'cluster' }}</td>
@@ -44,7 +65,9 @@
             @if (row.build.clusterFirstSeenAt) {
               {{ row.build.clusterFirstSeenAt.substring(0, 10) }} →
               {{
-                row.build.isRunning && !row.build.awaitingRescan ? 'today' : (row.build.clusterLastSeenAt ?? '').substring(0, 10)
+                row.build.isRunning && !row.build.awaitingRescan
+                  ? 'today'
+                  : (row.build.clusterLastSeenAt ?? '').substring(0, 10)
               }}
             } @else {
               <span class="tod-text-muted-color font-normal">not in the cluster</span>

@@ -50,7 +50,13 @@ export interface SelectedNamespace {
       <div class="flex flex-col gap-0.5">
         <span class="text-xs tod-text-muted-color">Severity</span>
         @if (p) {
-          <span><p-tag class="text-xs" [rounded]="true" [style]="p.severityId | severityCssStyleById: 1" [value]="p.severityId | severityNameById" /></span>
+          <span
+            ><p-tag
+              class="text-xs"
+              [rounded]="true"
+              [style]="p.severityId | severityCssStyleById: 1"
+              [value]="p.severityId | severityNameById"
+          /></span>
         } @else {
           <span class="tod-text-muted-color">n/a</span>
         }

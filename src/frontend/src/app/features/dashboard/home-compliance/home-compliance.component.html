@@ -1,12 +1,12 @@
 <app-home-widget-frame
   heading="Compliance"
-  [help]="help"
-  [hint]="selectedReport() ? selectedLabel() + ' selected' : hint()"
-  [state]="state()"
   [canExpand]="false"
   [expanded]="false"
   [fillGap]="false"
+  [help]="help"
+  [hint]="selectedReport() ? selectedLabel() + ' selected' : hint()"
   [refreshable]="true"
+  [state]="state()"
   (refreshRequested)="refreshWidget()"
 >
   @if (dto()?.isAvailable) {
@@ -18,7 +18,13 @@
     } @else {
       <div class="flex flex-wrap justify-around gap-x-4 gap-y-2 pt-1">
         @for (gauge of gauges(); track gauge.id; let i = $index) {
-          <app-ring-gauge [data]="gauge" [size]="76" [animate]="true" [animationDelay]="i * 120" [(selected)]="selected" />
+          <app-ring-gauge
+            [animate]="true"
+            [animationDelay]="i * 120"
+            [data]="gauge"
+            [size]="76"
+            [(selected)]="selected"
+          />
         }
       </div>
 
@@ -29,8 +35,10 @@
           [class.opacity-0]="fading()"
           [style.min-height.px]="panelHeight"
         >
-          <p class="m-0 text-xs tod-text-muted-color">Centre: % of controls passing. Click a ring to see its worst failing controls.</p>
-          <app-network-fill class="flex-1" seed="Compliance" />
+          <p class="m-0 text-xs tod-text-muted-color">
+            Centre: % of controls passing. Click a ring to see its worst failing controls.
+          </p>
+          <app-network-fill seed="Compliance" class="flex-1" />
         </div>
       } @else {
         <div
@@ -41,13 +49,13 @@
           <app-trivy-box>
             <span boxTitle class="truncate">Worst failing controls · {{ shown()!.label }}</span>
             <p-button
-              boxTitleEnd
-              class="tod-button-compact tod-icon-button inline-flex shrink-0"
-              size="small"
-              severity="secondary"
-              [text]="true"
-              [rounded]="true"
               ariaLabel="Open the compliance reports"
+              boxTitleEnd
+              severity="secondary"
+              size="small"
+              class="tod-button-compact tod-icon-button inline-flex shrink-0"
+              [rounded]="true"
+              [text]="true"
               [todPopover]="'Open the compliance reports'"
               (onClick)="openReports()"
             >
@@ -72,7 +80,9 @@
                   </div>
                 }
                 @if (shown()!.hidden > 0) {
-                  <span class="text-xs tod-text-muted-color">+{{ shown()!.hidden }} more failing {{ shown()!.hidden === 1 ? 'control' : 'controls' }}</span>
+                  <span class="text-xs tod-text-muted-color"
+                    >+{{ shown()!.hidden }} more failing {{ shown()!.hidden === 1 ? 'control' : 'controls' }}</span
+                  >
                 }
               }
             </div>
@@ -80,7 +90,7 @@
 
           <!-- takes the room the (short) details leave; the panel's min-height keeps the widget from jumping -->
           @if (shown() && shown()!.controls.length > 0) {
-            <app-network-fill class="flex-1" seed="Compliance controls" />
+            <app-network-fill seed="Compliance controls" class="flex-1" />
           }
         </div>
       }

@@ -2,28 +2,29 @@
   heading="On a glance"
   [help]="help"
   [hint]="lastVisitLabel() + (hint() ? ' · ' + hint() : '')"
-  [state]="state()"
   [refreshable]="true"
+  [state]="state()"
   (refreshRequested)="onRefresh()"
 >
   <app-trivy-box>
     <app-lane-strip
-      [todChartTip]="cellTip"
+      marksCaption="Visits"
+      [animate]="true"
+      [animationDuration]="600"
       [columns]="columns()"
       [lanes]="lanes()"
       [marks]="visitColumns()"
-      marksCaption="Visits"
       [marksNote]="visitsNote()"
-      [animate]="true"
-      [animationDuration]="600"
+      [todChartTip]="cellTip"
       [(selected)]="selected"
       (cellClicked)="onCell($event)"
     />
   </app-trivy-box>
 
   <p class="text-xs tod-text-muted-color m-0">
-    Each square is one UTC day (the whole history range). The bars on the dashed line under the lanes are the days you opened the home page, the orange corner a day with
-    a known exploited vulnerability. Click a square to open that lane's widget on that day.
+    Each square is one UTC day (the whole history range). The bars on the dashed line under the lanes are the days you
+    opened the home page, the orange corner a day with a known exploited vulnerability. Click a square to open that
+    lane's widget on that day.
   </p>
 </app-home-widget-frame>
 

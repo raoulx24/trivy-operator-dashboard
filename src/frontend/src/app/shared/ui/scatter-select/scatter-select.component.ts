@@ -14,8 +14,8 @@ import {
   untracked,
 } from '@angular/core';
 
-import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
+import { PopoverService } from '../popover/popover.service';
 
 import {
   ScatterAxis,
@@ -191,7 +191,9 @@ export class ScatterSelectComponent<T = unknown> {
     }
 
     const spread = Math.max(0, this.animationDuration() - this.fade());
-    const enter = new Map(entering.map((key, i) => [key, entering.length > 1 ? (i / (entering.length - 1)) * spread : 0]));
+    const enter = new Map(
+      entering.map((key, i) => [key, entering.length > 1 ? (i / (entering.length - 1)) * spread : 0]),
+    );
     const leaving = [...before].filter(([key]) => !current.has(key)).map(([key, point]) => ({ key, point }));
     return { enter, leaving };
   });
@@ -275,7 +277,8 @@ export class ScatterSelectComponent<T = unknown> {
     const zone = (left: number, top: number, right: number, bottom: number) => {
       const w = right - left;
       const h = bottom - top;
-      if (w > 0 && h > 0) out.push({ x: left, y: top, w, h, fx: Math.min(0.5, SHADE_FADE / w), fy: Math.min(0.5, SHADE_FADE / h) });
+      if (w > 0 && h > 0)
+        out.push({ x: left, y: top, w, h, fx: Math.min(0.5, SHADE_FADE / w), fy: Math.min(0.5, SHADE_FADE / h) });
     };
     const x = this.xAxis();
     const y = this.yAxis();
@@ -307,7 +310,8 @@ export class ScatterSelectComponent<T = unknown> {
     // a picked point that is gone from the data does not count
     const keys = new Set(points.map((p, i) => this.keyOf(p, i)));
     const filter = this.filter();
-    const hasSelection = filter !== null || polygons.length > 0 || [...overrides].some(([key, on]) => on && keys.has(key));
+    const hasSelection =
+      filter !== null || polygons.length > 0 || [...overrides].some(([key, on]) => on && keys.has(key));
     const enter = this.merge().enter;
 
     const positions = points.map((point) => ({ px: x.toPx(point.x), py: y.toPx(point.y) }));
@@ -592,12 +596,26 @@ function shapePath(shape: ScatterShape, cx: number, cy: number, r: number): stri
       const l = r * CROSS_REACH;
       const t = r * CROSS_ARM;
       const plus: [number, number][] = [
-        [-t, -l], [t, -l], [t, -t], [l, -t], [l, t], [t, t], [t, l], [-t, l], [-t, t], [-l, t], [-l, -t], [-t, -t],
+        [-t, -l],
+        [t, -l],
+        [t, -t],
+        [l, -t],
+        [l, t],
+        [t, t],
+        [t, l],
+        [-t, l],
+        [-t, t],
+        [-l, t],
+        [-l, -t],
+        [-t, -t],
       ];
       const cos = Math.SQRT1_2;
       return (
         plus
-          .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(cx + (x - y) * cos).toFixed(2)} ${(cy + (x + y) * cos).toFixed(2)}`)
+          .map(
+            ([x, y], i) =>
+              `${i === 0 ? 'M' : 'L'}${(cx + (x - y) * cos).toFixed(2)} ${(cy + (x + y) * cos).toFixed(2)}`,
+          )
           .join('') + 'Z'
       );
     }

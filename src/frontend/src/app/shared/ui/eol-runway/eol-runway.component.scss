@@ -24,10 +24,18 @@
 }
 
 .bar {
-  &.state-supported { fill: var(--tod-eol-state-supported); }
-  &.state-eoas { fill: var(--tod-eol-state-eoas); }
-  &.state-eol { fill: var(--tod-eol-state-eol); }
-  &.state-risky { fill: var(--tod-eol-state-risky); }
+  &.state-supported {
+    fill: var(--tod-eol-state-supported);
+  }
+  &.state-eoas {
+    fill: var(--tod-eol-state-eoas);
+  }
+  &.state-eol {
+    fill: var(--tod-eol-state-eol);
+  }
+  &.state-risky {
+    fill: var(--tod-eol-state-risky);
+  }
 }
 
 // hover: the bar grows in thickness only (its length is a date, so it never scales) and gets brighter
@@ -75,25 +83,45 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 
-  &.state-eol { stroke: var(--tod-eol-state-eol); }
-  &.state-risky { stroke: var(--tod-eol-state-risky); }
+  &.state-eol {
+    stroke: var(--tod-eol-state-eol);
+  }
+  &.state-risky {
+    stroke: var(--tod-eol-state-risky);
+  }
 }
 
 .goes-on {
   stroke-width: 1;
   stroke-dasharray: 2 2;
 
-  &.state-supported { stroke: var(--tod-eol-state-supported); }
-  &.state-eoas { stroke: var(--tod-eol-state-eoas); }
-  &.state-eol { stroke: var(--tod-eol-state-eol); }
-  &.state-risky { stroke: var(--tod-eol-state-risky); }
+  &.state-supported {
+    stroke: var(--tod-eol-state-supported);
+  }
+  &.state-eoas {
+    stroke: var(--tod-eol-state-eoas);
+  }
+  &.state-eol {
+    stroke: var(--tod-eol-state-eol);
+  }
+  &.state-risky {
+    stroke: var(--tod-eol-state-risky);
+  }
 }
 
 .tip {
-  &.state-supported { fill: var(--tod-eol-state-supported); }
-  &.state-eoas { fill: var(--tod-eol-state-eoas); }
-  &.state-eol { fill: var(--tod-eol-state-eol); }
-  &.state-risky { fill: var(--tod-eol-state-risky); }
+  &.state-supported {
+    fill: var(--tod-eol-state-supported);
+  }
+  &.state-eoas {
+    fill: var(--tod-eol-state-eoas);
+  }
+  &.state-eol {
+    fill: var(--tod-eol-state-eol);
+  }
+  &.state-risky {
+    fill: var(--tod-eol-state-risky);
+  }
 }
 
 .today {
@@ -170,8 +198,16 @@
   height: 12px;
   border-radius: 3px;
 
-  &.state-supported { background: var(--tod-eol-state-supported); }
-  &.state-eoas { background: var(--tod-eol-state-eoas); }
-  &.state-eol { background: var(--tod-eol-state-eol); }
-  &.state-risky { background: var(--tod-eol-state-risky); }
+  &.state-supported {
+    background: var(--tod-eol-state-supported);
+  }
+  &.state-eoas {
+    background: var(--tod-eol-state-eoas);
+  }
+  &.state-eol {
+    background: var(--tod-eol-state-eol);
+  }
+  &.state-risky {
+    background: var(--tod-eol-state-risky);
+  }
 }

@@ -32,8 +32,8 @@
                     <div class="flex items-center gap-x-2 min-w-0">
                       <span
                         class="font-medium truncate min-w-0"
-                        [todPopover]="lane.registry + '/' + lane.label"
                         [class.cursor-pointer]="canExpand()"
+                        [todPopover]="lane.registry + '/' + lane.label"
                         (click)="canExpand() && openLane(lane)"
                       >
                         {{ lane.label }}
@@ -64,7 +64,9 @@
              selected tag (the rest of the width, only as tall as the left column: its table scrolls); a network fill
              under them takes the rest of the height -->
         <div class="flex flex-col gap-4 flex-1" [style.min-height]="expandedMinHeight">
-          <div class="grid grid-cols-[minmax(0,auto)_minmax(0,44rem)] min-[1920px]:grid-cols-[minmax(0,auto)_minmax(44rem,1fr)] gap-4">
+          <div
+            class="grid grid-cols-[minmax(0,auto)_minmax(0,44rem)] min-[1920px]:grid-cols-[minmax(0,auto)_minmax(44rem,1fr)] gap-4"
+          >
             <div class="flex flex-col gap-2 min-w-0 min-h-0">
               <app-trivy-box class="max-w-full">
                 <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />
@@ -191,9 +193,9 @@
       size="small"
       class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
       [ariaLabel]="'Open the vulnerability report of ' + lane.label"
-      [todPopover]="'Open the vulnerability report of the running build'"
       [rounded]="true"
       [text]="true"
+      [todPopover]="'Open the vulnerability report of the running build'"
       (onClick)="imageHistory.openReport(lane.runningDigest)"
     >
       <ng-template #icon>
@@ -206,9 +208,9 @@
         size="small"
         class="text-sm tod-button-compact tod-icon-button inline-flex shrink-0"
         [ariaLabel]="'Open the image updates of ' + lane.label"
-        [todPopover]="'Open the image updates of the running build'"
         [rounded]="true"
         [text]="true"
+        [todPopover]="'Open the image updates of the running build'"
         (onClick)="imageHistory.openImageUpdates(lane.runningDigest)"
       >
         <ng-template #icon>

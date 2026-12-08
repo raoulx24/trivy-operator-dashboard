@@ -50,7 +50,9 @@
   box-shadow: var(--tod-box-shadow);
   /* it can be hovered (the sign-in name): the normal arrow cursor, and it lights up */
   cursor: default;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
 }
 
 .tod-user-popover-upn:hover,

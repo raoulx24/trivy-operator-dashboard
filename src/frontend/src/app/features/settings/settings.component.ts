@@ -11,15 +11,15 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 
 import { BackendSettingsDto } from '@api/models/backend-settings-dto';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { SettingsService, SeverityColorByNameOption } from '@core/services/settings.service';
-import { PersistenceService } from '@core/persistence/persistence.service';
 import { PrimengTableStateUtil } from '@shared/utils/primeng-table-state.util';
 import { ClearTablesOptions, SavedCsvFileName, TrivyReportConfig } from './settings.types';
 
-import { sample } from 'rxjs';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
+import { sample } from 'rxjs';
 
 @Component({
   selector: 'app-settings',
@@ -123,7 +123,8 @@ export class SettingsComponent implements OnInit {
 
   private loadTableOptions() {
     this.clearTablesOptions.set(
-      this.persistence.keysWithPrefix(PersistenceService.trivyTableKeyPrefix)
+      this.persistence
+        .keysWithPrefix(PersistenceService.trivyTableKeyPrefix)
         .sort((x, y) => (x > y ? 1 : -1))
         .map((x) => {
           return new ClearTablesOptions(x, x.slice(PersistenceService.trivyTableKeyPrefix.length));
@@ -133,7 +134,8 @@ export class SettingsComponent implements OnInit {
 
   private loadCsvFileNames() {
     this.csvFileNames.set(
-      this.persistence.keysWithPrefix(PersistenceService.csvFileNameKeyPrefix)
+      this.persistence
+        .keysWithPrefix(PersistenceService.csvFileNameKeyPrefix)
         .sort((x, y) => (x > y ? 1 : -1))
         .map((x) => {
           return {

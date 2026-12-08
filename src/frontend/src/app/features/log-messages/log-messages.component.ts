@@ -7,11 +7,7 @@ import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.compo
 import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
-import {
-  MultiHeaderAction,
-  TrivyTableColumn,
-  TrivyTableExpandRowData,
-} from '@shared/ui/trivy-table/trivy-table.types';
+import { TrivyTableColumn, TrivyTableExpandRowData } from '@shared/ui/trivy-table/trivy-table.types';
 import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { logMessageColumns } from './log-messages.constants';
 
@@ -44,7 +40,6 @@ export class LogMessagesComponent {
   ];
   protected readonly trivyTableColumns: TrivyTableColumn[] = [...logMessageColumns];
   protected readonly rowExpandResponse = signal<TrivyTableExpandRowData<StoredLogEntry> | undefined>(undefined);
-
 
   protected onToolbarAction(action: string) {
     if (action === clearLogAction) {

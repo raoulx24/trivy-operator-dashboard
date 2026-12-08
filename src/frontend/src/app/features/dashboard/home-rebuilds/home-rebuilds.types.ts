@@ -27,4 +27,3 @@ export interface RebuildLaneView {
   namespaces: number;
   namespaceNames: string[];
 }
-

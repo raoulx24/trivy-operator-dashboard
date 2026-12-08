@@ -29,21 +29,21 @@ import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
-import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
-import { HomePivotImageFieldsComponent } from '../home-pivot/home-pivot-image-fields.component';
+import { WeekdayNamePipe } from '@shared/pipes/weekday-name.pipe';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { HomeDaySelectComponent } from '../home-pivot/home-day-select.component';
+import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { buildPivotGraph, pivotGraphColumns, pivotGraphNodeHeight } from '../home-pivot/home-pivot-graph';
+import { HomePivotImageFieldsComponent } from '../home-pivot/home-pivot-image-fields.component';
 import { HomePivotOptionComponent } from '../home-pivot/home-pivot-option.component';
 import { HomePivotSelectedSkeletonComponent } from '../home-pivot/home-pivot-selected-skeleton.component';
 import { HomePivotSkeletonComponent } from '../home-pivot/home-pivot-skeleton.component';
-import { buildPivotGraph, pivotGraphColumns, pivotGraphNodeHeight } from '../home-pivot/home-pivot-graph';
 import { HomePivotState } from '../home-pivot/home-pivot-state';
 import { HomePivotVulnerabilityFieldComponent } from '../home-pivot/home-pivot-vulnerability-field.component';
 import { HomePivotWidgetBase } from '../home-pivot/home-pivot-widget.base';
 import { DayGroup, NamespacesFooter, PivotEntry, groupByDay, pairKey } from '../home-pivot/home-pivot.types';
-import { WeekdayNamePipe } from '@shared/pipes/weekday-name.pipe';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // one image (digest): the pairs that were added to it, by day
 interface ImageBox extends NamespacesFooter {
@@ -200,7 +200,8 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
 
   // the popover of the heatmap legend: more is darker in light mode and lighter in dark mode, so it says which
   protected readonly valueHint = computed(
-    () => `Distinct (vulnerability id, severity) pairs added that day to images that were already running (also to the stale ones, with the History switch off), at the selected severities. A new image's first snapshot is not here (see New images). A pair added on several days counts on each. ${this.darkModeService.isDarkMode() ? 'Lighter' : 'Darker'} = more.`,
+    () =>
+      `Distinct (vulnerability id, severity) pairs added that day to images that were already running (also to the stale ones, with the History switch off), at the selected severities. A new image's first snapshot is not here (see New images). A pair added on several days counts on each. ${this.darkModeService.isDarkMode() ? 'Lighter' : 'Darker'} = more.`,
   );
 
   // only the images running now (default), or the stale ones too
@@ -300,14 +301,16 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
       !this.rowsData.hasValue(),
   );
 
-
   // the rows of the normalized response, as one row per history entry and pair (they share the image and pair objects:
   // the names are not copied)
   private readonly items = computed<DriftItem[]>(() => {
     const dto = this.rowsData.value();
     if (!dto) return [];
 
-    const images: DriftImageRef[] = dto.images.map((image) => ({ dto: image, name: `${image.repository}:${image.tag}` }));
+    const images: DriftImageRef[] = dto.images.map((image) => ({
+      dto: image,
+      name: `${image.repository}:${image.tag}`,
+    }));
     const pairs: PairRef[] = dto.pairs.map((p) => ({ dto: p, key: pairKey(p.vulnerabilityId, p.severityId) }));
 
     return dto.entries.flatMap((entry) => {
@@ -444,7 +447,10 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
       box.namespaces = box.namespaceNames.length;
       // the most recent day first, then by severity (the worst first) and id
       box.rows.sort(
-        (a, b) => b.day.localeCompare(a.day) || a.severityId - b.severityId || a.vulnerabilityId.localeCompare(b.vulnerabilityId),
+        (a, b) =>
+          b.day.localeCompare(a.day) ||
+          a.severityId - b.severityId ||
+          a.vulnerabilityId.localeCompare(b.vulnerabilityId),
       );
       box.days = groupByDay(box.rows);
     }
@@ -458,7 +464,10 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
     }
     // the pairs with the most rows first, then the worst severity
     pairBoxes.sort(
-      (a, b) => b.rows.length - a.rows.length || a.severityId - b.severityId || a.vulnerabilityId.localeCompare(b.vulnerabilityId),
+      (a, b) =>
+        b.rows.length - a.rows.length ||
+        a.severityId - b.severityId ||
+        a.vulnerabilityId.localeCompare(b.vulnerabilityId),
     );
 
     return { imageBoxes, pairBoxes };
@@ -494,7 +503,8 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
 
   // the graph says the selected nodes: each side of the selection is set from its own (none: cleared, the day stays)
   protected onGraphSelect(ids: string[]): void {
-    const side = (prefix: string): string | null => ids.find((id) => id.startsWith(prefix))?.substring(prefix.length) ?? null;
+    const side = (prefix: string): string | null =>
+      ids.find((id) => id.startsWith(prefix))?.substring(prefix.length) ?? null;
 
     this.selectedNamespace.set(side('n:'));
     this.pivot.pickImage(side('i:'));
@@ -519,16 +529,92 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
   );
 
   protected readonly tableColumns: TrivyTableColumn[] = [
-    { field: 'addedAt', header: 'Added', isFilterable: false, isSortable: true, style: 'width: 9rem', renderType: 'dateTime' },
-    { field: 'vulnerabilityId', header: 'Vulnerability', isFilterable: true, isSortable: true, style: 'width: 13rem', renderType: 'vulnerabilityId' },
-    { field: 'severityId', header: 'Sev', isFilterable: true, isSortable: true, multiSelectType: 'severities', style: 'width: 7rem', renderType: 'severityBadge' },
-    { field: 'isKnownExploited', header: 'Exploit', isFilterable: true, isSortable: true, tagSet: 'boolean', style: 'width: 7rem', renderType: 'tag' },
-    { field: 'count', header: 'Count', isFilterable: false, isSortable: true, style: 'width: 5rem', renderType: 'standard' },
-    { field: 'title', header: 'Title', isFilterable: true, isSortable: true, style: 'width: 20%', renderType: 'standard' },
-    { field: 'imageName', header: 'Image', isFilterable: true, isSortable: true, style: 'width: 18%', renderType: 'standard' },
-    { field: 'registry', header: 'Registry', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
-    { field: 'namespaceNames', header: 'Namespaces', isFilterable: true, isSortable: true, multiSelectType: 'namespacesArrays', style: 'width: 12%', renderType: 'array' },
-    { field: 'openHistory', header: 'History', isFilterable: false, isSortable: false, actionSvgIcon: 'safety_check', actionTitle: 'Open the vulnerability reports history', style: 'width: 5rem; text-align: center;', renderType: 'action' },
+    {
+      field: 'addedAt',
+      header: 'Added',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 9rem',
+      renderType: 'dateTime',
+    },
+    {
+      field: 'vulnerabilityId',
+      header: 'Vulnerability',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 13rem',
+      renderType: 'vulnerabilityId',
+    },
+    {
+      field: 'severityId',
+      header: 'Sev',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'severities',
+      style: 'width: 7rem',
+      renderType: 'severityBadge',
+    },
+    {
+      field: 'isKnownExploited',
+      header: 'Exploit',
+      isFilterable: true,
+      isSortable: true,
+      tagSet: 'boolean',
+      style: 'width: 7rem',
+      renderType: 'tag',
+    },
+    {
+      field: 'count',
+      header: 'Count',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 5rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'title',
+      header: 'Title',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 20%',
+      renderType: 'standard',
+    },
+    {
+      field: 'imageName',
+      header: 'Image',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 18%',
+      renderType: 'standard',
+    },
+    {
+      field: 'registry',
+      header: 'Registry',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 10%',
+      renderType: 'standard',
+    },
+    {
+      field: 'namespaceNames',
+      header: 'Namespaces',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'namespacesArrays',
+      style: 'width: 12%',
+      renderType: 'array',
+    },
+    {
+      field: 'openHistory',
+      header: 'History',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'safety_check',
+      actionTitle: 'Open the vulnerability reports history',
+      style: 'width: 5rem; text-align: center;',
+      renderType: 'action',
+    },
   ];
 
   constructor() {

@@ -22,19 +22,27 @@ import { HomeService } from '@api/services/home.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
-import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 
-import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortLabelOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { ScrollerResizeDirective } from '../../../shared/ui/scroller-resize/scroller-resize.directive';
+import {
+  HomeListSort,
+  HomeListSortKey,
+  nextSort,
+  sortIconOf,
+  sortLabelOf,
+  sortRows,
+  sortTitleOf,
+} from '../home-list-sort/home-list-sort';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { ScrollerResizeDirective } from '../../../shared/ui/scroller-resize/scroller-resize.directive';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // a failing resource of the selected check: namespace and resource denormalized (one row each)
 interface ResourceRow {
@@ -59,7 +67,8 @@ interface CheckKey {
 @Component({
   selector: 'app-home-where-is-check',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
     NgTemplateOutlet,
@@ -109,10 +118,40 @@ export class HomeWhereIsCheckComponent extends HomeWidgetBase {
   private readonly homeService = inject(HomeService);
 
   protected readonly resourceColumns: TrivyTableColumn[] = [
-    { field: 'namespaceName', header: 'Namespace', isFilterable: true,isSortable: true, style: 'width: 22%', renderType: 'standard' },
-    { field: 'resourceKind', header: 'Resource type', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 18%', renderType: 'standard' },
-    { field: 'resourceName', header: 'Resource', isFilterable: true, isSortable: true, style: 'width: 38%', renderType: 'standard' },
-    { field: 'reportKind', header: 'Report', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 22%', renderType: 'standard' },
+    {
+      field: 'namespaceName',
+      header: 'Namespace',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 22%',
+      renderType: 'standard',
+    },
+    {
+      field: 'resourceKind',
+      header: 'Resource type',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 18%',
+      renderType: 'standard',
+    },
+    {
+      field: 'resourceName',
+      header: 'Resource',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 38%',
+      renderType: 'standard',
+    },
+    {
+      field: 'reportKind',
+      header: 'Report',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 22%',
+      renderType: 'standard',
+    },
   ];
 
   hint = input<string>('');
@@ -190,12 +229,56 @@ export class HomeWhereIsCheckComponent extends HomeWidgetBase {
   // "Show all": every check found (the rows of the list, up to 500), flat, in a table
   protected readonly showAllDialog = signal(false);
   protected readonly allRowsColumns: TrivyTableColumn[] = [
-    { field: 'checkId', header: 'Check', isFilterable: true, isSortable: true, style: 'width: 10rem', renderType: 'standard' },
-    { field: 'severityId', header: 'Sev', isFilterable: true, isSortable: true, multiSelectType: 'severities', style: 'width: 7rem', renderType: 'severityBadge' },
-    { field: 'family', header: 'Family', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 10rem', renderType: 'standard' },
-    { field: 'title', header: 'Title', isFilterable: true, isSortable: true, style: 'width: 40%', renderType: 'standard' },
-    { field: 'resources', header: 'Resources', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'namespaces', header: 'Namespaces', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
+    {
+      field: 'checkId',
+      header: 'Check',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 10rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'severityId',
+      header: 'Sev',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'severities',
+      style: 'width: 7rem',
+      renderType: 'severityBadge',
+    },
+    {
+      field: 'family',
+      header: 'Family',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 10rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'title',
+      header: 'Title',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 40%',
+      renderType: 'standard',
+    },
+    {
+      field: 'resources',
+      header: 'Resources',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'namespaces',
+      header: 'Namespaces',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
   ];
 
   // the list: on expand, and when its order changes (a sort), it is scrolled to the selected check

@@ -2,8 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 
@@ -28,13 +28,13 @@ import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { HomeVtItemDirective } from '../home-motion/home-vt-item.directive';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the states of a cycle, with the colors, labels and order of the runway (and its legend)
 const stateOptions = EOL_STATE_ORDER.map((value) => ({
@@ -57,7 +57,8 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
 @Component({
   selector: 'app-home-base-os',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     HomeImageLinksComponent,
     IconComponent,
     HomeWidgetFrameComponent,
@@ -164,15 +165,84 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
   });
 
   protected readonly imageColumns: TrivyTableColumn[] = [
-    { field: 'osName', header: 'OS', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
-    { field: 'osVersion', header: 'OS Version', isFilterable: true,isSortable: true, style: 'width: 10%', renderType: 'standard' },
-    { field: 'eolState', header: 'State', isFilterable: true, isSortable: true, tagSet: 'eolState', style: 'width: 10%', renderType: 'tag' },
-    { field: 'osEolFrom', header: 'EOL Date', isFilterable: false, isSortable: true, style: 'width: 10%', renderType: 'date' },
-    { field: 'namespaceName', header: 'Namespace', isFilterable: true, isSortable: true, multiSelectType: 'namespaces', style: 'width: 15%', renderType: 'standard' },
-    { field: 'imageRegistry', header: 'Registry', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 15%', renderType: 'standard' },
-    { field: 'imageName', header: 'Image', isFilterable: true, isSortable: true, style: 'width: 20%', renderType: 'standard' },
-    { field: 'imageTag', header: 'Tag', isFilterable: true, isSortable: true, style: 'width: 10%', renderType: 'standard' },
-    { field: 'openReport', header: 'Report', isFilterable: false, isSortable: false, actionSvgIcon: 'security', actionTitle: 'Open the vulnerability report', style: 'width: 5rem; text-align: center;', renderType: 'action' },
+    {
+      field: 'osName',
+      header: 'OS',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 10%',
+      renderType: 'standard',
+    },
+    {
+      field: 'osVersion',
+      header: 'OS Version',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 10%',
+      renderType: 'standard',
+    },
+    {
+      field: 'eolState',
+      header: 'State',
+      isFilterable: true,
+      isSortable: true,
+      tagSet: 'eolState',
+      style: 'width: 10%',
+      renderType: 'tag',
+    },
+    {
+      field: 'osEolFrom',
+      header: 'EOL Date',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 10%',
+      renderType: 'date',
+    },
+    {
+      field: 'namespaceName',
+      header: 'Namespace',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'namespaces',
+      style: 'width: 15%',
+      renderType: 'standard',
+    },
+    {
+      field: 'imageRegistry',
+      header: 'Registry',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 15%',
+      renderType: 'standard',
+    },
+    {
+      field: 'imageName',
+      header: 'Image',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 20%',
+      renderType: 'standard',
+    },
+    {
+      field: 'imageTag',
+      header: 'Tag',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 10%',
+      renderType: 'standard',
+    },
+    {
+      field: 'openReport',
+      header: 'Report',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'security',
+      actionTitle: 'Open the vulnerability report',
+      style: 'width: 5rem; text-align: center;',
+      renderType: 'action',
+    },
   ];
 
   // the button of the report column: the same report, in a new tab, as the boxes open (a cluster scoped image has no

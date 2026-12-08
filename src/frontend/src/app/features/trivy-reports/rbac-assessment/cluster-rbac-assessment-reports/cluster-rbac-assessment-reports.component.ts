@@ -3,25 +3,21 @@ import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.componen
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { ClusterRbacAssessmentReportDto } from '@api/models/cluster-rbac-assessment-report-dto';
+import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { ClusteredScopedTrivyReportDataPageBase } from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 import {
   rbacAssessmentReportColumns,
   rbacAssessmentReportComparedTableColumns,
   rbacAssessmentReportCompareSearchSpec,
   rbacAssessmentReportDetailColumns,
 } from '../rbac-assessment-reports.constants';
-import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
-import {
-  TrivyReportsCompareDialogComponent
-} from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
-import {
-  ClusteredScopedTrivyReportDataPageBase
-} from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
-import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
   selector: 'app-cluster-rbac-assessment-reports',
@@ -53,7 +49,10 @@ export class ClusterRbacAssessmentReportsComponent
 
   private readonly dataDtoService = inject(ClusterRbacAssessmentReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getClusterRbacAssessmentReportDtos({ excludedSeverities: this.toolbarQuery().excludedSeverities });
+  protected override dataDtosLoader = () =>
+    this.dataDtoService.getClusterRbacAssessmentReportDtos({
+      excludedSeverities: this.toolbarQuery().excludedSeverities,
+    });
 
   protected override readonly toolbarStateKey = 'Cluster RBAC Assessment Reports';
 
@@ -61,7 +60,10 @@ export class ClusterRbacAssessmentReportsComponent
   protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
 
   // the search: the resource, the check ids and the check titles (the RBAC reports have no resource kind)
-  protected override readonly searchSpec: ReportSearchSpec<ClusterRbacAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+  protected override readonly searchSpec: ReportSearchSpec<
+    ClusterRbacAssessmentReportDto,
+    SecurityAssessmentReportDetailDto
+  > = {
     reportTexts: (dto) => [dto.resourceName],
     details: (dto) => dto.details,
     detailTexts: (detail) => [detail.checkId, detail.title],

@@ -1,6 +1,6 @@
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { ClusteredScopedResourceTrivyReport, TrivyReportDetail } from '../types/trivy-report';
 import { TrivyReportMasterDetailDataPageBase } from './trivy-report-data-page-base';
-import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 
 export abstract class ClusteredScopedTrivyReportDataPageBase<
   TTrivyReport extends ClusteredScopedResourceTrivyReport<TTrivyReportDetail>,

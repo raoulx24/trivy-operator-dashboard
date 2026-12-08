@@ -3,24 +3,23 @@ import { DataSet, DataSetDetail } from './data-set';
 
 // Simple interfaces to help with structural typing and generics
 export interface HasUid {
-    uid: string;
+  uid: string;
 }
 
 export interface HasNamespace {
-    resourceNamespace: string;
+  resourceNamespace: string;
 }
 
 export interface HasNamespaces {
-    namespaceNames: string[];
+  namespaceNames: string[];
 }
 
 export interface HasResources {
-    resources: Array<TrivyReportResourceInfoDto>;
+  resources: Array<TrivyReportResourceInfoDto>;
 }
 
 // trivy report interface with generic detail type
-export interface TrivyReport<TDetail extends TrivyReportDetail>
-  extends DataSet<TDetail> {
+export interface TrivyReport<TDetail extends TrivyReportDetail> extends DataSet<TDetail> {
   criticalCount: number;
   highCount: number;
   mediumCount: number;
@@ -56,13 +55,11 @@ export interface NamespacedAggregateTrivyReport<
 }
 
 // Comparable Trivy report
-export interface TrivyReportComparable<
-    TTrivyReportDetail extends TrivyReportComparableDetail,
-> {
-    uid: string;
-    details: Array<TTrivyReportDetail>;
+export interface TrivyReportComparable<TTrivyReportDetail extends TrivyReportComparableDetail> {
+  uid: string;
+  details: Array<TTrivyReportDetail>;
 }
 
 export interface TrivyReportComparableDetail extends TrivyReportDetail {
-    matchKey: string;
+  matchKey: string;
 }

@@ -15,9 +15,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';
@@ -25,6 +25,8 @@ import { ExposedSecretReportsService } from '@api/services/exposed-secret-report
 import { SbomReportService } from '@api/services/sbom-report.service';
 import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
 import { VulnerabilityReportsService } from '@api/services/vulnerability-reports.service';
+import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { injectLogger } from '@core/logging/inject-logger';
 import {
   exposedSecretReportComparedTableColumns,
@@ -37,25 +39,23 @@ import {
   vulnerabilityReportDetailColumns,
 } from '@features/trivy-reports/vulnerability/vulnerability-reports.constants';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
+import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
+import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
+import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
+import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 import {
   genericSbomReportComparedColumns,
   genericSbomReportCompareSearchSpec,
 } from '@shared/ui/generic-sbom/generic-sbom.constants';
-import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
-import { CompareSearchSpec } from '@shared/utils/report-search.utils';
-import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
-import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
-import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
-import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
-import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
-import { PageToolbarSubjectDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
-import { PageToolbarAction, PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
-import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 import { GenericSbomReportDto } from '@shared/ui/generic-sbom/generic-sbom.types';
-import { MultiHeaderAction, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { PageToolbarSubjectDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PageToolbarAction, PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { MultiHeaderAction, TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { CompareSearchSpec } from '@shared/utils/report-search.utils';
 
 import {
   previousDigests,
@@ -439,7 +439,11 @@ export class ScanOnDemandResultComponent {
         const repository = repositoryName(this.result().image ?? '');
         const sameRepository = running.filter((x) => repositoryName(x.imageName) === repository);
 
-        this.showCompare(type, candidates, repository && sameRepository.length === 1 ? sameRepository[0].uid : undefined);
+        this.showCompare(
+          type,
+          candidates,
+          repository && sameRepository.length === 1 ? sameRepository[0].uid : undefined,
+        );
       },
       error: (error: unknown) =>
         this.log.error(`The running images with ${reportTypeLabel(type)} could not be loaded.`, { error }),
@@ -507,11 +511,17 @@ export class ScanOnDemandResultComponent {
       return undefined;
     }
 
-    const digests = new Set(this.scannedCandidates(type).filter((x) => x.firstOption === image).map((x) => x.digest));
+    const digests = new Set(
+      this.scannedCandidates(type)
+        .filter((x) => x.firstOption === image)
+        .map((x) => x.digest),
+    );
 
-    return this.scans()
-      .filter((x) => x.image === image && !!x.imageDigest && digests.has(x.imageDigest))
-      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]?.imageDigest ?? undefined;
+    return (
+      this.scans()
+        .filter((x) => x.image === image && !!x.imageDigest && digests.has(x.imageDigest))
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0]?.imageDigest ?? undefined
+    );
   }
 
   private loadRunningCandidates(type: CompareType): Observable<RunningImageMinimalDto[]> {

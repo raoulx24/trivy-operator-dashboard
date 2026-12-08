@@ -1,5 +1,16 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, signal, untracked, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { StepSelectComponent } from '@shared/ui/step-select/step-select.component';
 import { Scroller, ScrollerModule } from 'primeng/scroller';
@@ -12,11 +23,6 @@ import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.serv
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
-import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
-import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
 import { ScatterSelectComponent } from '@shared/ui/scatter-select/scatter-select.component';
 import {
   ScatterAxis,
@@ -25,18 +31,30 @@ import {
   ScatterRegion,
   ScatterSelection,
 } from '@shared/ui/scatter-select/scatter-select.types';
+import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
+import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
+import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
+import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
-import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import {
+  HomeListSort,
+  HomeListSortKey,
+  nextSort,
+  sortIconOf,
+  sortRows,
+  sortTitleOf,
+} from '../home-list-sort/home-list-sort';
 import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
-import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
+import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the ids listed when nothing is selected on the plot: the top by risk
 const TOP_COUNT = 30;
@@ -63,7 +81,8 @@ function jitter(id: string): number {
 @Component({
   selector: 'app-home-reach-epss',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     ChartTipDirective,
     DecimalPipe,
     HomeExploitTagComponent,
@@ -282,7 +301,11 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
     const text = this.filterText();
     return text.trim() === ''
       ? null
-      : new Set(this.items().filter((x) => matchesFilter(text, x.vulnerabilityId)).map((x) => x.vulnerabilityId));
+      : new Set(
+          this.items()
+            .filter((x) => matchesFilter(text, x.vulnerabilityId))
+            .map((x) => x.vulnerabilityId),
+        );
   });
 
   // the ids of the list: the selected ones (with a filter, even none), else the top by risk; the most likely to be exploited
@@ -331,9 +354,7 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
   protected readonly pickedId = signal<string | null>(null);
   private readonly deselected = signal(false);
   protected readonly active = computed<HomeReachEpssItemDto | undefined>(() =>
-    this.deselected()
-      ? undefined
-      : (this.list().find((x) => x.vulnerabilityId === this.pickedId()) ?? this.list()[0]),
+    this.deselected() ? undefined : (this.list().find((x) => x.vulnerabilityId === this.pickedId()) ?? this.list()[0]),
   );
 
   protected pick(item: HomeReachEpssItemDto): void {
@@ -421,7 +442,9 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
   // "12", or "3 of 12" with a package selected
   protected readonly imagesCountLabel = computed(() => {
     const images = this.images();
-    return this.selectedPackage() ? `${images.filter((x) => !x.isMuted).length} of ${images.length}` : `${images.length}`;
+    return this.selectedPackage()
+      ? `${images.filter((x) => !x.isMuted).length} of ${images.length}`
+      : `${images.length}`;
   });
 
   protected readonly detailLoading = computed(() => this.detailData.isLoading());

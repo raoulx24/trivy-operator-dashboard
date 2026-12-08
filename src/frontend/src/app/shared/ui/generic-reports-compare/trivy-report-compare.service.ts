@@ -6,10 +6,7 @@ export interface SideStore {
   [fieldKey: string]: string; // joined values: "a__b__c"
 }
 
-export interface CompareArgs<
-  TDto extends TrivyReportComparable<TDetail>,
-  TDetail extends TrivyReportComparableDetail
-> {
+export interface CompareArgs<TDto extends TrivyReportComparable<TDetail>, TDetail extends TrivyReportComparableDetail> {
   isDependantOnExternalData: boolean;
   dataDtos?: TDto[];
   firstSelectedTrivyReportId?: string;
@@ -19,8 +16,7 @@ export interface CompareArgs<
   groupedFields: (keyof TDetail)[];
 }
 
-export type ComparableWorkingItem<TDetail> =
-  TDetail & {
+export type ComparableWorkingItem<TDetail> = TDetail & {
   first?: boolean;
   second?: boolean;
   firstCount?: number;
@@ -49,12 +45,9 @@ export interface TrivyReportComparableDetail {
 
 @Injectable({ providedIn: 'root' })
 export class TrivyReportCompareService {
-
-  compareReports<
-    TDto extends TrivyReportComparable<TDetail>,
-    TDetail extends TrivyReportComparableDetail
-  >(args: CompareArgs<TDto, TDetail>): ComparableWorkingItem<TDetail>[] {
-
+  compareReports<TDto extends TrivyReportComparable<TDetail>, TDetail extends TrivyReportComparableDetail>(
+    args: CompareArgs<TDto, TDetail>,
+  ): ComparableWorkingItem<TDetail>[] {
     const {
       isDependantOnExternalData,
       dataDtos,
@@ -62,23 +55,20 @@ export class TrivyReportCompareService {
       secondSelectedTrivyReportId,
       firstSelectedDto,
       secondSelectedDto,
-      groupedFields
+      groupedFields,
     } = args;
 
-    if (
-      (!dataDtos && !isDependantOnExternalData) ||
-      (!firstSelectedTrivyReportId && !secondSelectedTrivyReportId)
-    ) {
+    if ((!dataDtos && !isDependantOnExternalData) || (!firstSelectedTrivyReportId && !secondSelectedTrivyReportId)) {
       return [];
     }
 
     const firstDto = isDependantOnExternalData
       ? firstSelectedDto
-      : dataDtos?.find(tr => tr.uid === firstSelectedTrivyReportId);
+      : dataDtos?.find((tr) => tr.uid === firstSelectedTrivyReportId);
 
     const secondDto = isDependantOnExternalData
       ? secondSelectedDto
-      : dataDtos?.find(tr => tr.uid === secondSelectedTrivyReportId);
+      : dataDtos?.find((tr) => tr.uid === secondSelectedTrivyReportId);
 
     const detailSet = this.buildDetailSet(firstDto, secondDto, groupedFields);
     return this.finalizeComparison(detailSet, groupedFields);
@@ -88,15 +78,11 @@ export class TrivyReportCompareService {
   // BUILD DETAIL SET
   // ---------------------------------------------------------
 
-  private buildDetailSet<
-    TDto extends TrivyReportComparable<TDetail>,
-    TDetail extends TrivyReportComparableDetail
-  >(
+  private buildDetailSet<TDto extends TrivyReportComparable<TDetail>, TDetail extends TrivyReportComparableDetail>(
     firstDto: TDto | undefined,
     secondDto: TDto | undefined,
-    groupedFields: (keyof TDetail)[]
+    groupedFields: (keyof TDetail)[],
   ): Map<string, ComparableWorkingItem<TDetail>> {
-
     const detailSet = new Map<string, ComparableWorkingItem<TDetail>>();
 
     this.applyDtoDetails(detailSet, firstDto, 'first', groupedFields);
@@ -105,19 +91,15 @@ export class TrivyReportCompareService {
     return detailSet;
   }
 
-  private applyDtoDetails<
-    TDto extends TrivyReportComparable<TDetail>,
-    TDetail extends TrivyReportComparableDetail
-  >(
+  private applyDtoDetails<TDto extends TrivyReportComparable<TDetail>, TDetail extends TrivyReportComparableDetail>(
     detailSet: Map<string, ComparableWorkingItem<TDetail>>,
     dto: TDto | undefined,
     side: Side,
-    groupedFields: (keyof TDetail)[]
+    groupedFields: (keyof TDetail)[],
   ): void {
-
     if (!dto?.details) return;
 
-    dto.details.forEach(detail => {
+    dto.details.forEach((detail) => {
       const existing = detailSet.get(detail.matchKey);
       // a grouped detail counts for its own count, any other for 1
       const detailCount = detail.count ?? 1;
@@ -154,14 +136,13 @@ export class TrivyReportCompareService {
 
   private finalizeComparison<TDetail extends TrivyReportComparableDetail>(
     detailSet: Map<string, ComparableWorkingItem<TDetail>>,
-    groupedFields: (keyof TDetail)[]
+    groupedFields: (keyof TDetail)[],
   ): ComparableWorkingItem<TDetail>[] {
-
-    detailSet.forEach(item => {
+    detailSet.forEach((item) => {
       const firstStore = item.__first;
       const secondStore = item.__second;
 
-      groupedFields.forEach(field => {
+      groupedFields.forEach((field) => {
         const key = String(field);
 
         const left = item.first ? firstStore?.[key] : undefined;
@@ -183,7 +164,7 @@ export class TrivyReportCompareService {
 
     const compared = Array.from(detailSet.values());
 
-    compared.forEach(x => {
+    compared.forEach((x) => {
       x.modified = x.modified || x.first !== x.second || x.firstCount !== x.secondCount;
     });
 
@@ -195,8 +176,7 @@ export class TrivyReportCompareService {
   // ---------------------------------------------------------
 
   private compareField(left: any, right: any): string {
-    const normalize = (v: any) =>
-      v === undefined || v === null ? 'N/A' : String(v);
+    const normalize = (v: any) => (v === undefined || v === null ? 'N/A' : String(v));
 
     const L = normalize(left);
     const R = normalize(right);
@@ -215,7 +195,7 @@ export class TrivyReportCompareService {
     existing: ComparableWorkingItem<TDetail>,
     field: keyof TDetail,
     raw: any,
-    isFirst: boolean
+    isFirst: boolean,
   ): void {
     const normalized = this.normalizeRawValue(raw);
     const key = isFirst ? '__first' : '__second';
@@ -238,11 +218,11 @@ export class TrivyReportCompareService {
     existing: ComparableWorkingItem<TDetail>,
     incoming: TDetail,
     isFirst: boolean,
-    groupedFields: (keyof TDetail)[]
+    groupedFields: (keyof TDetail)[],
   ): void {
     let modified = false;
 
-    groupedFields.forEach(field => {
+    groupedFields.forEach((field) => {
       const fieldKey = String(field);
       const raw = (incoming as any)[fieldKey];
 

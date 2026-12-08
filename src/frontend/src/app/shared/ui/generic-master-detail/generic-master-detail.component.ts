@@ -3,16 +3,17 @@ import { Component, effect, inject, input, output } from '@angular/core';
 import { SeverityDto } from '@api/models/severity-dto';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import {
-  MultiHeaderAction, SelectedDtosEvent,
+  MultiHeaderAction,
+  SelectedDtosEvent,
   TrivyTableColumn,
   TrivyTableExpandRowData,
 } from '../trivy-table/trivy-table.types';
 
-import { Splitter, SplitterModule } from 'primeng/splitter';
-import { resetSplitterSizes } from '../splitter/splitter.utils';
 import { ViewportService } from '@core/layout/viewport.service';
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { DataSet, DataSetDetail } from '@shared/abstracts/types/data-set';
+import { Splitter, SplitterModule } from 'primeng/splitter';
+import { resetSplitterSizes } from '../splitter/splitter.utils';
 
 @Component({
   selector: 'app-generic-master-detail',

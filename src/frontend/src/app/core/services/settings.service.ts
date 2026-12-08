@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
 import { AppVersion } from '@api/models';
 import { AppVersionsService } from '@api/services/app-versions.service';
+import { Observable } from 'rxjs';
 import { PersistenceService } from '../persistence/persistence.service';
 
 export type SeverityColorByNameOption = 'all' | 'grayNulls' | 'grayBelowOne' | 'hideNonPositive';

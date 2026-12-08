@@ -1,9 +1,28 @@
-import { DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, Directive } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 
+import {
+  HomeListSort,
+  HomeListSortKey,
+  nextSort,
+  sortIconOf,
+  sortLabelOf,
+  sortRows,
+  sortTitleOf,
+} from '../home-list-sort/home-list-sort';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
-import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortLabelOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // what a "where is" list answer (the search) has, whatever it searches

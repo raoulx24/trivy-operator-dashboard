@@ -57,9 +57,7 @@ export class RadarChartComponent {
 
     return Array.from({ length: this.rings() }, (_, k) => {
       const radius = (RADIUS * (k + 1)) / this.rings();
-      return this.polygon(
-        this.points().map((p) => ({ x: (p.endX * radius) / RADIUS, y: (p.endY * radius) / RADIUS })),
-      );
+      return this.polygon(this.points().map((p) => ({ x: (p.endX * radius) / RADIUS, y: (p.endY * radius) / RADIUS })));
     });
   });
 

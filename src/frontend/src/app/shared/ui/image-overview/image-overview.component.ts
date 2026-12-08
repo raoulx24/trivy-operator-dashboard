@@ -262,19 +262,92 @@ export class ImageOverviewComponent {
   );
 
   // the box of the table: at most 5 rows; the header of the table is estimated (not measured)
-  protected readonly workloadsBoxHeight = computed(() => WORKLOADS_HEADER_HEIGHT + Math.min(5, Math.max(1, this.workloadRows().length)) * WORKLOAD_ROW_HEIGHT);
+  protected readonly workloadsBoxHeight = computed(
+    () => WORKLOADS_HEADER_HEIGHT + Math.min(5, Math.max(1, this.workloadRows().length)) * WORKLOAD_ROW_HEIGHT,
+  );
 
   protected readonly namespaceCount = computed(() => new Set(this.workloadRows().map((x) => x.namespaceName)).size);
 
   protected readonly workloadColumns: TrivyTableColumn[] = [
-    { field: 'namespaceName', header: 'Namespace', isFilterable: true, isSortable: true, multiSelectType: 'namespaces', style: 'width: 25%', renderType: 'standard' },
-    { field: 'kind', header: 'Kind', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 15%', renderType: 'standard' },
-    { field: 'name', header: 'Name', isFilterable: true, isSortable: true, style: 'width: 30%', renderType: 'standard' },
-    { field: 'openVulnerabilityReport', header: 'VR', isFilterable: false, isSortable: false, actionSvgIcon: 'security', actionTitle: 'Open the vulnerability report', actionDisabledField: 'isVulnerabilityReportDisabled', style: 'width: 4rem; text-align: center;', renderType: 'action' },
-    { field: 'openExposedSecretReport', header: 'ES', isFilterable: false, isSortable: false, actionSvgIcon: 'key_off', actionTitle: 'Open the exposed secret report', actionDisabledField: 'isExposedSecretReportDisabled', style: 'width: 4rem; text-align: center;', renderType: 'action' },
-    { field: 'openSbomReport', header: 'SBOM', isFilterable: false, isSortable: false, actionSvgIcon: 'graph_3', actionTitle: 'Open the SBOM report', actionDisabledField: 'isSbomReportDisabled', style: 'width: 4rem; text-align: center;', renderType: 'action' },
-    { field: 'openConfigAudit', header: 'CAR', isFilterable: false, isSortable: false, actionSvgIcon: 'assignment', actionTitle: 'Open the config audit report', actionDisabledField: 'isConfigAuditDisabled', style: 'width: 4rem; text-align: center;', renderType: 'action' },
-    { field: 'critical', header: 'Config audit', isFilterable: false, isSortable: false, extraFields: ['high', 'medium', 'low'], style: 'width: 12rem', renderType: 'severityMultiTags' },
+    {
+      field: 'namespaceName',
+      header: 'Namespace',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'namespaces',
+      style: 'width: 25%',
+      renderType: 'standard',
+    },
+    {
+      field: 'kind',
+      header: 'Kind',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 15%',
+      renderType: 'standard',
+    },
+    {
+      field: 'name',
+      header: 'Name',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 30%',
+      renderType: 'standard',
+    },
+    {
+      field: 'openVulnerabilityReport',
+      header: 'VR',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'security',
+      actionTitle: 'Open the vulnerability report',
+      actionDisabledField: 'isVulnerabilityReportDisabled',
+      style: 'width: 4rem; text-align: center;',
+      renderType: 'action',
+    },
+    {
+      field: 'openExposedSecretReport',
+      header: 'ES',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'key_off',
+      actionTitle: 'Open the exposed secret report',
+      actionDisabledField: 'isExposedSecretReportDisabled',
+      style: 'width: 4rem; text-align: center;',
+      renderType: 'action',
+    },
+    {
+      field: 'openSbomReport',
+      header: 'SBOM',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'graph_3',
+      actionTitle: 'Open the SBOM report',
+      actionDisabledField: 'isSbomReportDisabled',
+      style: 'width: 4rem; text-align: center;',
+      renderType: 'action',
+    },
+    {
+      field: 'openConfigAudit',
+      header: 'CAR',
+      isFilterable: false,
+      isSortable: false,
+      actionSvgIcon: 'assignment',
+      actionTitle: 'Open the config audit report',
+      actionDisabledField: 'isConfigAuditDisabled',
+      style: 'width: 4rem; text-align: center;',
+      renderType: 'action',
+    },
+    {
+      field: 'critical',
+      header: 'Config audit',
+      isFilterable: false,
+      isSortable: false,
+      extraFields: ['high', 'medium', 'low'],
+      style: 'width: 12rem',
+      renderType: 'severityMultiTags',
+    },
   ];
 
   constructor() {
@@ -291,7 +364,9 @@ export class ImageOverviewComponent {
     const digest = this.data()?.imageDigest;
     if (!digest) return;
 
-    navigator.clipboard?.writeText(digest).catch((err) => this.log.warn('Could not copy the digest.', { error: err, toast: false }));
+    navigator.clipboard
+      ?.writeText(digest)
+      .catch((err) => this.log.warn('Could not copy the digest.', { error: err, toast: false }));
   }
 
   protected openPage(page: ImageOverviewPage): void {
@@ -313,11 +388,11 @@ export class ImageOverviewComponent {
         this.openPage('sbom-reports');
         break;
       case 'openConfigAudit':
-        if (event.row.configAuditUid) this.openInNewTab({ page: 'config-audit-reports', uid: event.row.configAuditUid });
+        if (event.row.configAuditUid)
+          this.openInNewTab({ page: 'config-audit-reports', uid: event.row.configAuditUid });
         break;
     }
   }
-
 
   private load(digest: string): void {
     this.isLoading.set(true);

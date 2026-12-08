@@ -37,18 +37,18 @@ export function dayOptionsOf(days: Iterable<string>, today: string): PivotOption
   host: { class: 'contents' },
   template: `
     <p-select
-      size="small"
       class="tod-home-filter-select w-56"
-      placeholder="Filter by date"
-      optionLabel="label"
-      optionValue="value"
-      appendTo="body"
-      panelStyleClass="tod-home-filter-panel"
       [filter]="true"
       [showClear]="true"
       [options]="options()"
       [ngModel]="day()"
       (onChange)="day.set($event.value ?? null)"
+      size="small"
+      placeholder="Filter by date"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+      panelStyleClass="tod-home-filter-panel"
     >
       <ng-template #item let-option><app-home-pivot-option [option]="option" /></ng-template>
       <ng-template #selectedItem let-option><app-home-pivot-option [option]="option" /></ng-template>

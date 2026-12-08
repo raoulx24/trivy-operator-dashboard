@@ -14,10 +14,10 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AlertsService } from '../../services/alerts.service';
-import { KubernetesContextStateService } from '../../state/kubernetes-context-state.service';
-import { MainAppInitService } from '../../services/main-app-init.service';
 import { CurrentPageService } from '../../services/current-page.service';
 import { CurrentUserStateService } from '../../services/current-user.service';
+import { MainAppInitService } from '../../services/main-app-init.service';
+import { KubernetesContextStateService } from '../../state/kubernetes-context-state.service';
 import { ToolbarFitDirective } from '../toolbar/toolbar-fit.directive';
 import { ToolbarService } from '../toolbar/toolbar.service';
 
@@ -34,15 +34,16 @@ import { TagModule } from 'primeng/tag';
 import { AppLogoComponent } from '@shared/ui/app-logo/app-logo.component';
 import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { ThemeSwitcherComponent } from '@shared/ui/theme-switcher/theme-switcher.component';
 import { UserSwitcherComponent } from '@shared/ui/user-switcher/user-switcher.component';
 import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from './nav-menu.items';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 @Component({
   selector: 'app-nav-menu',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     FormsModule,
     NgTemplateOutlet,
     MenubarModule,

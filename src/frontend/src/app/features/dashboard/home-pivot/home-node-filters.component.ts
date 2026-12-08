@@ -28,51 +28,51 @@ interface NodeOption {
   host: { class: 'contents' },
   template: `
     @if (detail().packages.length > 0) {
-    <p-select
-      size="small"
-      class="tod-home-filter-select w-56"
-      [placeholder]="firstPlaceholder()"
-      optionLabel="label"
-      optionValue="value"
-      filterBy="label"
-      appendTo="body"
-      panelStyleClass="tod-home-filter-panel"
-      [filter]="true"
-      [showClear]="true"
-      [options]="packageOptions()"
-      [ngModel]="selectedOf('p:')"
-      (onChange)="pick('p:', $event.value)"
-    />
+      <p-select
+        class="tod-home-filter-select w-56"
+        [placeholder]="firstPlaceholder()"
+        [filter]="true"
+        [showClear]="true"
+        [options]="packageOptions()"
+        [ngModel]="selectedOf('p:')"
+        (onChange)="pick('p:', $event.value)"
+        size="small"
+        optionLabel="label"
+        optionValue="value"
+        filterBy="label"
+        appendTo="body"
+        panelStyleClass="tod-home-filter-panel"
+      />
     }
     <p-select
-      size="small"
       class="tod-home-filter-select w-72"
+      [filter]="true"
+      [showClear]="true"
+      [options]="imageOptions()"
+      [ngModel]="selectedOf('i:')"
+      (onChange)="pick('i:', $event.value)"
+      size="small"
       placeholder="Select an image"
       optionLabel="label"
       optionValue="value"
       filterBy="label"
       appendTo="body"
       panelStyleClass="tod-home-filter-panel"
-      [filter]="true"
-      [showClear]="true"
-      [options]="imageOptions()"
-      [ngModel]="selectedOf('i:')"
-      (onChange)="pick('i:', $event.value)"
     />
     <p-select
-      size="small"
       class="tod-home-filter-select w-56"
+      [filter]="true"
+      [showClear]="true"
+      [options]="namespaceOptions()"
+      [ngModel]="selectedOf('n:')"
+      (onChange)="pick('n:', $event.value)"
+      size="small"
       placeholder="Select a namespace"
       optionLabel="label"
       optionValue="value"
       filterBy="label"
       appendTo="body"
       panelStyleClass="tod-home-filter-panel"
-      [filter]="true"
-      [showClear]="true"
-      [options]="namespaceOptions()"
-      [ngModel]="selectedOf('n:')"
-      (onChange)="pick('n:', $event.value)"
     />
   `,
 })
@@ -136,7 +136,9 @@ export class HomeNodeFiltersComponent {
       .filter(({ n }) =>
         d.imageNamespaceIndexes.some(
           (list, i) =>
-            list.includes(n) && (image === null || image === i) && (packageImages === null || packageImages.includes(i)),
+            list.includes(n) &&
+            (image === null || image === i) &&
+            (packageImages === null || packageImages.includes(i)),
         ),
       )
       .map(({ name, n }) => ({ label: name, value: `n:${n}` }))

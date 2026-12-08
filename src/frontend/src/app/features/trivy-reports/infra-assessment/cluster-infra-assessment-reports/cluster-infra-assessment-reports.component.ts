@@ -14,14 +14,10 @@ import {
 } from '../infra-assessment-reports.constants';
 
 import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
-import {
-  TrivyReportsCompareDialogComponent
-} from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
-import {
-  ClusteredScopedTrivyReportDataPageBase
-} from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { ClusteredScopedTrivyReportDataPageBase } from '@shared/abstracts/pages/clustered-scoped-trivy-report-data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
 
 @Component({
@@ -54,7 +50,10 @@ export class ClusterInfraAssessmentReportsComponent
 
   private readonly dataDtoService = inject(ClusterInfraAssessmentReportService);
 
-  protected override dataDtosLoader = () => this.dataDtoService.getClusterInfraAssessmentReportDtos({ excludedSeverities: this.toolbarQuery().excludedSeverities });
+  protected override dataDtosLoader = () =>
+    this.dataDtoService.getClusterInfraAssessmentReportDtos({
+      excludedSeverities: this.toolbarQuery().excludedSeverities,
+    });
 
   protected override readonly toolbarStateKey = 'Cluster Infra Assessment Reports';
 
@@ -62,7 +61,10 @@ export class ClusterInfraAssessmentReportsComponent
   protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
 
   // the search: the resource and its kind, the check ids and the check titles
-  protected override readonly searchSpec: ReportSearchSpec<ClusterInfraAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+  protected override readonly searchSpec: ReportSearchSpec<
+    ClusterInfraAssessmentReportDto,
+    SecurityAssessmentReportDetailDto
+  > = {
     reportTexts: (dto) => [dto.resourceName, dto.resourceKind],
     details: (dto) => dto.details,
     detailTexts: (detail) => [detail.checkId, detail.title],

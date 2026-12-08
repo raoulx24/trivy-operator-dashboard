@@ -6,12 +6,12 @@
   [isCompareDependantOnExternalData]="true"
   [isStatic]="false"
   [isTableLoading]="false"
+  [selectedImageId]="selectedImageId"
+  [stateKey]="'Cluster SBOM Reports'"
   [toolbarActions]="[
     { id: 'Info', label: 'Info', icon: 'pi pi-info-circle' },
     { id: 'Compare with...', label: 'Compare with...', icon: 'pi pi-copy' },
   ]"
-  [selectedImageId]="selectedImageId"
-  [stateKey]="'Cluster SBOM Reports'"
   (compareFirstDtoRequested)="onCompareFirstDtoRequested($event)"
   (compareSecondDtoRequested)="onCompareSecondDtoRequested($event)"
   (multiActionEventChange)="onMultiActionEventChange($event)"
@@ -27,9 +27,7 @@
     resizable="true"
     [breakpoints]="{ '1700px': '1600px', '576px': '90vw' }"
     [contentStyle]="{ height: '95vh' }"
-    [header]="
-      `Cluster SBOM Reports Details - ${selectedClusterSbomReportDto.imageName}:${selectedClusterSbomReportDto.imageTag}`
-    "
+    [header]="`Cluster SBOM Reports Details - ${selectedClusterSbomReportDto.imageName}:${selectedClusterSbomReportDto.imageTag}`"
     [maximizable]="true"
     [modal]="true"
     [style]="{ width: '1600px', height: '95vh' }"

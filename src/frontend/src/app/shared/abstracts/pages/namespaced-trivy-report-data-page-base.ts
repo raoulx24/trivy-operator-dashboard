@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import {
   HasNamespace,
   NamespacedAggregateTrivyReport,
@@ -5,10 +7,8 @@ import {
   TrivyReport,
   TrivyReportDetail,
 } from '../types/trivy-report';
-import { TrivyReportMasterDetailDataPageBase } from './trivy-report-data-page-base';
-import { signal } from '@angular/core';
 import { DataPageBase } from './data-page-base';
-import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { TrivyReportMasterDetailDataPageBase } from './trivy-report-data-page-base';
 
 export abstract class NamespacedDataPageBase<TData extends HasNamespace> extends DataPageBase<TData> {
   protected activeNamespaces: string[] = [];
@@ -31,7 +31,6 @@ export abstract class NamespacedResourceTrivyReportDataPageBase<
   TTrivyReport extends NamespacedResourceTrivyReport<TTrivyReportDetail>,
   TTrivyReportDetail extends TrivyReportDetail,
 > extends NamespacedTrivyReportDataPageBase<TTrivyReport, TTrivyReportDetail> {
-
   protected override onGetDataDtos(dtos: TTrivyReport[]): void {
     this.activeNamespaces = Array.from(new Set(dtos.map((dto) => dto.resourceNamespace))).sort();
 
@@ -48,7 +47,6 @@ export abstract class NamespacedResourceTrivyReportDataPageBase<
       }));
   }
 }
-
 
 export abstract class NamespacedAggregateTrivyReportDataPageBase<
   TTrivyReport extends NamespacedAggregateTrivyReport<TTrivyReportDetail>,
@@ -130,4 +128,3 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
 
   protected abstract prepareViewDataDtos(dto: TTrivyReport): TExtendedDataDto;
 }
-

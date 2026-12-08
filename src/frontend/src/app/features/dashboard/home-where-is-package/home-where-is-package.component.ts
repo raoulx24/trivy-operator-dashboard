@@ -16,12 +16,17 @@ import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { LayeredGraphColumn, LayeredGraphEdge, LayeredGraphNode } from '@shared/ui/layered-graph/layered-graph.types';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
-import { HomeSelectedNodesComponent, SelectedImage, SelectedNamespace, SelectedPackage } from '../home-pivot/home-selected-nodes.component';
-import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
-import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
-import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
+import {
+  HomeSelectedNodesComponent,
+  SelectedImage,
+  SelectedNamespace,
+  SelectedPackage,
+} from '../home-pivot/home-selected-nodes.component';
+import { HomeWhereIsShellComponent } from '../home-where-is-base/home-where-is-shell.component';
+import { HomeWhereIsBase } from '../home-where-is-base/home-where-is.base';
+import { HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 
 // Where is... package: a package (a name, or a purl prefix) and where each of its versions runs
 // - one row per package version, i.e. per purl with its version
@@ -31,7 +36,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-home-where-is-package',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     HomeWhereIsShellComponent,
     ButtonModule,
     NgTemplateOutlet,
@@ -96,23 +102,103 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
 
   // "Show all": every purl found (the rows of the list, up to 500), flat, in a table
   protected readonly allRowsColumns: TrivyTableColumn[] = [
-    { field: 'name', header: 'Package', isFilterable: true, isSortable: true, style: 'width: 22%', renderType: 'standard' },
-    { field: 'version', header: 'Version', isFilterable: true, isSortable: true, style: 'width: 14%', renderType: 'standard' },
-    { field: 'type', header: 'Type', isFilterable: true, autoFilter: true, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'maxSeverityId', header: 'Sev', isFilterable: true, isSortable: true, multiSelectType: 'severities', style: 'width: 7rem', renderType: 'severityBadge' },
-    { field: 'vulnerabilityIds', header: 'Vulnerabilities', isFilterable: false, isSortable: true, style: 'width: 8rem', renderType: 'standard' },
-    { field: 'images', header: 'Images', isFilterable: false, isSortable: true, style: 'width: 6rem', renderType: 'standard' },
-    { field: 'namespaces', header: 'Namespaces', isFilterable: false, isSortable: true, style: 'width: 7rem', renderType: 'standard' },
-    { field: 'workloads', header: 'Workloads', isFilterable: false, isSortable: true, style: 'width: 7rem', renderType: 'standard' },
-    { field: 'purl', header: 'Purl', isFilterable: true, isSortable: true, style: 'width: 25%', renderType: 'standard' },
+    {
+      field: 'name',
+      header: 'Package',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 22%',
+      renderType: 'standard',
+    },
+    {
+      field: 'version',
+      header: 'Version',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 14%',
+      renderType: 'standard',
+    },
+    {
+      field: 'type',
+      header: 'Type',
+      isFilterable: true,
+      autoFilter: true,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'maxSeverityId',
+      header: 'Sev',
+      isFilterable: true,
+      isSortable: true,
+      multiSelectType: 'severities',
+      style: 'width: 7rem',
+      renderType: 'severityBadge',
+    },
+    {
+      field: 'vulnerabilityIds',
+      header: 'Vulnerabilities',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 8rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'images',
+      header: 'Images',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 6rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'namespaces',
+      header: 'Namespaces',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 7rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'workloads',
+      header: 'Workloads',
+      isFilterable: false,
+      isSortable: true,
+      style: 'width: 7rem',
+      renderType: 'standard',
+    },
+    {
+      field: 'purl',
+      header: 'Purl',
+      isFilterable: true,
+      isSortable: true,
+      style: 'width: 25%',
+      renderType: 'standard',
+    },
   ];
 
   // ---- the graph: vulnerabilities -> images -> namespaces (the first column is always there, also when the package has none).
   // The id of a node is its kind and its index in the detail: 'p:2' (a vulnerability: the first kind of the selects), 'i:0', 'n:1'
   protected readonly graphColumns: LayeredGraphColumn[] = [
-    { label: 'Vulnerabilities', color: 'var(--tod-layered-graph-package)', textColor: 'var(--tod-layered-graph-package-text)', width: 192 },
-    { label: 'Images', color: 'var(--tod-layered-graph-image)', textColor: 'var(--tod-layered-graph-image-text)', width: 210, subColumns: 2 },
-    { label: 'Namespaces', color: 'var(--tod-layered-graph-namespace)', textColor: 'var(--tod-layered-graph-namespace-text)' },
+    {
+      label: 'Vulnerabilities',
+      color: 'var(--tod-layered-graph-package)',
+      textColor: 'var(--tod-layered-graph-package-text)',
+      width: 192,
+    },
+    {
+      label: 'Images',
+      color: 'var(--tod-layered-graph-image)',
+      textColor: 'var(--tod-layered-graph-image-text)',
+      width: 210,
+      subColumns: 2,
+    },
+    {
+      label: 'Namespaces',
+      color: 'var(--tod-layered-graph-namespace)',
+      textColor: 'var(--tod-layered-graph-namespace-text)',
+    },
   ];
 
   protected readonly graphData = computed<{ nodes: LayeredGraphNode[]; edges: LayeredGraphEdge[] }>(() => {
@@ -124,7 +210,9 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
     const nodes: LayeredGraphNode[] = [];
     const edges: LayeredGraphEdge[] = [];
     const imagesOfNamespace = new Array<number>(d.namespaceNames.length).fill(0);
-    d.imageNamespaceIndexes.forEach((list) => list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)));
+    d.imageNamespaceIndexes.forEach((list) =>
+      list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)),
+    );
 
     d.vulnerabilities.forEach((v, i) => {
       nodes.push({
@@ -157,7 +245,10 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
       return 'Where it runs';
     }
 
-    const vulnerabilities = d.vulnerabilities.length > 0 ? `${d.vulnerabilities.length} ${d.vulnerabilities.length === 1 ? 'vulnerability' : 'vulnerabilities'}, ` : '';
+    const vulnerabilities =
+      d.vulnerabilities.length > 0
+        ? `${d.vulnerabilities.length} ${d.vulnerabilities.length === 1 ? 'vulnerability' : 'vulnerabilities'}, `
+        : '';
 
     return `Where it runs (${vulnerabilities}${d.imageNames.length} ${d.imageNames.length === 1 ? 'image' : 'images'}, ${d.namespaceNames.length} ns)`;
   });
@@ -227,12 +318,23 @@ export class HomeWhereIsPackageComponent extends HomeWhereIsBase<
   protected readonly copiedPurl = signal<string | undefined>(undefined);
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-  protected override fetchList(query: string, namespaces: string[] | undefined, limit: number): Observable<HomeWhereIsPackageDto> {
+  protected override fetchList(
+    query: string,
+    namespaces: string[] | undefined,
+    limit: number,
+  ): Observable<HomeWhereIsPackageDto> {
     return this.homeService.getHomeWhereIsPackage({ query, namespaces, limit });
   }
 
-  protected override fetchDetail(item: HomeWhereIsPackageItemDto, namespaces: string[] | undefined): Observable<HomeWhereIsPackageDetailDto> {
-    return this.homeService.getHomeWhereIsPackageDetailed({ packageKey: item.packageKey, version: item.version, namespaces });
+  protected override fetchDetail(
+    item: HomeWhereIsPackageItemDto,
+    namespaces: string[] | undefined,
+  ): Observable<HomeWhereIsPackageDetailDto> {
+    return this.homeService.getHomeWhereIsPackageDetailed({
+      packageKey: item.packageKey,
+      version: item.version,
+      namespaces,
+    });
   }
 
   override itemKey(item: HomeWhereIsPackageItemDto): string {

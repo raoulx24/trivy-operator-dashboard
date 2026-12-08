@@ -2,8 +2,16 @@
   <!-- the top ("today") and the bottom (the years) are drawings of their own, so they stay in place while the rows scroll
        (the padding is the one of the scroller) -->
   <div class="px-2">
-    <svg class="runway" aria-hidden="true" [attr.width]="viewWidth()" [attr.height]="top">
-      <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="todayX()" y="7" text-anchor="middle" dominant-baseline="central">today</text>
+    <svg aria-hidden="true" class="runway" [attr.height]="top" [attr.width]="viewWidth()">
+      <text
+        dominant-baseline="central"
+        text-anchor="middle"
+        y="7"
+        class="axis-label tod-chart-label tod-chart-label-muted"
+        [attr.x]="todayX()"
+      >
+        today
+      </text>
     </svg>
   </div>
 
@@ -11,101 +19,134 @@
   <div [style.height.px]="rowsViewHeight()">
     <app-scroller direction="vertical" class="block h-full">
       <div>
-  <svg class="runway" [style.--grow-time]="grow() + 'ms'" [attr.width]="viewWidth()" [attr.height]="rowsHeight()" role="img" aria-label="EOL runway">
-    <defs>
-      <!-- the overdue part of an end of life row: diagonal lines in the end of life color -->
-      <pattern [attr.id]="hatchId" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <line class="hatch-line" x1="0" y1="0" x2="0" y2="6" />
-      </pattern>
-    </defs>
-    <!-- a row with new data is re-created, so that its growth runs again when the data is received -->
-    @for (bar of bars(); track bar.key) {
-      <g
-        class="row"
-        [class.grows]="bar.growDelay !== null"
-        [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
-        [attr.transform]="'translate(0,' + bar.y + ')'"
-      >
-        <text class="row-label tod-chart-label"x="0" [attr.y]="rowHeight / 2" dominant-baseline="central">{{ bar.label }}</text>
-        @if (bar.state === 'eol') {
-          <g class="state-icon state-eol" [attr.transform]="'translate(' + iconX + ',' + (rowHeight - iconSize) / 2 + ')'">
-            <title>End of life</title>
-            <path d="M5,0.8 L9.6,9.2 H0.4 Z M5,3.9 V6.2 M5,7.7 V7.8" />
-          </g>
-        } @else if (bar.state === 'risky') {
-          <g class="state-icon state-risky" [attr.transform]="'translate(' + iconX + ',' + (rowHeight - iconSize) / 2 + ')'">
-            <title>End of life is near</title>
-            <circle cx="5" cy="5" r="4.4" />
-            <path d="M5,2.6 V5 L6.7,6" />
-          </g>
-        }
-        <!-- the bar, its overdue part and its arrow grow together, from the left -->
-        <g class="bar-group">
-        <rect
-          class="bar state-{{ bar.state }}"
-          [attr.x]="barsLeft"
-          [attr.y]="(rowHeight - barHeight) / 2"
-          [attr.width]="bar.width"
-          [attr.height]="barHeight"
-          rx="3"
-        />
-        @if (bar.overdueWidth > 0) {
-          <!-- from the end of the bar to today: it still runs after its end of life -->
-          <rect
-            class="overdue"
-            [attr.x]="barsLeft + bar.width"
-            [attr.y]="(rowHeight - barHeight) / 2"
-            [attr.width]="bar.overdueWidth"
-            [attr.height]="barHeight"
-            [attr.fill]="'url(#' + hatchId + ')'"
-            rx="3"
-          />
-        }
-        @if (bar.clipped) {
-          <!-- the end is beyond the axis: a thin dashed line and an arrow -->
-          <line
-            class="goes-on state-{{ bar.state }}"
-            [attr.x1]="arrowX() + 2"
-            [attr.x2]="arrowX() + 11"
-            [attr.y1]="rowHeight / 2"
-            [attr.y2]="rowHeight / 2"
-          />
-          <path
-            class="tip state-{{ bar.state }}"
-            [attr.d]="'M' + (arrowX() + 11) + ',' + (rowHeight / 2 - 4) + ' l6,4 l-6,4 z'"
-          />
-        }
-        </g>
-        <!-- drawn after (so on top of) the bar and its arrow: the only part of the row that reacts to the mouse, a little taller than the bar -->
-        <rect
-          class="row-hit"
-          [class.clickable]="clickable()"
-          (click)="barClick.emit()"
-          (mouseenter)="tipShow.emit({ context: bar.tip, event: $event })"
-          (mousemove)="tipMove.emit($event)"
-          (mouseleave)="tipHide.emit()"
-          [attr.x]="barsLeft"
-          [attr.y]="(rowHeight - barHeight) / 2 - 3"
-          [attr.width]="bar.width + (bar.clipped ? 18 : 0)"
-          [attr.height]="barHeight + 6"
-        />
-        <text class="row-count tod-chart-label tod-chart-label-muted"[attr.x]="countX()" [attr.y]="rowHeight / 2" text-anchor="end" dominant-baseline="central">
-          {{ bar.imagesLabel }}
-        </text>
-      </g>
-    }
+        <svg
+          aria-label="EOL runway"
+          role="img"
+          class="runway"
+          [attr.height]="rowsHeight()"
+          [attr.width]="viewWidth()"
+          [style.--grow-time]="grow() + 'ms'"
+        >
+          <defs>
+            <!-- the overdue part of an end of life row: diagonal lines in the end of life color -->
+            <pattern
+              height="6"
+              patternTransform="rotate(45)"
+              patternUnits="userSpaceOnUse"
+              width="6"
+              [attr.id]="hatchId"
+            >
+              <line x1="0" x2="0" y1="0" y2="6" class="hatch-line" />
+            </pattern>
+          </defs>
+          <!-- a row with new data is re-created, so that its growth runs again when the data is received -->
+          @for (bar of bars(); track bar.key) {
+            <g
+              class="row"
+              [attr.transform]="'translate(0,' + bar.y + ')'"
+              [class.grows]="bar.growDelay !== null"
+              [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
+            >
+              <text dominant-baseline="central" x="0" class="row-label tod-chart-label" [attr.y]="rowHeight / 2">
+                {{ bar.label }}
+              </text>
+              @if (bar.state === 'eol') {
+                <g
+                  class="state-icon state-eol"
+                  [attr.transform]="'translate(' + iconX + ',' + (rowHeight - iconSize) / 2 + ')'"
+                >
+                  <title>End of life</title>
+                  <path d="M5,0.8 L9.6,9.2 H0.4 Z M5,3.9 V6.2 M5,7.7 V7.8" />
+                </g>
+              } @else if (bar.state === 'risky') {
+                <g
+                  class="state-icon state-risky"
+                  [attr.transform]="'translate(' + iconX + ',' + (rowHeight - iconSize) / 2 + ')'"
+                >
+                  <title>End of life is near</title>
+                  <circle cx="5" cy="5" r="4.4" />
+                  <path d="M5,2.6 V5 L6.7,6" />
+                </g>
+              }
+              <!-- the bar, its overdue part and its arrow grow together, from the left -->
+              <g class="bar-group">
+                <rect
+                  rx="3"
+                  class="bar state-{{ bar.state }}"
+                  [attr.height]="barHeight"
+                  [attr.width]="bar.width"
+                  [attr.x]="barsLeft"
+                  [attr.y]="(rowHeight - barHeight) / 2"
+                />
+                @if (bar.overdueWidth > 0) {
+                  <!-- from the end of the bar to today: it still runs after its end of life -->
+                  <rect
+                    rx="3"
+                    class="overdue"
+                    [attr.fill]="'url(#' + hatchId + ')'"
+                    [attr.height]="barHeight"
+                    [attr.width]="bar.overdueWidth"
+                    [attr.x]="barsLeft + bar.width"
+                    [attr.y]="(rowHeight - barHeight) / 2"
+                  />
+                }
+                @if (bar.clipped) {
+                  <!-- the end is beyond the axis: a thin dashed line and an arrow -->
+                  <line
+                    class="goes-on state-{{ bar.state }}"
+                    [attr.x1]="arrowX() + 2"
+                    [attr.x2]="arrowX() + 11"
+                    [attr.y1]="rowHeight / 2"
+                    [attr.y2]="rowHeight / 2"
+                  />
+                  <path
+                    class="tip state-{{ bar.state }}"
+                    [attr.d]="'M' + (arrowX() + 11) + ',' + (rowHeight / 2 - 4) + ' l6,4 l-6,4 z'"
+                  />
+                }
+              </g>
+              <!-- drawn after (so on top of) the bar and its arrow: the only part of the row that reacts to the mouse, a little taller than the bar -->
+              <rect
+                class="row-hit"
+                [attr.height]="barHeight + 6"
+                [attr.width]="bar.width + (bar.clipped ? 18 : 0)"
+                [attr.x]="barsLeft"
+                [attr.y]="(rowHeight - barHeight) / 2 - 3"
+                [class.clickable]="clickable()"
+                (click)="barClick.emit()"
+                (mouseenter)="tipShow.emit({ context: bar.tip, event: $event })"
+                (mouseleave)="tipHide.emit()"
+                (mousemove)="tipMove.emit($event)"
+              />
+              <text
+                dominant-baseline="central"
+                text-anchor="end"
+                class="row-count tod-chart-label tod-chart-label-muted"
+                [attr.x]="countX()"
+                [attr.y]="rowHeight / 2"
+              >
+                {{ bar.imagesLabel }}
+              </text>
+            </g>
+          }
 
-    <line class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" y1="0" [attr.y2]="rowsHeight()" />
-  </svg>
+          <line y1="0" class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" [attr.y2]="rowsHeight()" />
+        </svg>
       </div>
     </app-scroller>
   </div>
 
   <div class="px-2">
-    <svg class="runway" aria-hidden="true" [attr.width]="viewWidth()" [attr.height]="axisHeight">
+    <svg aria-hidden="true" class="runway" [attr.height]="axisHeight" [attr.width]="viewWidth()">
       @for (tick of ticks(); track tick.label) {
-        <line class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" y1="0" y2="4" />
-        <text class="axis-label tod-chart-label tod-chart-label-muted" [attr.x]="tick.x" y="14" text-anchor="middle" dominant-baseline="central">
+        <line y1="0" y2="4" class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" />
+        <text
+          dominant-baseline="central"
+          text-anchor="middle"
+          y="14"
+          class="axis-label tod-chart-label tod-chart-label-muted"
+          [attr.x]="tick.x"
+        >
           {{ tick.label }}
         </text>
       }
@@ -118,8 +159,8 @@
       <span
         class="legend-item"
         (mouseenter)="popover.show(legendTip, $event, item)"
-        (mousemove)="popover.move($event)"
         (mouseleave)="popover.hide()"
+        (mousemove)="popover.move($event)"
       >
         <span class="swatch state-{{ item.state }}"></span>{{ item.label }}
       </span>
@@ -133,4 +174,3 @@
     <div>{{ item.description }}</div>
   </div>
 </ng-template>
-

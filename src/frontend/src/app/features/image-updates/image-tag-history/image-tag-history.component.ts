@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ButtonModule } from 'primeng/button';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
@@ -15,6 +14,7 @@ import {
   tagBuildMarkers,
   tagBuildSegments,
 } from '@shared/utils/tag-builds.utils';
+import { ButtonModule } from 'primeng/button';
 
 // the image of a row of the image updates page: its tag and the digest it runs
 export interface ImageTagHistorySubject {
@@ -43,10 +43,13 @@ export class ImageTagHistoryComponent {
   readonly closed = output<void>();
 
   // reloaded only when the tag changes (another digest of the same tag keeps the answer)
-  private readonly tagKey = computed(() => {
-    const x = this.subject();
-    return { registry: x.registry, repository: x.repository, tag: x.tag };
-  }, { equal: (a, b) => a.registry === b.registry && a.repository === b.repository && a.tag === b.tag });
+  private readonly tagKey = computed(
+    () => {
+      const x = this.subject();
+      return { registry: x.registry, repository: x.repository, tag: x.tag };
+    },
+    { equal: (a, b) => a.registry === b.registry && a.repository === b.repository && a.tag === b.tag },
+  );
 
   private readonly data = rxResource({
     params: this.tagKey,

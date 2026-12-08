@@ -15,15 +15,13 @@ import {
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
-import { DialogModule } from 'primeng/dialog';
-import {NamespacedResourceTrivyReportDataPageBase} from "@shared/abstracts/pages/namespaced-trivy-report-data-page-base";
-import {SecurityAssessmentReportDetailDto} from "@api/models/security-assessment-report-detail-dto";
-import {
-  TrivyReportsCompareDialogComponent
-} from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
+import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-rbac-assessment-reports',
@@ -65,11 +63,12 @@ export class RbacAssessmentReportsComponent
   protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
 
   // the search: the resource, the check ids and the check titles (the RBAC reports have no resource kind)
-  protected override readonly searchSpec: ReportSearchSpec<RbacAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
-    reportTexts: (dto) => [dto.resourceName],
-    details: (dto) => dto.details,
-    detailTexts: (detail) => [detail.checkId, detail.title],
-  };
+  protected override readonly searchSpec: ReportSearchSpec<RbacAssessmentReportDto, SecurityAssessmentReportDetailDto> =
+    {
+      reportTexts: (dto) => [dto.resourceName],
+      details: (dto) => dto.details,
+      detailTexts: (detail) => [detail.checkId, detail.title],
+    };
 
   ngOnInit() {
     this.initialize();

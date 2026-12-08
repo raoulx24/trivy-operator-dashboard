@@ -4,9 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 
+import { NgClass } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';
 import { PairedOptionsDto } from './paired-options-selector.types';
-import { NgClass } from '@angular/common';
 
 export const nonExistingNamespace = 'N/A';
 
@@ -85,7 +85,6 @@ export class PairedOptionsSelectorComponent {
       }
     });
   }
-
 
   firstUniqueOptions = computed(() => {
     const dtos = this.dataDtos();

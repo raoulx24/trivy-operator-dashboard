@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -12,18 +13,17 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ViewportService } from '@core/layout/viewport.service';
-import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
+import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { PageToolbarSubjectDirective } from '../page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '../page-toolbar/page-toolbar.component';
 import { PageToolbarAction } from '../page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '../search-box/search-box.component';
-import { ReportSearchUtils } from '@shared/utils/report-search.utils';
 
-import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import { GraphNavigation } from '../cytoscape-graph/cytoscape-graph.navigation';
+import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
 import {
   genericSbomReportComparedColumns,
   genericSbomReportCompareSearchSpec,
@@ -31,22 +31,23 @@ import {
 } from './generic-sbom.constants';
 import { getSbomGroupName, getSbomLayerGroupName, sbomLayerTexts } from './generic-sbom.grouping';
 import {
+  GenericSbomGraphGroupBy,
   GenericSbomReportDetailDto,
   GenericSbomReportDto,
   GenericSbomReportMinimalDto,
-  GenericSbomGraphGroupBy,
   GenericSbomViewMode,
   SbomIndex,
 } from './generic-sbom.types';
 
 import { CytoscapeGraphComponent } from '../cytoscape-graph/cytoscape-graph.component';
+import {
+  nonExistingNamespace,
+  PairedOptionsSelectorComponent,
+} from '../paired-options-selector/paired-options-selector.component';
+import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
 import { SbomNavigatorComponent } from '../sbom-navigator/sbom-navigator.component';
 import { SbomNeighbourLevel } from '../sbom-navigator/sbom-navigator.types';
 import { SbomQuickInfoComponent } from '../sbom-quick-info/sbom-quick-info.component';
-import {
-  nonExistingNamespace, PairedOptionsSelectorComponent,
-} from '../paired-options-selector/paired-options-selector.component';
-import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import {
   MultiHeaderAction,
@@ -55,21 +56,21 @@ import {
   TrivyTableExpandRowData,
 } from '../trivy-table/trivy-table.types';
 
+import { FormsModule } from '@angular/forms';
 import { BreadcrumbItemClickEvent, BreadcrumbModule } from 'primeng/breadcrumb';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { FormsModule } from '@angular/forms';
 import { Splitter, SplitterModule } from 'primeng/splitter';
+import { pageToolbarDefaultSeverityIds } from '../page-toolbar/page-toolbar.types';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
 import { sbomHiddenSeverityFields, sbomWorstSeverity } from './generic-sbom.severity';
-import { pageToolbarDefaultSeverityIds } from '../page-toolbar/page-toolbar.types';
 
-import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
+import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
 
 const DEFAULT_VIEW_MODE: GenericSbomViewMode = 'graph';
 
@@ -80,7 +81,8 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
 
 @Component({
   selector: 'app-generic-sbom',
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     NgTemplateOutlet,
     PageToolbarComponent,
     PageToolbarSubjectDirective,
@@ -188,9 +190,7 @@ export class GenericSbomComponent implements OnInit {
     const namespace = this.selectedNamespace();
     const images = this.dataDtos();
 
-    return namespace
-      ? images.filter((x) => namespacesOf(x).includes(namespace))
-      : images;
+    return namespace ? images.filter((x) => namespacesOf(x).includes(namespace)) : images;
   });
   readonly imagesFilterOptions = computed(() => {
     const images = this.countedImages();
@@ -498,7 +498,11 @@ export class GenericSbomComponent implements OnInit {
       this.selectorImageDtos = all;
       return;
     }
-    const activeUids = new Set(this.dataDtos().filter((x) => x.hasVulnerabilityReport).map((x) => x.uid));
+    const activeUids = new Set(
+      this.dataDtos()
+        .filter((x) => x.hasVulnerabilityReport)
+        .map((x) => x.uid),
+    );
     const selectedImageId = this.selectedImageId();
     this.selectorImageDtos = all.filter((x) => activeUids.has(x.uid) || x.uid === selectedImageId);
   }

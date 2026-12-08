@@ -6,13 +6,13 @@ import { catchError, of } from 'rxjs';
 import { AppVersionsService } from '@api/services/app-versions.service';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
-import { VersionUtils } from '@shared/utils/version.utils';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { RingGaugeComponent } from '@shared/ui/ring-gauge/ring-gauge.component';
 import { RingGaugeData } from '@shared/ui/ring-gauge/ring-gauge.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { VersionUtils } from '@shared/utils/version.utils';
 
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
@@ -61,7 +61,14 @@ interface SourceRow {
 @Component({
   selector: 'app-home-data-health',
   standalone: true,
-  imports: [HomeWidgetFrameComponent, IconComponent, RingGaugeComponent, TrivyBoxComponent, PillButtonComponent, PopoverDirective],
+  imports: [
+    HomeWidgetFrameComponent,
+    IconComponent,
+    RingGaugeComponent,
+    TrivyBoxComponent,
+    PillButtonComponent,
+    PopoverDirective,
+  ],
   templateUrl: './home-data-health.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
@@ -116,10 +123,11 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
   });
 
   // the newest release by version (the same rule as the about page), undefined while loading or without releases
-  protected readonly latestRelease = computed(() =>
-    [...(this.releases.value() ?? [])].sort(
-      (a, b) => VersionUtils.parseVersion(b.tagName ?? '') - VersionUtils.parseVersion(a.tagName ?? ''),
-    )[0],
+  protected readonly latestRelease = computed(
+    () =>
+      [...(this.releases.value() ?? [])].sort(
+        (a, b) => VersionUtils.parseVersion(b.tagName ?? '') - VersionUtils.parseVersion(a.tagName ?? ''),
+      )[0],
   );
   protected readonly releaseCount = computed(() => this.releases.value()?.length);
   // true / false once both answers are there and comparable
@@ -180,8 +188,12 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
   // the services: the jobs and the sources that run. What is off (switched off, not run yet, skipped) is normal, so it is not
   // counted, otherwise the ring would stay under 100% without a problem
   private readonly servicesRunning = computed(() => [
-    ...this.jobs().filter((x) => x.level !== 'off').map((x) => ({ name: x.name, level: x.level })),
-    ...this.sources().filter((x) => x.level !== 'off').map((x) => ({ name: x.source, level: x.level })),
+    ...this.jobs()
+      .filter((x) => x.level !== 'off')
+      .map((x) => ({ name: x.name, level: x.level })),
+    ...this.sources()
+      .filter((x) => x.level !== 'off')
+      .map((x) => ({ name: x.source, level: x.level })),
   ]);
 
   protected readonly servicesGauge = computed<RingGaugeData>(() => {
@@ -223,25 +235,23 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
 
   protected readonly reports = computed<ReportRow[]>(() =>
     // ascending by the name shown, so the order does not change with the data
-    [...(this.dto()?.reports ?? [])].sort((a, b) => this.compareKinds(a.kind, b.kind)).map((x) => ({
-      kind: this.kindLabel(x.kind),
-      count: x.count,
-      oldestDay: x.oldestScanAt ? this.day(x.oldestScanAt) : 'n/a',
-      oldestAgo: x.oldestScanAt ? this.ago(x.oldestScanAt) : '',
-      newestDay: x.newestScanAt ? this.day(x.newestScanAt) : 'n/a',
-      newestAgo: x.newestScanAt ? this.ago(x.newestScanAt) : '',
-      tip: [x.kind, `First scan: ${this.stamp(x.oldestScanAt)}`, `Last scan: ${this.stamp(x.newestScanAt)}`],
-    })),
+    [...(this.dto()?.reports ?? [])]
+      .sort((a, b) => this.compareKinds(a.kind, b.kind))
+      .map((x) => ({
+        kind: this.kindLabel(x.kind),
+        count: x.count,
+        oldestDay: x.oldestScanAt ? this.day(x.oldestScanAt) : 'n/a',
+        oldestAgo: x.oldestScanAt ? this.ago(x.oldestScanAt) : '',
+        newestDay: x.newestScanAt ? this.day(x.newestScanAt) : 'n/a',
+        newestAgo: x.newestScanAt ? this.ago(x.newestScanAt) : '',
+        tip: [x.kind, `First scan: ${this.stamp(x.oldestScanAt)}`, `Last scan: ${this.stamp(x.newestScanAt)}`],
+      })),
   );
 
   protected readonly sources = computed<SourceRow[]>(() =>
     (this.dto()?.sources ?? []).map((x) => {
       const level: Level = !x.isEnabled ? 'off' : x.errorCount > 0 ? 'warn' : 'ok';
-      const detail = !x.isEnabled
-        ? 'off'
-        : x.lastFetchedAt
-          ? this.ago(x.lastFetchedAt)
-          : 'no fetch yet';
+      const detail = !x.isEnabled ? 'off' : x.lastFetchedAt ? this.ago(x.lastFetchedAt) : 'no fetch yet';
 
       return {
         source: x.source,
@@ -290,9 +300,13 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
           `${x.name}${x.members > 1 ? ` (${x.members} jobs)` : ''}`,
           `State: ${x.state}`,
           `Last run: ${this.stamp(x.lastFinishedAt)}`,
-          x.lastSuccessAt ? `Last success: ${this.stamp(x.lastSuccessAt)} (${lastOk.replace('last ok ', '')})` : 'Never succeeded',
+          x.lastSuccessAt
+            ? `Last success: ${this.stamp(x.lastSuccessAt)} (${lastOk.replace('last ok ', '')})`
+            : 'Never succeeded',
           ...(x.nextRunAt ? [`Next run: ${this.stamp(x.nextRunAt)}`] : []),
-          ...(x.consecutiveFailures > 0 ? [`${x.consecutiveFailures} ${x.consecutiveFailures === 1 ? 'failure' : 'failures'} in a row`] : []),
+          ...(x.consecutiveFailures > 0
+            ? [`${x.consecutiveFailures} ${x.consecutiveFailures === 1 ? 'failure' : 'failures'} in a row`]
+            : []),
         ],
       };
     }),
@@ -300,8 +314,12 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
 
   protected readonly offSources = computed(() => this.sources().filter((x) => x.level === 'off').length);
 
-  protected readonly issues = computed(() => (this.dto()?.watcherIssues ?? []).slice(0, HomeDataHealthComponent.maxIssues));
-  protected readonly hiddenIssues = computed(() => Math.max(0, (this.dto()?.watcherIssues.length ?? 0) - this.issues().length));
+  protected readonly issues = computed(() =>
+    (this.dto()?.watcherIssues ?? []).slice(0, HomeDataHealthComponent.maxIssues),
+  );
+  protected readonly hiddenIssues = computed(() =>
+    Math.max(0, (this.dto()?.watcherIssues.length ?? 0) - this.issues().length),
+  );
 
   // what needs a look: watchers that are not green, sources with errors, jobs whose last run failed (the age of a scan is not
   // judged)
@@ -382,7 +400,9 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
   }
 
   private daysSince(value?: string | null): number | undefined {
-    return value ? Math.max(0, Math.floor((this.now() - new Date(value).getTime()) / HomeDataHealthComponent.dayMs)) : undefined;
+    return value
+      ? Math.max(0, Math.floor((this.now() - new Date(value).getTime()) / HomeDataHealthComponent.dayMs))
+      : undefined;
   }
 
   // the type name of the report as the page calls it (the wording of the nav menu); a type that is not here (a new one) gets
@@ -403,12 +423,7 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
   };
 
   private kindLabel(kind: string): string {
-    return (
-      HomeDataHealthComponent.kindLabels[kind] ??
-      kind
-        .replace(/Report$/, '')
-        .replace(/([a-z])([A-Z])/g, '$1 $2')
-    );
+    return HomeDataHealthComponent.kindLabels[kind] ?? kind.replace(/Report$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
   }
 
   // ascending by the label as shown

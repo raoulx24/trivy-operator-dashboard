@@ -40,8 +40,6 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
     <!-- with a ripple (e.g. the actions of a page toolbar) or without (the pills of the home page) -->
     @if (ripple()) {
       <button
-        pRipple
-        type="button"
         class="tod-pill-button"
         [class.tod-pill-button-active]="active()"
         [class.tod-pill-button-disabled]="disabled()"
@@ -54,12 +52,13 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
         (click)="onClick($event)"
         (keydown.enter)="$event.stopPropagation()"
         (keydown.space)="$event.stopPropagation()"
+        pRipple
+        type="button"
       >
         <ng-container *ngTemplateOutlet="content" />
       </button>
     } @else {
       <button
-        type="button"
         class="tod-pill-button"
         [class.tod-pill-button-active]="active()"
         [class.tod-pill-button-disabled]="disabled()"
@@ -72,6 +71,7 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
         (click)="onClick($event)"
         (keydown.enter)="$event.stopPropagation()"
         (keydown.space)="$event.stopPropagation()"
+        type="button"
       >
         <ng-container *ngTemplateOutlet="content" />
       </button>

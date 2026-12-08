@@ -1,9 +1,5 @@
+import { FlexibleConnectedPositionStrategy, Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import {
-  FlexibleConnectedPositionStrategy,
-  Overlay,
-  OverlayRef,
-} from '@angular/cdk/overlay';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 
 import { PopoverComponent, PopoverContent } from './popover.component';
@@ -52,7 +48,12 @@ export class PopoverService {
   private onScroll?: () => void;
 
   // a popover waiting for its delay
-  private pending?: { content: PopoverContent; at: PopoverPoint | HTMLElement; context?: unknown; options?: PopoverOptions };
+  private pending?: {
+    content: PopoverContent;
+    at: PopoverPoint | HTMLElement;
+    context?: unknown;
+    options?: PopoverOptions;
+  };
   private pendingTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -107,7 +108,12 @@ export class PopoverService {
     this.pending = undefined;
   }
 
-  private render(content: PopoverContent, at: PopoverPoint | HTMLElement, context?: unknown, options?: PopoverOptions): void {
+  private render(
+    content: PopoverContent,
+    at: PopoverPoint | HTMLElement,
+    context?: unknown,
+    options?: PopoverOptions,
+  ): void {
     const anchored = at instanceof HTMLElement;
     // the strategy differs between the two modes, so the overlay is rebuilt when the mode changes
     if (this.overlayRef && this.anchoredMode !== anchored) {
@@ -134,10 +140,38 @@ export class PopoverService {
             .withPush(true)
             .withPositions([
               // below-right, then flip when near the viewport edges
-              { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: this.offset, offsetY: this.offset },
-              { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top', offsetX: -this.offset, offsetY: this.offset },
-              { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetX: this.offset, offsetY: -this.offset },
-              { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetX: -this.offset, offsetY: -this.offset },
+              {
+                originX: 'start',
+                originY: 'top',
+                overlayX: 'start',
+                overlayY: 'top',
+                offsetX: this.offset,
+                offsetY: this.offset,
+              },
+              {
+                originX: 'start',
+                originY: 'top',
+                overlayX: 'end',
+                overlayY: 'top',
+                offsetX: -this.offset,
+                offsetY: this.offset,
+              },
+              {
+                originX: 'start',
+                originY: 'top',
+                overlayX: 'start',
+                overlayY: 'bottom',
+                offsetX: this.offset,
+                offsetY: -this.offset,
+              },
+              {
+                originX: 'start',
+                originY: 'top',
+                overlayX: 'end',
+                overlayY: 'bottom',
+                offsetX: -this.offset,
+                offsetY: -this.offset,
+              },
             ]);
       this.overlayRef = this.overlay.create({ positionStrategy: this.positionStrategy });
       // the popover must never steal mouse events from the element being hovered

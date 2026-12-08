@@ -60,10 +60,18 @@
   stroke: var(--tod-heatmap-border);
   stroke-width: 1;
 
-  &.level-1 { fill: var(--tod-heatmap-level-1); }
-  &.level-2 { fill: var(--tod-heatmap-level-2); }
-  &.level-3 { fill: var(--tod-heatmap-level-3); }
-  &.level-4 { fill: var(--tod-heatmap-level-4); }
+  &.level-1 {
+    fill: var(--tod-heatmap-level-1);
+  }
+  &.level-2 {
+    fill: var(--tod-heatmap-level-2);
+  }
+  &.level-3 {
+    fill: var(--tod-heatmap-level-3);
+  }
+  &.level-4 {
+    fill: var(--tod-heatmap-level-4);
+  }
 }
 
 // two-tone: the ring on the cell edge, with a thin opposite line just inside it (the widths scale with the cell
@@ -146,10 +154,18 @@
   background: var(--tod-heatmap-empty);
   border: 1px solid var(--tod-heatmap-border);
 
-  &.level-1 { background: var(--tod-heatmap-level-1); }
-  &.level-2 { background: var(--tod-heatmap-level-2); }
-  &.level-3 { background: var(--tod-heatmap-level-3); }
-  &.level-4 { background: var(--tod-heatmap-level-4); }
+  &.level-1 {
+    background: var(--tod-heatmap-level-1);
+  }
+  &.level-2 {
+    background: var(--tod-heatmap-level-2);
+  }
+  &.level-3 {
+    background: var(--tod-heatmap-level-3);
+  }
+  &.level-4 {
+    background: var(--tod-heatmap-level-4);
+  }
 }
 
 // the top-left marker (emphasis3): a violet triangle, outlined like the others

@@ -1,16 +1,16 @@
 <div
-  class="tod-header-popover tod-theme-popover"
-  role="radiogroup"
   aria-label="Theme"
+  role="radiogroup"
+  class="tod-header-popover tod-theme-popover"
   [class.tod-header-popover-closing]="closing()"
 >
   @for (mode of modes; track mode.value) {
     <button
-      type="button"
       role="radio"
+      type="button"
       class="tod-header-popover-item tod-theme-popover-item tod-hover-rotate-icon"
-      [class.tod-header-popover-item-active]="mode.value === themeMode()"
       [attr.aria-checked]="mode.value === themeMode()"
+      [class.tod-header-popover-item-active]="mode.value === themeMode()"
       (click)="select(mode.value)"
     >
       <app-icon [name]="mode.iconName" />

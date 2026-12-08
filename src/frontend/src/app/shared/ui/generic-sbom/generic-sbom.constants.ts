@@ -1,5 +1,5 @@
-import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { CompareSearchSpec } from '@shared/utils/report-search.utils';
+import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { GenericSbomReportDetailDto } from './generic-sbom.types';
 
 export const genericSbomReportDetailColumns: readonly TrivyTableColumn[] = [

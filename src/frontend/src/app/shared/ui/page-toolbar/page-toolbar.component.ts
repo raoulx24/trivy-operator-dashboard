@@ -34,8 +34,8 @@ import { PageToolbarFilterDirective, PageToolbarSubjectDirective } from './page-
 import {
   PageToolbarAction,
   pageToolbarDefaultSeverityIds,
-  PageToolbarSeverityOption,
   pageToolbarSeverities,
+  PageToolbarSeverityOption,
   PageToolbarView,
 } from './page-toolbar.types';
 
@@ -145,7 +145,8 @@ export class PageToolbarComponent {
     const available = this.severityIdsAvailable();
     const ids = this.severityIds();
     const isDefault =
-      ids.length === pageToolbarDefaultSeverityIds.length && pageToolbarDefaultSeverityIds.every((id) => ids.includes(id));
+      ids.length === pageToolbarDefaultSeverityIds.length &&
+      pageToolbarDefaultSeverityIds.every((id) => ids.includes(id));
     if (available && !isDefault) {
       const names = this.severityOptions()
         .filter((x) => this.severityIds().includes(x.value))

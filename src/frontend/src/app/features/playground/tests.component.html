@@ -12,20 +12,28 @@
     <legend>activity-heatmap</legend>
     <div class="variant">
       <span class="variant-title">3 rows</span>
-      <app-activity-heatmap [todChartTip]="dayTip" [todChartTip]="dayTip"
-        [data]="activityData()"
-        [animate]="true"
-        [rows]="3"
+      <app-activity-heatmap
         emphasis1Label="Seen"
         emphasis2Label="Failed"
         valueLabel="scans"
+        [animate]="true"
+        [data]="activityData()"
+        [rows]="3"
         [selectedDay]="activitySelectedDay()"
+        [todChartTip]="dayTip"
+        [todChartTip]="dayTip"
         (daySelected)="activitySelectedDay.set($event)"
       />
     </div>
     <div class="variant">
       <span class="variant-title">4 rows</span>
-      <app-activity-heatmap [todChartTip]="dayTip" [data]="activityData()" [rows]="4" [showLegend]="false" valueLabel="scans" />
+      <app-activity-heatmap
+        valueLabel="scans"
+        [data]="activityData()"
+        [rows]="4"
+        [showLegend]="false"
+        [todChartTip]="dayTip"
+      />
     </div>
     <button type="button" (click)="reloadActivity()">reload data</button>
     <app-network-fill class="fill" [seed]="fillSeed('activity-heatmap')" />
@@ -34,7 +42,7 @@
   <!-- eol-runway -->
   <fieldset class="box">
     <legend>eol-runway</legend>
-    <app-eol-runway [todChartTip]="eolTip" [items]="eolItems()" [today]="today" [animate]="true" />
+    <app-eol-runway [animate]="true" [items]="eolItems()" [today]="today" [todChartTip]="eolTip" />
     <button type="button" (click)="reloadEol()">reload data</button>
     <app-network-fill class="fill" [seed]="fillSeed('eol-runway')" />
   </fieldset>
@@ -42,11 +50,13 @@
   <!-- lane-strip -->
   <fieldset class="box">
     <legend>lane-strip</legend>
-    <app-lane-strip [todChartTip]="laneTip" [todChartTip]="laneTip"
-      [columns]="laneColumns"
-      [lanes]="lanes()"
+    <app-lane-strip
       [animate]="true"
       [animationDuration]="600"
+      [columns]="laneColumns"
+      [lanes]="lanes()"
+      [todChartTip]="laneTip"
+      [todChartTip]="laneTip"
       [(selected)]="laneSelected"
     />
     <button type="button" (click)="reloadLanes()">reload data</button>
@@ -58,79 +68,93 @@
     <legend>layered-graph</legend>
     <div class="variant">
       <span class="variant-title">selectable, all nodes, scrolls vertically over 180 px (captions stay on top)</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
+      <app-layered-graph
         [columns]="graphColumns"
-        [nodes]="graphNodes"
         [edges]="graphEdges"
-        [selectable]="true"
         [maxHeight]="180"
+        [nodes]="graphNodes"
+        [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNode)]="graphSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">package column 130 px wide, images in 2 sub-columns</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
+      <app-layered-graph
         [columns]="graphColumnsWide"
-        [nodes]="graphNodes"
         [edges]="graphEdges"
+        [nodes]="graphNodes"
         [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNode)]="graphSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">layers as rows (top to bottom), images in 2 sub-rows</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
-        [columns]="graphColumnsWide"
-        [nodes]="graphNodes"
-        [edges]="graphEdges"
+      <app-layered-graph
         orientation="rows"
+        [columns]="graphColumnsWide"
+        [edges]="graphEdges"
+        [nodes]="graphNodes"
         [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNode)]="graphSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">multi select: one per column, each a peer of the selected one next to it</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
+      <app-layered-graph
         [columns]="graphColumns"
-        [nodes]="graphNodes"
         [edges]="graphEdges"
-        [selectable]="true"
         [multiSelect]="true"
+        [nodes]="graphNodes"
+        [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNodes)]="graphMultiSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">layers as rows, a new row every 2 images (maxPerRow)</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
-        [columns]="[{ label: 'Package' }, { label: 'Image', maxPerRow: 2 }, { label: 'Namespace', maxPerRow: 3 }]"
-        [nodes]="graphNodes"
-        [edges]="graphEdges"
+      <app-layered-graph
         orientation="rows"
+        [columns]="[{ label: 'Package' }, { label: 'Image', maxPerRow: 2 }, { label: 'Namespace', maxPerRow: 3 }]"
+        [edges]="graphEdges"
+        [nodes]="graphNodes"
         [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNode)]="graphSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">scrolls horizontally (columns of at least 150 px)</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
-        [columns]="graphColumns"
-        [nodes]="graphNodes"
-        [edges]="graphEdges"
-        [selectable]="true"
+      <app-layered-graph
         scroll="horizontal"
+        [columns]="graphColumns"
+        [edges]="graphEdges"
         [minNodeWidth]="150"
+        [nodes]="graphNodes"
+        [selectable]="true"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
         [(selectedNode)]="graphSelected"
       />
     </div>
     <div class="variant">
       <span class="variant-title">capped at 3 per column, theme colors, not selectable</span>
-      <app-layered-graph [todChartTip]="nodeTip" [todChartTip]="nodeTip"
+      <app-layered-graph
         [columns]="[{ label: 'Package' }, { label: 'Image' }, { label: 'Namespace' }]"
-        [nodes]="graphNodes"
         [edges]="graphEdges"
         [maxNodesPerColumn]="3"
-        [nodeHeight]="24"
         [nodeGap]="6"
+        [nodeHeight]="24"
+        [nodes]="graphNodes"
+        [todChartTip]="nodeTip"
+        [todChartTip]="nodeTip"
       />
     </div>
     <div class="variant">
@@ -140,15 +164,15 @@
       </span>
       <div style="height: 260px">
         <app-layered-graph
-          class="block h-full"
           orientation="rows"
           scroll="vertical"
+          class="block h-full"
           [centerSelection]="false"
           [columns]="starColumns"
-          [nodes]="starNodes"
           [edges]="starEdges"
           [fillHeight]="true"
           [maxNodeWidth]="280"
+          [nodes]="starNodes"
           [optimizeOrder]="false"
           [selectable]="true"
           [(selectedNode)]="starSelected"
@@ -164,25 +188,29 @@
     <legend>matrix-heatmap</legend>
     <div class="variant">
       <span class="variant-title">values and legend, selectable</span>
-      <app-matrix-heatmap [todChartTip]="cellTip" [todChartTip]="cellTip"
-        [rows]="matrixData()"
-        [columns]="matrixColumns"
-        [animate]="true"
-        [showLegend]="true"
-        [selectable]="true"
+      <app-matrix-heatmap
         valueLabel="vulns"
+        [animate]="true"
+        [columns]="matrixColumns"
+        [rows]="matrixData()"
+        [selectable]="true"
+        [showLegend]="true"
+        [todChartTip]="cellTip"
+        [todChartTip]="cellTip"
       />
     </div>
     <div class="variant">
       <span class="variant-title">compact, shades only</span>
-      <app-matrix-heatmap [todChartTip]="cellTip" [todChartTip]="cellTip"
-        [rows]="matrixData()"
-        [columns]="matrixColumns"
-        [showValues]="false"
-        [showRowLabels]="false"
-        [cellHeight]="20"
-        [cellGap]="2"
+      <app-matrix-heatmap
         valueLabel="vulns"
+        [cellGap]="2"
+        [cellHeight]="20"
+        [columns]="matrixColumns"
+        [rows]="matrixData()"
+        [showRowLabels]="false"
+        [showValues]="false"
+        [todChartTip]="cellTip"
+        [todChartTip]="cellTip"
       />
     </div>
     <button type="button" (click)="reloadMatrix()">reload data</button>
@@ -194,15 +222,21 @@
     <legend>meter-group</legend>
     <div class="variant">
       <span class="variant-title">a mix (no max), thin</span>
-      <app-meter-group [todChartTip]="meterTip" [animate]="true" [segments]="meterMix" />
+      <app-meter-group [animate]="true" [segments]="meterMix" [todChartTip]="meterTip" />
     </div>
     <div class="variant">
       <span class="variant-title">a mix, with values</span>
-      <app-meter-group [todChartTip]="meterTip" [animate]="true" [segments]="meterMix" [showValues]="true" />
+      <app-meter-group [animate]="true" [segments]="meterMix" [showValues]="true" [todChartTip]="meterTip" />
     </div>
     <div class="variant">
       <span class="variant-title">a percent (max = 100), with values</span>
-      <app-meter-group [todChartTip]="percentTip" [animate]="true" [segments]="meterPercent" [max]="100" [showValues]="true" />
+      <app-meter-group
+        [animate]="true"
+        [max]="100"
+        [segments]="meterPercent"
+        [showValues]="true"
+        [todChartTip]="percentTip"
+      />
     </div>
     <app-network-fill class="fill" [seed]="fillSeed('meter-group')" />
   </fieldset>
@@ -212,7 +246,7 @@
     <legend>ring-gauge</legend>
     <div class="rings">
       @for (ring of rings; track ring.id) {
-        <app-ring-gauge [data]="ring" [animate]="true" [(selected)]="ringSelected" />
+        <app-ring-gauge [animate]="true" [data]="ring" [(selected)]="ringSelected" />
       }
     </div>
     <app-network-fill class="fill" [seed]="fillSeed('ring-gauge')" />
@@ -223,7 +257,14 @@
     <legend>scatter-select</legend>
     <div class="variant">
       <span class="variant-title">log x axis</span>
-      <app-scatter-select [todChartTip]="pointTip" [animate]="true" [points]="scatterPoints()" [xAxis]="scatterXLog" [yAxis]="scatterY" [legend]="scatterLegend" />
+      <app-scatter-select
+        [animate]="true"
+        [legend]="scatterLegend"
+        [points]="scatterPoints()"
+        [todChartTip]="pointTip"
+        [xAxis]="scatterXLog"
+        [yAxis]="scatterY"
+      />
     </div>
     <button type="button" (click)="reloadScatter()">reload data</button>
     <app-network-fill class="fill" [seed]="fillSeed('scatter-select')" />
@@ -234,7 +275,7 @@
     <legend>span-timeline</legend>
     <div class="variant">
       <span class="variant-title">log scale</span>
-      <app-span-timeline [todChartTip]="rowTip" [rows]="spanRows" scale="log" [colors]="spanColors" [animate]="true" />
+      <app-span-timeline scale="log" [animate]="true" [colors]="spanColors" [rows]="spanRows" [todChartTip]="rowTip" />
     </div>
     <app-network-fill class="fill" [seed]="fillSeed('span-timeline')" />
   </fieldset>
@@ -242,7 +283,14 @@
   <!-- stacked-bar-chart -->
   <fieldset class="box">
     <legend>stacked-bar-chart</legend>
-    <app-stacked-bar-chart [todChartTip]="columnTip" [animate]="true" [columns]="stackedColumns" [series]="stackedSeries" [highlightFrom]="10" [clickable]="true" />
+    <app-stacked-bar-chart
+      [animate]="true"
+      [clickable]="true"
+      [columns]="stackedColumns"
+      [highlightFrom]="10"
+      [series]="stackedSeries"
+      [todChartTip]="columnTip"
+    />
     <app-network-fill class="fill" [seed]="fillSeed('stacked-bar-chart')" />
   </fieldset>
 </div>
@@ -320,7 +368,9 @@
 
 <ng-template #meterTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
     <div>{{ ctx.value }} vulns</div>
     <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}%</div>
   </div>
@@ -328,7 +378,9 @@
 
 <ng-template #percentTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
     <div>{{ ctx.value }}%</div>
   </div>
 </ng-template>

@@ -1,5 +1,5 @@
-import {$RefParser} from '@apidevtools/json-schema-ref-parser';
-import {NgOpenApiGen} from 'ng-openapi-gen';
+import { $RefParser } from '@apidevtools/json-schema-ref-parser';
+import { NgOpenApiGen } from 'ng-openapi-gen';
 
 await generateApi();
 
@@ -10,7 +10,7 @@ async function generateApi() {
     services: true,
     apiService: null,
     enumStyle: 'pascal',
-    promises: false
+    promises: false,
   };
   // load the openapi-spec and resolve all $refs
   const RefParser = new $RefParser();

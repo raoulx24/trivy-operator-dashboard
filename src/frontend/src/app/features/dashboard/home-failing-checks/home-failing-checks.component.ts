@@ -22,22 +22,26 @@ import { HomeService } from '@api/services/home.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { MatrixHeatmapComponent } from '@shared/ui/matrix-heatmap/matrix-heatmap.component';
-import { MatrixHeatmapCellRef, MatrixHeatmapClick, MatrixHeatmapRowDto } from '@shared/ui/matrix-heatmap/matrix-heatmap.types';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import {
+  MatrixHeatmapCellRef,
+  MatrixHeatmapClick,
+  MatrixHeatmapRowDto,
+} from '@shared/ui/matrix-heatmap/matrix-heatmap.types';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { severityColor, severityTextColor } from '../home-collapsed/home-collapsed';
 import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { IconComponent } from '@shared/ui/icon/icon.component';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type SortBy = 'severity' | 'share';
 
@@ -108,7 +112,8 @@ interface NamespaceGroup {
 @Component({
   selector: 'app-home-failing-checks',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     NetworkFillComponent,
     ChartTipDirective,
     IconComponent,

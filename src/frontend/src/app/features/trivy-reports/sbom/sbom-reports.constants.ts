@@ -125,7 +125,7 @@ export const sbomReportDenormalizedColumns: readonly TrivyTableColumn[] = [
     multiSelectType: 'booleans',
     style: 'width: 130px; max-width: 130px;',
     renderType: 'boolean',
-    extraFields: ['none','Yes|No'],
+    extraFields: ['none', 'Yes|No'],
   },
   {
     field: 'criticalCount',

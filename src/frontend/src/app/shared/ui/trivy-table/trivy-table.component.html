@@ -4,7 +4,6 @@
   <p-table
     #trivyTable
     columnResizeMode="expand"
-    [scrollHeight]="isFlex() ? 'flex' : undefined"
     sortMode="multiple"
     todPersistedState
     class="p-datatable-xs"
@@ -17,6 +16,7 @@
     [reorderableColumns]="true"
     [resizableColumns]="true"
     [scrollable]="true"
+    [scrollHeight]="isFlex() ? 'flex' : undefined"
     [selection]="selectedData().selectedDtos"
     [selectionMode]="selectionMode()"
     [stateKey]="tableStateKey"
@@ -28,8 +28,8 @@
     (onRowCollapse)="onRowCollapse($event)"
     (onRowExpand)="onRowExpand($event)"
     (onSort)="onSort()"
-    (onStateSave)="onTableStateSave()"
     (onStateRestore)="onTableStateRestore()"
+    (onStateSave)="onTableStateSave()"
     (selectionChange)="onSelectionChange($event)"
   >
     <ng-template pTemplate="caption">
@@ -43,38 +43,43 @@
         <!-- too many actions for the width: they scroll (the scroller has its own py-2, cancelled so the header keeps its height);
              the chips stay visible beside it -->
         <app-scroller class="block min-w-0 flex-initial -my-2">
-        <div class="flex shrink-0 items-center gap-1.5">
-        @if (isRefreshVisible()) {
-          <app-pill-button leadingIcon="pi-refresh"
-            label="Refresh" title="Refresh" [ripple]="true" (pressed)="onRefreshData()" />
-        }
-        @if (isExportCsvVisible()) {
-          <span #csvAnchor class="inline-flex">
-            <app-pill-button
-              icon="pi-chevron-down"
-              leadingIcon="pi-file-excel"
-              label="Export to CSV"
-              title="Export the rows to a CSV file"
-              [ripple]="true"
-              (pressed)="openCsvExport($event, csvAnchor)"
-            />
-          </span>
-        }
-        <!-- the actions the host gives (multiHeaderActions): pills too; the ones with a menu are grouped in one pill -->
-        @for (pill of headerActionPills(); track pill.label) {
-          <span #actionAnchor class="inline-flex">
-            <app-pill-button
-              [disabled]="pill.disabled"
-              [icon]="pill.items ? 'pi-chevron-down' : undefined"
-              [label]="pill.label"
-              [leadingIcon]="pill.icon"
-              [ripple]="true"
-              [title]="pill.label"
-              (pressed)="onHeaderActionPill(pill, $event)"
-            />
-          </span>
-        }
-        </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            @if (isRefreshVisible()) {
+              <app-pill-button
+                label="Refresh"
+                leadingIcon="pi-refresh"
+                title="Refresh"
+                [ripple]="true"
+                (pressed)="onRefreshData()"
+              />
+            }
+            @if (isExportCsvVisible()) {
+              <span #csvAnchor class="inline-flex">
+                <app-pill-button
+                  icon="pi-chevron-down"
+                  label="Export to CSV"
+                  leadingIcon="pi-file-excel"
+                  title="Export the rows to a CSV file"
+                  [ripple]="true"
+                  (pressed)="openCsvExport($event, csvAnchor)"
+                />
+              </span>
+            }
+            <!-- the actions the host gives (multiHeaderActions): pills too; the ones with a menu are grouped in one pill -->
+            @for (pill of headerActionPills(); track pill.label) {
+              <span #actionAnchor class="inline-flex">
+                <app-pill-button
+                  [disabled]="pill.disabled"
+                  [icon]="pill.items ? 'pi-chevron-down' : undefined"
+                  [label]="pill.label"
+                  [leadingIcon]="pill.icon"
+                  [ripple]="true"
+                  [title]="pill.label"
+                  (pressed)="onHeaderActionPill(pill, $event)"
+                />
+              </span>
+            }
+          </div>
         </app-scroller>
         @if ((isClearSelectionVisible() && isTableRowsSelected()) || showingChip()) {
           <div class="ml-auto flex shrink-0 items-center gap-1.5">
@@ -102,7 +107,9 @@
                   (pressed)="onClearColumnFilters()"
                 />
               } @else {
-                <span class="tod-pill-button tod-pill-button-active tod-pill-status" [todPopover]="chip.title">{{ chip.label }}</span>
+                <span class="tod-pill-button tod-pill-button-active tod-pill-status" [todPopover]="chip.title">{{
+                  chip.label
+                }}</span>
               }
             }
           </div>
@@ -116,11 +123,11 @@
           <th class="tod-expander-cell">
             @if (dataKey() && isCollapseAllVisible() && anyRowExpanded()) {
               <p-button
-                size="small"
-                class="tod-pill-row-button"
-                icon="pi pi-angle-double-up"
                 ariaLabel="Collapse all the rows"
+                icon="pi pi-angle-double-up"
+                size="small"
                 todPopover="Collapse all the rows"
+                class="tod-pill-row-button"
                 [text]="true"
                 (onClick)="onTableCollapseAll()"
               />
@@ -142,7 +149,13 @@
             @let tagSet = col.tagSet ?? (col.multiSelectType === 'booleans' ? 'boolean' : undefined);
             @let isAutoFilter = col.autoFilter && !tagSet && (col.multiSelectType ?? 'none') === 'none';
             @if (col.isFilterable && !tagSet && !isAutoFilter && (col.multiSelectType ?? 'none') === 'none') {
-              <p-columnFilter display="menu" field="{{ col.field }}" type="text" matchMode="contains" class="sm-filterIcon" />
+              <p-columnFilter
+                display="menu"
+                field="{{ col.field }}"
+                matchMode="contains"
+                type="text"
+                class="sm-filterIcon"
+              />
             }
             @if (col.isFilterable && isAutoFilter) {
               <p-columnFilter
@@ -159,11 +172,11 @@
                     placeholder="Any"
                     class="text-sm"
                     [filter]="false"
+                    [ngModel]="value"
                     [options]="autoFilterOptions().get(col.field) ?? []"
                     [showHeader]="false"
                     [showToggleAll]="false"
                     [style]="{ width: '200px' }"
-                    [ngModel]="value"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template #item let-option>
@@ -188,8 +201,8 @@
                     placeholder="Any"
                     style="min-width: 300px"
                     class="text-sm"
-                    [options]="activeNamespaces()"
                     [ngModel]="value"
+                    [options]="activeNamespaces()"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template #item let-option>
@@ -215,11 +228,11 @@
                     placeholder="Any"
                     class="text-sm"
                     [filter]="false"
+                    [ngModel]="value"
                     [options]="filterSeverityOptions"
                     [showHeader]="false"
                     [showToggleAll]="false"
                     [style]="{ width: '200px' }"
-                    [ngModel]="value"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template let-severityIds pTemplate="selectedItems">
@@ -254,15 +267,21 @@
                     placeholder="Any"
                     class="text-sm"
                     [filter]="false"
+                    [ngModel]="value"
                     [options]="tagOptions(col)"
                     [showHeader]="false"
                     [showToggleAll]="false"
                     [style]="{ width: '200px' }"
-                    [ngModel]="value"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template let-option pTemplate="item">
-                      <p-tag [icon]="option.icon" [rounded]="true" [style]="option.style" [class]="option.styleClass ?? ''" [value]="option.label" />
+                      <p-tag
+                        [class]="option.styleClass ?? ''"
+                        [icon]="option.icon"
+                        [rounded]="true"
+                        [style]="option.style"
+                        [value]="option.label"
+                      />
                     </ng-template>
                   </p-multiSelect>
                 </ng-template>
@@ -283,8 +302,8 @@
                     placeholder="Any"
                     style="min-width: 300px"
                     class="text-sm"
-                    [options]="activeNamespaces()"
                     [ngModel]="value"
+                    [options]="activeNamespaces()"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template #item let-option>
@@ -309,11 +328,11 @@
                     placeholder="Any"
                     class="text-sm"
                     [filter]="false"
+                    [ngModel]="value"
                     [options]="arrayValueOptions().get(col.field) ?? []"
                     [showHeader]="false"
                     [showToggleAll]="false"
                     [style]="{ width: '200px' }"
-                    [ngModel]="value"
                     (onChange)="filter($event.value)"
                   >
                     <ng-template #item let-option>
@@ -329,11 +348,13 @@
     </ng-template>
     <ng-template let-columns="columns" let-expanded="expanded" let-rowData let-rowIndex="rowIndex" pTemplate="body">
       @let isRowDimmed = (rowDimmer() ?? defaultRowDimmer)(rowData);
-      <tr [style.height] = fullRowHeightPx()
-          [pSelectableRow]="rowData"
-          [pSelectableRowIndex]="rowIndex"
-          [pSelectableRowDisabled]="isRowDimmed && !dimmedRowsSelectable()"
-          [class.trivy-table-row-dimmed]="isRowDimmed">
+      <tr
+        [class.trivy-table-row-dimmed]="isRowDimmed"
+        [pSelectableRow]="rowData"
+        [pSelectableRowDisabled]="isRowDimmed && !dimmedRowsSelectable()"
+        [pSelectableRowIndex]="rowIndex"
+        [style.height]="fullRowHeightPx()"
+      >
         @let localRefreshValue = refreshValue();
         <ng-template>{{ localRefreshValue }}</ng-template>
         @if (dataKey()) {
@@ -349,10 +370,13 @@
           </td>
         }
         @for (col of columns; track col) {
-          <td style="{{ col.style }}" class="h-full"
-              [class.tod-col-hidden]="hiddenFields().has(col.field)"
-              [class.relative]="col.renderType === 'array' || col.renderType === 'arrayTags' || col.cornerCounter"
-              [class.pr-8]="col.cornerCounter">
+          <td
+            style="{{ col.style }}"
+            class="h-full"
+            [class.pr-8]="col.cornerCounter"
+            [class.relative]="col.renderType === 'array' || col.renderType === 'arrayTags' || col.cornerCounter"
+            [class.tod-col-hidden]="hiddenFields().has(col.field)"
+          >
             @switch (col.renderType) {
               @case ('standard') {
                 <span class="truncate-ellipsis">{{ rowData[col.field] }}</span>
@@ -361,14 +385,20 @@
                 <span>{{ rowData[col.field] | date: 'yyyy-MM-dd' }}</span>
               }
               @case ('dateTime') {
-                <span>{{ rowData[col.field] | friendlyTime }}</span><br />
-                <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime : true }}</small>
+                <span>{{ rowData[col.field] | friendlyTime }}</span
+                ><br />
+                <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime: true }}</small>
               }
               @case ('imageNameTag') {
                 <span>{{ rowData[col.field] }}</span>
                 @if (col.eoslField && rowData[col.eoslField]) {
-                  <p-tag value="EOSL" icon="pi pi-exclamation-circle" class="ml-3 tod-tag-small" [rounded]="true"
-                         [style]="1 | severityCssStyleById: 1" />
+                  <p-tag
+                    icon="pi pi-exclamation-circle"
+                    value="EOSL"
+                    class="ml-3 tod-tag-small"
+                    [rounded]="true"
+                    [style]="1 | severityCssStyleById: 1"
+                  />
                 }
                 @if (col.isExploitedTagVisible) {
                   <app-image-exploited-tag [details]="rowData['details']" />
@@ -383,9 +413,11 @@
                 </a>
               }
               @case ('severityBadge') {
-                <p-tag value=" {{ rowData[col.field] | severityNameById }}"
-                       [rounded]="true"
-                       [style]="rowData[col.field] | severityCssStyleById: 1" />
+                <p-tag
+                  value=" {{ rowData[col.field] | severityNameById }}"
+                  [rounded]="true"
+                  [style]="rowData[col.field] | severityCssStyleById: 1"
+                />
               }
               @case ('severityMultiTags') {
                 <!-- a null count (e.g. no report) is -1: "--", grayed as the other nulls -->
@@ -418,20 +450,33 @@
                 @let tagOption = rowData[col.field] | tagOption: col.tagSet;
                 @if (col.extraFields?.[0]; as extraField) {
                   <div class="flex items-center gap-1">
-                    <p-tag class="shrink-0" [icon]="tagOption.icon" [rounded]="true" [style]="tagOption.style" [class]="tagOption.styleClass ?? ''" [value]="tagOption.label" />
+                    <p-tag
+                      class="shrink-0"
+                      [class]="tagOption.styleClass ?? ''"
+                      [icon]="tagOption.icon"
+                      [rounded]="true"
+                      [style]="tagOption.style"
+                      [value]="tagOption.label"
+                    />
                     @for (item of rowData[extraField] ?? []; track item.label) {
                       <p-tag
                         rounded
                         class="shrink-0"
+                        [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                         [todPopover]="item.tooltip ?? null"
                         [todPopoverOptions]="{ maxWidth: '20rem' }"
-                        [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                         [value]="item.label"
                       />
                     }
                   </div>
                 } @else {
-                  <p-tag [icon]="tagOption.icon" [rounded]="true" [style]="tagOption.style" [class]="tagOption.styleClass ?? ''" [value]="tagOption.label" />
+                  <p-tag
+                    [class]="tagOption.styleClass ?? ''"
+                    [icon]="tagOption.icon"
+                    [rounded]="true"
+                    [style]="tagOption.style"
+                    [value]="tagOption.label"
+                  />
                 }
               }
               @case ('countTag') {
@@ -452,9 +497,11 @@
               }
               @case ('severityValue') {
                 <div class="flex justify-end items-center w-full">
-                  <p-tag [rounded]="true"
-                         [style]="col.extraFields[0] ?? '' | severityCssStyleById: rowData[col.field] ?? -1"
-                         [value]="rowData[col.field] | vulnerabilityCount" />
+                  <p-tag
+                    [rounded]="true"
+                    [style]="col.extraFields[0] ?? '' | severityCssStyleById: rowData[col.field] ?? -1"
+                    [value]="rowData[col.field] | vulnerabilityCount"
+                  />
                 </div>
               }
               @case ('multiline') {
@@ -468,10 +515,10 @@
                     text
                     class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
-                    [todPopover]="col.actionTitle"
-                    [rounded]="!!col.isActionRounded"
                     [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
                     [label]="col.extraFields?.[0]"
+                    [rounded]="!!col.isActionRounded"
+                    [todPopover]="col.actionTitle"
                     (onClick)="onRowAction(rowData, col.field)"
                   >
                     <ng-template #icon>
@@ -484,11 +531,11 @@
                     text
                     class="tod-pill-row-button"
                     [ariaLabel]="col.extraFields?.[0] ?? col.header"
-                    [todPopover]="col.actionTitle"
-                    [rounded]="!!col.isActionRounded"
                     [disabled]="col.actionDisabledField ? !!rowData[col.actionDisabledField] : false"
                     [icon]="actionIcon"
                     [label]="col.extraFields?.[0] ?? (actionIcon ? undefined : 'Change label!')"
+                    [rounded]="!!col.isActionRounded"
+                    [todPopover]="col.actionTitle"
                     (onClick)="onRowAction(rowData, col.field)"
                   />
                 }
@@ -497,22 +544,29 @@
                 @let value = rowData[col.field];
                 @let trueLabel = col.extraFields[1]?.split('|')[0] ?? 'true';
                 @let falseLabel = col.extraFields[1]?.split('|')[1] ?? 'false';
-                @let displayValue = value === undefined ? 'N/A' : (value ? trueLabel : falseLabel);
-                <p-tag [icon]="'pi ' +  (rowData[col.field] === undefined
-                                  ? 'pi-question-circle'
-                                  : rowData[col.field]
-                                    ? 'pi-verified'
-                                    : 'pi-times-circle')"
-                       [rounded]="true"
-                       [style]="rowData[col.field] | booleanCssStyle"
-                       [value]="displayValue | capitalizeFirst" >
+                @let displayValue = value === undefined ? 'N/A' : value ? trueLabel : falseLabel;
+                <p-tag
+                  [icon]="
+                    'pi ' +
+                    (rowData[col.field] === undefined
+                      ? 'pi-question-circle'
+                      : rowData[col.field]
+                        ? 'pi-verified'
+                        : 'pi-times-circle')
+                  "
+                  [rounded]="true"
+                  [style]="rowData[col.field] | booleanCssStyle"
+                  [value]="displayValue | capitalizeFirst"
+                >
                 </p-tag>
                 @let extraCount = rowData[col.extraFields[0] ?? 'smth'] ?? 0;
-                @if (extraCount > 1)
-                {
-                  <p-tag value="{{extraCount}}x" [rounded]="true"
-                         [style]="11 | severityCssStyleById: 1"
-                         class="-ml-3 shadow-[-3px_0_6px_3px_rgba(0,0,0,0.3)] border-primary-color"></p-tag>
+                @if (extraCount > 1) {
+                  <p-tag
+                    value="{{ extraCount }}x"
+                    class="-ml-3 shadow-[-3px_0_6px_3px_rgba(0,0,0,0.3)] border-primary-color"
+                    [rounded]="true"
+                    [style]="11 | severityCssStyleById: 1"
+                  ></p-tag>
                 }
               }
               @case ('unPascalCase') {
@@ -523,15 +577,23 @@
                   <div class="border-l-4 border-blue-500/40">
                     @let first = rowData[col.field].split('|')[0].split('__').join(', ');
                     @let second = rowData[col.field].split('|')[1].split('__').join(', ');
-                    <small><span class="tod-text-muted-color ml-1">1<sup>st</sup>: </span><span class="font-bold">{{ first }}</span></small><br />
-                    <small><span class="tod-text-muted-color ml-1">2<sup>nd</sup>: </span><span class="font-bold">{{ second }}</span></small>
+                    <small
+                      ><span class="tod-text-muted-color ml-1">1<sup>st</sup>: </span
+                      ><span class="font-bold">{{ first }}</span></small
+                    ><br />
+                    <small
+                      ><span class="tod-text-muted-color ml-1">2<sup>nd</sup>: </span
+                      ><span class="font-bold">{{ second }}</span></small
+                    >
                   </div>
                 } @else {
                   @let splitData = rowData[col.field].split('__');
                   @if (splitData.length > 1) {
                     <div class="border-l-4 border-blue-500/40">
                       <small class="tod-text-muted-color font-semibold ml-1">{{ splitData.length }} Values</small>
-                      <span class="truncate-ellipsis ml-1 font-bold">{{ rowData[col.field]?.split('__').join(', ') ?? 'N/A' }}</span>
+                      <span class="truncate-ellipsis ml-1 font-bold">{{
+                        rowData[col.field]?.split('__').join(', ') ?? 'N/A'
+                      }}</span>
                     </div>
                   } @else {
                     <span class="truncate-ellipsis">{{ rowData[col.field]?.split('__').join(', ') ?? 'N/A' }}</span>
@@ -539,29 +601,35 @@
                 }
               }
               @case ('counter') {
-                <p-tag severity="secondary"
-                       [rounded]="true"
-                       [value]="rowData[col.field]?.length ?? -1 | vulnerabilityCount" />
+                <p-tag
+                  severity="secondary"
+                  [rounded]="true"
+                  [value]="rowData[col.field]?.length ?? -1 | vulnerabilityCount"
+                />
               }
               @case ('miniChart') {
-                <app-mini-bar-chart [dataDtos]="rowData[col.field]"
-                                    tooltipTitle="mama"
-                                    [height]="rowHeight()"
-                                    [gap]="0.5" />
+                <app-mini-bar-chart
+                  tooltipTitle="mama"
+                  [dataDtos]="rowData[col.field]"
+                  [gap]="0.5"
+                  [height]="rowHeight()"
+                />
               }
               @case ('severityDifValue') {
-                <p-tag [rounded]="true"
-                       [style]="col.extraFields[0] ?? '' | severityDifCssStyleById: rowData[col.field] ?? -1"
-                       [icon]="rowData[col.field] | counterIcon"
-                       [value]="rowData[col.field] | vulnerabilityCount : 'hideZeroes'" />
+                <p-tag
+                  [icon]="rowData[col.field] | counterIcon"
+                  [rounded]="true"
+                  [style]="col.extraFields[0] ?? '' | severityDifCssStyleById: rowData[col.field] ?? -1"
+                  [value]="rowData[col.field] | vulnerabilityCount: 'hideZeroes'"
+                />
               }
               @case ('doubleStackedSpans') {
-                 <div class="flex flex-col h-full" [style.height]="rowHeightPx()">
+                <div class="flex flex-col h-full" [style.height]="rowHeightPx()">
                   <div class="flex-1 flex items-center justify-left">
                     <span>{{ col.extraFields?.[0] ?? '' }}</span>
                   </div>
 
-                  <hr class="tod-datatable-border-color">
+                  <hr class="tod-datatable-border-color" />
 
                   <div class="flex-1 flex items-center justify-left">
                     <span>{{ col.extraFields?.[1] ?? '' }}</span>
@@ -569,52 +637,65 @@
                 </div>
               }
               @case ('doubleSeverityDifValue') {
-                @let severity = col.extraFields?.[0] ?? "-1";
+                @let severity = col.extraFields?.[0] ?? '-1';
                 @let showBorder = (col.extraFields?.[2] ?? 'true') === 'true';
                 @let showArrow = (col.extraFields?.[3] ?? 'true') === 'true';
                 @let droppedCount = rowData[col.extraFields?.[1]] ?? 0;
-                @let droppedCountNegative = (rowData[col.extraFields?.[1]] ?? 0) * (severity === "-1" ? 1 : -1);
+                @let droppedCountNegative = (rowData[col.extraFields?.[1]] ?? 0) * (severity === '-1' ? 1 : -1);
                 <div class="flex flex-col h-full" [style.height]="rowHeightPx()">
                   <div class="flex-1 flex items-center justify-end">
-                    <p-tag class="mb-2 mt-1"
-                           [rounded]="true"
-                           [style]="severity | severityDifCssStyleById: rowData[col.field] ?? -1 : showBorder"
-                           [icon]="showArrow && (rowData[col.field] ?? 0) >= 0 ? (rowData[col.field] | counterIcon) : ''"
-                           [value]="rowData[col.field] | vulnerabilityCount : 'nonNegatives'" />
+                    <p-tag
+                      class="mb-2 mt-1"
+                      [icon]="showArrow && (rowData[col.field] ?? 0) >= 0 ? (rowData[col.field] | counterIcon) : ''"
+                      [rounded]="true"
+                      [style]="severity | severityDifCssStyleById: rowData[col.field] ?? -1 : showBorder"
+                      [value]="rowData[col.field] | vulnerabilityCount: 'nonNegatives'"
+                    />
                   </div>
                   <hr class="tod-datatable-border-color" />
                   <div class="flex-1 flex items-center justify-end">
-                    <p-tag class="mt-2 mb-1"
-                           [rounded]="true"
-                           [style]="severity | severityDifCssStyleById: (isRowDimmed ? droppedCount : droppedCountNegative) : false"
-                           [icon]="showArrow && droppedCount >= 0 ? (droppedCountNegative | counterIcon) : ''"
-                           [value]="droppedCount | vulnerabilityCount : 'nonNegatives'" />
+                    <p-tag
+                      class="mt-2 mb-1"
+                      [icon]="showArrow && droppedCount >= 0 ? (droppedCountNegative | counterIcon) : ''"
+                      [rounded]="true"
+                      [style]="
+                        severity | severityDifCssStyleById: (isRowDimmed ? droppedCount : droppedCountNegative) : false
+                      "
+                      [value]="droppedCount | vulnerabilityCount: 'nonNegatives'"
+                    />
                   </div>
                 </div>
               }
               @case ('imageFullAndDigest') {
                 @let data = rowData[col.field]?.split('|') ?? ['N/A', 'N/A'];
-                <span>{{ data[0] ?? 'N/A' }}</span><br />
+                <span>{{ data[0] ?? 'N/A' }}</span
+                ><br />
                 <small class="tod-text-muted-color font-bold">{{ data[1] ?? 'N/A' }}</small>
               }
               @case ('severityStackedBadge') {
                 @let values = rowData[col.field]?.split('|') ?? ['8'];
                 @if (values.length === 1) {
-                  <p-tag [value]="values[0] | severityNameById"
-                         [rounded]="true"
-                         [style]="values[0] | severityCssStyleById : 1" />
+                  <p-tag
+                    [rounded]="true"
+                    [style]="values[0] | severityCssStyleById: 1"
+                    [value]="values[0] | severityNameById"
+                  />
                 } @else {
                   <div class="flex items-center gap-2">
                     @let first = isNaN(+values[0]) ? 8 : +values[0];
                     @let second = isNaN(+values[1]) ? 8 : +values[1];
-                    <p-tag [value]="first | severityNameById"
-                           [rounded]="true"
-                           [style]="first | severityCssStyleById : 1" />
+                    <p-tag
+                      [rounded]="true"
+                      [style]="first | severityCssStyleById: 1"
+                      [value]="first | severityNameById"
+                    />
                     @if (second !== 9) {
                       <span class="text-lg opacity-70">{{ first < second ? '⮝' : '⮟' }}</span>
-                      <p-tag [value]="second | severityNameById"
-                             [rounded]="true"
-                             [style]="second | severityCssStyleById : 1 " />
+                      <p-tag
+                        [rounded]="true"
+                        [style]="second | severityCssStyleById: 1"
+                        [value]="second | severityNameById"
+                      />
                     }
                   </div>
                 }
@@ -624,13 +705,15 @@
                 <div class="flex flex-col h-full" [style.height]="rowHeightPx()">
                   <div class="flex-1 flex items-start">
                     <div>
-                      <span>{{ rowData[col.field] | friendlyTime }}</span><br />
-                      <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime : true }}</small>
+                      <span>{{ rowData[col.field] | friendlyTime }}</span
+                      ><br />
+                      <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime: true }}</small>
                     </div>
                   </div>
                   <div class="flex-1 flex items-center">
                     <div class="tod-text-muted-color">
-                      <small>{{ col.extraFields?.[1] ?? '' }}</small><br>
+                      <small>{{ col.extraFields?.[1] ?? '' }}</small
+                      ><br />
                       <small>{{ secondDate | friendlyTime }}</small>
                     </div>
                   </div>
@@ -640,10 +723,16 @@
                 @let values = rowData[col.field]?.split('|');
                 @if (values.length === 2) {
                   <div class="border-l-4 border-blue-500/40">
-                    @let first = values[0] === "N/A" ? "N/A" : values[0].substring(0, 10);
-                    @let second = values[1] === "N/A" ? "N/A" : values[1].substring(0, 10);
-                    <small><span class="tod-text-muted-color ml-1">1<sup>st</sup>: </span><span class="font-bold">{{ first }}</span></small><br />
-                    <small><span class="tod-text-muted-color ml-1">2<sup>nd</sup>: </span><span class="font-bold">{{ second }}</span></small>
+                    @let first = values[0] === 'N/A' ? 'N/A' : values[0].substring(0, 10);
+                    @let second = values[1] === 'N/A' ? 'N/A' : values[1].substring(0, 10);
+                    <small
+                      ><span class="tod-text-muted-color ml-1">1<sup>st</sup>: </span
+                      ><span class="font-bold">{{ first }}</span></small
+                    ><br />
+                    <small
+                      ><span class="tod-text-muted-color ml-1">2<sup>nd</sup>: </span
+                      ><span class="font-bold">{{ second }}</span></small
+                    >
                   </div>
                 } @else {
                   <span>{{ values[0] | friendlyTime: false : true }}</span>
@@ -652,8 +741,7 @@
               @case ('array') {
                 @let items = rowData[col.field] ? rowData[col.field].split(',') : [];
 
-                <div [todPopover]="items.length > 1 ? itemsTip : null"
-                     [todPopoverContext]="items">
+                <div [todPopover]="items.length > 1 ? itemsTip : null" [todPopoverContext]="items">
                   @if (items.length > 1) {
                     <span class="tod-counter-pill tod-counter-pill-corner">{{ items.length }}</span>
                   }
@@ -664,12 +752,14 @@
               @case ('arrayTags') {
                 @let items = rowData[col.field] ? rowData[col.field].split(',') : [];
 
-                <div class="flex items-center gap-2 overflow-visible"
-                     [class.pr-8]="items.length > 1">
+                <div class="flex items-center gap-2 overflow-visible" [class.pr-8]="items.length > 1">
                   @if (items.length > 1) {
-                    <span [todPopover]="itemsTip"
-                          [todPopoverContext]="items"
-                          class="tod-counter-pill tod-counter-pill-corner">{{ items.length }}</span>
+                    <span
+                      class="tod-counter-pill tod-counter-pill-corner"
+                      [todPopover]="itemsTip"
+                      [todPopoverContext]="items"
+                      >{{ items.length }}</span
+                    >
                   }
                   @for (item of items; track item) {
                     <p-tag rounded severity="secondary" class="shrink-0" [value]="item" />
@@ -683,9 +773,9 @@
                     <p-tag
                       rounded
                       class="shrink-0"
+                      [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [todPopover]="item.tooltip ?? null"
                       [todPopoverOptions]="{ maxWidth: '20rem' }"
-                      [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [value]="item.label"
                     />
                   }
@@ -697,9 +787,9 @@
                     <p-tag
                       rounded
                       class="shrink-0"
+                      [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [todPopover]="item.tooltip ?? null"
                       [todPopoverOptions]="{ maxWidth: '20rem' }"
-                      [severity]="item.severity ?? (item.isPrimary ? undefined : 'secondary')"
                       [value]="item.label"
                     />
                   }
@@ -713,18 +803,24 @@
                   size="small"
                   class="tod-pill-row-button"
                   [ariaLabel]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
-                  [todPopover]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
-                  [disabled]="(col.actionDisabledField ? !!rowData[col.actionDisabledField] : false) || (isRowDimmed && !dimmedRowsSelectable())"
+                  [disabled]="
+                    (col.actionDisabledField ? !!rowData[col.actionDisabledField] : false) ||
+                    (isRowDimmed && !dimmedRowsSelectable())
+                  "
                   [icon]="isSelected ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                   [raised]="true"
                   [rounded]="true"
                   [text]="true"
+                  [todPopover]="isSelected ? 'Hide ' + col.header : 'Show ' + col.header"
                   (onClick)="onSelectionChevron(rowData)"
                 />
               }
 
               @case ('vulnerabilityId') {
-                <app-vulnerability-id-cell [link]="rowData[col.extraFields?.[0] ?? '']" [vulnerabilityId]="rowData[col.field]" />
+                <app-vulnerability-id-cell
+                  [link]="rowData[col.extraFields?.[0] ?? '']"
+                  [vulnerabilityId]="rowData[col.field]"
+                />
               }
 
               @default {
@@ -734,7 +830,9 @@
             @if (col.cornerCounter) {
               @let count = cornerCount(rowData, col);
               @if (count > 1) {
-                <span class="tod-counter-pill tod-counter-pill-corner">{{ count }}{{ col.cornerCounter.multiplier ? 'x' : '' }}</span>
+                <span class="tod-counter-pill tod-counter-pill-corner"
+                  >{{ count }}{{ col.cornerCounter.multiplier ? 'x' : '' }}</span
+                >
               }
             }
           </td>
@@ -785,9 +883,9 @@
                                 @if (cell.badge) {
                                   <p-tag
                                     class="pr-1"
+                                    [icon]="cell.badgeIcon"
                                     [rounded]="true"
                                     [style]="1 | severityCssStyleById: 1"
-                                    [icon]="cell.badgeIcon"
                                     [value]="cell.badge"
                                   />
                                 }
@@ -843,11 +941,11 @@
     <!-- the CSV export: the file name (a pill, like the inputs of the toolbars) and the two exports (pills) -->
     <div class="flex flex-col gap-3 w-72">
       <div class="tod-home-filter-group w-full">
-        <label class="text-xs leading-none tod-text-muted-color" for="csvFileName">File name</label>
+        <label for="csvFileName" class="text-xs leading-none tod-text-muted-color">File name</label>
         <input
-          pInputText
           id="csvFileName"
           autocomplete="off"
+          pInputText
           pSize="small"
           class="tod-pill-input"
           [(ngModel)]="internalCsvFileName"
@@ -855,19 +953,19 @@
       </div>
       <div class="tod-pill-size-toolbar grid grid-cols-2 gap-2">
         <app-pill-button
-          class="tod-pill-fill"
-          leadingIcon="pi-filter"
           label="Filtered rows"
+          leadingIcon="pi-filter"
           title="Export the rows the column filters show"
+          class="tod-pill-fill"
           [disabled]="!trivyTable.filteredValue"
           [ripple]="true"
           (pressed)="onExportToCsv('filtered')"
         />
         <app-pill-button
-          class="tod-pill-fill"
-          leadingIcon="pi-align-justify"
           label="All rows"
+          leadingIcon="pi-align-justify"
           title="Export all the rows"
+          class="tod-pill-fill"
           [ripple]="true"
           (pressed)="onExportToCsv('all')"
         />

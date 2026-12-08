@@ -16,16 +16,16 @@
         [hint]="'since ' + sinceLabel()"
       >
         <p-select
-          class="tod-home-filter-select"
-          size="small"
-          panelStyleClass="tod-home-filter-panel"
+          appendTo="body"
+          ariaLabel="Window of the changes"
+          optionDisabled="disabled"
           optionLabel="label"
           optionValue="value"
-          optionDisabled="disabled"
-          ariaLabel="Window of the changes"
-          appendTo="body"
-          [options]="windowOptions()"
+          panelStyleClass="tod-home-filter-panel"
+          size="small"
+          class="tod-home-filter-select"
           [ngModel]="windowMode()"
+          [options]="windowOptions()"
           (ngModelChange)="windowMode.set($event)"
         />
       </ng-template>
@@ -33,12 +33,12 @@
       <!-- the history: only the images running now, or the stale ones too (a pill as the selects, with the switch inside) -->
       <ng-template appToolbarFilter caption="History" [changed]="activeImagesOnly() ? null : 'stale images included'">
         <label
-          class="tod-home-filter-switch"
           todPopover="On: the history of the images running now. Off: also the one of the stale images (no longer running)"
+          class="tod-home-filter-switch"
         >
           <p-toggleswitch
-            class="tod-home-filter-switch-control"
             ariaLabel="Active images only"
+            class="tod-home-filter-switch-control"
             [ngModel]="activeImagesOnly()"
             (ngModelChange)="activeImagesOnly.set($event)"
           />
@@ -49,22 +49,22 @@
   </ng-template>
 
   <div appHomeWidgetGroup class="tod-home-group-side grid grid-cols-1 lg:grid-cols-2 gap-2">
-  <app-home-since-last-visit
-    [hint]="sinceLastVisitHint()"
-    [namespaces]="namespaces()"
-    [severities]="severityIds()"
-    [today]="todayUtc"
-    [visitDays]="visitDays"
-    [lastVisitDay]="lastVisitDay"
-    [drift]="driftDays()"
-    [images]="newImagesDays()"
-    [rebuilds]="rebuildsDays()"
-    [refresh]="refreshCounter()"
-    (laneClicked)="onSinceLastVisitClick($event)"
-    (sourcesRefreshRequested)="onSinceLastVisitRefresh()"
-  />
+    <app-home-since-last-visit
+      [drift]="driftDays()"
+      [hint]="sinceLastVisitHint()"
+      [images]="newImagesDays()"
+      [lastVisitDay]="lastVisitDay"
+      [namespaces]="namespaces()"
+      [rebuilds]="rebuildsDays()"
+      [refresh]="refreshCounter()"
+      [severities]="severityIds()"
+      [today]="todayUtc"
+      [visitDays]="visitDays"
+      (laneClicked)="onSinceLastVisitClick($event)"
+      (sourcesRefreshRequested)="onSinceLastVisitRefresh()"
+    />
 
-  <app-home-data-health [refresh]="refreshCounter()" />
+    <app-home-data-health [refresh]="refreshCounter()" />
   </div>
 
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
@@ -78,113 +78,108 @@
     <app-home-new-vulnerabilities
       #newVulnerabilities
       [hint]="changesHint()"
-      [since]="since()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
+      [since]="since()"
     />
     <app-home-new-fixes
       #newFixes
       [hint]="changesHint()"
-      [since]="since()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
+      [since]="since()"
     />
     <app-home-known-exploited
       #knownExploited
       [hint]="knownExploitedHint()"
+      [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
       [since]="since()"
-      [namespaces]="namespaces()"
-      [refresh]="refreshCounter()"
     />
-    <app-home-exposed-secrets
-      [hint]="exposedSecretsHint()"
-      [namespaces]="namespaces()"
-      [refresh]="refreshCounter()"
-    />
+    <app-home-exposed-secrets [hint]="exposedSecretsHint()" [namespaces]="namespaces()" [refresh]="refreshCounter()" />
   </div>
 
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
     <app-home-history-drift
-      (daysChanged)="driftDays.set($event)"
       #historyDrift
+      [activeImagesOnly]="activeImagesOnly()"
       [hint]="historyDriftHint()"
       [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
       [severities]="severityIds()"
-      [activeImagesOnly]="activeImagesOnly()"
       [today]="todayUtc"
       [visitDays]="visitDays"
-      [refresh]="refreshCounter()"
+      (daysChanged)="driftDays.set($event)"
     />
     <app-home-new-images
-      (daysChanged)="newImagesDays.set($event)"
       #newImages
       [hint]="newImagesHint()"
       [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
       [severities]="severityIds()"
       [today]="todayUtc"
       [visitDays]="visitDays"
-      [refresh]="refreshCounter()"
+      (daysChanged)="newImagesDays.set($event)"
     />
     <app-home-reach-epss
       [hint]="stateHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
   </div>
 
-  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2" [squeezeOthers]="0.3">
     <app-home-image-updates
       [hint]="stateHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
     <app-home-rebuilds
-      (answered)="rebuildsDays.set($event)"
       #rebuilds
       [hint]="rebuildsHint()"
       [namespaces]="namespaces()"
+      [refresh]="refreshCounter()"
       [today]="todayUtc"
       [visitDays]="visitDays"
-      [refresh]="refreshCounter()"
+      (answered)="rebuildsDays.set($event)"
     />
     <app-home-base-os
       [hint]="baseOsHint()"
       [namespaces]="namespaces()"
-      [today]="todayUtc"
       [refresh]="refreshCounter()"
+      [today]="todayUtc"
     />
     <app-home-oldest-images
       [hint]="oldestImagesHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
   </div>
 
-  <div appHomeWidgetGroup [squeezeOthers]="0.3" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2" [squeezeOthers]="0.3">
     <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
     <app-home-failing-checks
       [hint]="stateHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
     <app-home-fix-waiting
       [hint]="stateHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
     <app-home-package-hotspots
       [hint]="stateHint()"
-      [severities]="severityIds()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
+      [severities]="severityIds()"
     />
   </div>
-
 </div>

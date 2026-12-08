@@ -1,7 +1,9 @@
-<app-trivy-table-dialog [columns]="columns"
-                        [dataDtos]="resources()"
-                        stateKey="Image Usage"
-                        csvFileName="Image Usage"
-                        [isExportCsvVisible]="true"
-                        [title]="'Image Usage for ' + imageNameAndTag()"
-                        [(isVisible)]="isVisible" />
+<app-trivy-table-dialog
+  csvFileName="Image Usage"
+  stateKey="Image Usage"
+  [columns]="columns"
+  [dataDtos]="resources()"
+  [isExportCsvVisible]="true"
+  [title]="'Image Usage for ' + imageNameAndTag()"
+  [(isVisible)]="isVisible"
+/>

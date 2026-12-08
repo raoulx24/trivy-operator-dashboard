@@ -22,12 +22,13 @@ import { MainAppInitService } from '@core/services/main-app-init.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { IconComponent } from '@shared/ui/icon/icon.component';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { severityColor, severityName } from '../home-collapsed/home-collapsed';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { matchesFilter } from '../home-search-box/home-list-filter';
@@ -35,7 +36,6 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type SortBy = 'age' | 'severity' | 'ids' | 'reach';
 
@@ -65,7 +65,8 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-oldest-images',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     NetworkFillComponent,
     ButtonModule,
     HomeWidgetFrameComponent,

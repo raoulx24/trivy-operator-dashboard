@@ -1,6 +1,6 @@
+import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { CompareSearchSpec } from '@shared/utils/report-search.utils';
-import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 
 export const infraAssessmentReportColumns: readonly TrivyTableColumn[] = [
   {

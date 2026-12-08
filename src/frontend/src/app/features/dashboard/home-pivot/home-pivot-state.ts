@@ -51,7 +51,12 @@ export class HomePivotState {
         if (option) {
           option.isKnownExploited ||= x.isKnownExploited;
         } else {
-          options.set(x.digest, { value: x.digest, label: x.name, digest: x.digest, isKnownExploited: x.isKnownExploited });
+          options.set(x.digest, {
+            value: x.digest,
+            label: x.name,
+            digest: x.digest,
+            isKnownExploited: x.isKnownExploited,
+          });
         }
       }
 
@@ -71,7 +76,9 @@ export class HomePivotState {
         }
       }
 
-      return [...options.values()].sort((a, b) => a.label.localeCompare(b.label) || (a.severityId ?? 0) - (b.severityId ?? 0));
+      return [...options.values()].sort(
+        (a, b) => a.label.localeCompare(b.label) || (a.severityId ?? 0) - (b.severityId ?? 0),
+      );
     });
   }
 

@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, s
 import { FormsModule } from '@angular/forms';
 
 import { AlertDto } from '@api/models/alert-dto';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { AlertsService } from '@core/services/alerts.service';
 import { GenericObjectArraySummaryPipe } from '@shared/pipes/generic-object-array-summary.pipe';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
-import { AlertsService } from '@core/services/alerts.service';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { NumberStringUtil } from '@shared/utils/number-string.utils';

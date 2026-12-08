@@ -33,7 +33,8 @@ export const routes: Routes = [
   },
   {
     path: 'scan-on-demand',
-    loadComponent: () => import('@features/scan-on-demand/scan-on-demand.component').then((m) => m.ScanOnDemandComponent),
+    loadComponent: () =>
+      import('@features/scan-on-demand/scan-on-demand.component').then((m) => m.ScanOnDemandComponent),
     data: { title: 'Scan on Demand', titleLines: ['Scan', 'on Demand'] },
   },
   {

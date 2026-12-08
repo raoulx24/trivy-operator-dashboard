@@ -107,8 +107,8 @@
               type="button"
               class="tod-image-picker"
               [attr.aria-expanded]="isImagePickerOpen()"
-              [todPopover]="selectedImageTitle()"
               [class.tod-image-picker-compact]="mode === 'compact'"
+              [todPopover]="selectedImageTitle()"
               (click)="imagePickerPopover.toggle($event, imagePickerAnchor)"
             >
               <span class="truncate">{{ selectedImageLabel() ?? 'Select an image…' }}</span>
@@ -134,147 +134,149 @@
      made again when that changes (the @for of one value, tracked by it); each layout keeps its own sizes. Stacked, the
      splitter has the height of the page and both sides fill their panel, so the gutter resizes them -->
 @for (stacked of [isStacked()]; track stacked) {
-<p-splitter
-  #splitter
-  stateStorage="local"
-  class="tod-splitter-no-borders tod-no-background tod-sbom-splitter mb-8"
-  [class.tod-splitter-stacked]="stacked"
-  [layout]="stacked ? 'vertical' : 'horizontal'"
-  [panelSizes]="stacked ? stackedPanelSizes : sidePanelSizes"
-  [stateKey]="`splitter.${stateKey()}${stacked ? '.stacked' : ''}`"
-  (dblclick)="onSplitterDoubleClick($event, splitter, stacked ? stackedPanelSizes : sidePanelSizes)"
->
-  <ng-template #panel>
-    <div class="w-full h-full flex flex-col">
-      @if (isSelectorInPanel()) {
-        <ng-container *ngTemplateOutlet="imageSelector" />
-      }
-      <div
-        class="tod-content-background overflow-hidden flex-1 min-h-0"
-        [class.tod-content-border-left]="!stacked"
-        [class.tod-content-border-top]="stacked"
-      >
-        <app-trivy-table
-          [class.tod-splitter-stacked-fill]="stacked"
-          [dataDtos]="visibleDependsOnBoms"
-          [dataKey]="'bomRef'"
-          [externalFilterLabel]="search() ? 'Search' : null"
-          [extraClasses]="stacked ? 'trivy-fill' : isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'"
-          [hiddenColumnFields]="hiddenSeverityFields()"
-          [isClearSelectionVisible]="true"
-          [isCollapseAllVisible]="true"
-          [isLoading]="isTableLoading()"
-          [isRefreshVisible]="!toolbarActions()"
-          [multiHeaderActions]="toolbarActions() ? [] : multiHeaderActions()"
-          [rowExpandData]="rowExpandResponse"
-          [rowExpansionRender]="'table'"
-          [selectedData]="selectedSbomDetail"
-          [selectionMode]="'single'"
-          [stateKey]="`${stateKey()} - Depends On`"
-          [totalRowCount]="dependsOnBoms.length"
-          [trivyTableColumns]="dependsOnTableColumns"
-          (multiHeaderActionRequested)="onMultiHeaderActionRequested($event)"
-          (refreshRequested)="onRefreshRequested()"
-          (rowExpandDataChange)="onRowExpandChange($event)"
-          (selectedDataChange)="onTableSelectedRowChange($event)"
-        >
-          <!-- the search of the SBOM: it keeps the packages of this list, highlights them in the graph and dims the others in
-               the navigator -->
-          <app-search-box
-            ng-table-header
-            class="w-112 max-w-full"
-            placeholder="Package, license or layer…"
-            title="Looks in the names, the licenses and the layers (digest) of the packages"
-            [(value)]="search"
-          />
-        </app-trivy-table>
-      </div>
-    </div>
-  </ng-template>
-  <ng-template #panel>
-    <!-- the height of the package list on the left; the views share what the breadcrumb bar leaves -->
-    <div
-      class="sbom-right w-full flex flex-col tod-content-background overflow-hidden px-2 pb-2"
-      [class.sbom-right-stacked]="stacked"
-      [class.tod-content-border-right]="!stacked"
-      [class.tod-content-border-bottom]="stacked"
-    >
-      <div class="flex items-center gap-2">
-        <p-breadcrumb
-          class="flex-1 min-w-0 breadcrumb-no-background breadcrumb-no-overflow text-xs [&_a]:cursor-pointer"
-          [home]="navigation.navHome"
-          [model]="navigation.navItems"
-          (onItemClick)="onBreadcrumbItemClick($event)"
-        />
-        <!-- the grouping of the full graph, while it is shown: by package type or by image layer -->
-        @if (viewMode() === 'graph') {
-          <p-selectbutton
-            ariaLabel="Group the graph by"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            todPopover="Group the packages of the graph by"
-            class="tod-select-button-xs inline-flex w-fit"
-            [allowEmpty]="false"
-            [ngModel]="graphGroupBy()"
-            [options]="graphGroupByOptions"
-            (ngModelChange)="setGraphGroupBy($event)"
-          />
+  <p-splitter
+    #splitter
+    stateStorage="local"
+    class="tod-splitter-no-borders tod-no-background tod-sbom-splitter mb-8"
+    [class.tod-splitter-stacked]="stacked"
+    [layout]="stacked ? 'vertical' : 'horizontal'"
+    [panelSizes]="stacked ? stackedPanelSizes : sidePanelSizes"
+    [stateKey]="`splitter.${stateKey()}${stacked ? '.stacked' : ''}`"
+    (dblclick)="onSplitterDoubleClick($event, splitter, stacked ? stackedPanelSizes : sidePanelSizes)"
+  >
+    <ng-template #panel>
+      <div class="w-full h-full flex flex-col">
+        @if (isSelectorInPanel()) {
+          <ng-container *ngTemplateOutlet="imageSelector" />
         }
-        <p-selectbutton
-          optionValue="value"
-          size="small"
-          class="tod-select-button-xs inline-flex w-fit"
-          [allowEmpty]="false"
-          [ngModel]="viewMode()"
-          [options]="viewModeOptions"
-          (ngModelChange)="setViewMode($event)"
+        <div
+          class="tod-content-background overflow-hidden flex-1 min-h-0"
+          [class.tod-content-border-left]="!stacked"
+          [class.tod-content-border-top]="stacked"
         >
-          <ng-template #item let-item>
-            <span [attr.aria-label]="item.label" [class]="item.icon" [todPopover]="item.label"></span>
-          </ng-template>
-        </p-selectbutton>
-      </div>
-
-      <!-- both views stay rendered (the graphs keep their state and their size); the hidden one is only made invisible -->
-      <div class="tod-sbom-views flex-1 min-h-0">
-        <app-sbom-navigator
-          class="tod-sbom-view"
-          [bomRef]="selectedSbomDetailBomRef"
-          [class.tod-sbom-view-hidden]="viewMode() !== 'navigator'"
-          [index]="sbomIndex()"
-          [levelByBomRef]="levelByBomRef"
-          [matchedBomRefs]="matchedBomRefs()"
-          [stateKey]="stateKey()"
-          [visibleSeverityIds]="visibleSeverityIds()"
-          (diveRequested)="onDiveRequested($event)"
-          (selectRequested)="onSelectRequested($event)"
-        />
-        <div class="tod-sbom-view flex flex-col gap-1 min-h-0" [class.tod-sbom-view-hidden]="viewMode() !== 'graph'">
-          <app-sbom-quick-info
-            [dto]="hoveredSbomDetailDto"
-            [index]="sbomIndex()"
-            [visibleSeverityIds]="visibleSeverityIds()"
-          />
-          <app-cytoscape-graph
-            class="block flex-1 min-h-0"
-            [highlightedNodeIds]="matchedBomRefs()"
-            [isBreadcrumbVisible]="false"
-            [isFillHeight]="true"
-            [nodeDataDtos]="nodeDataDtos"
-            [nodeSeverities]="graphNodeSeverities()"
-            [selectedNodeId]="selectedSbomDetailBomRef"
-            (activeNodeIdChange)="onActiveNodeIdChange($event)"
-            (deletedNodeIdsChange)="onDeletedNodeIds($event)"
-            (hoveredNodeIdChange)="onHoveredNodeDtoChange($event)"
-            (selectedNodeIdChange)="onNodeIdChange($event)"
-            (undeletedNodeIdsChange)="onUndeletedNodeIds($event)"
-          />
+          <app-trivy-table
+            [class.tod-splitter-stacked-fill]="stacked"
+            [dataDtos]="visibleDependsOnBoms"
+            [dataKey]="'bomRef'"
+            [externalFilterLabel]="search() ? 'Search' : null"
+            [extraClasses]="
+              stacked ? 'trivy-fill' : isSelectorInPanel() ? 'trivy-sbom-list-with-filters' : 'trivy-sbom-list'
+            "
+            [hiddenColumnFields]="hiddenSeverityFields()"
+            [isClearSelectionVisible]="true"
+            [isCollapseAllVisible]="true"
+            [isLoading]="isTableLoading()"
+            [isRefreshVisible]="!toolbarActions()"
+            [multiHeaderActions]="toolbarActions() ? [] : multiHeaderActions()"
+            [rowExpandData]="rowExpandResponse"
+            [rowExpansionRender]="'table'"
+            [selectedData]="selectedSbomDetail"
+            [selectionMode]="'single'"
+            [stateKey]="`${stateKey()} - Depends On`"
+            [totalRowCount]="dependsOnBoms.length"
+            [trivyTableColumns]="dependsOnTableColumns"
+            (multiHeaderActionRequested)="onMultiHeaderActionRequested($event)"
+            (refreshRequested)="onRefreshRequested()"
+            (rowExpandDataChange)="onRowExpandChange($event)"
+            (selectedDataChange)="onTableSelectedRowChange($event)"
+          >
+            <!-- the search of the SBOM: it keeps the packages of this list, highlights them in the graph and dims the others in
+               the navigator -->
+            <app-search-box
+              ng-table-header
+              placeholder="Package, license or layer…"
+              title="Looks in the names, the licenses and the layers (digest) of the packages"
+              class="w-112 max-w-full"
+              [(value)]="search"
+            />
+          </app-trivy-table>
         </div>
       </div>
-    </div>
-  </ng-template>
-</p-splitter>
+    </ng-template>
+    <ng-template #panel>
+      <!-- the height of the package list on the left; the views share what the breadcrumb bar leaves -->
+      <div
+        class="sbom-right w-full flex flex-col tod-content-background overflow-hidden px-2 pb-2"
+        [class.sbom-right-stacked]="stacked"
+        [class.tod-content-border-bottom]="stacked"
+        [class.tod-content-border-right]="!stacked"
+      >
+        <div class="flex items-center gap-2">
+          <p-breadcrumb
+            class="flex-1 min-w-0 breadcrumb-no-background breadcrumb-no-overflow text-xs [&_a]:cursor-pointer"
+            [home]="navigation.navHome"
+            [model]="navigation.navItems"
+            (onItemClick)="onBreadcrumbItemClick($event)"
+          />
+          <!-- the grouping of the full graph, while it is shown: by package type or by image layer -->
+          @if (viewMode() === 'graph') {
+            <p-selectbutton
+              ariaLabel="Group the graph by"
+              optionLabel="label"
+              optionValue="value"
+              size="small"
+              todPopover="Group the packages of the graph by"
+              class="tod-select-button-xs inline-flex w-fit"
+              [allowEmpty]="false"
+              [ngModel]="graphGroupBy()"
+              [options]="graphGroupByOptions"
+              (ngModelChange)="setGraphGroupBy($event)"
+            />
+          }
+          <p-selectbutton
+            optionValue="value"
+            size="small"
+            class="tod-select-button-xs inline-flex w-fit"
+            [allowEmpty]="false"
+            [ngModel]="viewMode()"
+            [options]="viewModeOptions"
+            (ngModelChange)="setViewMode($event)"
+          >
+            <ng-template #item let-item>
+              <span [attr.aria-label]="item.label" [class]="item.icon" [todPopover]="item.label"></span>
+            </ng-template>
+          </p-selectbutton>
+        </div>
+
+        <!-- both views stay rendered (the graphs keep their state and their size); the hidden one is only made invisible -->
+        <div class="tod-sbom-views flex-1 min-h-0">
+          <app-sbom-navigator
+            class="tod-sbom-view"
+            [bomRef]="selectedSbomDetailBomRef"
+            [class.tod-sbom-view-hidden]="viewMode() !== 'navigator'"
+            [index]="sbomIndex()"
+            [levelByBomRef]="levelByBomRef"
+            [matchedBomRefs]="matchedBomRefs()"
+            [stateKey]="stateKey()"
+            [visibleSeverityIds]="visibleSeverityIds()"
+            (diveRequested)="onDiveRequested($event)"
+            (selectRequested)="onSelectRequested($event)"
+          />
+          <div class="tod-sbom-view flex flex-col gap-1 min-h-0" [class.tod-sbom-view-hidden]="viewMode() !== 'graph'">
+            <app-sbom-quick-info
+              [dto]="hoveredSbomDetailDto"
+              [index]="sbomIndex()"
+              [visibleSeverityIds]="visibleSeverityIds()"
+            />
+            <app-cytoscape-graph
+              class="block flex-1 min-h-0"
+              [highlightedNodeIds]="matchedBomRefs()"
+              [isBreadcrumbVisible]="false"
+              [isFillHeight]="true"
+              [nodeDataDtos]="nodeDataDtos"
+              [nodeSeverities]="graphNodeSeverities()"
+              [selectedNodeId]="selectedSbomDetailBomRef"
+              (activeNodeIdChange)="onActiveNodeIdChange($event)"
+              (deletedNodeIdsChange)="onDeletedNodeIds($event)"
+              (hoveredNodeIdChange)="onHoveredNodeDtoChange($event)"
+              (selectedNodeIdChange)="onNodeIdChange($event)"
+              (undeletedNodeIdsChange)="onUndeletedNodeIds($event)"
+            />
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-splitter>
 }
 
 @if (fullSbomDataDto() && isTrivyReportsCompareVisible()) {

@@ -4,10 +4,10 @@
   [expanded]="isExpanded()"
   [fillGap]="!isExpanded()"
   [help]="help"
+  [hideNavWhenExpanded]="true"
   [hint]="hint()"
   [refreshable]="true"
   [state]="state()"
-  [hideNavWhenExpanded]="true"
   (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
@@ -24,16 +24,16 @@
 
         <!-- the distinct checks by family and severity; a click on a cell expands the widget filtered by it -->
         <app-matrix-heatmap
-          [todChartTip]="cellTip"
           valueLabel="checks"
+          [animate]="true"
           [cellHeight]="30"
           [columns]="gridColumns()"
-          [rowLabelWidth]="48"
-          [animate]="true"
           [replay]="answers()"
+          [rowLabelWidth]="48"
           [rows]="gridRows()"
           [selectable]="true"
           [selectedCell]="gridCell()"
+          [todChartTip]="cellTip"
           (cellSelected)="onGridCell($event)"
         />
 
@@ -43,9 +43,9 @@
             <app-span-timeline
               origin="left"
               [animate]="true"
-              [replay]="answers()"
               [labelWidth]="widespreadLabelWidth()"
               [max]="100"
+              [replay]="answers()"
               [rows]="widespreadRows()"
               [showAxis]="false"
               [valueWidth]="48"
@@ -67,10 +67,7 @@
     <!-- expanded, as tall as its row of the page, expandedMinHeight at least: on the left the
          filter box and the bars of all the checks (they take the rest of the height and scroll in it), on the right the
          selected check and its failing resources by namespace -->
-    <div
-      class="grid grid-cols-[minmax(0,1fr)_22rem] gap-3 pt-2 flex-1"
-      [style.min-height]="expandedMinHeight"
-    >
+    <div class="grid grid-cols-[minmax(0,1fr)_22rem] gap-3 pt-2 flex-1" [style.min-height]="expandedMinHeight">
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs tod-text-muted-color">
@@ -102,19 +99,19 @@
           <div class="absolute inset-0 flex flex-col gap-2">
             <div class="tod-content-border min-h-0 shrink overflow-hidden py-2">
               <app-span-timeline
-              nowLabel="0%"
-              origin="left"
-              [labelWidth]="labelWidth"
-              [max]="100"
-              [maxHeight]="timelineHeight()"
-              [rows]="timelineRows()"
-              [tickFormat]="shareFormat"
-              [ticks]="shareTicks"
-              [valueWidth]="96"
-              [(selectedId)]="selectedKey"
-            />
+                nowLabel="0%"
+                origin="left"
+                [labelWidth]="labelWidth"
+                [max]="100"
+                [maxHeight]="timelineHeight()"
+                [rows]="timelineRows()"
+                [tickFormat]="shareFormat"
+                [ticks]="shareTicks"
+                [valueWidth]="96"
+                [(selectedId)]="selectedKey"
+              />
             </div>
-            <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Failing checks timeline" />
+            <app-network-fill seed="Failing checks timeline" class="flex-1 min-h-0 -mt-2" />
           </div>
         </div>
       </div>
@@ -229,7 +226,7 @@
 <!-- nothing to show: no check fails now (with the severities and namespaces of the filter) -->
 <ng-template #empty>
   <div class="flex flex-col items-center justify-center gap-1 py-6 px-2 text-center">
-    <app-icon [name]="'verified_user'" [class]="'tod-home-empty-shield'" />
+    <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
     <span class="text-sm font-medium">No failing checks</span>
     <span class="text-xs tod-text-muted-color">No check fails now in the selected severities and namespaces.</span>
   </div>
@@ -239,7 +236,7 @@
 <ng-template #cellTip let-cell>
   <div class="tod-text-contrast-color">
     <div class="tod-tip-title">{{ cell.rowLabel }} · {{ cell.columnLabel }}</div>
-    <div>{{ cell.value }} {{ cell.value === 1 ? "check" : "checks" }}</div>
+    <div>{{ cell.value }} {{ cell.value === 1 ? 'check' : 'checks' }}</div>
     @if (cell.selectable) {
       <div class="tod-text-inverted-muted-color">Click to select the cell</div>
     }

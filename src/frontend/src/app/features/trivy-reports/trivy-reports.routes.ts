@@ -67,8 +67,7 @@ export const trivyReportsRoutes: Routes = [
   },
   {
     path: 'sbom-reports',
-    loadComponent: () =>
-      import('./sbom/sbom-reports/sbom-reports.component').then((m) => m.SbomReportsComponent),
+    loadComponent: () => import('./sbom/sbom-reports/sbom-reports.component').then((m) => m.SbomReportsComponent),
     data: { title: 'SBOM Reports' },
   },
   {
@@ -162,9 +161,7 @@ export const trivyReportsRoutes: Routes = [
   {
     path: 'cluster-sbom-reports',
     loadComponent: () =>
-      import('./sbom/cluster-sbom-reports/cluster-sbom-reports.component').then(
-        (m) => m.ClusterSbomReportsComponent,
-      ),
+      import('./sbom/cluster-sbom-reports/cluster-sbom-reports.component').then((m) => m.ClusterSbomReportsComponent),
     data: { title: 'Cluster SBOM Reports', titleLines: ['SBOM', 'Cluster'] },
   },
   {
@@ -185,7 +182,8 @@ export const trivyReportsRoutes: Routes = [
   },
   {
     path: 'open-trivy-rep',
-    loadComponent: () => import('./open-trivy-report/open-trivy-report.component').then((m) => m.OpenTrivyReportComponent),
+    loadComponent: () =>
+      import('./open-trivy-report/open-trivy-report.component').then((m) => m.OpenTrivyReportComponent),
     data: { title: 'Open Trivy Report' },
   },
 ];

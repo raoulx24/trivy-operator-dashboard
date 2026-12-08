@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TagBuildDto } from '@api/models/tag-build-dto';
-import { hoursText, registryLeadHours, shortDigest } from '@shared/utils/tag-builds.utils';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { hoursText, registryLeadHours, shortDigest } from '@shared/utils/tag-builds.utils';
 
 // the builds of a tag, newest first: the digest (running, rescan pending, the image of the caller), when it was first
 // seen and by whom, how long after the registry the cluster showed it, and its first and last report; it fills the
@@ -24,7 +24,9 @@ export class TagBuildsTableComponent {
     [...this.builds()].reverse().map((build) => ({
       build,
       lead: hoursText(registryLeadHours(build)),
-      isCurrent: !!this.currentDigest() && (build.digest === this.currentDigest() || build.clusterDigests.includes(this.currentDigest()!)),
+      isCurrent:
+        !!this.currentDigest() &&
+        (build.digest === this.currentDigest() || build.clusterDigests.includes(this.currentDigest()!)),
       title:
         build.digest +
         (build.clusterDigests.length > 0 && build.clusterDigests[0] !== build.digest

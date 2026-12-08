@@ -211,7 +211,6 @@ export class LayeredGraphComponent {
   // px: the height of the tag of a node (a little less than the node)
   protected readonly tagHeight = computed(() => Math.max(10, Math.min(16, this.nodeHeight() - 6)));
 
-
   // px: the height of the box of a vertical scroller (it scrolls inside it): the drawing, or maxHeight when that is less;
   // null = the box follows the drawing (horizontal, or no maxHeight)
   protected readonly direction = computed<'vertical' | 'horizontal'>(
@@ -289,7 +288,8 @@ export class LayeredGraphComponent {
 
     const nodeWidths = columns.map((c) => c.width ?? shared);
     const spans = nodeWidths.map((w, i) => spanOf(subs[i], w));
-    const columnGap = count > 1 ? Math.max(layerGap, (contentWidth - spans.reduce((a, b) => a + b, 0)) / (count - 1)) : 0;
+    const columnGap =
+      count > 1 ? Math.max(layerGap, (contentWidth - spans.reduce((a, b) => a + b, 0)) / (count - 1)) : 0;
 
     let x = 0;
     const result = columns.map((_, i): ColumnGeometry => {
@@ -548,7 +548,10 @@ export class LayeredGraphComponent {
 
       const groups = this.groups(rest).filter((group) => group.length > 1);
 
-      return groups.sort((a, b) => b.length - a.length || Math.min(...a.map(columnOf)) - Math.min(...b.map(columnOf)))[0] ?? [];
+      return (
+        groups.sort((a, b) => b.length - a.length || Math.min(...a.map(columnOf)) - Math.min(...b.map(columnOf)))[0] ??
+        []
+      );
     }
 
     if (current.length === 0) return [id];
@@ -738,7 +741,8 @@ export class LayeredGraphComponent {
       const fits = Math.max(1, Math.floor((pills > 0 ? room - pills - TAG_GAP : room) / CHAR_WIDTH));
       const text = label.length > fits ? `${label.substring(0, Math.max(1, fits - 1))}…` : label;
       // the tag is at the end of the node, just before the value: its place does not depend on the width of the label
-      const tagX = item.width - NODE_PADDING - (valueText ? valueText.length * CHAR_WIDTH + NODE_PADDING : 0) - tagWidth;
+      const tagX =
+        item.width - NODE_PADDING - (valueText ? valueText.length * CHAR_WIDTH + NODE_PADDING : 0) - tagWidth;
       const color = node?.color ?? column.color ?? null;
       const tagFill = color === null ? null : darker(color);
       const textColor = node?.textColor ?? column.textColor ?? null;
@@ -869,7 +873,8 @@ export class LayeredGraphComponent {
     // the one just clicked, or the first selected
     const views = this.nodeViews();
     const selected = views.find((n) => n.selected && n.id === this.focusId) ?? views.find((n) => n.selected);
-    const node = selected ?? (initial ? { x: 0, y: this.height() / 2 - this.nodeHeight() / 2, width: this.drawingWidth() } : null);
+    const node =
+      selected ?? (initial ? { x: 0, y: this.height() / 2 - this.nodeHeight() / 2, width: this.drawingWidth() } : null);
     if (!element || !content || !node) return;
 
     // where the content starts inside what scrolls (the scroller has paddings of its own)

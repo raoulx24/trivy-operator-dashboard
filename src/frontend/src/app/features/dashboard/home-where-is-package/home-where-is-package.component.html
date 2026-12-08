@@ -1,39 +1,39 @@
 <app-home-where-is-shell
-  [widget]="this"
-  heading="Where is… package"
-  [help]="help"
-  searchPlaceholder="openssl or pkg:npm/axios@1.6 (3+ characters)"
+  allRowsKey="Home Where Is Package All"
+  allRowsTitle="Where is… package: all rows"
   emptyText="Nothing running matches this package."
-  selectText="Select a package"
+  firstSelectText="Select a vulnerability"
+  heading="Where is… package"
+  searchPlaceholder="openssl or pkg:npm/axios@1.6 (3+ characters)"
   searchText="Search for a package"
-  [rowHeight]="rowHeight"
-  [rowBody]="rowBody"
+  selectText="Select a package"
+  [allRowsColumns]="allRowsColumns"
   [detailHead]="detailHead"
-  [listFooter]="licenses"
   [expandedHeight]="expandedHeight"
-  [listRatio]="listRatio"
-  [selectedBox]="selectedBox"
+  [filterDetail]="filterDetail()"
   [graphColumns]="graphColumns"
   [graphData]="graphData()"
   [graphTitle]="graphTitle()"
-  [filterDetail]="filterDetail()"
-  firstSelectText="Select a vulnerability"
-  [allRowsColumns]="allRowsColumns"
-  allRowsTitle="Where is… package: all rows"
-  allRowsKey="Home Where Is Package All"
+  [help]="help"
+  [listFooter]="licenses"
+  [listRatio]="listRatio"
+  [rowBody]="rowBody"
+  [rowHeight]="rowHeight"
+  [selectedBox]="selectedBox"
+  [widget]="this"
 />
 
 <!-- the selected nodes of the graph: the vulnerability, the image and the namespace -->
 <ng-template #selectedBox>
   <app-home-selected-nodes
-    [package]="selectedVulnerability()"
-    [image]="selectedImageInfo()"
-    [namespace]="selectedNamespaceInfo()"
-    primaryLabel="Vulnerability"
-    installedLabel="Images"
     imagePackagesLabel="Vulnerabilities"
-    [showExtra]="false"
+    installedLabel="Images"
+    primaryLabel="Vulnerability"
+    [image]="selectedImageInfo()"
     [imageLinks]="['report', 'sbom']"
+    [namespace]="selectedNamespaceInfo()"
+    [package]="selectedVulnerability()"
+    [showExtra]="false"
   />
 </ng-template>
 
@@ -52,9 +52,21 @@
         <ng-container *ngTemplateOutlet="purlText; context: { $implicit: headParts, purl: head.purl }" />
       </span>
       @if (headParts) {
-        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.type" [todPopover]="'Package type'" />
+        <p-tag
+          severity="secondary"
+          class="text-xs"
+          [rounded]="true"
+          [todPopover]="'Package type'"
+          [value]="headParts.type"
+        />
         @if (headParts.distro) {
-          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="headParts.distro" [todPopover]="'Distro'" />
+          <p-tag
+            severity="secondary"
+            class="text-xs"
+            [rounded]="true"
+            [todPopover]="'Distro'"
+            [value]="headParts.distro"
+          />
         }
       }
       @if (head.maxSeverityId !== null && head.maxSeverityId !== undefined) {
@@ -62,20 +74,20 @@
           class="text-xs"
           [rounded]="true"
           [style]="head.maxSeverityId | severityCssStyleById: 1"
-          [value]="head.maxSeverityId | severityNameById"
           [todPopover]="'The highest severity of its vulnerabilities'"
+          [value]="head.maxSeverityId | severityNameById"
         />
       }
     </span>
     <p-button
-      class="tod-button-compact inline-flex shrink-0"
-      size="small"
       severity="secondary"
+      size="small"
+      class="tod-button-compact inline-flex shrink-0"
+      [ariaLabel]="'Copy purl'"
       [icon]="copiedPurl() === head.purl ? 'pi pi-check' : 'pi pi-copy'"
-      [text]="true"
       [raised]="true"
       [rounded]="true"
-      [ariaLabel]="'Copy purl'"
+      [text]="true"
       [todPopover]="'Copy purl'"
       (onClick)="copyPurl(head.purl, $event)"
     />
@@ -84,7 +96,7 @@
 
 <!-- a package version of the list: in the collapsed widget (the purl is a button) and in the list of the expanded one (the
      whole row is) -->
-<ng-template #rowBody let-item let-inList="inList">
+<ng-template #rowBody let-inList="inList" let-item>
   @let parts = item.purl | purlParts;
   <div class="flex flex-col gap-1.5 px-1 text-sm">
     <!-- the name and the version (the purl itself is the title, and what the button copies) -->
@@ -97,22 +109,22 @@
         <button
           type="button"
           class="flex-1 min-w-0 break-all text-left cursor-pointer"
-          [todPopover]="item.purl"
           [attr.aria-label]="'Show where ' + item.purl + ' runs'"
+          [todPopover]="item.purl"
           (click)="select(item)"
         >
           <ng-container *ngTemplateOutlet="purlText; context: { $implicit: parts, purl: item.purl }" />
         </button>
       }
       <p-button
-        class="tod-button-compact inline-flex shrink-0"
-        size="small"
         severity="secondary"
+        size="small"
+        class="tod-button-compact inline-flex shrink-0"
+        [ariaLabel]="'Copy purl'"
         [icon]="copiedPurl() === item.purl ? 'pi pi-check' : 'pi pi-copy'"
-        [text]="true"
         [raised]="true"
         [rounded]="true"
-        [ariaLabel]="'Copy purl'"
+        [text]="true"
         [todPopover]="'Copy purl'"
         (onClick)="copyPurl(item.purl, $event)"
       />
@@ -120,9 +132,15 @@
 
     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
       @if (parts) {
-        <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.type" [todPopover]="'Package type'" />
+        <p-tag
+          severity="secondary"
+          class="text-xs"
+          [rounded]="true"
+          [todPopover]="'Package type'"
+          [value]="parts.type"
+        />
         @if (parts.distro) {
-          <p-tag class="text-xs" severity="secondary" [rounded]="true" [value]="parts.distro" [todPopover]="'Distro'" />
+          <p-tag severity="secondary" class="text-xs" [rounded]="true" [todPopover]="'Distro'" [value]="parts.distro" />
         }
       }
       @if (item.maxSeverityId !== null && item.maxSeverityId !== undefined) {
@@ -130,8 +148,8 @@
           class="text-xs"
           [rounded]="true"
           [style]="item.maxSeverityId | severityCssStyleById: 1"
-          [value]="item.maxSeverityId | severityNameById"
           [todPopover]="'The highest severity of its vulnerabilities'"
+          [value]="item.maxSeverityId | severityNameById"
         />
       }
     </span>
@@ -144,7 +162,9 @@
       }
       <span class="tod-text-muted-color">{{ item.images }} {{ item.images === 1 ? 'image' : 'images' }}</span>
       <span class="tod-text-muted-color">{{ item.namespaces }} ns</span>
-      <span class="tod-text-muted-color">{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span>
+      <span class="tod-text-muted-color"
+        >{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span
+      >
     </span>
   </div>
 </ng-template>

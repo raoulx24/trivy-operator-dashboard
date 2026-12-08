@@ -4,9 +4,9 @@ import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { InfraAssessmentReportDto } from '@api/models/infra-assessment-report-dto';
 import { InfraAssessmentReportService } from '@api/services/infra-assessment-report.service';
+import { namespacedColumns } from '@shared/constants/generic.constants';
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
-import { namespacedColumns } from '@shared/constants/generic.constants';
 import {
   infraAssessmentReportColumns,
   infraAssessmentReportComparedTableColumns,
@@ -14,15 +14,13 @@ import {
   infraAssessmentReportDetailColumns,
 } from '../infra-assessment-reports.constants';
 
-import { DialogModule } from 'primeng/dialog';
-import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
-import {
-  TrivyReportsCompareDialogComponent
-} from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-infra-assessment-reports',
@@ -64,7 +62,10 @@ export class InfraAssessmentReportsComponent
   protected override readonly toolbarSeverityIdsAvailable = [0, 1, 2, 3];
 
   // the search: the resource and its kind, the check ids and the check titles
-  protected override readonly searchSpec: ReportSearchSpec<InfraAssessmentReportDto, SecurityAssessmentReportDetailDto> = {
+  protected override readonly searchSpec: ReportSearchSpec<
+    InfraAssessmentReportDto,
+    SecurityAssessmentReportDetailDto
+  > = {
     reportTexts: (dto) => [dto.resourceName, dto.resourceKind],
     details: (dto) => dto.details,
     detailTexts: (detail) => [detail.checkId, detail.title],

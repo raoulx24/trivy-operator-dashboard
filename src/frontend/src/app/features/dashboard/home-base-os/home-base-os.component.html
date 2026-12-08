@@ -1,12 +1,12 @@
 <app-home-widget-frame
   heading="Base OS status"
-  [help]="help"
-  [hint]="hint()"
-  [state]="state()"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  (expandToggle)="toggleExpand()"
+  [help]="help"
+  [hint]="hint()"
   [refreshable]="true"
+  [state]="state()"
+  (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
   <!-- expanded: the titles of the boxes stick out of their top border, so the boxes are pushed down from the title row -->
@@ -23,29 +23,44 @@
     <!-- two boxes left on the last row: the cell after them is empty, and so is the one beside the runway (two cells wide,
          it goes to the next row): one drawing over both cells (the third column, two rows), so it is contiguous -->
     @if (fillAfterBoxes()) {
-      <app-network-fill class="row-span-2" [seed]="fillSeedBoxes" animate.enter="tod-vt-enter" />
+      <app-network-fill animate.enter="tod-vt-enter" class="row-span-2" [seed]="fillSeedBoxes" />
     }
 
     <!-- two thirds of the row while expanded, even without boxes (all the width is too long for the runway) -->
     <div
-      class="min-w-0"
       appHomeVtItem="base-os-runway"
-      [class.col-span-3]="!isExpanded()"
+      class="min-w-0"
       [class.col-span-2]="isExpanded()"
+      [class.col-span-3]="!isExpanded()"
     >
       @if (isExpanded()) {
         <!-- a box like the OS ones, only with a body -->
         <app-trivy-box>
-          <app-eol-runway [todChartTip]="runwayTip" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
+          <app-eol-runway
+            [animate]="true"
+            [clickable]="canExpand() && !isExpanded()"
+            [items]="cycles()"
+            [today]="today()"
+            [todChartTip]="runwayTip"
+            (barClick)="expandOnClick()"
+          />
         </app-trivy-box>
       } @else {
-        <app-eol-runway [todChartTip]="runwayTip" [maxHeight]="runwayMaxHeight" [items]="cycles()" [today]="today()" [animate]="true" [clickable]="canExpand() && !isExpanded()" (barClick)="expandOnClick()" />
+        <app-eol-runway
+          [animate]="true"
+          [clickable]="canExpand() && !isExpanded()"
+          [items]="cycles()"
+          [maxHeight]="runwayMaxHeight"
+          [today]="today()"
+          [todChartTip]="runwayTip"
+          (barClick)="expandOnClick()"
+        />
       }
     </div>
 
     <!-- the third cell of the runway's row, when no box sits beside it (with two boxes on the last row, the drawing above covers it) -->
     @if (fillAfterRunway()) {
-      <app-network-fill [seed]="fillSeedRunway" animate.enter="tod-vt-enter" />
+      <app-network-fill animate.enter="tod-vt-enter" [seed]="fillSeedRunway" />
     }
   </div>
 
@@ -54,13 +69,13 @@
     <div frameActions class="flex items-center gap-2">
       <span class="text-sm whitespace-nowrap">Show cycles in state:</span>
       <p-selectbutton
-        size="small"
-        class="text-sm inline-flex w-fit"
         optionLabel="label"
         optionValue="value"
+        size="small"
+        class="text-sm inline-flex w-fit"
         [multiple]="true"
-        [options]="stateOptions"
         [ngModel]="selectedStates()"
+        [options]="stateOptions"
         (ngModelChange)="onStatesChange($event)"
       >
         <ng-template #item let-item>
@@ -72,13 +87,13 @@
         </ng-template>
       </p-selectbutton>
       <p-button
-        class="inline-flex"
-        label="Show all images"
         icon="pi pi-list"
-        size="small"
+        label="Show all images"
         severity="secondary"
-        [text]="true"
+        size="small"
+        class="inline-flex"
         [raised]="true"
+        [text]="true"
         (onClick)="showTheDialogMan.set(true)"
       />
     </div>
@@ -87,24 +102,31 @@
 
 @if (showTheDialogMan()) {
   <app-trivy-table-dialog
-    stateKey="Home Base OS Images"
     csvFileName="All images by base OS"
-    [isExportCsvVisible]="true"
+    stateKey="Home Base OS Images"
     title="All images by base OS"
     width="80rem"
     [columns]="imageColumns"
     [dataDtos]="imageRows()"
+    [isExportCsvVisible]="true"
     [(isVisible)]="showTheDialogMan"
     (rowActionRequested)="onImageRowAction($event)"
   />
 }
 
 <ng-template #box let-item>
-  <app-trivy-box [appHomeVtItem]="'base-os-box-' + item.family + '-' + item.version" animate.enter="tod-vt-enter">
+  <app-trivy-box animate.enter="tod-vt-enter" [appHomeVtItem]="'base-os-box-' + item.family + '-' + item.version">
     <!-- the elements of a title are separate, so the box puts a gap between them -->
     <span boxTitle>{{ title(item) }}</span>
     @if (statusTag(item); as tag) {
-      <p-tag boxTitle [value]="tag.label" [style]="tag.style" [rounded]="true" class="tod-state-tag-inverted" styleClass="text-xs" />
+      <p-tag
+        boxTitle
+        styleClass="text-xs"
+        class="tod-state-tag-inverted"
+        [rounded]="true"
+        [style]="tag.style"
+        [value]="tag.label"
+      />
     }
 
     <div class="flex flex-col gap-2 text-sm">
@@ -124,12 +146,12 @@
                 <!-- the updates link first (it shows only with a newer version), so the report button keeps its place -->
                 <app-home-image-links [digests]="[image.imageDigest]" [kinds]="['updates']" />
                 <p-button
-                  class="text-sm tod-button-compact tod-icon-button inline-flex"
-                  size="small"
                   severity="secondary"
-                  [text]="true"
-                  [rounded]="true"
+                  size="small"
+                  class="text-sm tod-button-compact tod-icon-button inline-flex"
                   [ariaLabel]="'Open the vulnerability report of ' + image.imageNameAndTag"
+                  [rounded]="true"
+                  [text]="true"
                   [todPopover]="'Open the vulnerability report'"
                   (onClick)="openReport(image.imageDigest)"
                 >
@@ -155,8 +177,8 @@
           <span
             class="tod-counter-pill"
             (mouseenter)="popover.show(namespacesTip, $event, namespacesTipData(item))"
-            (mousemove)="popover.move($event)"
             (mouseleave)="popover.hide()"
+            (mousemove)="popover.move($event)"
           >
             +{{ item.namespaces - shownNamespaces(item).length }}
           </span>

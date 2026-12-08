@@ -14,7 +14,14 @@ import { ImageUpdateUtils } from '@shared/utils/image-update.utils';
   imports: [TagModule, PopoverDirective],
   template: `
     @if (description(); as text) {
-      <p-tag class="ml-3 tod-tag-small" icon="pi pi-arrow-up" severity="info" value="Update" [rounded]="true" [todPopover]="text" />
+      <p-tag
+        class="ml-3 tod-tag-small"
+        [rounded]="true"
+        [todPopover]="text"
+        icon="pi pi-arrow-up"
+        severity="info"
+        value="Update"
+      />
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

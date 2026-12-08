@@ -45,7 +45,12 @@ export function imageOsTag(os: ImageOsDto | null | undefined, today: number): Im
     case 'eoas':
       return { label: `EOAS · ${dates}`, color: EOL_STATE_COLORS.eoas, isDisagreement: false, tip };
     case 'supported':
-      return { label: dates.charAt(0).toUpperCase() + dates.slice(1), color: EOL_STATE_COLORS.supported, isDisagreement: false, tip };
+      return {
+        label: dates.charAt(0).toUpperCase() + dates.slice(1),
+        color: EOL_STATE_COLORS.supported,
+        isDisagreement: false,
+        tip,
+      };
   }
 }
 

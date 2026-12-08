@@ -1,5 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, TemplateRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  TemplateRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { Scroller, ScrollerModule } from 'primeng/scroller';
 
@@ -10,14 +22,14 @@ import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { ScrollerResizeDirective } from '../../../shared/ui/scroller-resize/scroller-resize.directive';
+import { HomeImageLinkKind, HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { HomeNodeFiltersComponent, NodeFiltersDetail } from '../home-pivot/home-node-filters.component';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWhereIsBase } from './home-where-is.base';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
-import { HomeImageLinkKind, HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 
 // the layout of the "where is" widgets that search something and show where each result runs (package, license); the
 // logic is in HomeWhereIsBase (the widget), what a row, the head of the selected one and the rest of its detail look like
@@ -111,7 +123,11 @@ export class HomeWhereIsShellComponent {
     const image = w.selectedImage();
     const first = w.selectedFirst();
 
-    return [first === null ? null : `p:${first}`, image === null ? null : `i:${image}`, namespace === null ? null : `n:${namespace}`].filter((x): x is string => x !== null);
+    return [
+      first === null ? null : `p:${first}`,
+      image === null ? null : `i:${image}`,
+      namespace === null ? null : `n:${namespace}`,
+    ].filter((x): x is string => x !== null);
   });
 
   protected setListNodes(ids: string[]): void {

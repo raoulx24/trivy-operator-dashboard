@@ -4,12 +4,12 @@ import { RbacAssessmentReportDenormalizedDto } from '@api/models/rbac-assessment
 import { RbacAssessmentReportService } from '@api/services/rbac-assessment-report.service';
 import { rbacAssessmentReportDenormalizedColumns } from '../rbac-assessment-reports.constants';
 
-import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
-import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
-import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
-import { namespacedColumns } from '@shared/constants/generic.constants';
 import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
+import { namespacedColumns } from '@shared/constants/generic.constants';
+import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
+import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
+import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 @Component({
   selector: 'app-rbac-assessment-reports-detailed',
@@ -18,7 +18,10 @@ import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy
   templateUrl: './rbac-assessment-reports-detailed.component.html',
   styleUrl: './rbac-assessment-reports-detailed.component.scss',
 })
-export class RbacAssessmentReportsDetailedComponent extends NamespacedDataPageBase<RbacAssessmentReportDenormalizedDto> implements OnInit {
+export class RbacAssessmentReportsDetailedComponent
+  extends NamespacedDataPageBase<RbacAssessmentReportDenormalizedDto>
+  implements OnInit
+{
   csvFileName: string = 'Rbac.Assessment.Reports';
 
   trivyTableColumns: TrivyTableColumn[] = [...namespacedColumns, ...rbacAssessmentReportDenormalizedColumns];

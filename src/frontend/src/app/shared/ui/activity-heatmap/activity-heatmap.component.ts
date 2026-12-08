@@ -1,16 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output } from '@angular/core';
 
 import { cornerMarkerPath } from '../corner-marker/corner-marker-path';
-import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
+import { PopoverService } from '../popover/popover.service';
 import { ScrollerComponent } from '../scroller/scroller.component';
 
 import {
@@ -64,7 +56,7 @@ export class ActivityHeatmapComponent {
   rows = input<ActivityHeatmapRows>(3);
   cellSize = input<number>(23);
   cellGap = input<number>(4);
-  weekGap = input<number>(34);  // 'locale': the first day of the week of the browser's locale (Monday if it cannot be told)
+  weekGap = input<number>(34); // 'locale': the first day of the week of the browser's locale (Monday if it cannot be told)
   weekStart = input<'locale' | 'monday' | 'sunday'>('locale');
 
   showWeekLabels = input<boolean>(true);
@@ -114,7 +106,7 @@ export class ActivityHeatmapComponent {
   protected readonly labelBaseline = LABEL_BASELINE;
   protected readonly unit = computed(() => this.cellSize() / BASE_CELL_SIZE);
 
-  protected readonly levels =Array.from({ length: LEVELS }, (_, i) => i + 1);
+  protected readonly levels = Array.from({ length: LEVELS }, (_, i) => i + 1);
 
   // the upper bounds of the quantile steps, distinct (fewer steps when the values have few distinct ones)
   private readonly thresholds = computed<number[]>(() => {

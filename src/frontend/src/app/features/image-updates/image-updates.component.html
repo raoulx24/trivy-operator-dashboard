@@ -18,21 +18,21 @@
       >
         <!-- the toggles of the table, kept in the local storage -->
         <ng-template appToolbarFilter caption="Images" [changed]="changedToggles()">
-          <span class="flex items-center gap-1.5" role="group" aria-label="The images shown">
+          <span aria-label="The images shown" role="group" class="flex items-center gap-1.5">
             <app-pill-button
               label="Hide skipped"
               title="Hide the images skipped by design (pre-releases, digest only images, registries excluded by the settings): they can show no update. The failed checks stay."
+              [active]="hideSkipped()"
               [ripple]="true"
               [toggle]="true"
-              [active]="hideSkipped()"
               (pressed)="toggleHideSkipped()"
             />
             <app-pill-button
               label="Updates only"
               title="Only the images with something to update: a newer patch, minor or major tag, or the tag rebuilt upstream"
+              [active]="updatesOnly()"
               [ripple]="true"
               [toggle]="true"
-              [active]="updatesOnly()"
               (pressed)="toggleUpdatesOnly()"
             />
           </span>
@@ -55,14 +55,14 @@
     <div class="tod-content-border tod-content-background overflow-hidden flex-1 min-h-0">
       <app-trivy-table
         [dataDtos]="visibleRows()"
+        [externalFilterLabel]="search() ? 'Search' : null"
         [extraClasses]="'trivy-fill'"
         [isLoading]="isLoading()"
         [rowDimmer]="isSkipped"
+        [selectionMode]="'single'"
         [stateKey]="'Image Updates'"
         [totalRowCount]="toggledRows().length"
-        [externalFilterLabel]="search() ? 'Search' : null"
         [trivyTableColumns]="columns()"
-        [selectionMode]="'single'"
         [(selectedData)]="selection"
         (refreshRequested)="load()"
         (rowActionRequested)="onRowAction($event)"
@@ -70,9 +70,9 @@
         <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
         <app-search-box
           ng-table-header
-          class="w-112 max-w-full"
           placeholder="Image, registry, digest or namespace…"
           title="Looks in the image (registry, repository, tag), the registry, the digest and the namespaces"
+          class="w-112 max-w-full"
           [value]="search()"
           (valueChange)="onSearchChange($event)"
         />

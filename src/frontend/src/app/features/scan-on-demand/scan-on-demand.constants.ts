@@ -93,9 +93,7 @@ export const scanReports = (scan: OnDemandScanDto): string =>
 // a completed scan can miss requested reports: the backend completes it a grace period after the first report, whatever
 // the others did (they were slow or failed; the backend does not record which)
 export const missingReportTypes = (scan: OnDemandScanDto): string[] =>
-  scan.state === 'Completed'
-    ? scan.requestedReportTypes.filter((x) => !scan.producedReportTypes.includes(x))
-    : [];
+  scan.state === 'Completed' ? scan.requestedReportTypes.filter((x) => !scan.producedReportTypes.includes(x)) : [];
 
 // requested types as tags (a type that was not requested has none): primary when the scan produced it, secondary otherwise
 // (not done yet, or not produced: the message of the row says which)

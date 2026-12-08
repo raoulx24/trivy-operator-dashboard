@@ -1,23 +1,23 @@
 <app-home-where-is-shell
-  [widget]="this"
-  heading="Where is… license"
-  [help]="help"
-  searchPlaceholder="MIT or a part of a name (2+ characters)"
-  emptyText="Nothing running has this license."
-  selectText="Select a license"
-  searchText="Search for a license"
-  [rowHeight]="rowHeight"
-  [rowBody]="rowBody"
-  [detailHead]="detailHead"
-  [detailBottom]="detailPackages"
-  [expandedHeight]="expandedHeight"
-  [listRatio]="listRatio"
-  [filterDetail]="filterDetail()"
-  firstSelectText="Select a package"
-  [allRowsColumns]="allRowsColumns"
-  allRowsTitle="Where is… license: all rows"
   allRowsKey="Home Where Is License All"
+  allRowsTitle="Where is… license: all rows"
+  emptyText="Nothing running has this license."
+  firstSelectText="Select a package"
+  heading="Where is… license"
+  searchPlaceholder="MIT or a part of a name (2+ characters)"
+  searchText="Search for a license"
+  selectText="Select a license"
+  [allRowsColumns]="allRowsColumns"
+  [detailBottom]="detailPackages"
+  [detailHead]="detailHead"
+  [expandedHeight]="expandedHeight"
+  [filterDetail]="filterDetail()"
+  [help]="help"
   [imageLinks]="['sbom']"
+  [listRatio]="listRatio"
+  [rowBody]="rowBody"
+  [rowHeight]="rowHeight"
+  [widget]="this"
 />
 
 <!-- the selected license and its counts -->
@@ -40,13 +40,13 @@
       <div class="absolute inset-0">
         <app-trivy-table
           extraClasses="tod-trivy-table-fill"
+          selectionMode="single"
           stateKey="Home Where Is License Packages"
           [dataDtos]="packageRows()"
-          [trivyTableColumns]="packageColumns"
-          selectionMode="single"
-          [rowDimmer]="packageRowDimmer"
           [dimmedRowsSelectable]="false"
+          [rowDimmer]="packageRowDimmer"
           [selectedData]="packageSelection()"
+          [trivyTableColumns]="packageColumns"
           (selectedDataChange)="onPackageSelection($event)"
         />
       </div>
@@ -55,7 +55,7 @@
 </ng-template>
 
 <!-- a license of the list: in the collapsed widget (the license is a button) and in the list of the expanded one (the whole row is) -->
-<ng-template #rowBody let-item let-inList="inList">
+<ng-template #rowBody let-inList="inList" let-item>
   <div class="flex flex-col gap-1.5 px-1 text-sm">
     @if (inList) {
       <span class="break-all line-clamp-2 font-medium" [todPopover]="item.license">{{ item.license }}</span>
@@ -63,8 +63,8 @@
       <button
         type="button"
         class="break-all text-left cursor-pointer font-medium"
-        [todPopover]="item.license"
         [attr.aria-label]="'Show where ' + item.license + ' runs'"
+        [todPopover]="item.license"
         (click)="select(item)"
       >
         {{ item.license }}
@@ -77,7 +77,9 @@
       </span>
       <span class="tod-text-muted-color">{{ item.images }} {{ item.images === 1 ? 'image' : 'images' }}</span>
       <span class="tod-text-muted-color">{{ item.namespaces }} ns</span>
-      <span class="tod-text-muted-color">{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span>
+      <span class="tod-text-muted-color"
+        >{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span
+      >
     </span>
   </div>
 </ng-template>

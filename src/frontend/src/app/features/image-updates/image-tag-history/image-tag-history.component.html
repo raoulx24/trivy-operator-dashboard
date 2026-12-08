@@ -12,8 +12,8 @@
       @if (dto(); as d) {
         @if (d.isFloating) {
           <span
-            class="tod-rebuild-pill shrink-0"
             todPopover="A floating tag (not a version): it is expected to move"
+            class="tod-rebuild-pill shrink-0"
             [todPopoverOptions]="{ maxWidth: '20rem' }"
           >
             Floating
@@ -21,8 +21,8 @@
         }
         @if (d.upstreamAhead) {
           <span
-            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
             todPopover="The registry points the tag to a build that does not run here"
+            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
             [todPopoverOptions]="{ maxWidth: '20rem' }"
           >
             Ahead
@@ -30,8 +30,8 @@
         }
         @if (d.mixedRunning) {
           <span
-            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
             todPopover="Two builds of the tag run now (a report after the rebuild still shows the older one)"
+            class="tod-rebuild-pill tod-rebuild-pill-strong shrink-0"
             [todPopoverOptions]="{ maxWidth: '20rem' }"
           >
             Mixed
@@ -39,8 +39,8 @@
         }
         @if (d.awaitingRescan) {
           <span
-            class="tod-rebuild-pill shrink-0"
             todPopover="A workload's last report, from before the rebuild, still shows an older build: its next scan tells whether it still runs it"
+            class="tod-rebuild-pill shrink-0"
             [todPopoverOptions]="{ maxWidth: '20rem' }"
           >
             Rescan pending
@@ -49,14 +49,14 @@
       }
       <span class="flex-1"></span>
       <p-button
-        class="tod-button-compact tod-icon-button inline-flex shrink-0"
-        icon="pi pi-times"
-        size="small"
-        severity="secondary"
         ariaLabel="Close the history"
+        icon="pi pi-times"
+        severity="secondary"
+        size="small"
         todPopover="Close the history (clears the selection)"
-        [text]="true"
+        class="tod-button-compact tod-icon-button inline-flex shrink-0"
         [rounded]="true"
+        [text]="true"
         (onClick)="closed.emit()"
       />
     </div>
@@ -77,11 +77,11 @@
           <div class="min-w-0 overflow-auto">
             <app-span-timeline
               [animate]="true"
-              [replay]="d"
               [labelWidth]="90"
               [legend]="legend"
               [max]="runwayMax()"
               [maxMarkers]="200"
+              [replay]="d"
               [rows]="runwayRows()"
               [ticks]="runwayTicks()"
               [valueWidth]="40"

@@ -12,9 +12,10 @@ import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.co
 import { LayeredGraphColumn, LayeredGraphEdge, LayeredGraphNode } from '@shared/ui/layered-graph/layered-graph.types';
 import { MatrixHeatmapComponent } from '@shared/ui/matrix-heatmap/matrix-heatmap.component';
 import { MatrixHeatmapRowDto } from '@shared/ui/matrix-heatmap/matrix-heatmap.types';
-import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
 import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
+import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { RingGaugeComponent } from '@shared/ui/ring-gauge/ring-gauge.component';
 import { RingGaugeData } from '@shared/ui/ring-gauge/ring-gauge.types';
 import { ScatterSelectComponent } from '@shared/ui/scatter-select/scatter-select.component';
@@ -23,7 +24,6 @@ import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.co
 import { SpanTimelineLegendItem, SpanTimelineRow } from '@shared/ui/span-timeline/span-timeline.types';
 import { StackedBarChartComponent } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.component';
 import { StackedBarColumn, StackedBarSeries } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 
 // enough days for the lane strip to scroll in its box
 const LANE_DAYS = 60;
@@ -98,7 +98,13 @@ export class TestsComponent {
       const day = isoDay(i - 149);
       const value = random() < 0.3 ? 0 : Math.ceil(random() * 12);
       // the days with a value can be clicked
-      return { day, value, emphasis1: emphasis1.includes(day), emphasis2: emphasis2.includes(day), selectable: value > 0 };
+      return {
+        day,
+        value,
+        emphasis1: emphasis1.includes(day),
+        emphasis2: emphasis2.includes(day),
+        selectable: value > 0,
+      };
     });
   }
   protected readonly activitySelectedDay = signal<string | null>(isoDay(-20));
@@ -115,13 +121,13 @@ export class TestsComponent {
 
   private buildEol(extra = 0): EolRunwayItem[] {
     return [
-    { label: 'Debian 10', eolFrom: isoDay(-400), eoasFrom: isoDay(-700), images: 3 },
-    { label: 'Ubuntu 20.04', eolFrom: isoDay(-60), eoasFrom: isoDay(-300), images: 12 },
-    { label: 'Alpine 3.17', eolFrom: isoDay(25), images: 5 },
-    { label: 'Debian 11', eolFrom: isoDay(300), eoasFrom: isoDay(120), images: 21 },
-    { label: 'Ubuntu 22.04', eolFrom: isoDay(500), eoasFrom: isoDay(200), images: 34 },
-    // beyond the window of the runway (3 years after today by default), so its bar overflows
-    { label: 'Alpine 3.20', eolFrom: '2032-06-30', images: 8 },
+      { label: 'Debian 10', eolFrom: isoDay(-400), eoasFrom: isoDay(-700), images: 3 },
+      { label: 'Ubuntu 20.04', eolFrom: isoDay(-60), eoasFrom: isoDay(-300), images: 12 },
+      { label: 'Alpine 3.17', eolFrom: isoDay(25), images: 5 },
+      { label: 'Debian 11', eolFrom: isoDay(300), eoasFrom: isoDay(120), images: 21 },
+      { label: 'Ubuntu 22.04', eolFrom: isoDay(500), eoasFrom: isoDay(200), images: 34 },
+      // beyond the window of the runway (3 years after today by default), so its bar overflows
+      { label: 'Alpine 3.20', eolFrom: '2032-06-30', images: 8 },
     ].map((x) => ({ ...x, images: x.images + extra }));
   }
 
@@ -201,7 +207,12 @@ export class TestsComponent {
     { label: 'Depends on', maxPerRow: 3 },
   ];
   protected readonly starNodes: LayeredGraphNode[] = [
-    ...Array.from({ length: 4 }, (_, i) => ({ id: `sp${i}`, column: 0, label: `parent-package-${i}`, tag: ['▲ 1', '▼ 12'] })),
+    ...Array.from({ length: 4 }, (_, i) => ({
+      id: `sp${i}`,
+      column: 0,
+      label: `parent-package-${i}`,
+      tag: ['▲ 1', '▼ 12'],
+    })),
     { id: 'sm', column: 1, label: 'the-shown-package', tag: ['▲ 4', '▼ 200'], badge: this.starBadge(0) },
     ...Array.from({ length: 200 }, (_, i) => ({
       id: `sc${i}`,
@@ -335,9 +346,23 @@ export class TestsComponent {
       details: ['Running since the first rollout'],
       markers: [{ at: 300, kind: 'diamond', label: 'Fix available' }],
     },
-    { id: 'b', label: 'redis:7.0', start: 240, end: 90, valueLabel: '150d', markers: [{ at: 120, kind: 'dot', label: 'Rebuilt' }] },
+    {
+      id: 'b',
+      label: 'redis:7.0',
+      start: 240,
+      end: 90,
+      valueLabel: '150d',
+      markers: [{ at: 120, kind: 'dot', label: 'Rebuilt' }],
+    },
     { id: 'c', label: 'postgres:15', start: 150, end: 0, valueLabel: '150d' },
-    { id: 'd', label: 'trivy-operator', start: 60, end: 10, valueLabel: '50d', markers: [{ at: 30, kind: 'tick', label: 'Scan' }] },
+    {
+      id: 'd',
+      label: 'trivy-operator',
+      start: 60,
+      end: 10,
+      valueLabel: '50d',
+      markers: [{ at: 30, kind: 'tick', label: 'Scan' }],
+    },
     { id: 'e', label: 'busybox:1.36', start: 8, valueLabel: '8d' },
   ];
   protected readonly spanLegend: SpanTimelineLegendItem[] = [

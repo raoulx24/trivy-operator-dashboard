@@ -1,6 +1,6 @@
 import { Directive, inject } from '@angular/core';
-import { Table } from 'primeng/table';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { Table } from 'primeng/table';
 
 // PrimeNG can only keep table state in window.localStorage/sessionStorage ('stateStorage' has no custom option).
 // This directive swaps the storage the p-table uses for one backed by PersistenceService, so table state goes

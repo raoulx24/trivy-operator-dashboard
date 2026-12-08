@@ -1,9 +1,9 @@
 <!-- the toolbar of the page, in the nav bar (the search is in the header of the table): the filters (sent to the backend), Detailed, refresh -->
 <ng-template appToolbar>
   <app-page-toolbar
+    [actions]="toolbarActions"
     [namespaceOptions]="toolbarNamespaceOptions()"
     [severityIdsAvailable]="toolbarSeverityIdsAvailable"
-    [actions]="toolbarActions"
     [(namespaces)]="toolbarNamespaces"
     [(severityIds)]="toolbarSeverityIds"
     (actionRequested)="onToolbarActionRequested($event)"
@@ -19,13 +19,13 @@
   [detailsTableColumns]="detailsTableColumns"
   [isMainTableLoading]="isMainTableLoading"
   [mainTableColumns]="mainTableColumns"
+  [mainTableExternalFilterLabel]="toolbarSearch() ? 'Search' : null"
   [mainTableExtraClasses]="'trivy-half'"
   [mainTableHiddenColumnFields]="hiddenColumnFields()"
-  [mainTableTotalRowCount]="searchSource().length"
-  [mainTableExternalFilterLabel]="toolbarSearch() ? 'Search' : null"
   [mainTableSelectionMode]="'single'"
   [mainTableStateKey]="'Cluster Config Audit Reports - Main'"
   [mainTableStyle]="{ width: '775px' }"
+  [mainTableTotalRowCount]="searchSource().length"
   [splitterStorageKey]="'Cluster Config Audit Reports'"
   (mainTableSelectedRowChanged)="onMainTableSelectedRowChanged($event)"
   (refreshRequested)="onRefreshRequested()"
@@ -33,16 +33,16 @@
   <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
   <app-search-box
     ng-table-header
-    class="w-112 max-w-full"
     placeholder="Resource, kind, check id or title…"
     title="Looks in the resources, their kinds, the check ids and the check titles"
+    class="w-112 max-w-full"
     [(value)]="toolbarSearch"
   />
   <!-- the actions on the selected report, next to its details -->
   <div ng-details-header class="flex items-center gap-1.5">
     <app-pill-button
-      leadingIcon="pi-copy"
       label="Compare with..."
+      leadingIcon="pi-copy"
       [disabled]="!selectedTrivyReportDto"
       [ripple]="true"
       (pressed)="onMainTableMultiHeaderActionRequested('Compare with...')"
@@ -51,11 +51,11 @@
 </app-generic-master-detail>
 
 <app-trivy-reports-compare-dialog
-  [(isVisible)]="isTrivyReportsCompareVisible"
   [comparedTableColumns]="comparedTableColumns"
   [compareSearchSpec]="compareSearchSpec"
-  [reportsName]="friendlyReportName"
   [dataDtos]="dataDtos"
   [firstSelectedTrivyReportId]="compareFirstSelectedId"
   [namespacedImageDtos]="compareNamespacedImageDtos"
+  [reportsName]="friendlyReportName"
+  [(isVisible)]="isTrivyReportsCompareVisible"
 />

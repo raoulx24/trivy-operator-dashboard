@@ -21,10 +21,10 @@ import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.serv
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
@@ -33,16 +33,16 @@ import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
 import { TagModule } from 'primeng/tag';
 
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
+import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { IconComponent } from '@shared/ui/icon/icon.component';
-import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
-import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 type GroupBy = 'id' | 'package' | 'image';
 type SortBy = 'wait' | 'reach';
@@ -118,7 +118,8 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-fix-waiting',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     ChartTipDirective,
     HomeExploitTagComponent,
     HomeImageLinksComponent,

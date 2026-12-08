@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import { VersionUtils } from '@shared/utils/version.utils';
 import { injectLogger } from '../logging/inject-logger';
 import { PersistenceService } from '../persistence/persistence.service';
-import { VersionUtils } from '@shared/utils/version.utils';
 
 export type MigrationAction =
   | 'deleteAllTableDefinitions'
@@ -160,7 +160,8 @@ export class MigrationService {
 
   // the expander column has no field, so it is in columnWidths (one width per header cell) but not in columnOrder
   private expanderOffset(state: any): number {
-    const widths = typeof state.columnWidths === 'string' && state.columnWidths !== '' ? state.columnWidths.split(',') : [];
+    const widths =
+      typeof state.columnWidths === 'string' && state.columnWidths !== '' ? state.columnWidths.split(',') : [];
     return state.columnOrder && widths.length === state.columnOrder.length + 1 ? 1 : 0;
   }
 

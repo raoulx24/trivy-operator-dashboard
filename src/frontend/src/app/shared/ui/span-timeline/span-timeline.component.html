@@ -36,10 +36,23 @@
   <div [style.height.px]="rowsViewHeight()">
     <app-scroller direction="vertical" class="block h-full">
       <div>
-        <svg aria-label="Timeline" role="img" class="timeline" [style.--grow-time]="grow() + 'ms'" [attr.height]="rowsBottom()" [attr.width]="viewWidth()">
+        <svg
+          aria-label="Timeline"
+          role="img"
+          class="timeline"
+          [attr.height]="rowsBottom()"
+          [attr.width]="viewWidth()"
+          [style.--grow-time]="grow() + 'ms'"
+        >
           <defs>
-            <pattern patternUnits="userSpaceOnUse" height="6" width="6" [attr.id]="hatchId" patternTransform="rotate(45)">
-              <line y1="0" y2="6" class="hatch-line" x1="0" x2="0" />
+            <pattern
+              height="6"
+              patternTransform="rotate(45)"
+              patternUnits="userSpaceOnUse"
+              width="6"
+              [attr.id]="hatchId"
+            >
+              <line x1="0" x2="0" y1="0" y2="6" class="hatch-line" />
             </pattern>
           </defs>
           @if (referenceX() !== null) {
@@ -54,9 +67,9 @@
               [attr.role]="selectable() ? 'button' : null"
               [attr.tabindex]="selectable() ? 0 : null"
               [attr.transform]="'translate(0,' + bar.y + ')'"
+              [class.dimmed]="!!bar.row.dimmed"
               [class.selectable]="selectable()"
               [class.selected]="bar.row.id === selectedId()"
-              [class.dimmed]="!!bar.row.dimmed"
               (keydown.enter)="onKey($event, bar.row)"
               (keydown.space)="onKey($event, bar.row)"
             >
@@ -90,9 +103,9 @@
                   @if (bar.segments; as segments) {
                     @for (segment of segments; track $index) {
                       <rect
-                        [attr.rx]="segment.height < barHeight ? 1.5 : 3"
                         class="bar segment"
                         [attr.height]="segment.height"
+                        [attr.rx]="segment.height < barHeight ? 1.5 : 3"
                         [attr.width]="segment.width"
                         [attr.x]="segment.x"
                         [attr.y]="barY() + segment.y"
@@ -101,9 +114,9 @@
                       />
                       @if (segment.hatched) {
                         <rect
-                          [attr.rx]="segment.height < barHeight ? 1.5 : 3"
                           class="bar segment"
                           [attr.height]="segment.height"
+                          [attr.rx]="segment.height < barHeight ? 1.5 : 3"
                           [attr.width]="segment.width"
                           [attr.x]="segment.x"
                           [attr.y]="barY() + segment.y"
@@ -129,10 +142,10 @@
                     dominant-baseline="central"
                     text-anchor="end"
                     class="row-value tod-chart-label"
-                    [class.grows]="bar.growDelay !== null"
-                    [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
                     [attr.x]="valueX()"
                     [attr.y]="labelY()"
+                    [class.grows]="bar.growDelay !== null"
+                    [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
                   >
                     {{ bar.row.valueLabel }}
                   </text>
@@ -147,42 +160,49 @@
                 [attr.width]="viewWidth()"
                 (click)="select(bar.row)"
                 (mouseenter)="tipShow.emit({ context: tipContext(bar), event: $event })"
-                (mousemove)="tipMove.emit($event)"
                 (mouseleave)="tipHide.emit()"
+                (mousemove)="tipMove.emit($event)"
               />
               @for (key of [bar.key]; track key) {
-              @for (marker of bar.markers; track $index) {
-                <g
-                  class="marker kind-{{ marker.kind }}"
-                  [class.grows]="bar.growDelay !== null"
-                  [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
-                  [attr.transform]="'translate(' + marker.x + ',' + (barY() + barHeight / 2) + ')'"
-                  [style.--span-marker-color]="marker.color"
-                  (click)="select(bar.row)"
-                  (mouseenter)="popover.show(marker.tip, $event)"
-                  (mouseleave)="popover.hide()"
-                  (mousemove)="popover.move($event)"
-                >
-                  <!-- a bigger invisible target: the shapes are small -->
-                  <circle r="8" class="marker-hit" />
-                  @switch (marker.kind) {
-                    @case ('dot') {
-                      <circle r="3.5" class="shape" />
+                @for (marker of bar.markers; track $index) {
+                  <g
+                    class="marker kind-{{ marker.kind }}"
+                    [attr.transform]="'translate(' + marker.x + ',' + (barY() + barHeight / 2) + ')'"
+                    [class.grows]="bar.growDelay !== null"
+                    [style.--grow-delay]="bar.growDelay !== null ? bar.growDelay + 'ms' : null"
+                    [style.--span-marker-color]="marker.color"
+                    (click)="select(bar.row)"
+                    (mouseenter)="popover.show(marker.tip, $event)"
+                    (mouseleave)="popover.hide()"
+                    (mousemove)="popover.move($event)"
+                  >
+                    <!-- a bigger invisible target: the shapes are small -->
+                    <circle r="8" class="marker-hit" />
+                    @switch (marker.kind) {
+                      @case ('dot') {
+                        <circle r="3.5" class="shape" />
+                      }
+                      @case ('diamond') {
+                        <path d="M0,-6 L6,0 L0,6 L-6,0 Z" class="shape" />
+                      }
+                      @case ('tick') {
+                        <line y1="-9" y2="9" class="shape" />
+                      }
                     }
-                    @case ('diamond') {
-                      <path d="M0,-6 L6,0 L0,6 L-6,0 Z" class="shape" />
-                    }
-                    @case ('tick') {
-                      <line y1="-9" y2="9" class="shape" />
-                    }
-                  }
-                </g>
-              }
+                  </g>
+                }
               }
             </g>
           }
           @if (highlightView(); as band) {
-            <rect y="1" rx="4" class="highlight" [attr.height]="rowsBottom() - 2" [attr.width]="band.width" [attr.x]="band.x" />
+            <rect
+              rx="4"
+              y="1"
+              class="highlight"
+              [attr.height]="rowsBottom() - 2"
+              [attr.width]="band.width"
+              [attr.x]="band.x"
+            />
           }
         </svg>
       </div>
@@ -231,4 +251,3 @@
     <div>{{ item.description }}</div>
   </div>
 </ng-template>
-

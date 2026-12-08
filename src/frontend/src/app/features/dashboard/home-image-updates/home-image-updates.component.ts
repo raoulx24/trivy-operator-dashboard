@@ -13,12 +13,12 @@ import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.compo
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // Image updates: the running images with a newer patch or minor tag in their registry, the ones with the most published
 // fixes (of the selected severities) first. Expanded: a table of the same images and of the ones with only a newer major
@@ -31,7 +31,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-home-image-updates',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     ButtonModule,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
@@ -192,12 +193,13 @@ export class HomeImageUpdatesComponent extends HomeWidgetBase {
   }
 
   protected fixesText(item: HomeImageUpdateItemDto): string {
-    return item.fixPublished.length === 0 ? 'No published fix in the selected severities' : 'Vulnerabilities with a published fix';
+    return item.fixPublished.length === 0
+      ? 'No published fix in the selected severities'
+      : 'Vulnerabilities with a published fix';
   }
 
   // the image updates page filtered on the image's digest, in a new tab (as every page the home widgets open)
   protected openPage(item: HomeImageUpdateItemDto): void {
     this.imageHistory.openImageUpdates(item.digest);
   }
-
 }

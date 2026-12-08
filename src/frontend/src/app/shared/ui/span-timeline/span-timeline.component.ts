@@ -8,15 +8,15 @@ import {
   effect,
   inject,
   input,
-  output,
   model,
+  output,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 
-import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
+import { PopoverService } from '../popover/popover.service';
 import { ScrollerComponent } from '../scroller/scroller.component';
 
 import {
@@ -24,11 +24,11 @@ import {
   SpanTimelineHighlight,
   SpanTimelineLegendItem,
   SpanTimelineMarkerKind,
-  SpanTimelineSegment,
-  SpanTimelineSegmentView,
   SpanTimelineOrigin,
   SpanTimelineRow,
   SpanTimelineScale,
+  SpanTimelineSegment,
+  SpanTimelineSegmentView,
   SpanTimelineTick,
   SpanTimelineTickView,
   SpanTimelineTipContext,
@@ -261,7 +261,12 @@ export class SpanTimelineComponent {
         (r.segments ?? []).map((s) => [s.start, s.end ?? 0]),
       ]),
     ]);
-    const lit = this.animate() ? this.delaysOf(rows.map((r) => r.id), dataKey) : undefined;
+    const lit = this.animate()
+      ? this.delaysOf(
+          rows.map((r) => r.id),
+          dataKey,
+        )
+      : undefined;
     const maxMarkers = Math.max(0, this.maxMarkers());
 
     return rows.map((row, i) => {

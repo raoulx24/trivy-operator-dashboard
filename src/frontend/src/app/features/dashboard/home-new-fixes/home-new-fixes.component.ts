@@ -25,37 +25,24 @@ import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.serv
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { StackedBarChartComponent } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.component';
-import { StackedBarClick, StackedBarColumn, StackedBarSeries } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
-import {
-  LayeredGraphColumn,
-  LayeredGraphEdge,
-  LayeredGraphNode,
-} from '@shared/ui/layered-graph/layered-graph.types';
+import { LayeredGraphColumn, LayeredGraphEdge, LayeredGraphNode } from '@shared/ui/layered-graph/layered-graph.types';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
+import { StackedBarChartComponent } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.component';
+import {
+  StackedBarClick,
+  StackedBarColumn,
+  StackedBarSeries,
+} from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
+import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
 
-import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
-import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
-import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
-import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
-import {
-  HomeSelectedNodesComponent,
-  SelectedImage,
-  SelectedNamespace,
-  SelectedPackage,
-} from '../home-pivot/home-selected-nodes.component';
-import { matchesFilter } from '../home-search-box/home-list-filter';
-import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
-import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
-import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { dayRange, firstDayIndex, windowDaysLabel } from '../home-collapsed/home-collapsed';
 import {
   HomeListSort,
@@ -66,15 +53,27 @@ import {
   sortRows,
   sortTitleOf,
 } from '../home-list-sort/home-list-sort';
-import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
+import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
+import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
+import {
+  HomeSelectedNodesComponent,
+  SelectedImage,
+  SelectedNamespace,
+  SelectedPackage,
+} from '../home-pivot/home-selected-nodes.component';
+import { matchesFilter } from '../home-search-box/home-list-filter';
+import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import {
   HomeVulnerabilityTableRow,
   homeVulnerabilityColumns,
   openHomeVulnerabilityRowReport,
   toHomeVulnerabilityTableRows,
 } from '../home-vulnerability-rows/home-vulnerability-rows';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
-
+import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
+import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
+import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 
 // Fixes now available: the (vulnerability id, package) rows whose fix appeared in the window of the page
 // - the filters of the page (window, severities, namespaces) come as inputs; a change of them, or of refresh, reloads it
@@ -86,7 +85,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-home-new-fixes',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     HomeWidgetFrameComponent,
     HomeSearchBoxComponent,
     ScrollerResizeDirective,
@@ -281,7 +281,8 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
       severity: (x) => facts.worst.get(x.vulnerabilityId.toLowerCase()) ?? x.severityId,
       name: (x) => x.vulnerabilityId,
     });
-  });  protected readonly noMatch = computed(
+  });
+  protected readonly noMatch = computed(
     () => this.isFiltering() && !this.isSearching() && this.items().length === 0 && this.allItems().length > 0,
   );
   // the server sends at most expandedLimit rows: a filter over them says so when there are more
@@ -406,7 +407,7 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
 
     // the list is filtered by the day, and its first id is selected
     this.selectedDay.set(date);
-    this.pick({ match: (x) => (x.fixAppearedAt?.substring(0, 10)) === date });
+    this.pick({ match: (x) => x.fixAppearedAt?.substring(0, 10) === date });
   }
 
   // a chip of the collapsed widget: the same, for the first id of the package
@@ -568,7 +569,10 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
       if (!first || this.pendingPick()) {
         return;
       }
-      if ((!id && this.autoSelect) || (id && this.expandedData.hasValue() && !this.items().some((x) => x.vulnerabilityId === id))) {
+      if (
+        (!id && this.autoSelect) ||
+        (id && this.expandedData.hasValue() && !this.items().some((x) => x.vulnerabilityId === id))
+      ) {
         this.autoSelect = false;
         this.selectedId.set(first.vulnerabilityId);
       }
@@ -671,7 +675,12 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
 
     return [
       // 20% longer than the default node (160px)
-      { label: 'Packages', color: 'var(--tod-layered-graph-package)', textColor: 'var(--tod-layered-graph-package-text)', width: 192 },
+      {
+        label: 'Packages',
+        color: 'var(--tod-layered-graph-package)',
+        textColor: 'var(--tod-layered-graph-package-text)',
+        width: 192,
+      },
       {
         label: 'Images',
         color: 'var(--tod-layered-graph-image)',
@@ -679,7 +688,11 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
         width: twoColumns ? 210 : 280,
         subColumns: twoColumns ? 2 : 1,
       },
-      { label: 'Namespaces', color: 'var(--tod-layered-graph-namespace)', textColor: 'var(--tod-layered-graph-namespace-text)' },
+      {
+        label: 'Namespaces',
+        color: 'var(--tod-layered-graph-namespace)',
+        textColor: 'var(--tod-layered-graph-namespace-text)',
+      },
     ];
   });
 
@@ -693,7 +706,9 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
     const edges: LayeredGraphEdge[] = [];
     // the value of an image is its namespaces, that of a namespace its images
     const imagesOfNamespace = new Array<number>(d.namespaceNames.length).fill(0);
-    d.imageNamespaceIndexes.forEach((list) => list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)));
+    d.imageNamespaceIndexes.forEach((list) =>
+      list.forEach((n) => (imagesOfNamespace[n] = (imagesOfNamespace[n] ?? 0) + 1)),
+    );
 
     d.packages.forEach((p, i) => {
       nodes.push({ id: `p:${i}`, column: 0, label: p.packageName, value: p.images, weight: p.images });

@@ -1,9 +1,9 @@
-import { DataPageBase } from './data-page-base';
-import { TrivyReport, TrivyReportDetail } from '../types/trivy-report';
-import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { Observable } from 'rxjs';
+import { TrivyReport, TrivyReportDetail } from '../types/trivy-report';
+import { DataPageBase } from './data-page-base';
 
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { PageToolbarAction, pageToolbarDefaultSeverityIds } from '@shared/ui/page-toolbar/page-toolbar.types';
@@ -12,7 +12,7 @@ import { ReportSearchSpec, ReportSearchUtils } from '@shared/utils/report-search
 export abstract class TrivyReportDataPageBase<
   TTrivyReport extends TrivyReport<TTrivyReportDetail>,
   TTrivyReportDetail extends TrivyReportDetail,
-> extends DataPageBase<TTrivyReport> { }
+> extends DataPageBase<TTrivyReport> {}
 
 // what the toolbar of a report page asks the backend for (the generated API params of the report endpoints)
 export interface ReportToolbarQuery {
@@ -65,7 +65,12 @@ export abstract class TrivyReportMasterDetailDataPageBase<
   });
 
   protected readonly toolbarActions: PageToolbarAction[] = [
-    { id: 'goToDetailedPage', label: 'Detailed', icon: 'pi pi-external-link', title: 'Open the detailed view in a new tab' },
+    {
+      id: 'goToDetailedPage',
+      label: 'Detailed',
+      icon: 'pi pi-external-link',
+      title: 'Open the detailed view in a new tab',
+    },
   ];
 
   // the reports shown: the loaded ones the search keeps (an array kept as is until the data or the search change, so the

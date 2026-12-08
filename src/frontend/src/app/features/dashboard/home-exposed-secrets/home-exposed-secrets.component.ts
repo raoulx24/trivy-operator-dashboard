@@ -9,13 +9,13 @@ import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
+import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { IconComponent } from '@shared/ui/icon/icon.component';
-import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // Exposed secrets: the running images with secrets found in them (an access key in a file, a token...), the worst first.
 // Collapsed only. It loads by itself (a change of a filter, or of refresh, reloads it); only the namespaces filter
@@ -24,7 +24,17 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-home-exposed-secrets',
   standalone: true,
-  imports: [PopoverDirective, HomeImageLinksComponent, IconComponent, HomeWidgetFrameComponent, ButtonModule, ScrollerComponent, TagModule, SeverityCssStyleByIdPipe, SeverityNameByIdPipe],
+  imports: [
+    PopoverDirective,
+    HomeImageLinksComponent,
+    IconComponent,
+    HomeWidgetFrameComponent,
+    ButtonModule,
+    ScrollerComponent,
+    TagModule,
+    SeverityCssStyleByIdPipe,
+    SeverityNameByIdPipe,
+  ],
   templateUrl: './home-exposed-secrets.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // a grid cell: wide content must wrap, not widen the cell
@@ -82,7 +92,9 @@ export class HomeExposedSecretsComponent extends HomeWidgetBase {
   protected readonly totalSecrets = computed(() => this.dto()?.totalSecrets ?? 0);
   protected readonly totalImages = computed(() => this.dto()?.totalImages ?? 0);
   // the viewport: the rows when there are few, else maxVisibleImages of them
-  protected readonly viewportHeight = computed(() => this.rowsHeight(Math.min(this.items().length, HomeExposedSecretsComponent.maxVisibleImages)));
+  protected readonly viewportHeight = computed(() =>
+    this.rowsHeight(Math.min(this.items().length, HomeExposedSecretsComponent.maxVisibleImages)),
+  );
   // all the rows: the most the box takes when the widget has room to spare
   protected readonly contentHeight = computed(() => this.rowsHeight(this.items().length));
   protected readonly hasSecrets = computed(() => this.totalSecrets() > 0);

@@ -9,19 +9,19 @@ import {
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 
-import { MessageService } from 'primeng/api';
-import { providePrimeNG } from 'primeng/config';
-import { provideApiConfiguration } from "@api/api-configuration";
-import { environment } from '../environments/environment';
-import { routes } from './app.routes';
+import { provideApiConfiguration } from '@api/api-configuration';
 import { httpErrorLoggingInterceptor } from '@core/interceptors/http-error-logging.interceptor';
 import { kubernetesContextInterceptor } from '@core/interceptors/kubernetes-context.interceptor';
 import { sessionExpiredInterceptor } from '@core/interceptors/session-expired.interceptor';
-import { DarkModeService } from '@core/services/dark-mode.service';
 import { provideLogging } from '@core/logging/provide-logging';
 import { LocalStoragePersistenceService } from '@core/persistence/local-storage-persistence.service';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { DarkModeService } from '@core/services/dark-mode.service';
 import { MainAppInitService, initializeAppFactory } from '@core/services/main-app-init.service';
+import { MessageService } from 'primeng/api';
+import { providePrimeNG } from 'primeng/config';
+import { environment } from '../environments/environment';
+import { routes } from './app.routes';
 import { trivyOperatorDashboardPreset } from './themes/trivy-operator-dashboard.preset';
 
 export const appConfig: ApplicationConfig = {

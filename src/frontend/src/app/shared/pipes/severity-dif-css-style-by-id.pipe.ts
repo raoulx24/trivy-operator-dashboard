@@ -1,4 +1,4 @@
-import { inject, Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import { SeverityUtils } from '../utils/severity.utils';
 
 @Pipe({
@@ -6,7 +6,11 @@ import { SeverityUtils } from '../utils/severity.utils';
   standalone: true,
 })
 export class SeverityDifCssStyleByIdPipe implements PipeTransform {
-  transform(severityId: number | string, severityCount: number = 0, showBorder: boolean = true): { [key: string]: string } {
+  transform(
+    severityId: number | string,
+    severityCount: number = 0,
+    showBorder: boolean = true,
+  ): { [key: string]: string } {
     let cssColor = '';
     let opacity = '';
     let border = '';

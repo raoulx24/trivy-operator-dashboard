@@ -27,28 +27,35 @@ import { MainAppInitService } from '@core/services/main-app-init.service';
 import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
+import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
+import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
+import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
+import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
+import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
-import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
-import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
-import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
-import { HomeListSort, HomeListSortKey, nextSort, sortIconOf, sortRows, sortTitleOf } from '../home-list-sort/home-list-sort';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import {
+  HomeListSort,
+  HomeListSortKey,
+  nextSort,
+  sortIconOf,
+  sortRows,
+  sortTitleOf,
+} from '../home-list-sort/home-list-sort';
 import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the versions of a package whose vulnerability ids are read (the most widespread first)
 const MAX_VERSIONS_WITH_IDS = 8;
@@ -99,7 +106,8 @@ interface PackageDetail {
 @Component({
   selector: 'app-home-package-hotspots',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     ChartTipDirective,
     HomeExploitTagComponent,
     HomeSearchBoxComponent,
@@ -204,7 +212,9 @@ export class HomePackageHotspotsComponent extends HomeWidgetBase {
 
     this.cveEnrichmentState.ensureLoaded();
 
-    const rowsObserver = new ResizeObserver((entries) => this.rowsHeight.set(Math.ceil(entries[0]?.target.getBoundingClientRect().height ?? 0) || null));
+    const rowsObserver = new ResizeObserver((entries) =>
+      this.rowsHeight.set(Math.ceil(entries[0]?.target.getBoundingClientRect().height ?? 0) || null),
+    );
     effect(() => {
       const element = this.rowsHost()?.nativeElement;
       rowsObserver.disconnect();
@@ -319,7 +329,7 @@ export class HomePackageHotspotsComponent extends HomeWidgetBase {
     afterNextRender(
       () => {
         const list = this.packageList()?.scrollContainer?.nativeElement;
-        const row = list?.querySelector<HTMLElement>(".tod-home-pick-row.selected");
+        const row = list?.querySelector<HTMLElement>('.tod-home-pick-row.selected');
         if (list && row) {
           const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
           list.scrollTop += offset - (list.clientHeight - row.clientHeight) / 2;
@@ -350,9 +360,7 @@ export class HomePackageHotspotsComponent extends HomeWidgetBase {
 
   // the selected package: the one clicked if it is in the list, else the first; none after a deselect
   protected readonly selected = computed<HomePackageHotspotDto | undefined>(() =>
-    this.deselected()
-      ? undefined
-      : (this.items().find((x) => x.packageKey === this.selectedKey()) ?? this.items()[0]),
+    this.deselected() ? undefined : (this.items().find((x) => x.packageKey === this.selectedKey()) ?? this.items()[0]),
   );
 
   // a click on a row: the widget is expanded (when it is not) with that package selected; on the selected row of the
@@ -510,7 +518,8 @@ export class HomePackageHotspotsComponent extends HomeWidgetBase {
       isAvailable: dto.isAvailable,
       unavailableReason: dto.unavailableReason,
       summary:
-        `${dto.items.length} packages` + (this.isExpanded() && this.expandedData.isLoading() ? ' (loading more...)' : ''),
+        `${dto.items.length} packages` +
+        (this.isExpanded() && this.expandedData.isLoading() ? ' (loading more...)' : ''),
     };
   });
 }

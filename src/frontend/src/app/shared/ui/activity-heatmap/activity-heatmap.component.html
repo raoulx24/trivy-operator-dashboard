@@ -1,54 +1,54 @@
-<app-scroller class="block" startAt="end">
+<app-scroller startAt="end" class="block">
   @if (weeks().length > 0) {
-    <svg class="heatmap" [style.--lit-fade]="fade() + 'ms'" [attr.width]="width()" [attr.height]="height()" role="img">
+    <svg role="img" class="heatmap" [attr.height]="height()" [attr.width]="width()" [style.--lit-fade]="fade() + 'ms'">
       <!-- a week with new data is re-created, so that its animation runs again when the data is received -->
       @for (week of weeks(); track week.key) {
         <g [attr.transform]="'translate(' + week.x + ',0)'">
           @if (showWeekLabels()) {
-            <text class="week-label tod-chart-label" x="0" [attr.y]="labelBaseline">
+            <text x="0" class="week-label tod-chart-label" [attr.y]="labelBaseline">
               {{ week.label }}
             </text>
           }
           @for (cell of week.cells; track cell.day) {
             <g
               class="cell-group"
-              [class.selectable]="cell.selectable"
-              [class.selected]="cell.selected"
+              [class.has-value]="cell.level > 0"
               [class.inactive]="cell.inactive"
               [class.lit]="cell.litDelay !== null"
-              [class.has-value]="cell.level > 0"
+              [class.selectable]="cell.selectable"
+              [class.selected]="cell.selected"
               [style.--lit-delay]="cell.litDelay !== null ? cell.litDelay + 'ms' : null"
               (click)="onCellClick(cell)"
               (mouseenter)="tipShow.emit({ context: cell, event: $event })"
-              (mousemove)="tipMove.emit($event)"
               (mouseleave)="tipHide.emit()"
+              (mousemove)="tipMove.emit($event)"
             >
               <rect
                 class="cell level-{{ cell.level }}"
-                [attr.x]="cell.x"
-                [attr.y]="cell.y"
-                [attr.width]="cellSize()"
                 [attr.height]="cellSize()"
                 [attr.rx]="3 * unit()"
+                [attr.width]="cellSize()"
+                [attr.x]="cell.x"
+                [attr.y]="cell.y"
               />
               @if (cell.selected) {
                 <rect
                   class="ring"
-                  [attr.x]="cell.x + unit()"
-                  [attr.y]="cell.y + unit()"
-                  [attr.width]="cellSize() - 2 * unit()"
                   [attr.height]="cellSize() - 2 * unit()"
                   [attr.rx]="2 * unit()"
                   [attr.stroke-width]="2 * unit()"
+                  [attr.width]="cellSize() - 2 * unit()"
+                  [attr.x]="cell.x + unit()"
+                  [attr.y]="cell.y + unit()"
                 />
                 <rect
                   class="ring-inner"
-                  [attr.x]="cell.x + 2.5 * unit()"
-                  [attr.y]="cell.y + 2.5 * unit()"
-                  [attr.width]="cellSize() - 5 * unit()"
                   [attr.height]="cellSize() - 5 * unit()"
                   [attr.rx]="unit()"
                   [attr.stroke-width]="unit()"
+                  [attr.width]="cellSize() - 5 * unit()"
+                  [attr.x]="cell.x + 2.5 * unit()"
+                  [attr.y]="cell.y + 2.5 * unit()"
                 />
               }
               @if (cell.emphasis1) {
@@ -90,9 +90,9 @@
         (mouseenter)="popover.show(emphasis1Hint(), $any($event.currentTarget))"
         (mouseleave)="popover.hide()"
         ><span class="swatch swatch-corner"
-          ><svg [attr.width]="legendSwatchSize" [attr.height]="legendSwatchSize">
-            <path class="visit" [attr.d]="legendVisitPath" /></svg
-        ></span>{{ emphasis1Label() }}</span
+          ><svg [attr.height]="legendSwatchSize" [attr.width]="legendSwatchSize">
+            <path class="visit" [attr.d]="legendVisitPath" /></svg></span
+        >{{ emphasis1Label() }}</span
       >
     }
     @if (selectedDay()) {
@@ -109,9 +109,9 @@
         (mouseenter)="popover.show(emphasis2Hint(), $any($event.currentTarget))"
         (mouseleave)="popover.hide()"
         ><span class="swatch swatch-corner"
-          ><svg [attr.width]="legendSwatchSize" [attr.height]="legendSwatchSize">
-            <path class="corner" [attr.d]="legendCornerPath" /></svg
-        ></span>{{ emphasis2Label() }}</span
+          ><svg [attr.height]="legendSwatchSize" [attr.width]="legendSwatchSize">
+            <path class="corner" [attr.d]="legendCornerPath" /></svg></span
+        >{{ emphasis2Label() }}</span
       >
     }
     @if (emphasis3Label()) {
@@ -120,11 +120,10 @@
         (mouseenter)="popover.show(emphasis3Hint(), $any($event.currentTarget))"
         (mouseleave)="popover.hide()"
         ><span class="swatch swatch-corner"
-          ><svg [attr.width]="legendSwatchSize" [attr.height]="legendSwatchSize">
-            <path class="top-left" [attr.d]="legendTopLeftPath" /></svg
-        ></span>{{ emphasis3Label() }}</span
+          ><svg [attr.height]="legendSwatchSize" [attr.width]="legendSwatchSize">
+            <path class="top-left" [attr.d]="legendTopLeftPath" /></svg></span
+        >{{ emphasis3Label() }}</span
       >
     }
   </div>
 }
-

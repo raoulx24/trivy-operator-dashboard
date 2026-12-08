@@ -129,7 +129,8 @@ export const toImageUpdateRow = (dto: ImageUpdateInfoDto, isScanOnDemandEnabled:
           {
             label: 'Floating',
             isPrimary: false,
-            tooltip: 'A floating tag (not a version: latest, main...): it is expected to move, so mind its rebuilds (the Rebuilds column, the history of a selected row)',
+            tooltip:
+              'A floating tag (not a version: latest, main...): it is expected to move, so mind its rebuilds (the Rebuilds column, the history of a selected row)',
           },
         ]
       : [],
@@ -255,4 +256,3 @@ export const imageUpdateColumns = (isScanOnDemandEnabled: boolean): TrivyTableCo
       ]
     : []),
 ];
-

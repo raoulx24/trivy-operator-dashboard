@@ -352,13 +352,9 @@
   --tod-namespace-count-text: #e5e7eb;
   --tod-namespace-count-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 
-  --tod-box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 2px 4px rgba(0, 0, 0, 0.9);
+  --tod-box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.9);
 
-  --tod-tag-box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 2px 4px rgba(0, 0, 0, 0.5);
+  --tod-tag-box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.5);
   /* no white ring here: the clickable tags have their own border */
   --tod-score-tag-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
   --tod-score-tag-hover-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
@@ -462,7 +458,5 @@
   --tod-sbom-ecosystem-other: var(--p-surface-500);
 
   /* the fill is the selection tint (--p-highlight-background, set in the preset); only the shadow differs */
-  --tod-menu-item-active-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  --tod-menu-item-active-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 4px rgba(0, 0, 0, 0.6);
 }

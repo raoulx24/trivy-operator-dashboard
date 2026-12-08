@@ -1,6 +1,6 @@
 <p-menubar [class.tod-nav-toolbar-wide]="!!toolbarTemplate() && !toolbarCompact()">
   <ng-template pTemplate="start">
-    <div class="flex items-center gap-4" appToolbarFit>
+    <div appToolbarFit class="flex items-center gap-4">
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
       <!-- the logo: only when the wordmark is not shown (the wordmark ends in the same shield); both go home. Hidden by
            its wrapper (the logo's own display would win over a class on it). With a toolbar it stands in for the wordmark
@@ -20,10 +20,10 @@
       @if (toolbarTemplate()) {
         @if (!isWordmarkHidden()) {
           <h4
-            class="tod-app-wordmark no-margins font-semibold flex"
-            style="cursor: pointer"
             aria-label="Trivy Operator Dashboard"
             data-toolbar-section="wordmark"
+            style="cursor: pointer"
+            class="tod-app-wordmark no-margins font-semibold flex"
             (click)="router.navigate(['/'])"
           >
             <app-wordmark />
@@ -32,9 +32,9 @@
       } @else {
         <div class="flex items-center gap-4">
           <h4
-            class="tod-app-wordmark no-margins font-semibold hidden sm:flex"
-            style="cursor: pointer"
             aria-label="Trivy Operator Dashboard"
+            style="cursor: pointer"
+            class="tod-app-wordmark no-margins font-semibold hidden sm:flex"
             (click)="router.navigate(['/'])"
           >
             <app-wordmark />
@@ -59,20 +59,25 @@
             <div class="tod-toolbar-panel-toggle">
               <p-button
                 #panelToggle
-                class="tod-button-compact tod-icon-button inline-flex"
-                size="small"
                 severity="secondary"
-                [icon]="isToolbarPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                size="small"
+                class="tod-button-compact tod-icon-button inline-flex"
                 [ariaLabel]="isToolbarPanelOpen() ? 'Less' : 'More'"
-                [todPopover]="isToolbarPanelOpen() ? 'Less' : 'More'"
                 [attr.aria-expanded]="isToolbarPanelOpen()"
-                [text]="true"
+                [icon]="isToolbarPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                 [rounded]="true"
+                [text]="true"
+                [todPopover]="isToolbarPanelOpen() ? 'Less' : 'More'"
                 (onClick)="toggleToolbarPanel()"
               />
             </div>
             @if (isToolbarPanelOpen()) {
-              <div #panelHost class="tod-toolbar-panel" role="region" [attr.aria-label]="activePageTitle() + ' details'">
+              <div
+                #panelHost
+                role="region"
+                class="tod-toolbar-panel"
+                [attr.aria-label]="activePageTitle() + ' details'"
+              >
                 <ng-container *ngTemplateOutlet="panel" />
               </div>
             }
@@ -82,7 +87,7 @@
     </div>
   </ng-template>
   <ng-template pTemplate="end">
-    <div class="flex items-center gap-0" data-toolbar-fit="end">
+    <div data-toolbar-fit="end" class="flex items-center gap-0">
       @if (alertsCount()) {
         <p-button icon="pi pi-bell" label="" [raised]="true" [rounded]="true" [text]="true" (click)="onAlertsClick()" />
         <p-tag
@@ -116,19 +121,19 @@
         pRipple
         class="flex items-center cursor-pointer text-color text-sm px-4 py-2"
         [class.tod-menu-group]="!!item.items?.length"
-        [class.tod-menu-leaf]="!item.items?.length"
         [class.tod-menu-item-active]="!item.items && item.id === activeRoute()"
+        [class.tod-menu-leaf]="!item.items?.length"
         (click)="onMenuItemClick(item)"
       >
         @if (item.icon) {
-          <app-icon [name]="item.icon" [class]="'tod-menu-icon'" />
+          <app-icon [class]="'tod-menu-icon'" [name]="item.icon" />
         }
         <span class="ml-2">{{ item.label }}</span>
         @if (item.items?.length) {
           <p-button
-            class="ml-auto tod-text-primary-color"
             severity="info"
             size="small"
+            class="ml-auto tod-text-primary-color"
             [icon]="item.expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
             [raised]="true"
             [rounded]="true"

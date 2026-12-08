@@ -1,54 +1,52 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 
 import { HomeHistoryDriftDto } from '@api/models/home-history-drift-dto';
-import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeNewImagesDto } from '@api/models/home-new-images-dto';
+import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeService } from '@api/services/home.service';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { AccessTrackingService } from '@features/history-reports/access-tracking.service';
-import { PersistenceService } from '@core/persistence/persistence.service';
 
 import { FormsModule } from '@angular/forms';
 
 import { SelectModule } from 'primeng/select';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { ToolbarDirective } from '../../core/layout/toolbar/toolbar.directive';
-import {
-  HomeWindowMode,
-  homeDefaultSeverityIds,
-  homeSeverityOptions,
-  homeWindowOptions,
-} from './home-filters.types';
 import { HomeBaseOsComponent } from './home-base-os/home-base-os.component';
-import { HomeExposedSecretsComponent } from './home-exposed-secrets/home-exposed-secrets.component';
 import { HomeComplianceComponent } from './home-compliance/home-compliance.component';
 import { HomeDataHealthComponent } from './home-data-health/home-data-health.component';
+import { HomeExposedSecretsComponent } from './home-exposed-secrets/home-exposed-secrets.component';
 import { HomeFailingChecksComponent } from './home-failing-checks/home-failing-checks.component';
+import { HomeWindowMode, homeDefaultSeverityIds, homeSeverityOptions, homeWindowOptions } from './home-filters.types';
 import { HomeFixWaitingComponent } from './home-fix-waiting/home-fix-waiting.component';
 import { HomeHistoryDriftComponent } from './home-history-drift/home-history-drift.component';
+import { HomeImageUpdatesComponent } from './home-image-updates/home-image-updates.component';
 import { HomeKnownExploitedComponent } from './home-known-exploited/home-known-exploited.component';
 import { HomeMotionService } from './home-motion/home-motion.service';
-import { HomeNewImagesComponent } from './home-new-images/home-new-images.component';
-import { HomeRebuildsComponent } from './home-rebuilds/home-rebuilds.component';
-import { HomeOldestImagesComponent } from './home-oldest-images/home-oldest-images.component';
 import { HomeNewFixesComponent } from './home-new-fixes/home-new-fixes.component';
+import { HomeNewImagesComponent } from './home-new-images/home-new-images.component';
 import { HomeNewVulnerabilitiesComponent } from './home-new-vulnerabilities/home-new-vulnerabilities.component';
-import { HomeReachEpssComponent } from './home-reach-epss/home-reach-epss.component';
-import { HomeImageUpdatesComponent } from './home-image-updates/home-image-updates.component';
+import { HomeOldestImagesComponent } from './home-oldest-images/home-oldest-images.component';
 import { HomePackageHotspotsComponent } from './home-package-hotspots/home-package-hotspots.component';
-import { HomeSinceLastVisitComponent, SinceLastVisitClick } from './home-since-last-visit/home-since-last-visit.component';
-import { HomeWhereIsLicenseComponent } from './home-where-is-license/home-where-is-license.component';
+import { HomeReachEpssComponent } from './home-reach-epss/home-reach-epss.component';
+import { HomeRebuildsComponent } from './home-rebuilds/home-rebuilds.component';
+import {
+  HomeSinceLastVisitComponent,
+  SinceLastVisitClick,
+} from './home-since-last-visit/home-since-last-visit.component';
 import { HomeWhereIsCheckComponent } from './home-where-is-check/home-where-is-check.component';
+import { HomeWhereIsLicenseComponent } from './home-where-is-license/home-where-is-license.component';
 import { HomeWhereIsPackageComponent } from './home-where-is-package/home-where-is-package.component';
 import { HomeWhereIsVulnerabilityComponent } from './home-where-is-vulnerability/home-where-is-vulnerability.component';
 import { HomeWidgetExpansionService } from './home-widget-group/home-widget-expansion.service';
 import { HomeWidgetGroupDirective } from './home-widget-group/home-widget-group.directive';
 import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholder.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the home page: a filter bar and a fixed layout of widgets, each one fed by its own api/home endpoint (each loads and
 // fails alone); for now every widget is a placeholder that shows what it will display and a summary of what it got
@@ -61,7 +59,8 @@ import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     FormsModule,
     SelectModule,
     ToggleSwitchModule,
@@ -175,7 +174,9 @@ export class DashboardComponent {
     () => `per UTC day, current state · ${this.severitiesLabel()}${this.namespacesLabel()}`,
   );
   // the severities do not apply to the rebuilds
-  protected readonly rebuildsHint = computed(() => `per UTC day, digest lifetimes retention · all severities${this.namespacesLabel()}`);
+  protected readonly rebuildsHint = computed(
+    () => `per UTC day, digest lifetimes retention · all severities${this.namespacesLabel()}`,
+  );
   // the searches look at everything running now; only the namespaces filter applies to them
   protected readonly searchHint = computed(() => `now${this.namespacesLabel()}`);
 
@@ -257,7 +258,6 @@ export class DashboardComponent {
   protected onRefresh(): void {
     this.refreshCounter.update((x) => x + 1);
   }
-
 
   // ------------------------------------------------------------------------
   // window and stored filters

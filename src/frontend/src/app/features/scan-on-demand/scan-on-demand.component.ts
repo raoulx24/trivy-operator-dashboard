@@ -22,16 +22,16 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';
 import { ScanOnDemandService } from '@api/services/scan-on-demand.service';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { injectLogger } from '@core/logging/inject-logger';
+import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ScanOnDemandHubService } from '@core/services/scan-on-demand-hub.service';
-import { PersistenceService } from '@core/persistence/persistence.service';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import {
   PageToolbarFilterDirective,
   PageToolbarSubjectDirective,
 } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
@@ -39,9 +39,6 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 import { ScanOnDemandResultComponent } from './scan-on-demand-result/scan-on-demand-result.component';
 import {
-  reportTypeLabel,
-  ScanSubmitRequest,
-  SUBMIT_FORM_STORAGE_KEY,
   CANCEL_FIELD,
   DELETE_FIELD,
   INSPECT_FIELD,
@@ -49,8 +46,11 @@ import {
   onDemandScanColumns,
   OnDemandScanRow,
   previousDigests,
+  reportTypeLabel,
   RESCAN_FIELD,
   SCAN_POLL_INTERVAL_MS,
+  ScanSubmitRequest,
+  SUBMIT_FORM_STORAGE_KEY,
   toScanRow,
 } from './scan-on-demand.constants';
 
@@ -123,7 +123,9 @@ export class ScanOnDemandComponent {
 
   // #region the submit form, in the toolbar: the image (the subject), the report types (a filter), Scan (an action); kept
   // in the local storage. The server validates everything again (registries, allowed types)
-  readonly image = signal<string>((this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.image as string | undefined) ?? '');
+  readonly image = signal<string>(
+    (this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.image as string | undefined) ?? '',
+  );
   // the remembered types that are still allowed; all of them when none (the ceiling from the backend settings)
   readonly selectedTypes = linkedSignal<string[]>(() => {
     const saved = this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.types;

@@ -8,7 +8,7 @@ export class MiniBarChartService {
   private readonly log = injectLogger('MiniBarChart');
 
   private _minDays = signal<number | undefined>(undefined);
-  private _highlightedDays = signal<number| undefined>(undefined);
+  private _highlightedDays = signal<number | undefined>(undefined);
 
   minDays = this._minDays.asReadonly();
   highlightedDays = this._highlightedDays.asReadonly();
@@ -23,7 +23,7 @@ export class MiniBarChartService {
   }
 
   setHighlightedDays(highlightedDays?: number): void {
-    if (highlightedDays && (highlightedDays <0 || highlightedDays > (this._minDays() ?? 0))) {
+    if (highlightedDays && (highlightedDays < 0 || highlightedDays > (this._minDays() ?? 0))) {
       this.log.warn('Highlighted days must be greater than 0 or lower than minDays.', { toast: false });
       return;
     }

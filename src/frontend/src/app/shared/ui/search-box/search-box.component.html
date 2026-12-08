@@ -1,24 +1,30 @@
 <p-iconfield class="tod-search-box" [todPopover]="title() || null">
   <p-inputicon class="pi pi-search" />
   <input
-    pInputText
-    type="text"
-    role="searchbox"
     autocomplete="off"
+    pInputText
     pSize="small"
+    role="searchbox"
+    type="text"
     class="tod-pill-input"
     [attr.id]="inputId() ?? null"
-    [placeholder]="placeholder()"
     [disabled]="disabled()"
     [ngModel]="text()"
-    (ngModelChange)="onInput($event)"
+    [placeholder]="placeholder()"
     (keydown.enter)="onEnter()"
     (keydown.escape)="onEscape($event)"
+    (ngModelChange)="onInput($event)"
   />
   <!-- the clear of the box (the browser's own one of a search input is not used: it cannot be styled the same everywhere) -->
   @if (text()) {
-    <button type="button" class="tod-search-box-clear" aria-label="Clear the search" todPopover="Clear the search" (click)="clear()">
-      <i class="pi pi-times" aria-hidden="true"></i>
+    <button
+      aria-label="Clear the search"
+      todPopover="Clear the search"
+      type="button"
+      class="tod-search-box-clear"
+      (click)="clear()"
+    >
+      <i aria-hidden="true" class="pi pi-times"></i>
     </button>
   }
 </p-iconfield>

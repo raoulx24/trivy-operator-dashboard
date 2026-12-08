@@ -18,13 +18,13 @@
       <ng-template appToolbarSubject caption="Scan" icon="pi pi-history" let-mode>
         <p-select
           appendTo="body"
-          class="tod-home-filter-select"
-          [class]="mode === 'compact' ? 'w-48' : 'min-w-64 max-w-[28rem]'"
           optionLabel="label"
           optionValue="id"
           panelStyleClass="tod-home-filter-panel"
           size="small"
+          class="tod-home-filter-select"
           [ariaLabel]="'Switch scan'"
+          [class]="mode === 'compact' ? 'w-48' : 'min-w-64 max-w-[28rem]'"
           [ngModel]="r.lastScanId"
           [options]="scanOptions()"
           [placeholder]="r.image ?? 'N/A'"
@@ -57,11 +57,31 @@
           <span class="text-sm">{{ r.image ?? 'N/A' }}</span>
           @if (vr) {
             <span class="text-sm tod-text-muted-color">{{ vr.imageOsFamily }} {{ vr.imageOsName }}</span>
-            <p-tag [rounded]="true" [style]="0 | severityCssStyleById: vr.criticalCount" [value]="vr.criticalCount | vulnerabilityCount" />
-            <p-tag [rounded]="true" [style]="1 | severityCssStyleById: vr.highCount" [value]="vr.highCount | vulnerabilityCount" />
-            <p-tag [rounded]="true" [style]="2 | severityCssStyleById: vr.mediumCount" [value]="vr.mediumCount | vulnerabilityCount" />
-            <p-tag [rounded]="true" [style]="3 | severityCssStyleById: vr.lowCount" [value]="vr.lowCount | vulnerabilityCount" />
-            <p-tag [rounded]="true" [style]="4 | severityCssStyleById: vr.unknownCount" [value]="vr.unknownCount | vulnerabilityCount" />
+            <p-tag
+              [rounded]="true"
+              [style]="0 | severityCssStyleById: vr.criticalCount"
+              [value]="vr.criticalCount | vulnerabilityCount"
+            />
+            <p-tag
+              [rounded]="true"
+              [style]="1 | severityCssStyleById: vr.highCount"
+              [value]="vr.highCount | vulnerabilityCount"
+            />
+            <p-tag
+              [rounded]="true"
+              [style]="2 | severityCssStyleById: vr.mediumCount"
+              [value]="vr.mediumCount | vulnerabilityCount"
+            />
+            <p-tag
+              [rounded]="true"
+              [style]="3 | severityCssStyleById: vr.lowCount"
+              [value]="vr.lowCount | vulnerabilityCount"
+            />
+            <p-tag
+              [rounded]="true"
+              [style]="4 | severityCssStyleById: vr.unknownCount"
+              [value]="vr.unknownCount | vulnerabilityCount"
+            />
           }
         </div>
         <div class="mt-1.5 flex items-center gap-2 text-xs">
@@ -143,9 +163,9 @@
     [firstSelectorLonger]="isCompareFirstSelectorLonger()"
     [fixedFirstLabel]="compareFirstLabel()"
     [imagePlaceholder]="compareSecondPlaceholder()"
-    [namespacePlaceholder]="compareFirstPlaceholder()"
     [isDependantOnExternalData]="true"
     [namespacedImageDtos]="compareOptions()"
+    [namespacePlaceholder]="compareFirstPlaceholder()"
     [reportsName]="compareReportsName()"
     [secondSelectedDto]="compareSecondDto()"
     [secondSelectedTrivyReportId]="compareSecondId()"

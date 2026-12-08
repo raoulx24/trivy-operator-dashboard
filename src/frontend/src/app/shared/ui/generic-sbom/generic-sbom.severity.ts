@@ -10,7 +10,9 @@ export function sbomWorstSeverity(
   visibleSeverityIds: ReadonlySet<number> | null = null,
 ): number | null {
   const counts = [dto.criticalCount, dto.highCount, dto.mediumCount, dto.lowCount, dto.unknownCount];
-  const worst = counts.findIndex((x, severityId) => (x ?? 0) > 0 && (!visibleSeverityIds || visibleSeverityIds.has(severityId)));
+  const worst = counts.findIndex(
+    (x, severityId) => (x ?? 0) > 0 && (!visibleSeverityIds || visibleSeverityIds.has(severityId)),
+  );
 
   return worst === -1 ? null : worst;
 }

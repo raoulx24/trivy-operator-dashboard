@@ -17,9 +17,9 @@
     <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
     <app-search-box
       ng-table-header
-      class="w-112 max-w-full"
       placeholder="Object, mitigation or exception…"
       title="Looks in the k8s object, the mitigation and the last exception"
+      class="w-112 max-w-full"
       [(value)]="search"
     />
   </app-trivy-table>
@@ -44,8 +44,8 @@
           <!-- a cluster scoped watcher has no namespace -->
           @if (requestedRecreateWatcher?.namespaceName; as namespaceName) {
             in namespace <b>{{ namespaceName }}</b>
-          }?
-          This will delete the existing watcher and create a new one.
+          }
+          ? This will delete the existing watcher and create a new one.
         </p>
       } @else {
         <p>{{ recreateWatcherResponseMessage }}</p>

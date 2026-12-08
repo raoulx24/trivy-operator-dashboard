@@ -5,14 +5,22 @@
       <span class="tod-user-popover-name-row">
         <span class="tod-user-popover-name">{{ user()?.displayName || user()?.name || 'Signed in' }}</span>
         @if (user()?.name) {
-          <app-icon name="badge" class="tod-user-popover-upn" tabindex="0" aria-label="Show the sign-in name" [todPopover]="'UPN: ' + user()?.name" />
+          <app-icon
+            aria-label="Show the sign-in name"
+            name="badge"
+            tabindex="0"
+            class="tod-user-popover-upn"
+            [todPopover]="'UPN: ' + user()?.name"
+          />
         }
       </span>
       @if (roles().length) {
         <span class="tod-user-popover-roles">
           <span class="tod-user-popover-roles-text">{{ shownRoles().join(', ') }}</span>
           @if (hiddenRoles() > 0) {
-            <span class="tod-counter-pill" [todPopover]="rolesTip" [todPopoverContext]="roles()">+{{ hiddenRoles() }}</span>
+            <span class="tod-counter-pill" [todPopover]="rolesTip" [todPopoverContext]="roles()"
+              >+{{ hiddenRoles() }}</span
+            >
           }
         </span>
       }

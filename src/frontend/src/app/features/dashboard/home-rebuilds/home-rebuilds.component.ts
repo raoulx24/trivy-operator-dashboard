@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ButtonModule } from 'primeng/button';
 import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeTagDriftLaneDto } from '@api/models/home-tag-drift-lane-dto';
 import { HomeService } from '@api/services/home.service';
@@ -11,8 +10,9 @@ import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-h
 import { ActivityHeatmapDayDto } from '@shared/ui/activity-heatmap/activity-heatmap.types';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
-import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineHighlight, SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TagBuildsTableComponent } from '@shared/ui/tag-builds-table/tag-builds-table.component';
@@ -25,12 +25,12 @@ import {
   tagBuildMarkers,
   tagBuildSegments,
 } from '@shared/utils/tag-builds.utils';
+import { ButtonModule } from 'primeng/button';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { RebuildLaneView } from './home-rebuilds.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 // the lanes seen in the collapsed list (the others are scrolled to)
 const COLLAPSED_VISIBLE_LANES = 2;
@@ -54,7 +54,8 @@ const LABEL_PADDING = 16;
 @Component({
   selector: 'app-home-rebuilds',
   standalone: true,
-  imports: [PopoverDirective, 
+  imports: [
+    PopoverDirective,
     ActivityHeatmapComponent,
     ButtonModule,
     ChartTipDirective,
@@ -94,7 +95,9 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       `Rescan pending: a workload's last report, from before the rebuild, still shows an older build; whether it still runs it is known at its next scan (until then it is not counted as Mixed).`,
       `On the right the selected tag and its builds.`,
     ],
-    tips: [`Click a day to fade the tags not rebuilt that day (collapsed, it expands the widget); click it again to clear.`],
+    tips: [
+      `Click a day to fade the tags not rebuilt that day (collapsed, it expands the widget); click it again to clear.`,
+    ],
   };
 
   private readonly homeService = inject(HomeService);
@@ -194,7 +197,9 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
   // the collapsed list: the lanes of the selected day first (the others dimmed after them)
   private readonly dayFirstLanes = computed(() => {
     const lanes = this.allLanes();
-    return this.selectedDay() ? [...lanes.filter((x) => !this.isDimmed(x)), ...lanes.filter((x) => this.isDimmed(x))] : lanes;
+    return this.selectedDay()
+      ? [...lanes.filter((x) => !this.isDimmed(x)), ...lanes.filter((x) => this.isDimmed(x))]
+      : lanes;
   });
 
   // the collapsed list: every lane, COLLAPSED_VISIBLE_LANES seen, the others scrolled to
@@ -231,7 +236,10 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       return null;
     }
     const start = Date.parse(day);
-    return { start: Math.max(0, (this.nowMs - start) / DAY_MS), end: Math.max(0, (this.nowMs - start - DAY_MS) / DAY_MS) };
+    return {
+      start: Math.max(0, (this.nowMs - start) / DAY_MS),
+      end: Math.max(0, (this.nowMs - start - DAY_MS) / DAY_MS),
+    };
   });
 
   // the expanded widget body is at least this tall, and grows with its row of the page
@@ -254,7 +262,9 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
           `${lane.rebuilds} ${lane.rebuilds === 1 ? 'rebuild' : 'rebuilds'}, ${lane.foundByRegistry} found by the registry first`,
           ...(lane.upstreamAhead ? ['Ahead: the upstream build does not run here'] : []),
           ...(lane.mixedRunning ? ['Mixed: two builds run now'] : []),
-          ...(lane.awaitingRescan ? ['Rescan pending: a report from before the rebuild still shows an older build'] : []),
+          ...(lane.awaitingRescan
+            ? ['Rescan pending: a report from before the rebuild still shows an older build']
+            : []),
         ],
         dimmed: this.isDimmed(lane),
         segments,
@@ -303,10 +313,17 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       mixedRunning: x.mixedRunning,
       awaitingRescan: x.awaitingRescan,
       rebuilds: x.driftsInRange,
-      foundByRegistry: builds.filter((b) => b.isDrift && b.foundBy === 'Registry' && b.firstSeenAt.substring(0, 10) >= from).length,
+      foundByRegistry: builds.filter(
+        (b) => b.isDrift && b.foundBy === 'Registry' && b.firstSeenAt.substring(0, 10) >= from,
+      ).length,
       lastRebuildAt: x.lastDriftAt ?? null,
       days: [
-        ...new Set(builds.filter((b) => b.isDrift).map((b) => b.firstSeenAt.substring(0, 10)).filter((d) => d >= from)),
+        ...new Set(
+          builds
+            .filter((b) => b.isDrift)
+            .map((b) => b.firstSeenAt.substring(0, 10))
+            .filter((d) => d >= from),
+        ),
       ],
       builds,
       runningDigest: builds.find((b) => b.isRunning)?.clusterDigests[0] ?? null,
@@ -332,6 +349,6 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
   }
 
   protected namespacesText(lane: RebuildLaneView): string {
-    return lane.namespaces === 1 ? lane.namespaceNames[0] ?? '1 namespace' : `${lane.namespaces} namespaces`;
+    return lane.namespaces === 1 ? (lane.namespaceNames[0] ?? '1 namespace') : `${lane.namespaces} namespaces`;
   }
 }

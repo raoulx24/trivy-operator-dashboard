@@ -11,9 +11,9 @@ import {
   signal,
 } from '@angular/core';
 
-import { ScrollerComponent } from '../scroller/scroller.component';
-import { PopoverService } from '../popover/popover.service';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
+import { PopoverService } from '../popover/popover.service';
+import { ScrollerComponent } from '../scroller/scroller.component';
 
 import {
   EOL_RISK_DAYS,
@@ -179,7 +179,12 @@ export class EolRunwayComponent {
       this.today(),
       items.map((x) => [x.label, x.eolFrom, x.eoasFrom ?? null, x.images]),
     ]);
-    const lit = this.animate() ? this.delaysOf(items.map((x) => x.label), dataKey) : undefined;
+    const lit = this.animate()
+      ? this.delaysOf(
+          items.map((x) => x.label),
+          dataKey,
+        )
+      : undefined;
 
     return items
       .map((item) => ({ item, eol: this.parse(item.eolFrom), eoas: this.parse(item.eoasFrom ?? undefined) }))

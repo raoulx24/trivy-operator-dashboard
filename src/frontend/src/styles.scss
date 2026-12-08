@@ -23,7 +23,6 @@
   @import './styles/tailwind.local.css';
 }
 
-
 /* ==========================================================================
    Global elements and Tailwind overrides
    ========================================================================== */
@@ -63,7 +62,6 @@ blockquote p:not(:first-of-type) {
   border-left: 4px solid var(--p-surface-700);
 }
 
-
 /* ==========================================================================
    Layout and responsive utilities
    ========================================================================== */
@@ -96,12 +94,12 @@ p-panel.h-full {
   flex-direction: column !important;
 }
 
-p-panel.h-full [data-pc-section="contentcontainer"] {
+p-panel.h-full [data-pc-section='contentcontainer'] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
 }
 
-p-panel.h-full [data-pc-section="contentwrapper"] {
+p-panel.h-full [data-pc-section='contentwrapper'] {
   flex: 1 1 auto !important;
   height: auto !important;
   display: flex !important;
@@ -109,12 +107,12 @@ p-panel.h-full [data-pc-section="contentwrapper"] {
   min-height: 0 !important;
 }
 
-p-panel.h-full [data-pc-section="content"] {
+p-panel.h-full [data-pc-section='content'] {
   flex: 1 1 auto !important;
   min-height: 0 !important;
 }
 
-p-panel.h-full [data-pc-section="footer"] {
+p-panel.h-full [data-pc-section='footer'] {
   margin-top: auto !important;
   flex-shrink: 0 !important;
 }
@@ -132,7 +130,6 @@ p-card.h-full > .p-card.p-component > .p-card-body > .p-card-content {
   @apply h-full;
 }
 
-
 /* ==========================================================================
    PrimeNG: Dialog
    ========================================================================== */
@@ -144,7 +141,6 @@ p-card.h-full > .p-card.p-component > .p-card-body > .p-card-content {
 p-dialog.tod-dialog-h-full div.p-dialog-content {
   height: 100% !important;
 }
-
 
 /* ==========================================================================
    PrimeNG: Breadcrumb
@@ -173,7 +169,6 @@ p-dialog.tod-dialog-h-full div.p-dialog-content {
   overflow: hidden;
 }
 
-
 /* ==========================================================================
    PrimeNG: Card
    ========================================================================== */
@@ -190,7 +185,6 @@ p-card.small-header .p-card-title {
   font-size: 1rem;
   font-weight: 700;
 }
-
 
 /* ==========================================================================
    PrimeNG: Table and TreeTable
@@ -241,7 +235,6 @@ p-table.p-datatable-xs .p-datatable-thead > tr > th {
   p-columnfilter:not(.tod-active-filter) button {
     color: inherit;
   }
-
 }
 
 // Table row height
@@ -315,7 +308,7 @@ div.p-panelmenu-header-content p-button.tod-text-primary-color button {
 }
 
 tr.p-datatable-row-selected p-button.tod-text-primary-color button.p-button-text:hover,
-div.p-panelmenu-header-content p-button.tod-text-primary-color button.p-button-text:hover{
+div.p-panelmenu-header-content p-button.tod-text-primary-color button.p-button-text:hover {
   background: transparent;
 }
 
@@ -408,7 +401,6 @@ div.p-panelmenu-header-content p-button.tod-text-primary-color button.p-button-t
   color: var(--p-datatable-border-color);
 }
 
-
 /* ==========================================================================
    PrimeNG: ColumnFilter
    ========================================================================== */
@@ -424,7 +416,6 @@ p-columnfilter.tod-active-filter button {
 p-columnfilter.tod-active-filter p-button {
   padding-left: 0.75rem;
 }
-
 
 /* ==========================================================================
    PrimeNG: Button and SplitButton
@@ -445,7 +436,6 @@ p-splitbutton.text-sm {
     font-size: 14px;
   }
 }
-
 
 /* ==========================================================================
    PrimeNG: Select and SelectButton
@@ -542,7 +532,6 @@ input {
   @apply text-sm;
 }
 
-
 /* ==========================================================================
    PrimeNG: Checkbox and ToggleSwitch
    ========================================================================== */
@@ -554,7 +543,6 @@ p-checkbox {
 p-toggleswitch {
   filter: drop-shadow(var(--tod-filter-drop-shadow));
 }
-
 
 /* ==========================================================================
    PrimeNG: Tag
@@ -1688,8 +1676,6 @@ p-multiselect.tod-home-filter-select {
   color: var(--p-datatable-row-color);
 }
 
-
-
 /* ==========================================================================
    PrimeNG: Splitter
    ========================================================================== */
@@ -1760,7 +1746,10 @@ p-splitter.tod-sbom-splitter.tod-splitter-stacked {
 .tod-sbom-views > .tod-sbom-view {
   grid-area: 1 / 1;
   min-width: 0;
-  transition: opacity 250ms ease, transform 250ms ease, visibility 0s linear 0s;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    visibility 0s linear 0s;
 }
 
 .tod-sbom-views > .tod-sbom-view.tod-sbom-view-hidden {
@@ -1768,9 +1757,11 @@ p-splitter.tod-sbom-splitter.tod-splitter-stacked {
   visibility: hidden;
   pointer-events: none;
   transform: translateX(1rem);
-  transition: opacity 250ms ease, transform 250ms ease, visibility 0s linear 250ms;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    visibility 0s linear 250ms;
 }
-
 
 /* ==========================================================================
    PrimeNG: TieredMenu
@@ -1780,7 +1771,6 @@ body > div.p-tieredmenu {
   @apply text-sm;
 }
 
-
 /* ==========================================================================
    PrimeNG: Drawer
    ========================================================================== */
@@ -1789,10 +1779,6 @@ p-drawer .p-drawer-left {
   border-radius: 0 16px 16px 0;
   overflow: hidden;
 }
-
-
-
-
 
 /* ==========================================================================
    Trivy Operator Dashboard: Header popovers (user, theme)
@@ -1854,7 +1840,9 @@ p-drawer .p-drawer-left {
   border: 0;
   border-radius: var(--tod-app-border-radius-sm);
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 
   &:hover {
     color: var(--p-text-color);
@@ -1876,7 +1864,6 @@ p-drawer .p-drawer-left {
   font-weight: var(--tod-menu-item-active-font-weight);
 }
 
-
 /* ==========================================================================
    Angular Material: Icon
    ========================================================================== */
@@ -1892,7 +1879,6 @@ mat-icon.text-xs {
   height: unset;
   width: unset;
 }
-
 
 /* ==========================================================================
    Charts
@@ -1923,7 +1909,6 @@ mat-icon.text-xs {
   padding: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
-
 
 /* ==========================================================================
    Trivy Operator Dashboard: General utilities
@@ -2337,7 +2322,6 @@ p-button.tod-neutral-button button.p-button-text {
   filter: drop-shadow(var(--tod-box-shadow));
 }
 
-
 /* ==========================================================================
    Trivy Operator Dashboard: Scrollers (app-scroller, app-virtual-scroller)
    ========================================================================== */
@@ -2417,7 +2401,6 @@ p-button.tod-neutral-button button.p-button-text {
   align-items: flex-start;
 }
 
-
 /* ==========================================================================
    Trivy Operator Dashboard: Namespace count
    ========================================================================== */
@@ -2427,11 +2410,7 @@ p-button.tod-neutral-button button.p-button-text {
   align-items: center;
   margin-left: 0.25rem;
   padding: 0.125rem 0.375rem;
-  border: 1px solid color-mix(
-    in srgb,
-    var(--p-text-muted-color) 30%,
-    transparent
-  );
+  border: 1px solid color-mix(in srgb, var(--p-text-muted-color) 30%, transparent);
   border-radius: 9999px;
 
   background: var(--tod-namespace-count-bg);
@@ -2478,8 +2457,6 @@ p-button.tod-neutral-button button.p-button-text {
   margin-left: 0;
   box-shadow: var(--tod-box-shadow);
 }
-
-
 
 /* ==========================================================================
    PrimeNG: PanelMenu

@@ -154,7 +154,9 @@ export class GraphDeleteHistory {
           });
       }
     });
-    const emptyParents = this.cy.nodes('.parentNode').filter((x) => x.children().length === 0 && !x.hasClass('deleted'));
+    const emptyParents = this.cy
+      .nodes('.parentNode')
+      .filter((x) => x.children().length === 0 && !x.hasClass('deleted'));
     emptyParents.forEach((parent) => {
       this.host
         .getNodeDataDtos()

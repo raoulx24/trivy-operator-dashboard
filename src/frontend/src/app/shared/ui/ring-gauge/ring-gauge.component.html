@@ -1,46 +1,46 @@
 <div
-  class="gauge"
-  [class.selected]="isSelected()"
   role="button"
   tabindex="0"
-  [attr.aria-pressed]="selectable() ? isSelected() : null"
+  class="gauge"
   [attr.aria-label]="data().label + ', ' + centerText()"
+  [attr.aria-pressed]="selectable() ? isSelected() : null"
+  [class.selected]="isSelected()"
   (click)="toggle()"
   (keydown.enter)="toggle()"
   (keydown.space)="toggle(); $event.preventDefault()"
 >
-  <svg viewBox="0 0 100 100" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+  <svg aria-hidden="true" viewBox="0 0 100 100" [attr.height]="size()" [attr.width]="size()">
     <g class="ring-body">
-      <circle class="track" cx="50" cy="50" [attr.r]="radius()" [attr.stroke-width]="strokeWidth()" />
+      <circle cx="50" cy="50" class="track" [attr.r]="radius()" [attr.stroke-width]="strokeWidth()" />
       @if (percent() > 0) {
         <!-- an arc with new data is re-created (a loop of one), so that its growth runs again when the data is received -->
         @for (key of [arcKey()]; track key) {
           <circle
-            class="arc"
             cx="50"
             cy="50"
+            pathLength="100"
+            class="arc"
             [attr.r]="radius()"
             [attr.stroke-width]="strokeWidth()"
             [attr.stroke]="data().color"
-            pathLength="100"
             [class.grows]="animate()"
-            [style.--arc-length]="percent()"
             [style.--arc-from]="arcFrom() + 'deg'"
-            [style.--grow-time]="animationDuration() + 'ms'"
+            [style.--arc-length]="percent()"
             [style.--grow-delay]="animationDelay() + 'ms'"
+            [style.--grow-time]="animationDuration() + 'ms'"
           />
         }
       }
       @for (key of [arcKey()]; track key) {
         <text
-          class="center tod-chart-label"
+          dominant-baseline="central"
+          text-anchor="middle"
           x="50"
           y="50"
-          text-anchor="middle"
-          dominant-baseline="central"
+          class="center tod-chart-label"
           [class.grows]="animate()"
-          [style.--grow-time]="animationDuration() + 'ms'"
           [style.--grow-delay]="animationDelay() + 'ms'"
+          [style.--grow-time]="animationDuration() + 'ms'"
         >
           {{ centerText() }}
         </text>

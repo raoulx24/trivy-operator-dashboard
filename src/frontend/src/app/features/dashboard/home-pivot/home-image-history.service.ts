@@ -32,7 +32,9 @@ export class HomeImageHistoryService {
   }
 
   private openPage(page: string, digest: string): void {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/open-trivy-rep'], { queryParams: { page, digest } }));
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/open-trivy-rep'], { queryParams: { page, digest } }),
+    );
     window.open(url, '_blank');
   }
 }

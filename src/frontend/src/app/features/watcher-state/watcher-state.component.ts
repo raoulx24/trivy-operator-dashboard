@@ -8,18 +8,25 @@ import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.componen
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { watcherStateColumns } from './watcher-state.constants';
 
-import { DialogModule } from 'primeng/dialog';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { ReportSearchUtils } from '@shared/utils/report-search.utils';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-watcher-state',
   standalone: true,
-  imports: [DialogModule, PageToolbarComponent, PillButtonComponent, SearchBoxComponent, ToolbarDirective, TrivyTableComponent],
+  imports: [
+    DialogModule,
+    PageToolbarComponent,
+    PillButtonComponent,
+    SearchBoxComponent,
+    ToolbarDirective,
+    TrivyTableComponent,
+  ],
   templateUrl: './watcher-state.component.html',
   styleUrl: './watcher-state.component.scss',
 })
@@ -35,7 +42,9 @@ export class WatcherStateComponent extends DataPageBase<WatcherStatusDto> implem
     const term = ReportSearchUtils.normalize(this.search());
     const watchers = this.watchers();
     return term
-      ? watchers.filter((x) => ReportSearchUtils.textsMatch([x.kubernetesObjectType, x.mitigationMessage, x.lastException], term))
+      ? watchers.filter((x) =>
+          ReportSearchUtils.textsMatch([x.kubernetesObjectType, x.mitigationMessage, x.lastException], term),
+        )
       : watchers;
   });
 

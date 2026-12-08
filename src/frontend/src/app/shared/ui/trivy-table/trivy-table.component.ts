@@ -1,15 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { IconComponent } from '@shared/ui/icon/icon.component';
-import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
-import { injectLogger } from '@core/logging/inject-logger';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  afterNextRender,
+  effect,
   ElementRef,
-  effect, inject,
+  inject,
   Injector,
   input,
   model,
@@ -21,36 +18,33 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { injectLogger } from '@core/logging/inject-logger';
+import { IconComponent } from '@shared/ui/icon/icon.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
+import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 
-import { FilterService } from 'primeng/api';
+import { FilterService, MenuItem, SortMeta } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
+import { Menu, MenuModule } from 'primeng/menu';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { Menu, MenuModule } from 'primeng/menu';
-import { MenuItem } from 'primeng/api';
 import { Table, TableModule, TableRowCollapseEvent, TableRowExpandEvent } from 'primeng/table';
-import { SortMeta } from 'primeng/api';
 import { TagModule } from 'primeng/tag';
 import { PopoverDirective } from '../popover/popover.directive';
 
 import { SeverityDto } from '@api/models/severity-dto';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { PersistedTableStateDirective } from './persisted-table-state.directive';
 import { PrimengTableStateUtil } from '../../utils/primeng-table-state.util';
 import { SeverityUtils } from '../../utils/severity.utils';
+import { ImageExploitedTagComponent } from '../vulnerability-id-cell/image-exploited-tag.component';
+import { VulnerabilityIdCellComponent } from '../vulnerability-id-cell/vulnerability-id-cell.component';
+import { ImageUpdateTagComponent } from './image-update-tag.component';
+import { PersistedTableStateDirective } from './persisted-table-state.directive';
 import { TagOptionPipe } from './tag-option.pipe';
 import { TagOption, TagSetName, TrivyTableTagSets } from './trivy-table-tag-sets';
-import { ImageExploitedTagComponent } from '../vulnerability-id-cell/image-exploited-tag.component';
-import { ImageUpdateTagComponent } from './image-update-tag.component';
-import { VulnerabilityIdCellComponent } from '../vulnerability-id-cell/vulnerability-id-cell.component';
-import {
-  MultiHeaderAction,
-  SelectedDtosEvent,
-  TrivyTableColumn,
-  TrivyTableExpandRowData,
-} from './trivy-table.types';
+import { MultiHeaderAction, SelectedDtosEvent, TrivyTableColumn, TrivyTableExpandRowData } from './trivy-table.types';
 
 import { BooleanCssStylePipe } from '../../pipes/boolean-css-style.pipe';
 import { CapitalizeFirstPipe } from '../../pipes/capitalize-first.pipe';
@@ -64,10 +58,9 @@ import { SeverityNamesMaxDisplayPipe } from '../../pipes/severity-names-max-disp
 import { UnPascalCasePipe } from '../../pipes/un-pascal-case.pipe';
 import { VulnerabilityCountPipe } from '../../pipes/vulnerability-count.pipe';
 
+import { SeverityDifCssStyleByIdPipe } from '../../pipes/severity-dif-css-style-by-id.pipe';
 import { ReactiveMap } from '../../utils/reactive-map';
 import { MiniBarChartComponent } from '../mini-bar-chart/mini-bar-chart.component';
-import {SeverityDifCssStyleByIdPipe} from "../../pipes/severity-dif-css-style-by-id.pipe";
-
 
 @Component({
   selector: 'app-trivy-table',
@@ -176,7 +169,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   rowActionRequested = output<{ row: TData; col: string }>();
 
   // models
-  selectedData = model<SelectedDtosEvent<TData>>({selectedDtos: [], source: 'user'});
+  selectedData = model<SelectedDtosEvent<TData>>({ selectedDtos: [], source: 'user' });
 
   // view child
   @ViewChild('trivyTable') trivyTable!: Table;
@@ -268,19 +261,23 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected tableStateKey?: string;
 
   protected internalCsvFileName = signal(this.csvFileName());
-  protected flexStyles = {'display': 'flex', 'flex-direction': 'column', 'flex-grow': '1' };
+  protected flexStyles = { display: 'flex', 'flex-direction': 'column', 'flex-grow': '1' };
   protected _rowExpandMap = new ReactiveMap<TData, TrivyTableExpandRowData<TData>>();
 
   protected trivyTableTotalRecords = computed(() => this.dataDtos().length);
-  protected trivyTableFilteredRecords = signal<number>(this.trivyTableTotalRecords())
+  protected trivyTableFilteredRecords = signal<number>(this.trivyTableTotalRecords());
 
-  protected rowHeightPx = computed(() => { return `${this.rowHeight()}px` });
+  protected rowHeightPx = computed(() => {
+    return `${this.rowHeight()}px`;
+  });
   // distinct values per 'arrayValues' column (comma-joined cells), for its multiselect filter
   protected arrayValueOptions = computed(() => {
     const options = new Map<string, string[]>();
 
     for (const col of this.trivyTableColumns().filter((c) => c.multiSelectType === 'arrayValues')) {
-      const values = this.dataDtos().flatMap((row) => String((row as Record<string, unknown>)[col.field] ?? '').split(','));
+      const values = this.dataDtos().flatMap((row) =>
+        String((row as Record<string, unknown>)[col.field] ?? '').split(','),
+      );
 
       options.set(col.field, [...new Set(values.map((v) => v.trim()).filter(Boolean))].sort());
     }
@@ -304,8 +301,12 @@ export class TrivyTableComponent<TData> implements OnInit {
 
     return options;
   });
-  protected fullRowHeight =computed(() => { return this.rowHeight() + 8 });
-  protected fullRowHeightPx = computed(() => { return `${this.rowHeight() + 8}px` });
+  protected fullRowHeight = computed(() => {
+    return this.rowHeight() + 8;
+  });
+  protected fullRowHeightPx = computed(() => {
+    return `${this.rowHeight() + 8}px`;
+  });
 
   private readonly filterService = inject(FilterService);
   private readonly persistence = inject(PersistenceService);
@@ -404,7 +405,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   onTableClearSelected() {
     this.trivyTable.selection = [];
     this.trivyTable.selectionKeys = {};
-    this.selectedData.set({selectedDtos: [], source: 'user'});
+    this.selectedData.set({ selectedDtos: [], source: 'user' });
   }
 
   protected onTableCollapseAll() {
@@ -446,7 +447,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     if (event) {
       value = this.selectionMode() === 'single' ? [event] : event;
     }
-    this.selectedData.set({selectedDtos: value, source: 'user'});
+    this.selectedData.set({ selectedDtos: value, source: 'user' });
   }
 
   scrollToDto() {
@@ -486,7 +487,10 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   protected onExportToCsv(exportType: string) {
-    this.persistence.setString(PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey(), this.internalCsvFileName());
+    this.persistence.setString(
+      PersistenceService.csvFileNameKeyPrefix + this.csvStorageKey(),
+      this.internalCsvFileName(),
+    );
     switch (exportType) {
       case 'all':
         this.exportVisibleColumnsCsv({ allValues: true });
@@ -687,9 +691,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     const previous = this.lastSortMeta;
     this.lastSortMeta = meta.map((x) => ({ ...x }));
 
-    const removed = meta.find(
-      (x) => x.order === 1 && previous.some((p) => p.field === x.field && p.order === -1),
-    );
+    const removed = meta.find((x) => x.order === 1 && previous.some((p) => p.field === x.field && p.order === -1));
     if (!table || !removed) return false;
 
     this.applySort(meta.filter((x) => x.field !== removed.field));
@@ -775,7 +777,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   protected isTableSorted(): boolean {
-    if (this.trivyTable){
+    if (this.trivyTable) {
       return this.trivyTable.multiSortMeta == null ? false : this.trivyTable.multiSortMeta.length > 0;
     }
     return false;

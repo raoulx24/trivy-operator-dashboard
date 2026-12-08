@@ -1,10 +1,10 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
 import { KubernetesContextsDto } from '@api/models/kubernetes-contexts-dto';
 import { KubernetesContextsService } from '@api/services/kubernetes-contexts.service';
-import { PersistenceService } from '../persistence/persistence.service';
 import { RetryPolicy, retryWithBackoff } from '@shared/utils/retry-policy.utils';
+import { catchError, of } from 'rxjs';
+import { PersistenceService } from '../persistence/persistence.service';
 
 @Injectable({
   providedIn: 'root',

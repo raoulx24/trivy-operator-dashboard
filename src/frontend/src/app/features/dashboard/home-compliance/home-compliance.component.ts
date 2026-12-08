@@ -1,23 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
+import { ButtonModule } from 'primeng/button';
 
 import { HomeComplianceControlDto } from '@api/models/home-compliance-control-dto';
 import { HomeComplianceReportDto } from '@api/models/home-compliance-report-dto';
 import { HomeService } from '@api/services/home.service';
-import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
-import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { RingGaugeComponent } from '@shared/ui/ring-gauge/ring-gauge.component';
 import { RingGaugeData } from '@shared/ui/ring-gauge/ring-gauge.types';
+import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
 interface ShownControls {
   uid: string;
@@ -35,7 +35,16 @@ interface ShownControls {
 @Component({
   selector: 'app-home-compliance',
   standalone: true,
-  imports: [PopoverDirective, HomeWidgetFrameComponent, ButtonModule, IconComponent, NetworkFillComponent, RingGaugeComponent, TrivyBoxComponent, SeverityNameByIdPipe],
+  imports: [
+    PopoverDirective,
+    HomeWidgetFrameComponent,
+    ButtonModule,
+    IconComponent,
+    NetworkFillComponent,
+    RingGaugeComponent,
+    TrivyBoxComponent,
+    SeverityNameByIdPipe,
+  ],
   templateUrl: './home-compliance.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-w-0' },
@@ -122,7 +131,9 @@ export class HomeComplianceComponent extends HomeWidgetBase {
   private readonly worst = rxResource({
     params: () => {
       const reportUid = this.selected();
-      return reportUid === undefined ? undefined : { reportUid, refresh: this.refresh(), localRefresh: this.localRefresh() };
+      return reportUid === undefined
+        ? undefined
+        : { reportUid, refresh: this.refresh(), localRefresh: this.localRefresh() };
     },
     stream: ({ params }) =>
       this.homeService.getHomeComplianceWorstControls({

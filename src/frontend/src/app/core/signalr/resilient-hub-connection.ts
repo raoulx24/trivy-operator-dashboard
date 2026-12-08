@@ -1,8 +1,8 @@
 import { Signal, signal } from '@angular/core';
 import { HttpError, HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 
-import { BoundLogger } from '../logging/log.service';
 import { RetryPolicy } from '@shared/utils/retry-policy.utils';
+import { BoundLogger } from '../logging/log.service';
 
 export interface ResilientHubConnectionOptions {
   // the full url of the hub (the api root + the hub path, so it also works under an ingress path)

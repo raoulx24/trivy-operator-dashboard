@@ -1,15 +1,15 @@
 <app-home-widget-frame
   heading="Package hotspots"
-  [hint]="hint()"
-  [help]="help"
-  [state]="state()"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  [hideNavWhenExpanded]="true"
-  (expandToggle)="toggleExpand()"
-  [refreshable]="true"
-  (refreshRequested)="refreshWidget()"
   [fillGap]="!isExpanded()"
+  [help]="help"
+  [hideNavWhenExpanded]="true"
+  [hint]="hint()"
+  [refreshable]="true"
+  [state]="state()"
+  (expandToggle)="toggleExpand()"
+  (refreshRequested)="refreshWidget()"
 >
   @if (!isExpanded()) {
     <!-- the rows, and the legend right under them -->
@@ -33,11 +33,11 @@
           >
             <span class="flex items-baseline justify-between gap-2 min-w-0">
               <span class="truncate" [todPopover]="row.item.packageKey">{{ row.item.packageName }}</span>
-              <span class="shrink-0 tabular-nums" todPopover="Images with this package"
+              <span todPopover="Images with this package" class="shrink-0 tabular-nums"
                 >{{ row.item.images }} {{ row.item.images === 1 ? 'image' : 'images' }}</span
               >
             </span>
-            <app-meter-group [animate]="true" [todChartTip]="idsMeterTip" [max]="maxIds()" [segments]="row.segments" />
+            <app-meter-group [animate]="true" [max]="maxIds()" [segments]="row.segments" [todChartTip]="idsMeterTip" />
           </button>
         }
       </app-row-scroller>
@@ -46,10 +46,7 @@
   } @else {
     <!-- the layout of the fix waiting widget: on the left the counter, the filter box and the box of the packages (it takes
          the rest of the height and scrolls in it), on the right the selected package; the sort is in the bottom row of the frame -->
-    <div
-      class="grid grid-cols-[minmax(0,1fr)_500px] gap-3 pt-2 flex-1"
-      style="min-height: min(30rem, 70vh)"
-    >
+    <div style="min-height: min(30rem, 70vh)" class="grid grid-cols-[minmax(0,1fr)_500px] gap-3 pt-2 flex-1">
       <!-- the packages -->
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
         <span class="text-xs tod-text-muted-color">{{ filteredRows().length }} packages</span>
@@ -65,35 +62,40 @@
              (few packages) is a network fill; laid out absolutely, so the rows do not make the widget taller -->
         <div class="relative flex-1 min-h-0">
           <div class="absolute inset-0 flex flex-col gap-2">
-          <div class="tod-content-border flex flex-col gap-1 p-2 min-h-0 shrink overflow-hidden">
-            <div class="grid grid-cols-[20rem_minmax(0,1fr)_3rem_3rem] gap-x-3 px-3 text-xs tod-text-muted-color">
-              <span>Package</span>
-              <span>Vulnerability ids</span>
-              <span class="text-right" todPopover="Images with this package">Images</span>
-              <span class="text-right" todPopover="Namespaces with this package">Ns</span>
+            <div class="tod-content-border flex flex-col gap-1 p-2 min-h-0 shrink overflow-hidden">
+              <div class="grid grid-cols-[20rem_minmax(0,1fr)_3rem_3rem] gap-x-3 px-3 text-xs tod-text-muted-color">
+                <span>Package</span>
+                <span>Vulnerability ids</span>
+                <span todPopover="Images with this package" class="text-right">Images</span>
+                <span todPopover="Namespaces with this package" class="text-right">Ns</span>
+              </div>
+              <!-- the rows in the scroller; its box shrinks to its content, so the rows take the width of the room (container units) -->
+              <div style="container-type: inline-size" class="min-h-0 shrink" [style.height.px]="rowsHeight()">
+                <app-scroller direction="vertical" class="block h-full">
+                  <div #rowsHost style="width: calc(100cqw - 1rem)" class="flex flex-col gap-1">
+                    @for (row of filteredRows(); track row.item.packageKey) {
+                      <button
+                        type="button"
+                        class="tod-home-pick-row grid grid-cols-[20rem_minmax(0,1fr)_3rem_3rem] items-center gap-x-3 text-sm text-left"
+                        [class.selected]="row.item.packageKey === selected()?.packageKey"
+                        (click)="select(row.item)"
+                      >
+                        <span class="truncate" [todPopover]="row.item.packageKey">{{ row.item.packageName }}</span>
+                        <app-meter-group
+                          [animate]="animateMeters()"
+                          [max]="maxIds()"
+                          [segments]="row.segments"
+                          [todChartTip]="idsMeterTip"
+                        />
+                        <span class="text-right tabular-nums">{{ row.item.images }}</span>
+                        <span class="text-right tabular-nums tod-text-muted-color">{{ row.item.namespaces }}</span>
+                      </button>
+                    }
+                  </div>
+                </app-scroller>
+              </div>
             </div>
-            <!-- the rows in the scroller; its box shrinks to its content, so the rows take the width of the room (container units) -->
-            <div class="min-h-0 shrink" style="container-type: inline-size" [style.height.px]="rowsHeight()">
-              <app-scroller direction="vertical" class="block h-full">
-                <div #rowsHost class="flex flex-col gap-1" style="width: calc(100cqw - 1rem)">
-                      @for (row of filteredRows(); track row.item.packageKey) {
-                        <button
-                          type="button"
-                          class="tod-home-pick-row grid grid-cols-[20rem_minmax(0,1fr)_3rem_3rem] items-center gap-x-3 text-sm text-left"
-                          [class.selected]="row.item.packageKey === selected()?.packageKey"
-                          (click)="select(row.item)"
-                        >
-                          <span class="truncate" [todPopover]="row.item.packageKey">{{ row.item.packageName }}</span>
-                          <app-meter-group [animate]="animateMeters()" [todChartTip]="idsMeterTip" [max]="maxIds()" [segments]="row.segments" />
-                          <span class="text-right tabular-nums">{{ row.item.images }}</span>
-                          <span class="text-right tabular-nums tod-text-muted-color">{{ row.item.namespaces }}</span>
-                        </button>
-                      }
-                </div>
-              </app-scroller>
-            </div>
-          </div>
-          <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Package hotspots" />
+            <app-network-fill seed="Package hotspots" class="flex-1 min-h-0 -mt-2" />
           </div>
         </div>
       </div>
@@ -122,7 +124,12 @@
                   @for (v of d.versions; track v.version) {
                     <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3.5rem] items-center gap-x-3">
                       <span class="truncate font-mono text-xs" [todPopover]="v.version">{{ v.version }}</span>
-                      <app-meter-group [animate]="true" [todChartTip]="imagesMeterTip" [max]="maxVersionImages()" [segments]="v.segments" />
+                      <app-meter-group
+                        [animate]="true"
+                        [max]="maxVersionImages()"
+                        [segments]="v.segments"
+                        [todChartTip]="imagesMeterTip"
+                      />
                       <span class="text-right tabular-nums text-xs">{{ v.images }} img</span>
                     </div>
                   } @empty {
@@ -145,16 +152,35 @@
           <div class="absolute inset-0">
             <app-trivy-box class="h-full">
               <span boxTitle>Vulnerabilities{{ detail() ? ' (' + detail()!.ids.length + ')' : '' }}</span>
-              <div boxHeader class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sort the vulnerabilities">
-                <app-pill-button label="Severity" [toggle]="true" [active]="sort()?.key === 'severity'" [icon]="sortIcon('severity')" [title]="sortTitle('severity')" (pressed)="toggleSort('severity')" />
-                <app-pill-button label="Name" [toggle]="true" [active]="sort()?.key === 'name'" [icon]="sortIcon('name')" [title]="sortTitle('name')" (pressed)="toggleSort('name')" />
+              <div
+                aria-label="Sort the vulnerabilities"
+                boxHeader
+                role="group"
+                class="flex flex-wrap items-center gap-1.5"
+              >
+                <app-pill-button
+                  label="Severity"
+                  [active]="sort()?.key === 'severity'"
+                  [icon]="sortIcon('severity')"
+                  [title]="sortTitle('severity')"
+                  [toggle]="true"
+                  (pressed)="toggleSort('severity')"
+                />
+                <app-pill-button
+                  label="Name"
+                  [active]="sort()?.key === 'name'"
+                  [icon]="sortIcon('name')"
+                  [title]="sortTitle('name')"
+                  [toggle]="true"
+                  (pressed)="toggleSort('name')"
+                />
               </div>
               <!-- the rows have all the same height, as the scroller needs -->
               <div class="relative h-full">
                 <p-scroller
                   appScrollerResize
-                  class="absolute inset-0"
                   scrollHeight="100%"
+                  class="absolute inset-0"
                   [items]="sortedIds()"
                   [itemSize]="idRowHeight"
                   [style]="{ width: '100%', height: '100%' }"
@@ -174,11 +200,19 @@
                           [value]="id.severityId | severityNameById"
                         />
                         @if (hasCveDetails(id.vulnerabilityId)) {
-                          <app-vulnerability-score-tag label="CVSS" source="cveDetails" [vulnerabilityId]="id.vulnerabilityId" />
+                          <app-vulnerability-score-tag
+                            label="CVSS"
+                            source="cveDetails"
+                            [vulnerabilityId]="id.vulnerabilityId"
+                          />
                         }
                         @let epss = tagLabel(id.vulnerabilityId, 'epss');
                         @if (epss) {
-                          <app-vulnerability-score-tag source="epss" [label]="epss" [vulnerabilityId]="id.vulnerabilityId" />
+                          <app-vulnerability-score-tag
+                            source="epss"
+                            [label]="epss"
+                            [vulnerabilityId]="id.vulnerabilityId"
+                          />
                         }
                         @if (id.isKnownExploited || tagLabel(id.vulnerabilityId, 'exploited')) {
                           <app-home-exploit-tag [vulnerabilityId]="id.vulnerabilityId" />
@@ -221,10 +255,38 @@
     <div frameActions class="flex flex-wrap items-center gap-2">
       <div aria-label="Sort the packages" role="group" class="flex items-center gap-1.5">
         <span class="text-xs tod-text-muted-color">Sort</span>
-        <app-pill-button label="Name" [toggle]="true" [active]="packageSort()?.key === 'name'" [icon]="packageSortIcon('name')" [title]="packageSortTitle('name')" (pressed)="togglePackageSort('name')" />
-        <app-pill-button label="Ids" [toggle]="true" [active]="packageSort()?.key === 'ids'" [icon]="packageSortIcon('ids')" [title]="packageSortTitle('ids')" (pressed)="togglePackageSort('ids')" />
-        <app-pill-button label="Images" [toggle]="true" [active]="packageSort()?.key === 'images'" [icon]="packageSortIcon('images')" [title]="packageSortTitle('images')" (pressed)="togglePackageSort('images')" />
-        <app-pill-button label="Ns" [toggle]="true" [active]="packageSort()?.key === 'namespaces'" [icon]="packageSortIcon('namespaces')" [title]="packageSortTitle('namespaces')" (pressed)="togglePackageSort('namespaces')" />
+        <app-pill-button
+          label="Name"
+          [active]="packageSort()?.key === 'name'"
+          [icon]="packageSortIcon('name')"
+          [title]="packageSortTitle('name')"
+          [toggle]="true"
+          (pressed)="togglePackageSort('name')"
+        />
+        <app-pill-button
+          label="Ids"
+          [active]="packageSort()?.key === 'ids'"
+          [icon]="packageSortIcon('ids')"
+          [title]="packageSortTitle('ids')"
+          [toggle]="true"
+          (pressed)="togglePackageSort('ids')"
+        />
+        <app-pill-button
+          label="Images"
+          [active]="packageSort()?.key === 'images'"
+          [icon]="packageSortIcon('images')"
+          [title]="packageSortTitle('images')"
+          [toggle]="true"
+          (pressed)="togglePackageSort('images')"
+        />
+        <app-pill-button
+          label="Ns"
+          [active]="packageSort()?.key === 'namespaces'"
+          [icon]="packageSortIcon('namespaces')"
+          [title]="packageSortTitle('namespaces')"
+          [toggle]="true"
+          (pressed)="togglePackageSort('namespaces')"
+        />
       </div>
       <ng-container *ngTemplateOutlet="legend; context: { withImages: false }" />
     </div>
@@ -248,17 +310,25 @@
 <!-- the popover of a segment of a meter: what it is, how many ids, and its share -->
 <ng-template #idsMeterTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
-    <div>{{ ctx.value }}{{ ctx.max !== undefined ? " of " + ctx.max : "" }} ids</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
+    <div>{{ ctx.value }}{{ ctx.max !== undefined ? ' of ' + ctx.max : '' }} ids</div>
+    <div class="tod-text-inverted-muted-color">
+      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total
+    </div>
   </div>
 </ng-template>
 
 <!-- the popover of a segment of a meter: what it is, how many images, and its share -->
 <ng-template #imagesMeterTip let-ctx>
   <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title"><span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}</div>
-    <div>{{ ctx.value }}{{ ctx.max !== undefined ? " of " + ctx.max : "" }} images</div>
-    <div class="tod-text-inverted-muted-color">{{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total</div>
+    <div class="tod-tip-row tod-tip-title">
+      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
+    </div>
+    <div>{{ ctx.value }}{{ ctx.max !== undefined ? ' of ' + ctx.max : '' }} images</div>
+    <div class="tod-text-inverted-muted-color">
+      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total
+    </div>
   </div>
 </ng-template>

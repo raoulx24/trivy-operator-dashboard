@@ -1,10 +1,10 @@
-import { DialogModule } from 'primeng/dialog';
-import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
-import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 import { Component, input, model, output } from '@angular/core';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
-import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
 import { CompareSearchSpec } from '@shared/utils/report-search.utils';
+import { DialogModule } from 'primeng/dialog';
+import { GenericReportsCompareComponent } from '../generic-reports-compare/generic-reports-compare.component';
+import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
+import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
 
 @Component({
   selector: 'app-trivy-reports-compare-dialog',

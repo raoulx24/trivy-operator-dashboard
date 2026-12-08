@@ -1,40 +1,44 @@
 <div class="grid grid-cols-12 gap-2 items-stretch">
   <!-- Namespace selector -->
   <div class="flex w-full" [ngClass]="firstOptionWider() ? 'col-span-8' : 'col-span-4'">
-    <p-select class="text-sm w-full"
-              [appendTo]="firstOverlayAppendTo()"
-              [ngClass]="selectClass()"
-              [panelStyleClass]="panelStyleClass()"
-              [disabled]="disabled() || firstUniqueOptions().length < 2"
-              [filter]="true"
-              [ngModel]="selectedFirstOption()"
-              [options]="firstUniqueOptions()"
-              [placeholder]="firstOptionPlaceholder()"
-              [showClear]="true"
-              (ngModelChange)="selectedFirstOption.set($event)" />
+    <p-select
+      class="text-sm w-full"
+      [appendTo]="firstOverlayAppendTo()"
+      [disabled]="disabled() || firstUniqueOptions().length < 2"
+      [filter]="true"
+      [ngClass]="selectClass()"
+      [ngModel]="selectedFirstOption()"
+      [options]="firstUniqueOptions()"
+      [panelStyleClass]="panelStyleClass()"
+      [placeholder]="firstOptionPlaceholder()"
+      [showClear]="true"
+      (ngModelChange)="selectedFirstOption.set($event)"
+    />
   </div>
 
   <!-- Image selector -->
   <div class="flex items-center gap-2 justify-center" [ngClass]="firstOptionWider() ? 'col-span-4' : 'col-span-8'">
-    <p-select appendTo="body"
-              optionLabel="secondOption"
-              filterBy="secondOption,secondOptionDetail"
-              class="text-sm w-full"
-              [ngClass]="selectClass()"
-              [panelStyleClass]="panelStyleClass()"
-              [disabled]="disabled() || firstUniqueOptions().length === 0"
-              [filter]="true"
-              [ngModel]="selectedDto()"
-              [options]="filteredPairedOptions()"
-              [placeholder]="secondOptionPlaceholder()"
-              [showClear]="true"
-              (ngModelChange)="setUid($event?.uid)" >
+    <p-select
+      appendTo="body"
+      filterBy="secondOption,secondOptionDetail"
+      optionLabel="secondOption"
+      class="text-sm w-full"
+      [disabled]="disabled() || firstUniqueOptions().length === 0"
+      [filter]="true"
+      [ngClass]="selectClass()"
+      [ngModel]="selectedDto()"
+      [options]="filteredPairedOptions()"
+      [panelStyleClass]="panelStyleClass()"
+      [placeholder]="secondOptionPlaceholder()"
+      [showClear]="true"
+      (ngModelChange)="setUid($event?.uid)"
+    >
       <ng-template let-pairedOptionsDto pTemplate="item">
         <div class="flex items-center gap-2 w-full overflow-visible text-sm">
           @if (pairedOptionsDto.group) {
             <p-tag rounded [value]="pairedOptionsDto.group" />
           }
-          <div class="truncate whitespace-nowrap ">{{ pairedOptionsDto.secondOption }}</div>
+          <div class="truncate whitespace-nowrap">{{ pairedOptionsDto.secondOption }}</div>
           @if (pairedOptionsDto.secondOptionDetail) {
             <!-- opacity, not a muted color: it keeps the option's own color, also on the selected option's background -->
             <div class="truncate whitespace-nowrap font-mono text-xs opacity-70">
@@ -44,7 +48,10 @@
           @if (pairedOptionsDto.icon) {
             <div class="ml-auto">
               <p-tag rounded class="flex items-center text-xs">
-                <app-icon class="text-xs align-middle inline-block tod-text-contrast-color" [name]="pairedOptionsDto.icon" />
+                <app-icon
+                  class="text-xs align-middle inline-block tod-text-contrast-color"
+                  [name]="pairedOptionsDto.icon"
+                />
               </p-tag>
             </div>
           }

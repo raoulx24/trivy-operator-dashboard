@@ -1,5 +1,11 @@
 @if (width() > 0 && cells().length > 0) {
-  <svg role="img" class="matrix-heatmap" [style.--lit-fade]="fade() + 'ms'" [attr.height]="height()" [attr.width]="width()">
+  <svg
+    role="img"
+    class="matrix-heatmap"
+    [attr.height]="height()"
+    [attr.width]="width()"
+    [style.--lit-fade]="fade() + 'ms'"
+  >
     @if (showColumnLabels()) {
       @for (label of columnLabels(); track $index) {
         <text
@@ -25,13 +31,13 @@
         class="cell-group"
         [class.has-value]="cell.value > 0"
         [class.lit]="cell.litDelay !== null"
-        [style.--lit-delay]="cell.litDelay !== null ? cell.litDelay + 'ms' : null"
         [class.selectable]="cell.selectable"
         [class.selected]="cell.selected"
+        [style.--lit-delay]="cell.litDelay !== null ? cell.litDelay + 'ms' : null"
         (click)="onCellClick(cell)"
         (mouseenter)="tipShow.emit({ context: cell, event: $event })"
-        (mousemove)="tipMove.emit($event)"
         (mouseleave)="tipHide.emit()"
+        (mousemove)="tipMove.emit($event)"
       >
         <rect
           class="cell level-{{ cell.level }}"
@@ -97,4 +103,3 @@
     </span>
   </div>
 }
-

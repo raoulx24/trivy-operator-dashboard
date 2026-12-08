@@ -9,9 +9,9 @@ import {
   ViewContainerRef,
   effect,
   inject,
-  untracked,
   input,
   output,
+  untracked,
 } from '@angular/core';
 
 import cytoscape, { LayoutOptions, NodeSingular } from 'cytoscape';
@@ -31,10 +31,9 @@ import { buildElements } from './cytoscape-graph.elements';
 import { GraphHighlighter } from './cytoscape-graph.highlighter';
 import { buildLayoutOptions } from './cytoscape-graph.layout';
 import { DEFAULT_ROOT_NODE_ID, GraphNavigation } from './cytoscape-graph.navigation';
-import { buildStyles } from './cytoscape-graph.styles';
+import { SEVERITY_BADGE_CLASS, buildStyles } from './cytoscape-graph.styles';
 import { DarkLightMode, GRAPH_THEMES, readSeverityBadgeColors } from './cytoscape-graph.theme';
 import { DeletedNodes, NodeDataDto } from './cytoscape-graph.types';
-import { SEVERITY_BADGE_CLASS } from './cytoscape-graph.styles';
 
 import { DarkModeService } from '@core/services/dark-mode.service';
 

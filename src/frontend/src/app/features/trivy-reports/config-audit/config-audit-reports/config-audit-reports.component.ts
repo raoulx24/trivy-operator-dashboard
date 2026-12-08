@@ -4,6 +4,7 @@ import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
 import { ConfigAuditReportDto } from '@api/models/config-audit-report-dto';
 import { ConfigAuditReportService } from '@api/services/config-audit-report.service';
+import { namespacedColumns } from '@shared/constants/generic.constants';
 import { GenericMasterDetailComponent } from '@shared/ui/generic-master-detail/generic-master-detail.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import {
@@ -12,18 +13,15 @@ import {
   configAuditReportCompareSearchSpec,
   configAuditReportDetailColumns,
 } from '../config-audit-reports.constants';
-import { namespacedColumns } from '@shared/constants/generic.constants';
 
-import { DialogModule } from 'primeng/dialog';
-import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
-import {
-  TrivyReportsCompareDialogComponent
-} from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
-import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
+import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
+import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-config-audit-reports',
@@ -77,13 +75,13 @@ export class ConfigAuditReportsComponent
   }
 
   protected override prepareCompareDataDtos(): PairedOptionsDto[] {
-  return this.dataDtos
-    .filter((tr) => this.hasSeverities(tr))
-    .map((tr) => ({
-      uid: tr.uid ?? '',
-      firstOption: tr.resourceNamespace ?? '',
-      secondOption: tr.resourceName,
-      group: tr.resourceKind,
-    }));
-}
+    return this.dataDtos
+      .filter((tr) => this.hasSeverities(tr))
+      .map((tr) => ({
+        uid: tr.uid ?? '',
+        firstOption: tr.resourceNamespace ?? '',
+        secondOption: tr.resourceName,
+        group: tr.resourceKind,
+      }));
+  }
 }

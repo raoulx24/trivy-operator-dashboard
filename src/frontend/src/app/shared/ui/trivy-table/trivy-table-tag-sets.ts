@@ -2,13 +2,7 @@ import { SemaphoreStatusUtils } from '../../utils/semaphore-status.utils';
 import { EOL_STATE_COLORS, EOL_STATE_LABELS, EOL_STATE_ORDER } from '../eol-runway/eol-runway.state';
 
 export type TagSetName =
-  | 'semaphore'
-  | 'boolean'
-  | 'logLevel'
-  | 'vrHistoryStatus'
-  | 'eolState'
-  | 'scanState'
-  | 'imageUpdateCheck';
+  'semaphore' | 'boolean' | 'logLevel' | 'vrHistoryStatus' | 'eolState' | 'scanState' | 'imageUpdateCheck';
 
 export interface TagOption {
   value: string | boolean | number;
@@ -30,7 +24,9 @@ const semaphoreOption = (value: string, semaphoreName: string = value, label: st
 const booleanOption = (value: boolean, label: string): TagOption => ({
   value,
   label,
-  style: { background: getComputedStyle(document.documentElement).getPropertyValue(`--p-${value ? 'blue' : 'gray'}-400`) },
+  style: {
+    background: getComputedStyle(document.documentElement).getPropertyValue(`--p-${value ? 'blue' : 'gray'}-400`),
+  },
   icon: value ? 'pi pi-verified' : 'pi pi-times-circle',
 });
 
@@ -106,7 +102,9 @@ export class TrivyTableTagSets {
   // falls back to a neutral-looking option for values outside the set (e.g. a status added later)
   static resolve(tagSet: TagSetName, value: unknown): TagOption {
     const options = this.getOptions(tagSet);
-    const found = options.find((x) => x.value === value || String(x.value).toLowerCase() === String(value).toLowerCase());
+    const found = options.find(
+      (x) => x.value === value || String(x.value).toLowerCase() === String(value).toLowerCase(),
+    );
     return found ?? { value: value as string, label: String(value ?? 'N/A'), style: options[options.length - 1].style };
   }
 }

@@ -1,13 +1,15 @@
-  <p-dialog closable="true"
-            closeOnEscape="true"
-            dismissableMask="true"
-            maximizable="true"
-            resizable="true"
-            [focusOnShow]="false"
-            [header]="title()"
-            [modal]="true"
-            [style]="{ width: '70rem', maxWidth: '95vw', height: '95vh' }"
-            [visible]="isVisible()"
-            (visibleChange)="isVisible.set($event)" >
-    <app-image-overview [imageDigest]="digest()" />
-  </p-dialog>
+<p-dialog
+  closable="true"
+  closeOnEscape="true"
+  dismissableMask="true"
+  maximizable="true"
+  resizable="true"
+  [focusOnShow]="false"
+  [header]="title()"
+  [modal]="true"
+  [style]="{ width: '70rem', maxWidth: '95vw', height: '95vh' }"
+  [visible]="isVisible()"
+  (visibleChange)="isVisible.set($event)"
+>
+  <app-image-overview [imageDigest]="digest()" />
+</p-dialog>

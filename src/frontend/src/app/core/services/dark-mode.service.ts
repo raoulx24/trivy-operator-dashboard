@@ -54,10 +54,12 @@ export class DarkModeService {
       const { x, y } = this.revealOrigin ?? { x: window.innerWidth, y: 0 };
       this.revealOrigin = undefined;
       // feather: at most REVEAL_FEATHER_PX, but never more than 25% of the viewport diagonal (small windows)
-      const feather = Math.min(DarkModeService.REVEAL_FEATHER_PX, 0.5 * Math.hypot(window.innerWidth, window.innerHeight));
+      const feather = Math.min(
+        DarkModeService.REVEAL_FEATHER_PX,
+        0.5 * Math.hypot(window.innerWidth, window.innerHeight),
+      );
       // the fully opaque part (radius - feather) must reach the farthest corner
-      const maxRadius =
-        Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + feather;
+      const maxRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + feather;
 
       root.style.setProperty('--tod-reveal-x', `${x}px`);
       root.style.setProperty('--tod-reveal-y', `${y}px`);

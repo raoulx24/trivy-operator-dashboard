@@ -30,20 +30,20 @@ const LINKS: Record<HomeImageLinkKind, { icon: string; title: string }> = {
     @for (digest of digests(); track digest) {
       @for (kind of orderedKinds(); track kind) {
         @if (kind !== 'updates' || hasUpdate(digest)) {
-        <p-button
-          class="text-sm tod-button-compact tod-icon-button inline-flex"
-          size="small"
-          severity="secondary"
-          [text]="true"
-          [rounded]="true"
-          [ariaLabel]="title(kind, digest)"
-          [todPopover]="title(kind, digest)"
-          (onClick)="open(kind, digest)"
-        >
-          <ng-template #icon>
-            <app-icon [name]="links[kind].icon" />
-          </ng-template>
-        </p-button>
+          <p-button
+            class="text-sm tod-button-compact tod-icon-button inline-flex"
+            [text]="true"
+            [rounded]="true"
+            [ariaLabel]="title(kind, digest)"
+            [todPopover]="title(kind, digest)"
+            (onClick)="open(kind, digest)"
+            size="small"
+            severity="secondary"
+          >
+            <ng-template #icon>
+              <app-icon [name]="links[kind].icon" />
+            </ng-template>
+          </p-button>
         }
       }
     }

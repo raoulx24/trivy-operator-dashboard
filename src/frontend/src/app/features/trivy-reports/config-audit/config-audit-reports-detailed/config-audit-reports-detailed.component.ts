@@ -3,13 +3,13 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ConfigAuditReportDenormalizedDto } from '@api/models/config-audit-report-denormalized-dto';
 import { ConfigAuditReportService } from '@api/services/config-audit-report.service';
 
-import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
+import { namespacedColumns } from '@shared/constants/generic.constants';
 import { DetailedPageToolbarComponent } from '@shared/ui/page-toolbar/detailed-page-toolbar.component';
+import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { configAuditReportDenormalizedColumns } from '../config-audit-reports.constants';
-import { namespacedColumns } from '@shared/constants/generic.constants';
-import { NamespacedDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 
 @Component({
   selector: 'app-config-audit-reports-detailed',

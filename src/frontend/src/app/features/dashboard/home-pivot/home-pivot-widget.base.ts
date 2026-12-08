@@ -1,4 +1,15 @@
-import { Directive, Injector, Signal, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Directive,
+  Injector,
+  Signal,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { ActivityHeatmapDayDto } from '@shared/ui/activity-heatmap/activity-heatmap.types';
 import { VirtualScrollerComponent } from '@shared/ui/virtual-scroller/virtual-scroller.component';

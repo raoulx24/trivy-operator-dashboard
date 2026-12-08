@@ -13,7 +13,7 @@ export class SeverityUtils {
     { id: 3, name: 'LOW', short: 'LOW', isTrivySeverity: true },
     { id: 4, name: 'UNKNOWN', short: 'UNK', isTrivySeverity: true },
     { id: 5, name: 'NONE', short: 'NON', isTrivySeverity: true },
-    { id: 8, name: 'N/A', short: 'NA', isTrivySeverity: false},
+    { id: 8, name: 'N/A', short: 'NA', isTrivySeverity: false },
   ];
   static severityShortDtos: ReadonlyArray<SeverityExtendedDto> = [
     { id: 0, name: 'CRITICAL', short: 'CRIT', isTrivySeverity: true },
@@ -84,8 +84,7 @@ export class SeverityUtils {
   }
 
   public static getCapitalizedName(severityId: number): string {
-    if (severityId === 8)
-      return SeverityUtils.getName(severityId);
+    if (severityId === 8) return SeverityUtils.getName(severityId);
     const severityName = SeverityUtils.getName(severityId).toLowerCase();
     return this.getCapitalizedString(severityName);
   }
@@ -102,8 +101,9 @@ export class SeverityUtils {
 
   public static getSeverityIds(onlyTrivy: boolean = true): number[] {
     return this.severityDtos
-      .filter(x => x.isTrivySeverity || !onlyTrivy)
-      .map((x) => x.id).sort((a, b) => a - b);
+      .filter((x) => x.isTrivySeverity || !onlyTrivy)
+      .map((x) => x.id)
+      .sort((a, b) => a - b);
   }
 
   public static getNames(severityIds: number[], maxDisplay?: number): string {

@@ -5,19 +5,19 @@ import { ClusterSbomReportDto } from '@api/models/cluster-sbom-report-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { ClusterSbomReportService } from '@api/services/cluster-sbom-report.service';
 
-import { TreeNode } from 'primeng/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
+import { TreeNode } from 'primeng/api';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 
+import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TreeTableModule } from 'primeng/treetable';
-import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 
 @Component({
   selector: 'app-cluster-sbom-reports',
@@ -41,7 +41,6 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
   selectedImageId?: string;
   selectedClusterSbomReportDto?: ClusterSbomReportDto;
 
-
   // region dialog related vars
   isSbomReportOverviewDialogVisible = signal<boolean>(false);
   sbomReportDetailStatistics: Array<number | undefined> = [];
@@ -55,8 +54,7 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
   private readonly service = inject(ClusterSbomReportService);
   private readonly router = inject(Router);
 
-  protected override dataDtosLoader =
-    () => this.service.getClusterSbomReportMinimalDtos();
+  protected override dataDtosLoader = () => this.service.getClusterSbomReportMinimalDtos();
 
   ngOnInit() {
     this.initialize();

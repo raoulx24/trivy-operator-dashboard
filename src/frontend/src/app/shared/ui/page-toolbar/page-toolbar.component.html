@@ -175,11 +175,11 @@
         severity="secondary"
         size="small"
         class="inline-flex shrink-0"
-        [todPopover]="changedFilters().length ? 'Changed: ' + changedFilters().join('; ') : 'The controls of the page'"
         [badge]="changedCount() ? changedCount().toString() : undefined"
         [raised]="true"
         [rounded]="true"
         [text]="true"
+        [todPopover]="changedFilters().length ? 'Changed: ' + changedFilters().join('; ') : 'The controls of the page'"
         (onClick)="allPopover.toggle($event)"
       />
     </div>
@@ -205,11 +205,11 @@
               size="small"
               class="tod-button-compact tod-icon-button inline-flex"
               [ariaLabel]="s.caption()"
-              [todPopover]="s.caption()"
               [icon]="s.icon()"
               [raised]="true"
               [rounded]="true"
               [text]="true"
+              [todPopover]="s.caption()"
               (onClick)="subjectPopover.toggle($event)"
             />
           </div>
@@ -234,11 +234,11 @@
               severity="secondary"
               size="small"
               class="inline-flex shrink-0"
-              [todPopover]="changedFilters().length ? 'Changed: ' + changedFilters().join('; ') : 'Filters'"
               [badge]="changedCount() ? changedCount().toString() : undefined"
               [raised]="true"
               [rounded]="true"
               [text]="true"
+              [todPopover]="changedFilters().length ? 'Changed: ' + changedFilters().join('; ') : 'Filters'"
               (onClick)="filtersPopover.toggle($event)"
             />
           </div>
@@ -274,12 +274,12 @@
                 size="small"
                 class="tod-button-compact tod-icon-button inline-flex"
                 [ariaLabel]="action.label"
-                [todPopover]="action.title ?? action.label"
                 [disabled]="!!action.disabled"
                 [icon]="action.icon"
                 [raised]="true"
                 [rounded]="true"
                 [text]="true"
+                [todPopover]="action.title ?? action.label"
                 (onClick)="onActionClick(action, $event)"
               />
             } @else {

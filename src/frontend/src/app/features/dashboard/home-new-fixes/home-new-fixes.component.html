@@ -1,15 +1,15 @@
 <app-home-widget-frame
   heading="Fixes now available"
-  [help]="help"
-  [hint]="hint()"
-  [state]="state()"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  [hideNavWhenExpanded]="true"
-  (expandToggle)="toggleExpand()"
-  [refreshable]="true"
-  (refreshRequested)="refreshWidget()"
   [fillGap]="!isExpanded()"
+  [help]="help"
+  [hideNavWhenExpanded]="true"
+  [hint]="hint()"
+  [refreshable]="true"
+  [state]="state()"
+  (expandToggle)="toggleExpand()"
+  (refreshRequested)="refreshWidget()"
 >
   @if (!isExpanded()) {
     @if (allItems().length === 0 && state().isAvailable) {
@@ -18,28 +18,47 @@
       <div class="flex flex-col gap-3 pt-2">
         <div class="flex items-baseline gap-2">
           <span class="text-3xl font-semibold">{{ t.vulnerabilityIds }}</span>
-          <span class="tod-text-muted-color">ids now fixable on <span class="tod-headline-num">{{ t.images }}</span> {{ t.images === 1 ? 'image' : 'images' }}, {{ windowDays() }}</span>
+          <span class="tod-text-muted-color"
+            >ids now fixable on <span class="tod-headline-num">{{ t.images }}</span>
+            {{ t.images === 1 ? 'image' : 'images' }}, {{ windowDays() }}</span
+          >
           @if (earlierIds() > 0) {
-            <span class="text-xs tod-text-muted-color" todPopover="New fix ids on the days before the window (an id on several days counts on each)">· {{ earlierIds() }} more before</span>
+            <span
+              todPopover="New fix ids on the days before the window (an id on several days counts on each)"
+              class="text-xs tod-text-muted-color"
+              >· {{ earlierIds() }} more before</span
+            >
           }
         </div>
         <app-stacked-bar-chart
           [animate]="true"
-          [columns]="strip().columns"
-          [series]="stripSeries"
-          [highlightFrom]="strip().highlightFrom"
           [clickable]="true"
+          [columns]="strip().columns"
+          [highlightFrom]="strip().highlightFrom"
+          [series]="stripSeries"
           [todChartTip]="columnTip"
           (columnClicked)="onBarClicked($event)"
         />
         <div class="flex flex-wrap gap-2">
           @for (chip of chips(); track chip.name) {
-            <button type="button" class="cursor-pointer" [attr.aria-label]="'Show the first id fixed by ' + chip.name" (click)="openPackage(chip.name)">
-              <p-tag severity="success" [rounded]="true" [value]="chip.name + ' ' + chip.count + (chip.count === 1 ? ' id' : ' ids')" />
+            <button
+              type="button"
+              class="cursor-pointer"
+              [attr.aria-label]="'Show the first id fixed by ' + chip.name"
+              (click)="openPackage(chip.name)"
+            >
+              <p-tag
+                severity="success"
+                [rounded]="true"
+                [value]="chip.name + ' ' + chip.count + (chip.count === 1 ? ' id' : ' ids')"
+              />
             </button>
           }
         </div>
-        <span class="text-xs tod-text-muted-color">Bars: new fixes per day, the highlighted days are the window. Chips: the packages that fix the most ids, the ones to bump.</span>
+        <span class="text-xs tod-text-muted-color"
+          >Bars: new fixes per day, the highlighted days are the window. Chips: the packages that fix the most ids, the
+          ones to bump.</span
+        >
       </div>
     }
   } @else {
@@ -47,16 +66,39 @@
          selected id: on the height, in two halves, the namespaces with the images, and the packages -->
     <div
       class="grid gap-3 pt-2 flex-1"
-      [style.min-height]="expandedHeight"
       [style.grid-template-columns]="(collapsedWidth() ?? 384) * 0.525 + 'px minmax(0, 1fr)'"
+      [style.min-height]="expandedHeight"
     >
       <div class="tod-content-border flex flex-col gap-2 p-2 min-h-0">
-        <div class="text-xs tod-text-muted-color">{{ items().length }} of {{ totals()?.vulnerabilityIds ?? 0 }} ids Â· {{ sortLabel() }}</div>
+        <div class="text-xs tod-text-muted-color">
+          {{ items().length }} of {{ totals()?.vulnerabilityIds ?? 0 }} ids Â· {{ sortLabel() }}
+        </div>
         <ng-container *ngTemplateOutlet="filterBox" />
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sort the list">
-          <app-pill-button label="Moment" [toggle]="true" [active]="sort()?.key === 'moment'" [icon]="sortIcon('moment')" [title]="sortTitle('moment')" (pressed)="toggleSort('moment')" />
-          <app-pill-button label="Severity" [toggle]="true" [active]="sort()?.key === 'severity'" [icon]="sortIcon('severity')" [title]="sortTitle('severity')" (pressed)="toggleSort('severity')" />
-          <app-pill-button label="Name" [toggle]="true" [active]="sort()?.key === 'name'" [icon]="sortIcon('name')" [title]="sortTitle('name')" (pressed)="toggleSort('name')" />
+        <div aria-label="Sort the list" role="group" class="flex flex-wrap items-center gap-1.5">
+          <app-pill-button
+            label="Moment"
+            [active]="sort()?.key === 'moment'"
+            [icon]="sortIcon('moment')"
+            [title]="sortTitle('moment')"
+            [toggle]="true"
+            (pressed)="toggleSort('moment')"
+          />
+          <app-pill-button
+            label="Severity"
+            [active]="sort()?.key === 'severity'"
+            [icon]="sortIcon('severity')"
+            [title]="sortTitle('severity')"
+            [toggle]="true"
+            (pressed)="toggleSort('severity')"
+          />
+          <app-pill-button
+            label="Name"
+            [active]="sort()?.key === 'name'"
+            [icon]="sortIcon('name')"
+            [title]="sortTitle('name')"
+            [toggle]="true"
+            (pressed)="toggleSort('name')"
+          />
         </div>
 
         @if (allItems().length === 0 && state().isAvailable) {
@@ -67,8 +109,8 @@
         <div class="relative flex-1 min-h-0">
           <p-scroller
             appScrollerResize
-            class="absolute inset-0"
             scrollHeight="100%"
+            class="absolute inset-0"
             [items]="items()"
             [itemSize]="rowHeight"
             [style]="{ width: '100%', height: '100%' }"
@@ -77,8 +119,8 @@
               <div
                 class="px-2 py-2 cursor-pointer overflow-hidden border-[var(--p-content-border-color)]"
                 [class.border-b]="!options.last"
-                [style.height.px]="rowHeight"
                 [class.tod-selected-item]="item.vulnerabilityId === selectedId()"
+                [style.height.px]="rowHeight"
                 (click)="select(item)"
               >
                 <ng-container *ngTemplateOutlet="rowBody; context: { $implicit: item, inList: true }" />
@@ -96,10 +138,10 @@
           <app-trivy-box>
             <span boxTitle>Selected</span>
             <app-home-selected-nodes
-              [package]="selectedPackage()"
+              [extraLabel]="selectedLabel"
               [image]="selectedImage()"
               [namespace]="selectedNamespace()"
-              [extraLabel]="selectedLabel"
+              [package]="selectedPackage()"
             />
           </app-trivy-box>
 
@@ -107,24 +149,27 @@
           <div class="relative min-h-0 min-w-0">
             <div class="absolute inset-0">
               <app-trivy-box class="h-full">
-                <span boxTitle>Where it runs ({{ d.packages.length }} {{ d.packages.length === 1 ? 'package' : 'packages' }}, {{ d.images }} {{ d.images === 1 ? 'image' : 'images' }}, {{ d.namespaces }} ns)</span>
+                <span boxTitle
+                  >Where it runs ({{ d.packages.length }} {{ d.packages.length === 1 ? 'package' : 'packages' }},
+                  {{ d.images }} {{ d.images === 1 ? 'image' : 'images' }}, {{ d.namespaces }} ns)</span
+                >
                 <!-- the graph is in the middle of the box (it can be lower than it) -->
                 <div #graphHost class="relative h-full">
                   <!-- absolute, so the graph does not make the box taller: it has the height of the box and scrolls inside -->
                   <div class="absolute inset-0 flex flex-col justify-center">
-                  <app-layered-graph
-                    [todChartTip]="nodeTip"
-                    [todChartTipOptions]="{ delay: 400 }"
-                    class="block"
-                    [columns]="graphColumns()"
-                    [nodes]="graphData().nodes"
-                    [edges]="graphData().edges"
-                    [selectable]="true"
-                    [maxHeight]="graphHeight()"
-                    [multiSelect]="true"
-                    [selectedNodes]="selectedNodes()"
-                    (selectedNodesChange)="onGraphSelect($event)"
-                  />
+                    <app-layered-graph
+                      class="block"
+                      [columns]="graphColumns()"
+                      [edges]="graphData().edges"
+                      [maxHeight]="graphHeight()"
+                      [multiSelect]="true"
+                      [nodes]="graphData().nodes"
+                      [selectable]="true"
+                      [selectedNodes]="selectedNodes()"
+                      [todChartTip]="nodeTip"
+                      [todChartTipOptions]="{ delay: 400 }"
+                      (selectedNodesChange)="onGraphSelect($event)"
+                    />
                   </div>
                 </div>
               </app-trivy-box>
@@ -150,9 +195,14 @@
   <!-- the controls of the expanded widget, in the bottom row of the frame: the selections in the lists filter each other -->
   @if (isExpanded()) {
     <div frameActions class="flex items-center gap-2">
-      <app-pill-button label="Clear filters" icon="pi-filter-slash" [disabled]="!isFiltered()" (pressed)="clearAllFilters()" />
+      <app-pill-button
+        icon="pi-filter-slash"
+        label="Clear filters"
+        [disabled]="!isFiltered()"
+        (pressed)="clearAllFilters()"
+      />
 
-      <app-pill-button label="Show all" icon="pi-list" (pressed)="showAllDialog.set(true)" />
+      <app-pill-button icon="pi-list" label="Show all" (pressed)="showAllDialog.set(true)" />
 
       <!-- the day of the list; it offers the days of the rows that match the filter box -->
       <app-home-day-select [options]="dayOptions()" [(day)]="selectedDay" />
@@ -167,19 +217,19 @@
 
 @if (showAllDialog()) {
   <app-trivy-table-dialog
-    stateKey="Home New Fixes All"
     csvFileName="Fixes now available"
-    [isExportCsvVisible]="true"
+    stateKey="Home New Fixes All"
     title="Fixes now available: all rows"
     width="90rem"
     [columns]="allRowsColumns"
     [dataDtos]="allRows()"
+    [isExportCsvVisible]="true"
     [(isVisible)]="showAllDialog"
     (rowActionRequested)="onAllRowsAction($event)"
   />
 }
 <!-- a row of the list: in the collapsed widget (the id is a button) and in the list of the expanded one (the whole row is) -->
-<ng-template #rowBody let-item let-inList="inList">
+<ng-template #rowBody let-inList="inList" let-item>
   <div class="flex flex-col gap-1.5 px-1 text-sm">
     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
       @if (inList) {
@@ -204,7 +254,9 @@
         <app-vulnerability-score-tag label="CVSS" source="cveDetails" [vulnerabilityId]="item.vulnerabilityId" />
       }
       <ng-container *ngTemplateOutlet="epssTag; context: { $implicit: item.vulnerabilityId }" />
-      <ng-container *ngTemplateOutlet="exploitedTag; context: { $implicit: item.vulnerabilityId, known: item.isKnownExploited }" />
+      <ng-container
+        *ngTemplateOutlet="exploitedTag; context: { $implicit: item.vulnerabilityId, known: item.isKnownExploited }"
+      />
     </span>
 
     <!-- in the list the rows have a fixed height, so the room of three lines is always taken -->
@@ -216,7 +268,9 @@
       <span class="tod-text-muted-color">fix appeared {{ toDay(item.fixAppearedAt) }}</span>
       <span class="tod-text-muted-color">{{ item.images }} {{ item.images === 1 ? 'image' : 'images' }}</span>
       <span class="tod-text-muted-color">{{ item.namespaces }} ns</span>
-      <span class="tod-text-muted-color">{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span>
+      <span class="tod-text-muted-color"
+        >{{ item.workloads }} {{ item.workloads === 1 ? 'workload' : 'workloads' }}</span
+      >
     </span>
   </div>
 </ng-template>
@@ -240,9 +294,11 @@
 <!-- nothing to show: no fix appeared in the window (with the severities and namespaces of the filter) -->
 <ng-template #empty>
   <div class="flex flex-col items-center gap-1 py-4 text-center">
-    <i class="pi pi-info-circle tod-home-empty-icon mb-2" style="color: var(--p-blue-500)" aria-hidden="true"></i>
+    <i aria-hidden="true" style="color: var(--p-blue-500)" class="pi pi-info-circle tod-home-empty-icon mb-2"></i>
     <span class="font-semibold">No new fixes</span>
-    <span class="text-xs tod-text-muted-color">No fix appeared in this window for the selected severities and namespaces.</span>
+    <span class="text-xs tod-text-muted-color"
+      >No fix appeared in this window for the selected severities and namespaces.</span
+    >
   </div>
 </ng-template>
 
@@ -265,12 +321,15 @@
 <ng-template #columnTip let-ctx>
   <div class="tod-text-contrast-color">
     <div class="tod-tip-title">{{ ctx.label }}</div>
-    <div class="mb-1">{{ ctx.total }} {{ ctx.total === 1 ? "id" : "ids" }}</div>
+    <div class="mb-1">{{ ctx.total }} {{ ctx.total === 1 ? 'id' : 'ids' }}</div>
     @for (layer of ctx.layers; track layer.series.name) {
       <div class="tod-tip-row">
         <span class="tod-tip-swatch" [style.background]="layer.series.color"></span>
         <span class="tod-text-inverted-muted-color">{{ layer.series.name }}</span>
-        <span class="tod-tip-value">{{ layer.value }}<span class="tod-text-inverted-muted-color"> · {{ (layer.value / ctx.total) | percent: "1.0-0" }}</span></span>
+        <span class="tod-tip-value"
+          >{{ layer.value
+          }}<span class="tod-text-inverted-muted-color"> · {{ layer.value / ctx.total | percent: '1.0-0' }}</span></span
+        >
       </div>
     }
   </div>

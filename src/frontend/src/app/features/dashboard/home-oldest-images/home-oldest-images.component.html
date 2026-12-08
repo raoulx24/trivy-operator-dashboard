@@ -4,10 +4,10 @@
   [expanded]="isExpanded()"
   [fillGap]="!isExpanded()"
   [help]="help"
+  [hideNavWhenExpanded]="true"
   [hint]="hint()"
   [refreshable]="true"
   [state]="state()"
-  [hideNavWhenExpanded]="true"
   (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
@@ -20,14 +20,15 @@
         <div class="flex flex-wrap items-baseline gap-x-2">
           <span class="text-3xl font-semibold">{{ daysLabel(oldestDays()) }}</span>
           <span class="tod-text-muted-color">
-            oldest; <span class="tod-headline-num">{{ oldCount() }}</span> {{ oldCount() === 1 ? 'image' : 'images' }} over {{ oldDays }}d
+            oldest; <span class="tod-headline-num">{{ oldCount() }}</span>
+            {{ oldCount() === 1 ? 'image' : 'images' }} over {{ oldDays }}d
           </span>
         </div>
 
         <!-- the oldest images; a click on one expands the widget on it -->
         <app-span-timeline
-          [animate]="true"
           labelPosition="above"
+          [animate]="true"
           [max]="timelineMax()"
           [maxHeight]="collapsedMaxHeight"
           [referenceAt]="referenceAt()"
@@ -48,10 +49,7 @@
     <!-- expanded, as tall as its row of the page, expandedMinHeight at least: on the left the
          filter box and the timeline of all the images (it takes the rest of the height and scrolls in it), on the right the
          selected image and its namespaces -->
-    <div
-      class="grid grid-cols-[minmax(0,1fr)_20rem] gap-3 pt-2 flex-1"
-      [style.min-height]="expandedMinHeight"
-    >
+    <div class="grid grid-cols-[minmax(0,1fr)_20rem] gap-3 pt-2 flex-1" [style.min-height]="expandedMinHeight">
       <div class="flex flex-col gap-2 min-w-0 min-h-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs tod-text-muted-color">
@@ -78,17 +76,17 @@
           <div class="absolute inset-0 flex flex-col gap-2">
             <div class="tod-content-border min-h-0 shrink overflow-hidden py-2">
               <app-span-timeline
-              [labelWidth]="labelWidth"
-              [max]="timelineMax()"
-              [maxHeight]="timelineHeight()"
-              [referenceAt]="referenceAt()"
-              [rows]="timelineRows()"
-              [ticks]="timelineTicks()"
-              [valueWidth]="56"
-              [(selectedId)]="selectedKey"
-            />
+                [labelWidth]="labelWidth"
+                [max]="timelineMax()"
+                [maxHeight]="timelineHeight()"
+                [referenceAt]="referenceAt()"
+                [rows]="timelineRows()"
+                [ticks]="timelineTicks()"
+                [valueWidth]="56"
+                [(selectedId)]="selectedKey"
+              />
             </div>
-            <app-network-fill class="flex-1 min-h-0 -mt-2" seed="Oldest images timeline" />
+            <app-network-fill seed="Oldest images timeline" class="flex-1 min-h-0 -mt-2" />
           </div>
         </div>
       </div>
@@ -110,12 +108,12 @@
                   />
                 }
                 <p-button
-                  class="text-sm tod-button-compact tod-icon-button inline-flex"
-                  size="small"
                   severity="secondary"
-                  [text]="true"
-                  [rounded]="true"
+                  size="small"
+                  class="text-sm tod-button-compact tod-icon-button inline-flex"
                   [ariaLabel]="'Open the vulnerability report of ' + s.name"
+                  [rounded]="true"
+                  [text]="true"
                   [todPopover]="'Open the vulnerability report'"
                   (onClick)="imageHistory.openReport(s.item.digest)"
                 >
@@ -125,12 +123,12 @@
                 </p-button>
                 @if (isImageUpdatesEnabled()) {
                   <p-button
-                    class="text-sm tod-button-compact tod-icon-button inline-flex"
-                    size="small"
                     severity="secondary"
-                    [text]="true"
-                    [rounded]="true"
+                    size="small"
+                    class="text-sm tod-button-compact tod-icon-button inline-flex"
                     [ariaLabel]="'Open the image updates of ' + s.name"
+                    [rounded]="true"
+                    [text]="true"
                     [todPopover]="'Open the image updates of this image'"
                     (onClick)="imageHistory.openImageUpdates(s.item.digest)"
                   >

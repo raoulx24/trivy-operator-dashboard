@@ -7,17 +7,17 @@ import { SelectModule } from 'primeng/select';
 import { ClusterComplianceReportDetailDto } from '@api/models/cluster-compliance-report-detail-dto';
 import { ClusterComplianceReportDto } from '@api/models/cluster-compliance-report-dto';
 import { ClusterComplianceReportService } from '@api/services/cluster-compliance-report.service';
-import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { ToolbarPanelDirective } from '@core/layout/toolbar/toolbar-panel.directive';
+import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { CronPipe } from '@shared/pipes/cron.pipe';
 import { FriendlyTimePipe } from '@shared/pipes/local-time.pipe';
-import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import {
   PageToolbarFilterDirective,
   PageToolbarSubjectDirective,
 } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
+import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { pageToolbarDefaultSeverityIds } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
@@ -71,8 +71,12 @@ export class ClusterComplianceReportsComponent extends DataPageBase<ClusterCompl
   protected readonly dataDtosLoader = () => this.dataDtoService.getClusterComplianceReportDtos();
 
   protected readonly specs = signal<ClusterComplianceReportDto[]>([]);
-  protected readonly selectedSpecUid = signal<string | undefined>(this.persistence.getString(`${STATE_KEY_PREFIX}spec`) ?? undefined);
-  protected readonly failedOnly = signal<boolean>(this.persistence.getBoolean(`${STATE_KEY_PREFIX}failedOnly`) ?? false);
+  protected readonly selectedSpecUid = signal<string | undefined>(
+    this.persistence.getString(`${STATE_KEY_PREFIX}spec`) ?? undefined,
+  );
+  protected readonly failedOnly = signal<boolean>(
+    this.persistence.getBoolean(`${STATE_KEY_PREFIX}failedOnly`) ?? false,
+  );
   protected readonly severityIds = signal<number[]>(this.restoredSeverityIds());
   protected readonly search = signal<string>('');
 
@@ -156,7 +160,9 @@ export class ClusterComplianceReportsComponent extends DataPageBase<ClusterCompl
   private restoredSeverityIds(): number[] {
     const all = [0, 1, 2, 3, 4];
     const saved = this.persistence.getObject<unknown>(`${STATE_KEY_PREFIX}severities`);
-    const restored = Array.isArray(saved) ? saved.filter((x): x is number => typeof x === 'number' && all.includes(x)) : [];
+    const restored = Array.isArray(saved)
+      ? saved.filter((x): x is number => typeof x === 'number' && all.includes(x))
+      : [];
     return restored.length ? restored : [...pageToolbarDefaultSeverityIds];
   }
 }

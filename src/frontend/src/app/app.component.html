@@ -6,10 +6,10 @@
     <div
       #navHost
       class="tod-sticky-nav"
-      [class.tod-sticky-nav-scrolled]="isScrolled()"
-      [class.tod-sticky-nav-managed]="navBar.hideRequested()"
       [class.tod-sticky-nav-animate]="navBar.isAtTop()"
       [class.tod-sticky-nav-hidden]="navBar.hidden()"
+      [class.tod-sticky-nav-managed]="navBar.hideRequested()"
+      [class.tod-sticky-nav-scrolled]="isScrolled()"
       [style.height.px]="navBar.hideRequested() ? (navBar.collapsed() ? 0 : barHeight()) : null"
     >
       <app-nav-menu></app-nav-menu>

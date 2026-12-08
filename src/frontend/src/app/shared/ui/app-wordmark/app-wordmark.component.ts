@@ -105,7 +105,6 @@ export class AppWordmarkComponent implements OnInit {
     this.erasePrompt();
   }
 
-
   private decideIntro(url: string): void {
     if (!introPending) {
       return;

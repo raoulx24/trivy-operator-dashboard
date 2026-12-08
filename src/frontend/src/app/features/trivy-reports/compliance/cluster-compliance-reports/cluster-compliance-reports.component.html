@@ -6,14 +6,14 @@
     <ng-template appToolbarSubject caption="Spec" icon="pi pi-book" let-mode>
       <p-select
         appendTo="body"
-        class="tod-home-filter-select"
-        [class]="mode === 'compact' ? 'w-48' : 'min-w-72 max-w-[30rem]'"
+        ariaLabel="Compliance spec"
         optionLabel="title"
         optionValue="uid"
         panelStyleClass="tod-home-filter-panel"
-        size="small"
-        ariaLabel="Compliance spec"
         placeholder="No spec"
+        size="small"
+        class="tod-home-filter-select"
+        [class]="mode === 'compact' ? 'w-48' : 'min-w-72 max-w-[30rem]'"
         [ngModel]="selectedSpec()?.uid"
         [options]="specOptions()"
         (ngModelChange)="selectedSpecUid.set($event)"
@@ -29,7 +29,9 @@
             <span class="tod-state-dot shrink-0" [style.background]="option.color"></span>
             <span class="flex flex-col min-w-0">
               <span class="overflow-hidden text-ellipsis whitespace-nowrap">{{ option.title }}</span>
-              <span class="text-xs tod-text-muted-color whitespace-nowrap">{{ option.name }} · {{ option.checks }}</span>
+              <span class="text-xs tod-text-muted-color whitespace-nowrap"
+                >{{ option.name }} · {{ option.checks }}</span
+              >
             </span>
           </span>
         </ng-template>
@@ -40,9 +42,9 @@
       <app-pill-button
         label="Failed only"
         title="Only the controls with failed checks"
+        [active]="failedOnly()"
         [ripple]="true"
         [toggle]="true"
-        [active]="failedOnly()"
         (pressed)="toggleFailedOnly()"
       />
     </ng-template>
@@ -74,7 +76,7 @@
       <span>{{ spec.updateTimestamp | friendlyTime: true }}</span>
       @if (spec.relatedResources[0]; as link) {
         <span class="tod-text-muted-color">Related resources</span>
-        <a target="_blank" rel="noopener noreferrer" [href]="link">{{ getHostname(link) ?? link }}</a>
+        <a rel="noopener noreferrer" target="_blank" [href]="link">{{ getHostname(link) ?? link }}</a>
       }
     </div>
   } @else {
@@ -87,18 +89,18 @@
     <app-trivy-table
       [dataDtos]="visibleDetails()"
       [externalFilterLabel]="search() ? 'Search' : null"
-      [totalRowCount]="selectedSpec()?.details?.length ?? 0"
       [extraClasses]="'trivy-fill'"
       [isLoading]="isMainTableLoading"
       [stateKey]="'Cluster Compliance Reports - Details'"
+      [totalRowCount]="selectedSpec()?.details?.length ?? 0"
       [trivyTableColumns]="detailsTableColumns"
     >
       <!-- the search of the page, in the header of the table it filters (with how many rows it keeps) -->
       <app-search-box
         ng-table-header
-        class="w-112 max-w-full"
         placeholder="Control id or name…"
         title="Looks in the id and the name of the controls"
+        class="w-112 max-w-full"
         [(value)]="search"
       />
     </app-trivy-table>
