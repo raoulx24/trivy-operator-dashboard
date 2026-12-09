@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
@@ -36,6 +36,7 @@ import { ReportSearchSpec } from '@shared/utils/report-search.utils';
     TrivyReportsCompareDialogComponent,
   ],
   templateUrl: './config-audit-reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './config-audit-reports.component.scss',
 })
 export class ConfigAuditReportsComponent

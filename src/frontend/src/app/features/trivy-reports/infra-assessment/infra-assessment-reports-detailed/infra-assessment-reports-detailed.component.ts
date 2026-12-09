@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { InfraAssessmentReportDenormalizedDto } from '@api/models/infra-assessment-report-denormalized-dto';
 import { InfraAssessmentReportService } from '@api/services/infra-assessment-report.service';
@@ -16,6 +16,7 @@ import { infraAssessmentReportDenormalizedColumns } from '../infra-assessment-re
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './infra-assessment-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './infra-assessment-reports-detailed.component.scss',
 })
 export class InfraAssessmentReportsDetailedComponent

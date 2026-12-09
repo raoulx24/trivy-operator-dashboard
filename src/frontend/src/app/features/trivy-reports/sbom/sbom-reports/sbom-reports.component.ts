@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -38,6 +38,7 @@ import { ImageOverviewDialogComponent } from '@shared/ui/image-overview-dialog/i
     ImageOverviewDialogComponent,
   ],
   templateUrl: './sbom-reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sbom-reports.component.scss',
 })
 export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto> implements OnInit {

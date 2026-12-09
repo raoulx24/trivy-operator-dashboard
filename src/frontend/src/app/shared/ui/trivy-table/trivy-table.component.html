@@ -385,8 +385,7 @@
                 <span>{{ rowData[col.field] | date: 'yyyy-MM-dd' }}</span>
               }
               @case ('dateTime') {
-                <span>{{ rowData[col.field] | friendlyTime }}</span
-                ><br />
+                <span>{{ rowData[col.field] | friendlyTime }}</span><br />
                 <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime: true }}</small>
               }
               @case ('imageNameTag') {
@@ -668,8 +667,7 @@
               }
               @case ('imageFullAndDigest') {
                 @let data = rowData[col.field]?.split('|') ?? ['N/A', 'N/A'];
-                <span>{{ data[0] ?? 'N/A' }}</span
-                ><br />
+                <span>{{ data[0] ?? 'N/A' }}</span><br />
                 <small class="tod-text-muted-color font-bold">{{ data[1] ?? 'N/A' }}</small>
               }
               @case ('severityStackedBadge') {
@@ -705,15 +703,13 @@
                 <div class="flex flex-col h-full" [style.height]="rowHeightPx()">
                   <div class="flex-1 flex items-start">
                     <div>
-                      <span>{{ rowData[col.field] | friendlyTime }}</span
-                      ><br />
+                      <span>{{ rowData[col.field] | friendlyTime }}</span><br />
                       <small class="tod-text-muted-color">{{ rowData[col.field] | friendlyTime: true }}</small>
                     </div>
                   </div>
                   <div class="flex-1 flex items-center">
                     <div class="tod-text-muted-color">
-                      <small>{{ col.extraFields?.[1] ?? '' }}</small
-                      ><br />
+                      <small>{{ col.extraFields?.[1] ?? '' }}</small><br />
                       <small>{{ secondDate | friendlyTime }}</small>
                     </div>
                   </div>

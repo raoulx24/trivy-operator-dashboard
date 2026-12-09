@@ -211,7 +211,7 @@ About 47k lines in `src/frontend/src/app`:
 | `features/trivy-reports` | 4.8k |
 | `shared/ui` | 17k |
 
-- **App setup:** standalone Angular 21 components, signals, and lazy routes (`src/frontend/src/app/app.routes.ts:1-57`).
+- **App setup:** standalone Angular 22 components, signals, and lazy routes (`src/frontend/src/app/app.routes.ts:1-57`).
   Three HTTP interceptors: error logging, the context header, and session expiry
   (`src/frontend/src/app/app.config.ts:29-31`).
 - **Data loading:** report pages extend a base component that loads the whole dataset of a kind
@@ -430,12 +430,12 @@ Defaults are 28 days and 2 snapshots (`appsettings.json:97-101`); Helm sets 14 d
 | StackExchange.Redis | 3.4.29 | used | `csproj:41` |
 | Swashbuckle | 10.3.1 | non-production only | `csproj:42` |
 
-**Frontend:** Angular 21.2, Optimus UI 1.0 (a fork of PrimeNG 21), `@openng/optimus-ui-themes`, Tailwind 4, Cytoscape with fcose,
-`@microsoft/signalr` 10, ngx-markdown, and rxjs 7.8. Tooling is TypeScript 5.9, ESLint 9, Prettier, Karma, and
+**Frontend:** Angular 22.3, Optimus UI 2.2 (a fork of PrimeNG 21), `@openng/optimus-ui-themes`, Tailwind 4, Cytoscape with fcose,
+`@microsoft/signalr` 10, ngx-markdown, and rxjs 7.8. Tooling is TypeScript 6.0, ESLint 9, Prettier, Karma, and
 Jasmine (`src/frontend/package.json:23-78`). `preBuild.js` imports `@apidevtools/json-schema-ref-parser`, which is a
 transitive dependency only (`src/frontend/build/preBuild.js:1`, `package-lock.json:13976`).
 
-**Images:** build on `node:24` and `dotnet/sdk:10.0`; run on `dotnet/aspnet:10.0-noble-chiseled` (`build/dockerfile:2,20,29`).
+**Images:** build on `node:26` and `dotnet/sdk:10.0`; run on `dotnet/aspnet:10.0-noble-chiseled` (`build/dockerfile:2,20,29`).
 The sidecar is `valkey/valkey:7.2` (`values.yaml:59-61`).
 
 **External services:** see the outbound HTTP table under Interfaces. The README says it was tested with Kubernetes
@@ -564,7 +564,7 @@ Scan on Demand must be added by hand (`docs/work/scan-on-demand.md:29-36`).
 
 - Actions pinned by tag, not by SHA: `gittools/actions@v3.0.3` and `@v3.0.0`, `sigstore/cosign-installer@v3.5.0`
   (`docker-publish.yml:39,45,292`), and `actions/checkout@v3` and `azure/setup-helm@v3` (`helm-publish.yml:12,15`).
-- Floating image tags: `node:24` and `valkey:7.2`.
+- Floating image tags: `node:26` and `valkey:7.2`.
 - `npm install` rather than `npm ci` (`build/dockerfile:5`).
 - No lock file for the NuGet restore.
 

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { RbacAssessmentReportDenormalizedDto } from '@api/models/rbac-assessment-report-denormalized-dto';
 import { RbacAssessmentReportService } from '@api/services/rbac-assessment-report.service';
@@ -16,6 +16,7 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './rbac-assessment-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './rbac-assessment-reports-detailed.component.scss',
 })
 export class RbacAssessmentReportsDetailedComponent

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ClusterRbacAssessmentReportDenormalizedDto } from '@api/models/cluster-rbac-assessment-report-denormalized-dto';
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
@@ -17,6 +17,7 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './cluster-rbac-assessment-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cluster-rbac-assessment-reports-detailed.component.scss',
 })
 export class ClusterRbacAssessmentReportsDetailedComponent

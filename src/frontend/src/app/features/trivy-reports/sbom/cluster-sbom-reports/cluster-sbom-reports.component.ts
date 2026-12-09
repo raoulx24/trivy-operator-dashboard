@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ClusterSbomReportDto } from '@api/models/cluster-sbom-report-dto';
@@ -33,6 +33,7 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
     TableModule,
   ],
   templateUrl: './cluster-sbom-reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cluster-sbom-reports.component.scss',
 })
 export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto> implements OnInit {

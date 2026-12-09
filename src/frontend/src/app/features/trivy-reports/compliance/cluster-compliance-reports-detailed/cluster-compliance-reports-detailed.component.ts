@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ClusterComplianceReportDenormalizedDto } from '@api/models';
 import { ClusterComplianceReportService } from '@api/services/cluster-compliance-report.service';
@@ -17,6 +17,7 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './cluster-compliance-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cluster-compliance-reports-detailed.component.scss',
 })
 export class ClusterComplianceReportsDetailedComponent

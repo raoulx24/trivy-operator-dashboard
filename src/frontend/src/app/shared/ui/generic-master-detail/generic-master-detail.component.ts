@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
 
 import { SeverityDto } from '@api/models/severity-dto';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
@@ -20,6 +20,7 @@ import { resetSplitterSizes } from '../splitter/splitter.utils';
   standalone: true,
   imports: [TrivyTableComponent, SplitterModule],
   templateUrl: './generic-master-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './generic-master-detail.component.scss',
 })
 export class GenericMasterDetailComponent<

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
@@ -60,6 +60,7 @@ const STATE_KEY_PREFIX = 'pageToolbar.Cluster Compliance Reports.';
     TrivyTableComponent,
   ],
   templateUrl: './cluster-compliance-reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cluster-compliance-reports.component.scss',
 })
 export class ClusterComplianceReportsComponent extends DataPageBase<ClusterComplianceReportDto> implements OnInit {

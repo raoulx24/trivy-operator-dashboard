@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ExposedSecretReportDenormalizedDto } from '@api/models/exposed-secret-report-denormalized-dto';
 import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
@@ -16,6 +16,7 @@ import { exposedSecretReportDenormalizedColumns } from '../exposed-secret-report
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './exposed-secret-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './exposed-secret-reports-detailed.component.scss',
 })
 export class ExposedSecretReportsDetailedComponent

@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
 import { TrivyTableDialogComponent } from '../trivy-table-dialog/trivy-table-dialog.component';
@@ -8,6 +8,7 @@ import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
   selector: 'app-trivy-image-usage-dialog',
   standalone: true,
   imports: [TrivyTableDialogComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trivy-image-usage-dialog.component.html',
 })
 export class TrivyImageUsageDialogComponent {

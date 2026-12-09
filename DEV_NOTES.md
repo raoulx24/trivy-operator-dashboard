@@ -75,9 +75,9 @@ Notes: do not rebase/amend the cleanup commit afterwards (its hash would change)
 
 - Install [nvm version 1.1.12](https://github.com/coreybutler/nvm-windows/releases/tag/1.1.12):
     - Install Node.js LTS:
-        - `nvm install 24.14.0`.
+        - `nvm install 26.15.0`.
     - Use Node.js LTS:
-        - `nvm use 24.14.0`.
+        - `nvm use 26.15.0`.
 
 ## Development server
 

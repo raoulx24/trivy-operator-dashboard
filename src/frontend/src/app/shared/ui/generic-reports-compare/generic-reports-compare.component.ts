@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { PersistenceService } from '@core/persistence/persistence.service';
@@ -33,6 +43,7 @@ type TrivyReportDetailComparedDto = TrivyReportComparableDetail & {
     SearchBoxComponent,
   ],
   templateUrl: './generic-reports-compare.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './generic-reports-compare.component.scss',
 })
 export class GenericReportsCompareComponent<

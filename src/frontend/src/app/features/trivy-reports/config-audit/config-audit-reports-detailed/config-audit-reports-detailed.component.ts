@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ConfigAuditReportDenormalizedDto } from '@api/models/config-audit-report-denormalized-dto';
 import { ConfigAuditReportService } from '@api/services/config-audit-report.service';
@@ -16,6 +16,7 @@ import { configAuditReportDenormalizedColumns } from '../config-audit-reports.co
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './config-audit-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './config-audit-reports-detailed.component.scss',
 })
 export class ConfigAuditReportsDetailedComponent

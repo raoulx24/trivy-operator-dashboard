@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ClusterInfraAssessmentReportDenormalizedDto } from '@api/models/cluster-infra-assessment-report-denormalized-dto';
 import { ClusterInfraAssessmentReportService } from '@api/services/cluster-infra-assessment-report.service';
@@ -17,6 +17,7 @@ import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './cluster-infra-assessment-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cluster-infra-assessment-reports-detailed.component.scss',
 })
 export class ClusterInfraAssessmentReportsDetailedComponent

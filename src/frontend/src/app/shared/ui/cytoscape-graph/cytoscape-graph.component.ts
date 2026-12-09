@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -58,6 +59,7 @@ const NO_DELETED_NODES: DeletedNodes[] = [];
     CommonModule,
   ],
   templateUrl: './cytoscape-graph.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cytoscape-graph.component.scss',
 })
 export class CytoscapeGraphComponent implements AfterViewInit, OnInit {

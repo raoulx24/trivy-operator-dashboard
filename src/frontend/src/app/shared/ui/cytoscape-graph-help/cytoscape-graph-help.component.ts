@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { CytoscapeGraphComponent } from '../cytoscape-graph/cytoscape-graph.component';
 import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
@@ -8,6 +8,7 @@ import { NodeDataDto } from '../cytoscape-graph/cytoscape-graph.types';
   standalone: true,
   imports: [CytoscapeGraphComponent],
   templateUrl: './cytoscape-graph-help.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cytoscape-graph-help.component.scss',
 })
 export class CytoscapeGraphHelpComponent {

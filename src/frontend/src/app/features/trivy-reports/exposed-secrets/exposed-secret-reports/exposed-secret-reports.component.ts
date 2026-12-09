@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 
 import { ExposedSecretReportImageDto } from '@api/models/exposed-secret-report-image-dto';
 import { ExposedSecretReportsService } from '@api/services/exposed-secret-reports.service';
@@ -46,6 +46,7 @@ type ExposedSecretReportImageTableDto = ExposedSecretReportImageDto & {
     TrivyReportsCompareDialogComponent,
   ],
   templateUrl: './exposed-secret-reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './exposed-secret-reports.component.scss',
 })
 export class ExposedSecretReportsComponent

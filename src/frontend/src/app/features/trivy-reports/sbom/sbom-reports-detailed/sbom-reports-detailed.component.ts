@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { map } from 'rxjs';
 
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
@@ -24,6 +24,7 @@ type SbomReportImageMinimalTableDto = SbomReportImageMinimalDto & {
   standalone: true,
   imports: [TrivyTableComponent, ToolbarDirective, DetailedPageToolbarComponent],
   templateUrl: './sbom-reports-detailed.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sbom-reports-detailed.component.scss',
 })
 export class SbomReportsDetailedComponent extends DataPageBase<SbomReportImageMinimalTableDto> implements OnInit {

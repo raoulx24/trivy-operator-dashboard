@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 
 import { WatcherStatusDto } from '@api/models/watcher-status-dto';
 import { WatcherStatusService } from '@api/services/watcher-status.service';
@@ -28,6 +28,7 @@ import { ReportSearchUtils } from '@shared/utils/report-search.utils';
     TrivyTableComponent,
   ],
   templateUrl: './watcher-state.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './watcher-state.component.scss',
 })
 export class WatcherStateComponent extends DataPageBase<WatcherStatusDto> implements OnInit {

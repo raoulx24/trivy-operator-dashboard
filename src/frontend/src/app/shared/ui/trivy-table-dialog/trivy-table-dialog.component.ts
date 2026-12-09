@@ -1,5 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, contentChild, input, model, output, TemplateRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  input,
+  model,
+  output,
+  TemplateRef,
+} from '@angular/core';
 
 import { DialogModule } from '@openng/optimus-ui/dialog';
 
@@ -18,6 +27,7 @@ import { MultiHeaderAction, TrivyTableColumn } from '../trivy-table/trivy-table.
   templateUrl: './trivy-table-dialog.component.html',
   // title="..." on <app-trivy-table-dialog> is the header (the input below); as a native attribute on the host it would
   // also be a tooltip over the whole dialog, which sits inside the host
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '[attr.title]': 'null' },
 })
 export class TrivyTableDialogComponent<TData> {

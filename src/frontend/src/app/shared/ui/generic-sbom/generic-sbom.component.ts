@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -103,6 +104,7 @@ function namespacesOf(dto: GenericSbomReportMinimalDto): string[] {
     PairedOptionsSelectorComponent,
   ],
   templateUrl: './generic-sbom.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './generic-sbom.component.scss',
 })
 export class GenericSbomComponent implements OnInit {

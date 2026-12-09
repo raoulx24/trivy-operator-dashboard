@@ -1,4 +1,4 @@
-import { Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 
 import { ImageOverviewComponent } from '../image-overview/image-overview.component';
@@ -8,6 +8,7 @@ import { ImageOverviewComponent } from '../image-overview/image-overview.compone
   selector: 'app-image-overview-dialog',
   standalone: true,
   imports: [DialogModule, ImageOverviewComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './image-overview-dialog.component.html',
 })
 export class ImageOverviewDialogComponent {

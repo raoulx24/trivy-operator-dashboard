@@ -1,4 +1,4 @@
-import { Component, input, model, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
 import { CompareSearchSpec } from '@shared/utils/report-search.utils';
@@ -13,6 +13,7 @@ import { TrivyTableColumn } from '../trivy-table/trivy-table.types';
     DialogModule,
     GenericReportsCompareComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trivy-reports-compare-dialog.component.html',
 })
 export class TrivyReportsCompareDialogComponent {

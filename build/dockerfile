@@ -1,5 +1,5 @@
 # Stage 1 - Angular build
-FROM node:24 AS build-node
+FROM node:26 AS build-node
 COPY ./src/frontend /src
 WORKDIR /src
 RUN npm install

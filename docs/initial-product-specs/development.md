@@ -32,7 +32,7 @@ tools/k8s.create.kubeconfig.for.sa.ps1   builds a kubeconfig for a service accou
 |------|---------|----------|
 | .NET SDK | 10.0.100 or a later minor | `src/backend/global.json:1-7` |
 | IDE (owner's setup) | Visual Studio 2026 18.5.2+ with "ASP.NET and web development" | `DEV_NOTES.md:3-7` |
-| Node.js | 24.14.0 (through nvm on Windows); the image uses `node:24` | `DEV_NOTES.md:17-23`; `build/dockerfile:2` |
+| Node.js | 26.15.0 (through nvm on Windows); the image uses `node:26` | `DEV_NOTES.md:17-23`; `build/dockerfile:2` |
 | Kubernetes access | A kubeconfig with read access to `aquasecurity.github.io` and namespaces | `DEV_NOTES.md:9-13`; `docs/install-doc.md:3-14` |
 | Redis/Valkey | Needed when History (on by default) or Scan on Demand is enabled | `Composition/DistributedCache/DistributedCacheCompositionResolver.cs:9-11` |
 | PowerShell (optional) | For `tools/k8s.create.kubeconfig.for.sa.ps1` | `tools/k8s.create.kubeconfig.for.sa.ps1:1-8` |

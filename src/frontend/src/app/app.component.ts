@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
@@ -22,6 +23,7 @@ import { VulnerabilityTagDialogsComponent } from '@shared/ui/vulnerability-tag-d
   selector: 'app-root',
   standalone: true,
   imports: [ToastModule, NavMenuComponent, RouterOutlet, VulnerabilityTagDialogsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
 })
 export class AppComponent implements AfterViewInit {
