@@ -2,11 +2,11 @@ import { Component, computed, effect, inject, input, model, output, signal } fro
 
 import { FormsModule } from '@angular/forms';
 import { PersistenceService } from '@core/persistence/persistence.service';
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { TrivyReportComparable, TrivyReportComparableDetail } from '@shared/abstracts/types/trivy-report';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { CompareSearchSpec, ReportSearchUtils } from '@shared/utils/report-search.utils';
 import { StringUtils } from '@shared/utils/string.utils';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { PairedOptionsSelectorComponent } from '../paired-options-selector/paired-options-selector.component';
 import { PairedOptionsDto } from '../paired-options-selector/paired-options-selector.types';
 import { PillButtonComponent } from '../pill-button/pill-button.component';

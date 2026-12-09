@@ -44,7 +44,7 @@ export interface TrivyTableColumn extends Column {
   // 'action' only: the row field that holds the icon of that row's button; takes precedence over actionIcon
   actionIconField?: string;
   // 'action' only: an svg icon of assets/icons (app-icon, e.g. the menu icon of the page the button opens) instead of a
-  // PrimeNG icon; takes precedence over actionIcon and actionIconField
+  // Optimus icon; takes precedence over actionIcon and actionIconField
   actionSvgIcon?: string;
   // 'action' only: the tooltip (title) of the button, e.g. "Open the vulnerability report"
   actionTitle?: string;
@@ -102,7 +102,7 @@ export interface TagListItem {
   label: string;
   isPrimary: boolean;
   tooltip?: string;
-  // a PrimeNG tag severity; wins over isPrimary (e.g. 'warn' for a tag that flags something)
+  // a Optimus tag severity; wins over isPrimary (e.g. 'warn' for a tag that flags something)
   severity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast';
 }
 
@@ -127,7 +127,7 @@ export interface TrivyTableExpandRowData<TData> {
     class?: string;
     buttonLink?: string;
     badge?: string;
-    // the PrimeNG icon class of the badge, e.g. 'pi pi-exclamation-circle'
+    // the Optimus icon class of the badge, e.g. 'pi pi-exclamation-circle'
     badgeIcon?: string;
     // a text button with its own click handler (buttonLink always opens the row's details dialog)
     actionButton?: { label: string; icon?: string; onClick: () => void };

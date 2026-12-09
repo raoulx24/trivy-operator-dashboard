@@ -78,7 +78,7 @@ the old and new pods never run together (`templates/deployment.yaml:12-13`).
 - **Frontend localStorage** is migrated by the `2.0` steps in `src/frontend/src/app/core/migration/migration.constants.ts`: the
   expander removed from five details tables, the `Cluster Compliance Reports - Main` state and its splitter key deleted,
   the `messages` column dropped from five Detailed tables, and the 2.0 column renames carried over (filters and sort
-  too, except `isInUse` → `status` and `resourceNamespace` → `__namespaceNamesSort`, which are dropped). Without them, PrimeNG
+  too, except `isInUse` → `status` and `resourceNamespace` → `__namespaceNamesSort`, which are dropped). Without them, Optimus UI
   drops any column missing from the saved `columnOrder`, so renamed columns would vanish. Not run against a real 1.9 state.
 - **The 1.9 history metric name** `trivyoperatordashboard_history_cve_changes_count_cves_total` is unchanged
   (`RELEASE_NOTES.md:9`; `Infrastructure/Metrics/MetricsClient.cs:25`).

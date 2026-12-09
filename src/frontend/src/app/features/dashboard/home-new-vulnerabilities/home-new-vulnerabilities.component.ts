@@ -14,8 +14,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Scroller, ScrollerModule } from 'primeng/scroller';
-import { TagModule } from 'primeng/tag';
+import { Scroller, ScrollerModule } from '@openng/optimus-ui/scroller';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { forkJoin, map } from 'rxjs';
 
 import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerability-dto';

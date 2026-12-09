@@ -1,4 +1,4 @@
-export class PrimengTableStateUtil {
+export class OptimusTableStateUtil {
   public static clearTableFilters(tableState: any) {
     this.clearFilters(tableState.filters);
   }

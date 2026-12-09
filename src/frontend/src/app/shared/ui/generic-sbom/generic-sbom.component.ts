@@ -57,12 +57,12 @@ import {
 } from '../trivy-table/trivy-table.types';
 
 import { FormsModule } from '@angular/forms';
-import { BreadcrumbItemClickEvent, BreadcrumbModule } from 'primeng/breadcrumb';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { Popover, PopoverModule } from 'primeng/popover';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { Splitter, SplitterModule } from 'primeng/splitter';
+import { BreadcrumbItemClickEvent, BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { Popover, PopoverModule } from '@openng/optimus-ui/popover';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
+import { Splitter, SplitterModule } from '@openng/optimus-ui/splitter';
 import { pageToolbarDefaultSeverityIds } from '../page-toolbar/page-toolbar.types';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
 import { sbomHiddenSeverityFields, sbomWorstSeverity } from './generic-sbom.severity';
@@ -153,7 +153,7 @@ export class GenericSbomComponent implements OnInit {
     return dto ? `${dto.imageRegistry}/${dto.imageName}:${dto.imageTag}\n${dto.digest}` : 'Select an image';
   });
 
-  // the popover is not dismissed by PrimeNG: the menus of its selects live in the body and a click there would count as
+  // the popover is not dismissed by Optimus: the menus of its selects live in the body and a click there would count as
   // outside. A click closes it unless it is in it, on the pill or in such a menu
   @HostListener('document:click', ['$event'])
   protected closeImagePickerOnOutsideClick(event: Event) {

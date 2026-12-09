@@ -5,19 +5,19 @@ import { ClusterSbomReportDto } from '@api/models/cluster-sbom-report-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { ClusterSbomReportService } from '@api/services/cluster-sbom-report.service';
 
+import { TreeNode } from '@openng/optimus-ui/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
-import { TreeNode } from 'primeng/api';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 
+import { CardModule } from '@openng/optimus-ui/card';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { TableModule } from '@openng/optimus-ui/table';
+import { TagModule } from '@openng/optimus-ui/tag';
+import { TreeTableModule } from '@openng/optimus-ui/treetable';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
-import { CardModule } from 'primeng/card';
-import { DialogModule } from 'primeng/dialog';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
-import { TreeTableModule } from 'primeng/treetable';
 
 @Component({
   selector: 'app-cluster-sbom-reports',

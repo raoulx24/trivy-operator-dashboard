@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 import { CurrentUserStateService } from '@core/services/current-user.service';
 import { HeaderPopoverHost } from '../header-popover/header-popover-host';

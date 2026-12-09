@@ -8,17 +8,17 @@ import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal
 import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
 import { SbomReportService } from '@api/services/sbom-report.service';
 
+import { TreeNode } from '@openng/optimus-ui/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
-import { TreeNode } from 'primeng/api';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
 
-import { DialogModule } from 'primeng/dialog';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
-import { TreeTableModule } from 'primeng/treetable';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { TableModule } from '@openng/optimus-ui/table';
+import { TagModule } from '@openng/optimus-ui/tag';
+import { TreeTableModule } from '@openng/optimus-ui/treetable';
 
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { ImageOverviewDialogComponent } from '@shared/ui/image-overview-dialog/image-overview-dialog.component';

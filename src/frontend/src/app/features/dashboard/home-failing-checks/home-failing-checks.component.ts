@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { TagModule } from 'primeng/tag';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { HomeFailingCheckDetailDto } from '@api/models/home-failing-check-detail-dto';
 import { HomeFailingCheckDto } from '@api/models/home-failing-check-dto';

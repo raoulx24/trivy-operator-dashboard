@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
-import { ButtonModule } from 'primeng/button';
 
 import { HomeComplianceControlDto } from '@api/models/home-compliance-control-dto';
 import { HomeComplianceReportDto } from '@api/models/home-compliance-report-dto';

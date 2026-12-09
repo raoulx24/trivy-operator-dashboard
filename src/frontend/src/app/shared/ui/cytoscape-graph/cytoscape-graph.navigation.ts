@@ -1,5 +1,5 @@
-import { MenuItem } from 'primeng/api';
-import { BreadcrumbItemClickEvent } from 'primeng/breadcrumb';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { BreadcrumbItemClickEvent } from '@openng/optimus-ui/breadcrumb';
 
 export const DEFAULT_ROOT_NODE_ID = '00000000-0000-0000-0000-000000000000';
 

@@ -1,5 +1,5 @@
 import { Component, model } from '@angular/core';
-import { Tag } from 'primeng/tag';
+import { Tag } from '@openng/optimus-ui/tag';
 
 import { CounterIconPipe } from '../../pipes/counter-icon.pipe';
 import { SeverityDifCssStyleByIdPipe } from '../../pipes/severity-dif-css-style-by-id.pipe';

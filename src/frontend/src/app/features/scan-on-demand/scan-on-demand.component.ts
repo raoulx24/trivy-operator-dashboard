@@ -13,11 +13,11 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ConfirmationService } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { InputTextModule } from 'primeng/inputtext';
-import { SelectButtonModule } from 'primeng/selectbutton';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';

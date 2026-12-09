@@ -9,12 +9,12 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 import { watcherStateColumns } from './watcher-state.constants';
 
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { DataPageBase } from '@shared/abstracts/pages/data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { ReportSearchUtils } from '@shared/utils/report-search.utils';
-import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-watcher-state',

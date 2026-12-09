@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { Ripple } from 'primeng/ripple';
+import { Ripple } from '@openng/optimus-ui/ripple';
 
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 
@@ -91,7 +91,7 @@ export class PillButtonComponent {
   readonly toggle = input<boolean>(false);
   readonly active = input<boolean>(false);
   readonly disabled = input<boolean>(false);
-  // the ripple of a click (PrimeNG), e.g. on the actions of a page toolbar
+  // the ripple of a click (Optimus), e.g. on the actions of a page toolbar
   readonly ripple = input<boolean>(false);
   // the color of the pill while it is active (any css color, e.g. the severity), and the text on it; without it the active
   // pill has the tint of the theme

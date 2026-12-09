@@ -15,8 +15,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ScrollerModule } from 'primeng/scroller';
-import { TagModule } from 'primeng/tag';
+import { ScrollerModule } from '@openng/optimus-ui/scroller';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { HomePackageHotspotDto } from '@api/models/home-package-hotspot-dto';

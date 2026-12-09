@@ -11,8 +11,8 @@ import {
 
 import { ViewportService } from '@core/layout/viewport.service';
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
+import { Splitter, SplitterModule } from '@openng/optimus-ui/splitter';
 import { DataSet, DataSetDetail } from '@shared/abstracts/types/data-set';
-import { Splitter, SplitterModule } from 'primeng/splitter';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
 
 @Component({

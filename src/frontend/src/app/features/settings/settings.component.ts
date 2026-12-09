@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { CheckboxModule } from 'primeng/checkbox';
-import { InputTextModule } from 'primeng/inputtext';
-import { PanelModule } from 'primeng/panel';
-import { SelectButtonModule, SelectButtonOptionClickEvent } from 'primeng/selectbutton';
-import { TableModule } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { PanelModule } from '@openng/optimus-ui/panel';
+import { SelectButtonModule, SelectButtonOptionClickEvent } from '@openng/optimus-ui/selectbutton';
+import { TableModule } from '@openng/optimus-ui/table';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { BackendSettingsDto } from '@api/models/backend-settings-dto';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { SettingsService, SeverityColorByNameOption } from '@core/services/settings.service';
-import { PrimengTableStateUtil } from '@shared/utils/primeng-table-state.util';
+import { OptimusTableStateUtil } from '@shared/utils/optimus-table-state.util';
 import { ClearTablesOptions, SavedCsvFileName, TrivyReportConfig } from './settings.types';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
@@ -80,16 +80,16 @@ export class SettingsComponent implements OnInit {
             return;
           }
           if (option.filters) {
-            PrimengTableStateUtil.clearTableFilters(tableState);
+            OptimusTableStateUtil.clearTableFilters(tableState);
           }
           if (option.sort) {
-            PrimengTableStateUtil.clearTableMultiSort(tableState);
+            OptimusTableStateUtil.clearTableMultiSort(tableState);
           }
           if (option.columnWidths) {
-            PrimengTableStateUtil.clearTableColumnWidths(tableState);
+            OptimusTableStateUtil.clearTableColumnWidths(tableState);
           }
           if (option.columnOrder) {
-            PrimengTableStateUtil.clearTableColumnOrder(tableState);
+            OptimusTableStateUtil.clearTableColumnOrder(tableState);
           }
           this.persistence.setObject(option.dataKey, tableState);
         }

@@ -1,5 +1,5 @@
 import { Component, computed, input, model } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 
 import { ImageOverviewComponent } from '../image-overview/image-overview.component';
 

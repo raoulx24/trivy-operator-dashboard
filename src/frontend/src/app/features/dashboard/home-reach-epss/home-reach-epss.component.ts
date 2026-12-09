@@ -12,9 +12,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { Scroller, ScrollerModule } from '@openng/optimus-ui/scroller';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { StepSelectComponent } from '@shared/ui/step-select/step-select.component';
-import { Scroller, ScrollerModule } from 'primeng/scroller';
-import { TagModule } from 'primeng/tag';
 
 import { HomeReachEpssItemDto } from '@api/models/home-reach-epss-item-dto';
 import { HomeService } from '@api/services/home.service';

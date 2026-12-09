@@ -18,6 +18,7 @@ import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerabilit
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
@@ -31,7 +32,6 @@ import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
 import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
 import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
-import { TagModule } from 'primeng/tag';
 
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';

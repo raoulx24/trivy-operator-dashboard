@@ -13,8 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { HomeOldestImageDto } from '@api/models/home-oldest-image-dto';
 import { HomeService } from '@api/services/home.service';

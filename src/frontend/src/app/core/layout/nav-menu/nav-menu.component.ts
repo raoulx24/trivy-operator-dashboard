@@ -21,15 +21,15 @@ import { KubernetesContextStateService } from '../../state/kubernetes-context-st
 import { ToolbarFitDirective } from '../toolbar/toolbar-fit.directive';
 import { ToolbarService } from '../toolbar/toolbar.service';
 
-import { MenuItem } from 'primeng/api';
-import { BadgeModule } from 'primeng/badge';
-import { ButtonModule } from 'primeng/button';
-import { DrawerModule } from 'primeng/drawer';
-import { MenubarModule } from 'primeng/menubar';
-import { PanelMenuModule } from 'primeng/panelmenu';
-import { Ripple } from 'primeng/ripple';
-import { SelectModule } from 'primeng/select';
-import { TagModule } from 'primeng/tag';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { BadgeModule } from '@openng/optimus-ui/badge';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { DrawerModule } from '@openng/optimus-ui/drawer';
+import { MenubarModule } from '@openng/optimus-ui/menubar';
+import { PanelMenuModule } from '@openng/optimus-ui/panelmenu';
+import { Ripple } from '@openng/optimus-ui/ripple';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { AppLogoComponent } from '@shared/ui/app-logo/app-logo.component';
 import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';

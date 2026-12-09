@@ -4,7 +4,7 @@
   --tod-app-border-radius-md: 10px;
   --tod-app-border-radius-lg: 14px;
 
-  /* primeng overrides */
+  /* optimus overrides */
   --p-icon-size: 0.75rem;
 
   --p-checkbox-border-radius: var(--tod-app-border-radius-xsm);
@@ -24,7 +24,7 @@
 
   --p-dialog-border-radius: var(--tod-app-border-radius-lg);
 
-  /* trivy operator dashboard specific used in primeng components */
+  /* trivy operator dashboard specific used in optimus components */
   --tod-host-line-height: 19.5px;
   --tod-button-label-font-weight: 400;
   --tod-card-shadow: 0px 2px 4px 0 rgba(0, 0, 0, 0.6);

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
-import { TagModule } from 'primeng/tag';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';

@@ -5,7 +5,7 @@ namespace TrivyOperator.Dashboard.Infrastructure.WebSecurity;
 // - X-Content-Type-Options: nosniff - no MIME sniffing
 // - X-Frame-Options: DENY + CSP frame-ancestors 'none' - no framing (clickjacking); the old header for old browsers
 // - Referrer-Policy: no-referrer - the dashboard URLs (namespaces, images, CVEs) do not leak to the external links
-// No full CSP: the Angular/PrimeNG inline styles make it a project of its own
+// No full CSP: the Angular/Optimus inline styles make it a project of its own
 public class SecurityHeadersMiddleware : IMiddleware
 {
     public Task InvokeAsync(HttpContext context, RequestDelegate next)

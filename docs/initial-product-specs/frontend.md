@@ -15,8 +15,8 @@
 | Concern | Choice | Evidence |
 |---------|--------|----------|
 | Framework | Angular 21.2: standalone components, signals, zone change detection with event coalescing | `package.json:23-31`; `src/app/app.config.ts:27` |
-| UI kit | PrimeNG 21.1 with a custom preset; `@primeuix/themes`; PrimeIcons, plus Material Symbols names in the menu | `package.json:33,39-40`; `src/app/app.config.ts:39-51`; `src/app/core/layout/nav-menu/nav-menu.items.ts` |
-| Styling | Tailwind 4 (PostCSS), `tailwindcss-primeui`, SCSS. CSS layers: `tailwind, primeng, app-layer` | `package.json:34,42-43`; `.postcssrc.json`; `src/app/app.config.ts:45-48` |
+| UI kit | Optimus UI 1.0 (a fork of PrimeNG 21) with a custom preset; `@openng/optimus-ui-themes`; OpenNG Icons, plus Material Symbols names in the menu | `package.json:33,43-44`; `src/app/app.config.ts:39-51`; `src/app/core/layout/nav-menu/nav-menu.items.ts` |
+| Styling | Tailwind 4 (PostCSS), `@openng/optimus-ui-tailwindcss`, SCSS. CSS layers: `tailwind, optimus, app-layer` | `package.json:34,40,45`; `.postcssrc.json`; `src/app/app.config.ts:45-48` |
 | Graphs | Cytoscape with the fcose layout (SBOM and dependency graphs) | `package.json:35-36`; `src/app/shared/ui/cytoscape-graph` |
 | Real-time | `@microsoft/signalr` 10 | `package.json:32` |
 | Markdown | `ngx-markdown` (About and release notes) | `package.json:37` |
@@ -31,7 +31,7 @@ Path aliases are `@core/*`, `@shared/*`, `@features/*`, and `@api/*` (`tsconfig.
 src/
   api/                 generated client (git-ignored; created by `npm run prebuild`)
   app/
-    app.config.ts      providers: HttpClient + interceptors, router, PrimeNG, logging, app initializer
+    app.config.ts      providers: HttpClient + interceptors, router, Optimus UI, logging, app initializer
     app.routes.ts      top-level lazy routes
     core/              app-wide singletons
       interceptors/    http-error-logging, kubernetes-context, session-expired
@@ -48,7 +48,7 @@ src/
       ui/ (159 files)  trivy-table, charts (radar, ring gauge, stacked bar, heatmap, ...),
                        generic-sbom, cytoscape-graph, popover, theme and user switchers, ...
       utils/           local-storage, retry-policy, severity, version, table-state helpers
-    themes/            PrimeNG preset
+    themes/            Optimus UI preset
   environments/        baseUrl './' (dev and prod)
   styles/              global SCSS, Tailwind entry
 ```
@@ -144,11 +144,10 @@ backend's current one (`src/app/core/state/kubernetes-context-state.service.ts:1
   dataset of a kind (`features/trivy-reports/vulnerability/cluster-vulnerability-reports/cluster-vulnerability-reports.component.ts:40-55`).
   Most pages have a master/detail "inspect" view with a draggable splitter, plus a "detailed" flat view; both are
   described in `docs/main-doc.md:28-55`.
-- **`trivy-table`.** A wrapper over PrimeNG `p-table` that adds column filters (including multi-select), sort, optional CSV export (`isExportCsvVisible`),
+- **`trivy-table`.** A wrapper over the Optimus UI `p-table` that adds column filters (including multi-select), sort, optional CSV export (`isExportCsvVisible`),
   and state saved in localStorage under `trivyTable.*`. Flex mode uses virtual scroll
   (`src/app/shared/ui/trivy-table/trivy-table.component.ts:22,106-123`, `trivy-table.component.html:23-24`; `src/app/shared/utils/local-storage.utils.ts:2-3`).
 - **Client-side work.** Filtering, sorting, and comparing happen in the browser. There is no server-side paging.
-- **Known PrimeNG issue:** a cleared dropdown filter keeps acting as a filter (`README.md:107-110`).
 
 ## 7. Home dashboard
 

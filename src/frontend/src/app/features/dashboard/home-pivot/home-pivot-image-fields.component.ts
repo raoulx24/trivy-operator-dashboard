@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
-import { ButtonModule } from 'primeng/button';
 
 import { HomeImageHistoryService } from './home-image-history.service';
 import { HomeImageLinksComponent } from './home-image-links.component';

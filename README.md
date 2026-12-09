@@ -104,11 +104,6 @@ Recommended resolution: 1080p (1920x1080)
 > both directions. On a phone the user experience may be less than optimal, but it is usable. On larger display, as some
 > might say, "the bigger, the better".
 
-### Known bugs
-
-- When a Dropdown Filter (such as Namespaces or Severities) gets cleared by its Clear button or by table's Clear
-  Sort/Filters, the table displays unfiltered data, but the Filter still acts like is Filtering. It is a well-known bug from Primeng.
-
 ## For Community - More Info
 
 [Development Notes](DEV_NOTES.md)

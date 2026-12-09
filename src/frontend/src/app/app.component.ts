@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ToastModule } from 'primeng/toast';
+import { ToastModule } from '@openng/optimus-ui/toast';
 
 import { NavMenuComponent } from '@core/layout/nav-menu/nav-menu.component';
 import { CurrentPageService } from '@core/services/current-page.service';

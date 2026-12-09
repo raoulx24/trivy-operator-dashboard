@@ -96,7 +96,7 @@ public static partial class ApiPipelineExtensions
 
     // shared with the index.html fallback, for its no-cache headers. Three kinds of files (see docs/work/static-files-caching.md):
     // - index.html: never stored;
-    // - the build's hashed files (main-JNLBQNW6.js, chunk-*.js, styles-*.css, media/primeicons-*.woff2): the name changes with
+    // - the build's hashed files (main-JNLBQNW6.js, chunk-*.js, styles-*.css, media/openng-icons-*.woff2): the name changes with
     //   the content, so they are kept for good without asking;
     // - the rest, with names that stay when the content changes (assets/*, favicon.ico): kept, but checked on each use
     //   (no-cache): the browser sends back the ETag / Last-Modified the static file middleware gave it, and gets a 304 with no

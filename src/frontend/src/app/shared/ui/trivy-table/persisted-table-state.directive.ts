@@ -1,14 +1,14 @@
 import { Directive, inject } from '@angular/core';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { Table } from 'primeng/table';
+import { Table } from '@openng/optimus-ui/table';
 
-// PrimeNG can only keep table state in window.localStorage/sessionStorage ('stateStorage' has no custom option).
+// Optimus can only keep table state in window.localStorage/sessionStorage ('stateStorage' has no custom option).
 // This directive swaps the storage the p-table uses for one backed by PersistenceService, so table state goes
 // through the same abstraction as everything else.
 //
 // It replaces Table.getStorage() on the instance. That method is public but not a documented extension point:
-// checked against PrimeNG 21.1.10, where every storage access (saveState, restoreState, clearState,
-// restoreColumnOrder) goes through this.getStorage(), so 'stateStorage' is then unused. Check this again on PrimeNG
+// checked against Optimus UI 1.0.2 (a port of PrimeNG 21), where every storage access (saveState, restoreState, clearState,
+// restoreColumnOrder) goes through this.getStorage(), so 'stateStorage' is then unused. Check this again on Optimus
 // upgrades.
 //
 // Timing: the table first reads storage on its first input changes (ngOnChanges: 'value' restores the state,

@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, OnInit, signal, untracked } from '
 import { FormsModule } from '@angular/forms';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 
-import { SelectModule } from 'primeng/select';
+import { SelectModule } from '@openng/optimus-ui/select';
 
 import { ClusterComplianceReportDetailDto } from '@api/models/cluster-compliance-report-detail-dto';
 import { ClusterComplianceReportDto } from '@api/models/cluster-compliance-report-dto';

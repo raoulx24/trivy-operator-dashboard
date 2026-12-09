@@ -17,11 +17,11 @@ import {
 import cytoscape, { LayoutOptions, NodeSingular } from 'cytoscape';
 import fcose from 'cytoscape-fcose';
 
-import { MenuItem } from 'primeng/api';
-import { BreadcrumbItemClickEvent, BreadcrumbModule } from 'primeng/breadcrumb';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { TagModule } from 'primeng/tag';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { BreadcrumbItemClickEvent, BreadcrumbModule } from '@openng/optimus-ui/breadcrumb';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { DialogModule } from '@openng/optimus-ui/dialog';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { IconComponent } from '../icon/icon.component';
 import { ScrollerComponent } from '../scroller/scroller.component';

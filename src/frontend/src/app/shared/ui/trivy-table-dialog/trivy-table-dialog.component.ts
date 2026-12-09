@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, contentChild, input, model, output, TemplateRef } from '@angular/core';
 
-import { DialogModule } from 'primeng/dialog';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
 import { MultiHeaderAction, TrivyTableColumn } from '../trivy-table/trivy-table.types';

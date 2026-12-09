@@ -1,4 +1,4 @@
-import { Splitter } from 'primeng/splitter';
+import { Splitter } from '@openng/optimus-ui/splitter';
 
 const MIN_FIT_PERCENT = 10;
 const MAX_FIT_PERCENT = 90;
@@ -63,7 +63,7 @@ function fitFirstPanelSizes(splitterEl: HTMLElement, layout: string | undefined,
   // what the panel adds around the content (padding, borders, scrollbar)
   const container = scrollers.filter((el) => el.contains(tables[0])).pop() ?? tables[0];
   const chrome = Math.max(0, panel.offsetWidth - container.clientWidth);
-  // primeng sets the flex-basis of a panel to calc(<size>% - <gutters>px) of the whole splitter
+  // optimus sets the flex-basis of a panel to calc(<size>% - <gutters>px) of the whole splitter
   const total = splitterEl.clientWidth;
   if (naturalWidth <= 0 || total <= 0) {
     return null;

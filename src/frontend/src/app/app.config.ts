@@ -18,8 +18,8 @@ import { LocalStoragePersistenceService } from '@core/persistence/local-storage-
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { DarkModeService } from '@core/services/dark-mode.service';
 import { MainAppInitService, initializeAppFactory } from '@core/services/main-app-init.service';
-import { MessageService } from 'primeng/api';
-import { providePrimeNG } from 'primeng/config';
+import { MessageService } from '@openng/optimus-ui/api';
+import { provideOptimus } from '@openng/optimus-ui/config';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { trivyOperatorDashboardPreset } from './themes/trivy-operator-dashboard.preset';
@@ -39,15 +39,15 @@ export const appConfig: ApplicationConfig = {
     MessageService,
     provideLogging(),
     provideAppInitializer(() => initializeAppFactory(inject(MainAppInitService))),
-    providePrimeNG({
+    provideOptimus({
       ripple: true,
       theme: {
         preset: trivyOperatorDashboardPreset,
         options: {
           darkModeSelector: `.${DarkModeService.DARK_MODE_SELECTOR}`,
           cssLayer: {
-            name: 'primeng',
-            order: 'tailwind, primeng, app-layer',
+            name: 'optimus',
+            order: 'tailwind, optimus, app-layer',
           },
         },
       },

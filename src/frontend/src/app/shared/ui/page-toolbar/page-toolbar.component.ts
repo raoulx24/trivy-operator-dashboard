@@ -16,14 +16,14 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { MenuItem } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { Menu, MenuModule } from 'primeng/menu';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { Popover, PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TieredMenuModule } from 'primeng/tieredmenu';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { Menu, MenuModule } from '@openng/optimus-ui/menu';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
+import { Popover, PopoverModule } from '@openng/optimus-ui/popover';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
+import { TieredMenuModule } from '@openng/optimus-ui/tieredmenu';
 
 import { ToolbarService } from '@core/layout/toolbar/toolbar.service';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
@@ -53,7 +53,7 @@ import {
 // subject compact (its template gets 'compact' as $implicit) and then an icon opening it in a popover. Below md all of it
 // (subject, filters, view, actions, refresh) is under one button, in one popover. (The search of a page is in the header
 // of its table.)
-// The overlays (selects, menus) go to the body; the popovers are closed by closeOnOutsideClick, not by PrimeNG (a click on
+// The overlays (selects, menus) go to the body; the popovers are closed by closeOnOutsideClick, not by Optimus (a click on
 // such an overlay would count as an outside click).
 @Component({
   selector: 'app-page-toolbar',
@@ -260,7 +260,7 @@ export class PageToolbarComponent {
   }
 
   // the refresh of the popover below md: the popover closes, as the page reloads
-  // PrimeNG places a popover under its button and keeps it only just inside the screen: it is kept a margin (the one of
+  // Optimus places a popover under its button and keeps it only just inside the screen: it is kept a margin (the one of
   // the panel of the toolbar) away from the left and right edges. Its arrow points at the left edge of the button (and
   // wanders off the button when the popover is moved): it is put at the center of the button
   protected keepInScreen(popover: Popover) {

@@ -15,9 +15,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { map, Observable } from 'rxjs';
 
+import { SelectModule } from '@openng/optimus-ui/select';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
-import { SelectModule } from 'primeng/select';
-import { TagModule } from 'primeng/tag';
 
 import { OnDemandScanDto } from '@api/models/on-demand-scan-dto';
 import { OnDemandScanResultDto } from '@api/models/on-demand-scan-result-dto';

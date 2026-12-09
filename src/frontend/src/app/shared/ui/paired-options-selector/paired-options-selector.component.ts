@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { SelectModule } from 'primeng/select';
-import { TagModule } from 'primeng/tag';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { TagModule } from '@openng/optimus-ui/tag';
 
 import { NgClass } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';

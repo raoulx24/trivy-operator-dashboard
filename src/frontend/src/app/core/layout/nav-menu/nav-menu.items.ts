@@ -1,7 +1,7 @@
 import { WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { MenuItem } from 'primeng/api';
+import { MenuItem } from '@openng/optimus-ui/api';
 
 interface NavEntry {
   label: string;

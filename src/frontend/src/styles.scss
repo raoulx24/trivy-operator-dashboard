@@ -2,18 +2,18 @@
    Imports and configuration
    ========================================================================== */
 
-// PrimeNG component styles
+// Optimus component styles
 @use './styles/p-breadcrumb.scss';
 // @import './styles/p-inputswitch.scss';
 @use './styles/p-panel.scss';
 @use './styles/p-card.scss';
 
 // Third-party styles
-@import '../node_modules/primeicons/primeicons.css';
-@plugin "tailwindcss-primeui";
+@import '../node_modules/@openng/icons/openng-icons.css';
+@plugin "@openng/optimus-ui-tailwindcss";
 
 // CSS layer order
-@layer mat-icons, tailwind, primeng, app-layer;
+@layer mat-icons, tailwind, optimus, app-layer;
 
 // Application theme
 @import './app/themes/trivy-operator-dashboard.variables.css';
@@ -131,7 +131,7 @@ p-card.h-full > .p-card.p-component > .p-card-body > .p-card-content {
 }
 
 /* ==========================================================================
-   PrimeNG: Dialog
+   Optimus: Dialog
    ========================================================================== */
 
 .p-dialog {
@@ -143,7 +143,7 @@ p-dialog.tod-dialog-h-full div.p-dialog-content {
 }
 
 /* ==========================================================================
-   PrimeNG: Breadcrumb
+   Optimus: Breadcrumb
    ========================================================================== */
 
 .breadcrumb-size {
@@ -170,11 +170,21 @@ p-dialog.tod-dialog-h-full div.p-dialog-content {
 }
 
 /* ==========================================================================
-   PrimeNG: Card
+   Optimus: Card
    ========================================================================== */
 
-p-card.tod-panel-mt-auto .p-card-content {
+// the card (display: block in the library) becomes a flex column, and its body and content grow to fill it, so a child
+// with mt-auto goes to the bottom of the card
+p-card.tod-panel-mt-auto {
   @apply flex flex-col;
+}
+
+p-card.tod-panel-mt-auto .p-card-body {
+  @apply flex-1;
+}
+
+p-card.tod-panel-mt-auto .p-card-content {
+  @apply flex flex-1 flex-col;
 }
 
 p-card.p-card-bold-subtitle .p-card-subtitle {
@@ -187,7 +197,7 @@ p-card.small-header .p-card-title {
 }
 
 /* ==========================================================================
-   PrimeNG: Table and TreeTable
+   Optimus: Table and TreeTable
    ========================================================================== */
 
 // Compact table
@@ -231,8 +241,7 @@ p-table.p-datatable-xs .p-datatable-thead > tr > th {
     }
   }
 
-  // an active filter keeps its own colors (see ColumnFilter below)
-  p-columnfilter:not(.tod-active-filter) button {
+  p-columnfilter button {
     color: inherit;
   }
 }
@@ -402,23 +411,7 @@ div.p-panelmenu-header-content p-button.tod-text-primary-color button.p-button-t
 }
 
 /* ==========================================================================
-   PrimeNG: ColumnFilter
-   ========================================================================== */
-
-// Temporary fix for https://github.com/primefaces/primeng/issues/16576
-p-columnfilter.tod-active-filter button {
-  background: var(--p-primary-color);
-  color: var(--p-primary-contrast-color);
-  height: 1.25rem;
-  width: 1.25rem;
-}
-
-p-columnfilter.tod-active-filter p-button {
-  padding-left: 0.75rem;
-}
-
-/* ==========================================================================
-   PrimeNG: Button and SplitButton
+   Optimus: Button and SplitButton
    ========================================================================== */
 
 p-button.w-full button {
@@ -438,7 +431,7 @@ p-splitbutton.text-sm {
 }
 
 /* ==========================================================================
-   PrimeNG: Select and SelectButton
+   Optimus: Select and SelectButton
    ========================================================================== */
 
 p-select {
@@ -510,7 +503,7 @@ input {
 }
 
 /* ==========================================================================
-   PrimeNG: InputNumber
+   Optimus: InputNumber
    ========================================================================== */
 
 .p-inputnumber-sm {
@@ -533,7 +526,7 @@ input {
 }
 
 /* ==========================================================================
-   PrimeNG: Checkbox and ToggleSwitch
+   Optimus: Checkbox and ToggleSwitch
    ========================================================================== */
 
 p-checkbox {
@@ -545,7 +538,7 @@ p-toggleswitch {
 }
 
 /* ==========================================================================
-   PrimeNG: Tag
+   Optimus: Tag
    ========================================================================== */
 
 p-tag {
@@ -754,7 +747,7 @@ p-tag.border-primary-color {
 // (outlined in the text color, raised, lifted on hover, dashed while disabled), a bit bigger than the header ones, as it
 // is the target of a row; round when it has only an icon. On a p-button (it keeps pRowToggler, the svg icon template).
 // also: tod-pill-p-button, the same look for a p-button outside a table (the buttons of the dialogs, the controls of the
-// graph); and the buttons of the confirm dialogs (PrimeNG makes them, no class of ours on them)
+// graph); and the buttons of the confirm dialogs (Optimus makes them, no class of ours on them)
 p-button.tod-pill-row-button button.p-button,
 p-button.tod-pill-p-button button.p-button,
 .p-confirmdialog .p-dialog-footer button.p-button {
@@ -776,7 +769,7 @@ p-button.tod-pill-p-button button.p-button,
   justify-content: center;
   line-height: 1;
 
-  // only an icon (PrimeNG marks it only for an icon class, not for an icon template like the svg icons): a circle, the
+  // only an icon (Optimus marks it only for an icon class, not for an icon template like the svg icons): a circle, the
   // icon in its middle (no side padding, no gap for a label that is not there)
   &.p-button-icon-only,
   &:not(:has(.p-button-label:not(:empty))) {
@@ -840,7 +833,7 @@ p-button.tod-pill-p-button button.p-button,
   }
 }
 
-// the column filter of a table (PrimeNG's filter overlay): its selects and inputs are pills like the ones of the toolbars,
+// the column filter of a table (Optimus's filter overlay): its selects and inputs are pills like the ones of the toolbars,
 // its buttons pills like the row buttons (Apply the stronger one, as the toggles that are on); the filters of the columns
 // with their own template (the multiselects of the severities, namespaces...) are pills too
 .p-datatable-filter-overlay {
@@ -1654,7 +1647,7 @@ p-multiselect.tod-home-filter-select {
 
 // the overlay of a select of the home filter bar (panelStyleClass, it is appended to the body): the size of the pill
 // that opened it, not the one of a form field
-// also the menus of the selects of a column filter (they open inside its overlay, PrimeNG gives them no panel class)
+// also the menus of the selects of a column filter (they open inside its overlay, Optimus gives them no panel class)
 .tod-home-filter-panel,
 .p-datatable-filter-overlay .p-select-overlay,
 .p-datatable-filter-overlay .p-multiselect-overlay {
@@ -1701,7 +1694,7 @@ p-multiselect.tod-home-filter-select {
 }
 
 /* ==========================================================================
-   PrimeNG: Splitter
+   Optimus: Splitter
    ========================================================================== */
 
 p-splitter.tod-splitter-no-borders {
@@ -1788,7 +1781,7 @@ p-splitter.tod-sbom-splitter.tod-splitter-stacked {
 }
 
 /* ==========================================================================
-   PrimeNG: TieredMenu
+   Optimus: TieredMenu
    ========================================================================== */
 
 body > div.p-tieredmenu {
@@ -1796,7 +1789,7 @@ body > div.p-tieredmenu {
 }
 
 /* ==========================================================================
-   PrimeNG: Drawer
+   Optimus: Drawer
    ========================================================================== */
 
 p-drawer .p-drawer-left {
@@ -2199,7 +2192,7 @@ p-button.tod-neutral-button button.p-button-text {
   border-color: var(--p-content-border-color);
 }
 
-// a selected line of a box or a table (PrimeNG's own highlight colors, so it follows the theme and dark mode)
+// a selected line of a box or a table (Optimus's own highlight colors, so it follows the theme and dark mode)
 .tod-selected-row {
   background: var(--p-highlight-background);
   color: var(--p-highlight-color);
@@ -2207,7 +2200,7 @@ p-button.tod-neutral-button button.p-button-text {
 }
 
 // the popovers (PopoverService) are cdk overlays; the cdk container defaults to z-index 1000, below modal dialogs
-// (PrimeNG starts at 1100), so a popover of something inside a dialog would be hidden behind it
+// (Optimus starts at 1100), so a popover of something inside a dialog would be hidden behind it
 .cdk-overlay-container {
   z-index: 5000;
 }
@@ -2222,7 +2215,7 @@ p-button.tod-neutral-button button.p-button-text {
 }
 
 // Nav bar pinned to the top of the viewport, no background of its own: only the rounded menubar is opaque.
-// z-index stays below dialogs/overlays (PrimeNG uses 1000+); the drawer is appended to <body> so it is not trapped here.
+// z-index stays below dialogs/overlays (Optimus uses 1000+); the drawer is appended to <body> so it is not trapped here.
 .tod-sticky-nav {
   position: sticky;
   top: 0.5rem; // same as the m-2 margin of <main>, so the bar doesn't jump up when it sticks
@@ -2483,7 +2476,7 @@ p-button.tod-neutral-button button.p-button-text {
 }
 
 /* ==========================================================================
-   PrimeNG: PanelMenu
+   Optimus: PanelMenu
    ========================================================================== */
 
 /* First panel: round the top corners */
@@ -2570,7 +2563,7 @@ a.tod-menu-group {
   padding-block: 0.25rem;
 }
 
-// Chevron button of a group header: smaller than PrimeNG's "small" icon-only button.
+// Chevron button of a group header: smaller than Optimus's "small" icon-only button.
 a.tod-menu-group p-button button.p-button {
   width: 1.5rem;
   height: 1.5rem;

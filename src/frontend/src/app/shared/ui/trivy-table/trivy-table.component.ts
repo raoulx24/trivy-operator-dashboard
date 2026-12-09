@@ -23,20 +23,20 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 
-import { FilterService, MenuItem, SortMeta } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
-import { CheckboxModule } from 'primeng/checkbox';
-import { InputTextModule } from 'primeng/inputtext';
-import { Menu, MenuModule } from 'primeng/menu';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { Popover, PopoverModule } from 'primeng/popover';
-import { Table, TableModule, TableRowCollapseEvent, TableRowExpandEvent } from 'primeng/table';
-import { TagModule } from 'primeng/tag';
+import { FilterService, MenuItem, SortMeta } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { Menu, MenuModule } from '@openng/optimus-ui/menu';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
+import { Popover, PopoverModule } from '@openng/optimus-ui/popover';
+import { Table, TableModule, TableRowCollapseEvent, TableRowExpandEvent } from '@openng/optimus-ui/table';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { PopoverDirective } from '../popover/popover.directive';
 
 import { SeverityDto } from '@api/models/severity-dto';
 import { PersistenceService } from '@core/persistence/persistence.service';
-import { PrimengTableStateUtil } from '../../utils/primeng-table-state.util';
+import { OptimusTableStateUtil } from '../../utils/optimus-table-state.util';
 import { SeverityUtils } from '../../utils/severity.utils';
 import { ImageExploitedTagComponent } from '../vulnerability-id-cell/image-exploited-tag.component';
 import { VulnerabilityIdCellComponent } from '../vulnerability-id-cell/vulnerability-id-cell.component';
@@ -125,7 +125,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   // columns
   trivyTableColumns = input.required<TrivyTableColumn[]>();
   // the fields of the columns not shown (e.g. the counters of the severities a page filters out). They stay in the table
-  // and are only hidden when rendered: PrimeNG keeps the widths of the columns by position and drops from the restored
+  // and are only hidden when rendered: Optimus keeps the widths of the columns by position and drops from the restored
   // order a column the saved order does not name, so removing columns would spoil the saved state. A filter or a sort on
   // a column that gets hidden is cleared; the CSV leaves hidden columns out.
   hiddenColumnFields = input<string[]>([]);
@@ -233,12 +233,12 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected isTableFiltered = signal<boolean>(false);
 
   // --- sort: ascending, descending, none (a third click on a column takes it out of the sort) ---
-  // PrimeNG sorts the rows in place, so "none" cannot come back from the array: the table keeps the order in which it got
+  // Optimus sorts the rows in place, so "none" cannot come back from the array: the table keeps the order in which it got
   // each row the first time (a row object -> a number; nothing is copied) and puts the rows back in it.
   private readonly injector = inject(Injector);
   private readonly arrivalOrder = new WeakMap<object, number>();
   private arrivalCounter = 0;
-  // the rows given to PrimeNG; reading them records the arrival of the new ones, before PrimeNG sorts them
+  // the rows given to Optimus; reading them records the arrival of the new ones, before Optimus sorts them
   protected readonly tableRows = computed(() => {
     const rows = this.dataDtos();
     for (const row of rows) {
@@ -327,7 +327,7 @@ export class TrivyTableComponent<TData> implements OnInit {
       this.expandedRows.set({});
       this._rowExpandMap = new ReactiveMap<TData, TrivyTableExpandRowData<TData>>();
       this.newData();
-      // a filter kept from an earlier visit is applied by PrimeNG with the data, without its filter event
+      // a filter kept from an earlier visit is applied by Optimus with the data, without its filter event
       afterNextRender(() => this.refreshFilterState(), { injector: this.injector });
     });
     // new rowExpandData (callback)
@@ -428,7 +428,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.refreshRequested.emit();
   }
 
-  // the 'selectionChevron' button: PrimeNG ignores the clicks on buttons for the row selection, so it toggles the row itself
+  // the 'selectionChevron' button: Optimus ignores the clicks on buttons for the row selection, so it toggles the row itself
   // (single: the row or nothing; multiple: the row joins or leaves the selection)
   protected onSelectionChevron(row: TData) {
     const selected = this.selectedData().selectedDtos;
@@ -503,7 +503,7 @@ export class TrivyTableComponent<TData> implements OnInit {
       this.csvExportOp.hide();
     }
   }
-  // PrimeNG exports the columns of the table: the hidden ones are taken out for the export (synchronous), then put back
+  // Optimus exports the columns of the table: the hidden ones are taken out for the export (synchronous), then put back
   private exportVisibleColumnsCsv(options?: { allValues: boolean }) {
     const table = this.trivyTable;
     const hidden = this.hiddenFields();
@@ -569,8 +569,8 @@ export class TrivyTableComponent<TData> implements OnInit {
     if (!tableState) {
       return;
     }
-    PrimengTableStateUtil.clearTableSelection(tableState);
-    PrimengTableStateUtil.clearTableExpandedRows(tableState);
+    OptimusTableStateUtil.clearTableSelection(tableState);
+    OptimusTableStateUtil.clearTableExpandedRows(tableState);
     this.persistence.setObject(this.tableStateKey, tableState);
   }
 
@@ -656,7 +656,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   protected onClearSortFilters() {
-    PrimengTableStateUtil.clearFilters(this.trivyTable.filters);
+    OptimusTableStateUtil.clearFilters(this.trivyTable.filters);
     this.trivyTable.clear();
     this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
     this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
@@ -666,8 +666,8 @@ export class TrivyTableComponent<TData> implements OnInit {
       if (!tableStateJson) {
         return;
       }
-      PrimengTableStateUtil.clearTableFilters(tableStateJson);
-      PrimengTableStateUtil.clearTableMultiSort(tableStateJson);
+      OptimusTableStateUtil.clearTableFilters(tableStateJson);
+      OptimusTableStateUtil.clearTableMultiSort(tableStateJson);
       this.persistence.setObject(this.tableStateKey, tableStateJson);
     }
   }
@@ -726,7 +726,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   }
 
   // what the header shows of the column filters (the chip, the counts), read from the table: after a filter, after the data
-  // and after a restored state (PrimeNG applies a restored filter without its filter event)
+  // and after a restored state (Optimus applies a restored filter without its filter event)
   private refreshFilterState() {
     const table = this.trivyTable;
     if (!table) return;
@@ -757,7 +757,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   // the chip of the column filters: clears them (not the sort, not a search of the page)
   protected onClearColumnFilters() {
     const table = this.trivyTable;
-    PrimengTableStateUtil.clearFilters(table.filters);
+    OptimusTableStateUtil.clearFilters(table.filters);
     table._filter();
     if (this.tableStateKey) table.saveState();
     this.trivyTableFilteredRecords.set(table.filteredValue?.length ?? this.trivyTableTotalRecords());
@@ -793,7 +793,7 @@ export class TrivyTableComponent<TData> implements OnInit {
   protected readonly isNaN = isNaN;
 }
 
-// clear filters on reset table: https://stackoverflow.com/questions/51395624/reset-filter-value-on-primeng-table
+// clear filters on reset table: https://stackoverflow.com/questions/51395624/reset-filter-value-on-optimus-table
 
 // a header action as a pill (see headerActionPills): an action, or a menu of the actions that share its label
 interface HeaderActionPill {

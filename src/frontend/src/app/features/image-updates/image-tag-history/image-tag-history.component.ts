@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
@@ -14,7 +15,6 @@ import {
   tagBuildMarkers,
   tagBuildSegments,
 } from '@shared/utils/tag-builds.utils';
-import { ButtonModule } from 'primeng/button';
 
 // the image of a row of the image updates page: its tag and the digest it runs
 export interface ImageTagHistorySubject {

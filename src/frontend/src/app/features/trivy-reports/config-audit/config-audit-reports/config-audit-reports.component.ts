@@ -16,12 +16,12 @@ import {
 
 import { SecurityAssessmentReportDetailDto } from '@api/models/security-assessment-report-detail-dto';
 import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { NamespacedResourceTrivyReportDataPageBase } from '@shared/abstracts/pages/namespaced-trivy-report-data-page-base';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { TrivyReportsCompareDialogComponent } from '@shared/ui/trivy-reports-compare-dialog/trivy-reports-compare-dialog.component';
 import { ReportSearchSpec } from '@shared/utils/report-search.utils';
-import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-config-audit-reports',

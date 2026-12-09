@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';

@@ -5,6 +5,7 @@ import { HomeTagDriftDto } from '@api/models/home-tag-drift-dto';
 import { HomeTagDriftLaneDto } from '@api/models/home-tag-drift-lane-dto';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { WeekdayNamePipe } from '@shared/pipes/weekday-name.pipe';
 import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-heatmap.component';
 import { ActivityHeatmapDayDto } from '@shared/ui/activity-heatmap/activity-heatmap.types';
@@ -25,7 +26,6 @@ import {
   tagBuildMarkers,
   tagBuildSegments,
 } from '@shared/utils/tag-builds.utils';
-import { ButtonModule } from 'primeng/button';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';

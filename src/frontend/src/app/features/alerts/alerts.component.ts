@@ -11,9 +11,9 @@ import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.compo
 import { PageToolbarView } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { NumberStringUtil } from '@shared/utils/number-string.utils';
 
-import { TreeNode } from 'primeng/api';
-import { TagModule } from 'primeng/tag';
-import { TreeTableModule, TreeTableNodeCollapseEvent, TreeTableNodeExpandEvent } from 'primeng/treetable';
+import { TreeNode } from '@openng/optimus-ui/api';
+import { TagModule } from '@openng/optimus-ui/tag';
+import { TreeTableModule, TreeTableNodeCollapseEvent, TreeTableNodeExpandEvent } from '@openng/optimus-ui/treetable';
 
 interface AlertNodeData {
   key: string;

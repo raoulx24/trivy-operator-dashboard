@@ -74,6 +74,5 @@ See [Scan On Demand](Scan-On-Demand).
 - **Air-gapped cluster, many failing outbound calls.** Switch off the features that call the internet (see [Configuration](Configuration#outbound-calls)).
 - **Path under an ingress does not load.** The ingress must strip the path; the NGINX example is in [Installation](Installation#serving-the-dashboard-under-an-ingress-path), and the trailing `/` of the address matters.
 - **The notification bell is lit.** Open it to see the alerts; a watcher in error raises one, and **Watcher Status** has the details.
-- **Known bug (PrimeNG).** When a dropdown filter (for example namespaces or severities) is cleared with its own *Clear* button or with the table's *Clear sort/filters*, the table shows unfiltered data but the filter still behaves as if it is filtering.
 
 If none of this helps, open an [issue](https://github.com/raoulx24/trivy-operator-dashboard/issues) with the dashboard version, the relevant pod log lines, and the Watcher Status screen.

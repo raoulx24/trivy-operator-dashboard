@@ -217,7 +217,7 @@ About 47k lines in `src/frontend/src/app`:
 - **Data loading:** report pages extend a base component that loads the whole dataset of a kind
   (`dataDtosLoader = () => ...getClusterVulnerabilityReportDtos()`,
   `features/trivy-reports/vulnerability/cluster-vulnerability-reports/cluster-vulnerability-reports.component.ts:44`).
-  Filtering and sorting happen in the browser, with PrimeNG tables and virtual scroll in flex mode
+  Filtering and sorting happen in the browser, with Optimus UI tables and virtual scroll in flex mode
   (`shared/ui/trivy-table/trivy-table.component.html:23-24`). Inferred: payload size grows linearly with cluster size;
   there is no server-side paging.
 - **Local state:** user settings and table layouts live in `localStorage` (about 60 call sites), with a versioned
@@ -430,7 +430,7 @@ Defaults are 28 days and 2 snapshots (`appsettings.json:97-101`); Helm sets 14 d
 | StackExchange.Redis | 3.4.29 | used | `csproj:41` |
 | Swashbuckle | 10.3.1 | non-production only | `csproj:42` |
 
-**Frontend:** Angular 21.2, PrimeNG 21.1, `@primeuix/themes`, Tailwind 4, Cytoscape with fcose,
+**Frontend:** Angular 21.2, Optimus UI 1.0 (a fork of PrimeNG 21), `@openng/optimus-ui-themes`, Tailwind 4, Cytoscape with fcose,
 `@microsoft/signalr` 10, ngx-markdown, and rxjs 7.8. Tooling is TypeScript 5.9, ESLint 9, Prettier, Karma, and
 Jasmine (`src/frontend/package.json:23-78`). `preBuild.js` imports `@apidevtools/json-schema-ref-parser`, which is a
 transitive dependency only (`src/frontend/build/preBuild.js:1`, `package-lock.json:13976`).
@@ -725,7 +725,7 @@ Ordered by expected impact. "Inferred" items are reasoned from the code and were
 | Cross-site protection by same-origin middleware plus a CORS allow-list, rather than anti-forgery tokens | `SameOriginRequestMiddleware.cs:1-70`; `ApiServiceRegistrationExtensions.cs:131-154` | Low |
 | External enrichment fetched in-process on timers and cached in memory | `CveEnrichmentServiceRegistrationExtensions.cs:59-96`; `EndOfLifeServiceRegistrationExtensions.cs:60-75` | Low |
 | A frontend client generated from OpenAPI, with the spec committed and fetched by hand from Swagger | `src/frontend/build/preBuild.js`; `src/frontend/package.json:12` | Low |
-| Angular, PrimeNG, and Tailwind; datasets filtered in the browser; settings in localStorage with client-side migrations | `src/frontend/package.json:23-45`; `core/migration/migration.service.ts` | High |
+| Angular, Optimus UI, and Tailwind; datasets filtered in the browser; settings in localStorage with client-side migrations | `src/frontend/package.json:23-45`; `core/migration/migration.service.ts` | High |
 | Serilog to the console; OpenTelemetry; a Prometheus pull endpoint on a separate port | `serilog.config.json:10-26`; `TrivyOperatorDashboardHostConfiguration.cs:28-39` | Low |
 | A multi-arch image on GHCR, signed with cosign; Helm and a static manifest; manual-only CI | `.github/workflows/docker-publish.yml`; `deploy/` | Medium |
 

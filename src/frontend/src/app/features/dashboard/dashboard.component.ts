@@ -10,8 +10,8 @@ import { AccessTrackingService } from '@features/history-reports/access-tracking
 
 import { FormsModule } from '@angular/forms';
 
-import { SelectModule } from 'primeng/select';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
 import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';

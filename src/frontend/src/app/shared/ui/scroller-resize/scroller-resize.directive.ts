@@ -1,8 +1,8 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@angular/core';
-import { Scroller } from 'primeng/scroller';
+import { Scroller } from '@openng/optimus-ui/scroller';
 
 // for a p-scroller whose box changes size without the window changing (a widget that grows or shrinks with its row):
-// PrimeNG measures its box at the start and on a window resize only, so it keeps the old height (and the old count of
+// Optimus measures its box at the start and on a window resize only, so it keeps the old height (and the old count of
 // rendered rows). Use it with scrollHeight="100%", so the height itself follows the box; this directive makes the
 // scroller measure again.
 @Directive({

@@ -9,7 +9,7 @@ The backend serves the Angular build from `wwwroot` and sets `Cache-Control` by 
 | Files | `Cache-Control` | Why |
 |---|---|---|
 | `index.html` | `no-cache, no-store, must-revalidate` (plus `Pragma: no-cache`, `Expires: 0`) | never stored: a new release must be picked up at once |
-| hashed build outputs: `main-*.js`, `polyfills-*.js`, `styles-*.css`, `chunk-*.js`, `media/primeicons-*` | `public,max-age=2592000,immutable` (30 days, no check) | the name changes when the content does (`name-XXXXXXXX.ext`, 8 upper case letters / digits), so a cached copy is never stale |
+| hashed build outputs: `main-*.js`, `polyfills-*.js`, `styles-*.css`, `chunk-*.js`, `media/openng-icons-*` | `public,max-age=2592000,immutable` (30 days, no check) | the name changes when the content does (`name-XXXXXXXX.ext`, 8 upper case letters / digits), so a cached copy is never stale |
 | everything else: `assets/*` (icons, favicon.svg, images), `favicon.ico` | `no-cache` | the name stays when the content changes |
 
 A file counts as hashed when its name matches `-[A-Z0-9]{8}\.[a-z0-9]+$` (the names the Angular build gives its outputs).

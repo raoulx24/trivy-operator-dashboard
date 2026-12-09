@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, linkedSignal, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { IconFieldModule } from '@openng/optimus-ui/iconfield';
+import { InputIconModule } from '@openng/optimus-ui/inputicon';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
-import { IconFieldModule } from 'primeng/iconfield';
-import { InputIconModule } from 'primeng/inputicon';
-import { InputTextModule } from 'primeng/inputtext';
 
 // A search box (a pill with a search icon): the typed text is applied (value) after a short pause, or at once on Enter;
 // Esc with a text clears it and stops there (a dialog around it stays open), Esc on an empty box goes on (closes it).

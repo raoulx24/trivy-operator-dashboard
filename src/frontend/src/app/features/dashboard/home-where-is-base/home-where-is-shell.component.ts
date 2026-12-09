@@ -12,8 +12,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { Scroller, ScrollerModule } from 'primeng/scroller';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { Scroller, ScrollerModule } from '@openng/optimus-ui/scroller';
 
 import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
 import { LayeredGraphColumn, LayeredGraphEdge, LayeredGraphNode } from '@shared/ui/layered-graph/layered-graph.types';

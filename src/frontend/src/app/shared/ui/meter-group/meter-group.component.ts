@@ -25,7 +25,7 @@ const MAX_GROW = 600;
 
 let nextId = 0;
 
-// a horizontal meter made of segments, side by side (as the PrimeNG MeterGroup, with a popover per segment); drawn in svg
+// a horizontal meter made of segments, side by side (as the Optimus MeterGroup, with a popover per segment); drawn in svg
 // - two styles, from one input:
 //   - without max: the segments share the whole width (a mix: each is its share of the sum)
 //   - with max: a value out of another one (a percent: max = 100); the segments take value / max of the width and the

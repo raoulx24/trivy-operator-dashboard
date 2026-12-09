@@ -4,7 +4,7 @@ import { ClusterRbacAssessmentReportSummaryDto } from '@api/models/cluster-rbac-
 import { ClusterRbacAssessmentReportService } from '@api/services/cluster-rbac-assessment-report.service';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 
-import { TableModule } from 'primeng/table';
+import { TableModule } from '@openng/optimus-ui/table';
 
 @Component({
   selector: 'app-dashboard-cluster-rbac-assessment-reports',

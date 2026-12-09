@@ -2,10 +2,10 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { CardModule } from '@openng/optimus-ui/card';
+import { PanelModule } from '@openng/optimus-ui/panel';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
-import { CardModule } from 'primeng/card';
-import { PanelModule } from 'primeng/panel';
-import { TagModule } from 'primeng/tag';
 
 import { AppVersion } from '@api/models/app-version';
 import { ReleaseDto } from '@api/models/release-dto';
@@ -119,12 +119,12 @@ export class AboutComponent implements OnInit {
       docsUrl: 'https://angular.dev/overview',
     },
     {
-      name: 'PrimeNG',
-      imgSrc: 'assets/primeng.png',
-      imgAlt: 'PrimeNG Logo',
-      homeUrl: 'https://primeng.org/',
-      gitUrl: 'https://github.com/primefaces/primeng',
-      docsUrl: 'https://primeng.org/installation',
+      name: 'Optimus UI',
+      imgSrc: 'assets/optimus-logo.svg',
+      imgAlt: 'Optimus UI Logo',
+      homeUrl: 'https://optimus.openng.org/',
+      gitUrl: 'https://github.com/openng-org/optimus-ui',
+      docsUrl: 'https://optimus.openng.org/installation',
     },
     {
       name: 'Tailwind CSS',
