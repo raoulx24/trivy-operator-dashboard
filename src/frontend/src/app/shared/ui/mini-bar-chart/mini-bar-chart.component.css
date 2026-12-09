@@ -17,3 +17,14 @@
     filter 0.15s ease;
   /*transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);*/
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-bar-chart-hover-effect {
+    /* the opacity fade is kept on purpose (it is not spatial motion); the transform and filter transitions go */
+    transition: opacity 0.25s ease-in-out;
+  }
+
+  .mini-bar-chart-hover-effect.is-hovered {
+    transform: none;
+  }
+}

@@ -608,6 +608,9 @@ p-button.tod-icon-button button.p-button {
     background: var(--tod-home-filter-select-background);
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   // no focus ring: the focused button shows the border of the hover instead
@@ -686,6 +689,9 @@ p-tag.border-primary-color {
     background: color-mix(in srgb, currentColor 15%, transparent);
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   // pressed: back down, no shadow
@@ -797,6 +803,9 @@ p-button.tod-pill-p-button button.p-button,
     color: inherit;
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   &:not(:disabled):active {
@@ -916,6 +925,9 @@ p-button.tod-pill-p-button button.p-button,
       color: var(--p-text-color);
       box-shadow: var(--tod-score-tag-hover-shadow);
       transform: translateY(-1px);
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
     }
 
     &:not(:disabled):active {
@@ -1291,6 +1303,9 @@ p-menubar.tod-nav-toolbar-wide {
   &:hover {
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   &:focus-visible {
@@ -1473,6 +1488,9 @@ p-inputnumber.tod-toolbar-number {
   &:hover {
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   &:focus-within {
@@ -1539,6 +1557,9 @@ p-multiselect.tod-home-filter-select {
   &:not(.p-disabled):hover {
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   // focused (by click or keyboard): the border one pixel thicker, drawn by a shadow, so the edge stays where the overlay
@@ -1605,6 +1626,9 @@ p-multiselect.tod-home-filter-select {
   &:hover {
     box-shadow: var(--tod-score-tag-hover-shadow);
     transform: translateY(-1px);
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   &:focus-within {
