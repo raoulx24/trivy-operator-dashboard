@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.EndOfLife.Abstractions;
+using TrivyOperator.Dashboard.Application.EndOfLife.Metrics;
 using TrivyOperator.Dashboard.Application.EndOfLife.Models;
 using TrivyOperator.Dashboard.Application.EndOfLife.Options;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
@@ -12,7 +13,7 @@ namespace TrivyOperator.Dashboard.Application.EndOfLife.Services;
 // each tick (or on a rebuild request):
 // - maps the collected subjects to endoflife.date products (mappings are read on every tick, so reloads apply)
 // - fetches the products that are missing or past their TTL (all of them on rebuild) into the internal products cache
-// - recomputes the public cache for all subjects
+// - recomputes the public cache for all subjects, then the base OS metrics from it
 // a failed fetch is retried only after the error TTL, so errors are reported once per error TTL
 public sealed class EndOfLifeTimedHostedService(
     IEndOfLifeProvider provider,
@@ -21,6 +22,7 @@ public sealed class EndOfLifeTimedHostedService(
     ICache<EolSubject, Timestamp> subjects,
     ICache<ProductId, EolProductFetch> products,
     ICache<EolSubject, EolInfo> eolInfos,
+    EndOfLifeMetrics metrics,
     ILogger<EndOfLifeTimedHostedService> logger
 ) : BackgroundService
 {
@@ -114,6 +116,8 @@ public sealed class EndOfLifeTimedHostedService(
         {
             eolInfos[subject] = Resolve(subject, mappings);
         }
+
+        await metrics.Refresh(ctx);
     }
 
     private async Task<EolProductFetch> FetchProductAsync(

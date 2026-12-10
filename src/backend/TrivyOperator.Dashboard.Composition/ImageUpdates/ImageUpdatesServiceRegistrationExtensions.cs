@@ -1,4 +1,5 @@
 using TrivyOperator.Dashboard.Application.ImageUpdates.Abstractions;
+using TrivyOperator.Dashboard.Application.ImageUpdates.Metrics;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Models;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Options;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Queries.Services;
@@ -83,8 +84,10 @@ public static class ImageUpdatesServiceRegistrationExtensions
         // public - the results, consumed by the query service
         services
             .AddSingleton<ICache<ImageUpdateSubject, ImageUpdateInfo>, Cache<ImageUpdateSubject, ImageUpdateInfo>>();
-        // the outputs of each tick: the results above; the digest lifetimes add theirs (when persisted)
+        // the outputs of each tick: the results above, the metrics; the digest lifetimes add theirs (when persisted)
         services.AddSingleton<IImageUpdateResultsProcessor, ImageUpdateResultsCacheProcessor>();
+        services.AddSingleton<ImageUpdatesMetrics>();
+        services.AddSingleton<IImageUpdateResultsProcessor, ImageUpdatesMetricsProcessor>();
 
         services.AddScoped<IImageUpdatesService, ImageUpdatesService>();
 

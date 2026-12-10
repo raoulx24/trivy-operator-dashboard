@@ -8,10 +8,12 @@ using TrivyOperator.Dashboard.Application.History.EventPipeline.EventPublisher;
 using TrivyOperator.Dashboard.Application.History.EventPipeline.EventPublisher.Abstractions;
 using TrivyOperator.Dashboard.Application.History.FixedVersionHistory.Housekeeping;
 using TrivyOperator.Dashboard.Application.History.FixedVersionHistory.KubernetesEventProcessors;
+using TrivyOperator.Dashboard.Application.History.FixedVersionHistory.Metrics;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services;
 using TrivyOperator.Dashboard.Application.History.Queries.History.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.EventProcessors;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.KubernetesEventProcessors;
+using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.Metrics;
 using TrivyOperator.Dashboard.Application.History.VulnerabilityReportsHistory.Retention;
 using TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventProcessors.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.Abstractions;
@@ -108,6 +110,7 @@ public static class HistoryServiceRegistrationExtensions
     private static void AddFixedVersionHistoryServices(this IServiceCollection services)
     {
         services.AddSingleton<IFixedVersionHistoryStore, DistributedCacheFixedVersionHistoryStore>();
+        services.AddSingleton<FixedVersionHistoryMetrics>();
 
         services.AddSingleton<
             IKubernetesEventProcessor<VulnerabilityReport, Digest>,
@@ -142,6 +145,7 @@ public static class HistoryServiceRegistrationExtensions
 
         services.AddSingleton<IHistoryEventDispatcher<THistoryResource>, HistoryEventDispatcher<THistoryResource>>();
 
+        services.AddSingleton<VulnerabilityReportsHistoryMetrics>();
         services.AddSingleton<IHistoryEventProcessor<Snapshot>, VulnerabilityReportsHistoryMetricsProcessor>();
     }
 }

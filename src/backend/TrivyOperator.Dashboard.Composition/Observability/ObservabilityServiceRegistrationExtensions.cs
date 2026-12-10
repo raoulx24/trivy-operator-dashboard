@@ -2,7 +2,9 @@
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using System.Diagnostics.Metrics;
 using System.Reflection;
+using TrivyOperator.Dashboard.Application.Metrics;
 using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Infrastructure.Metrics;
 
@@ -14,10 +16,17 @@ public static class ObservabilityServiceRegistrationExtensions
         this IServiceCollection services,
         IConfiguration configuration,
         string applicationName
-    ) => services.AddOpenTelemetry(
-        configuration.GetSection("OpenTelemetry"),
-        applicationName.Replace(".", string.Empty).ToLowerInvariant()
-    );
+    )
+    {
+        string metricsPrefix = applicationName.Replace(".", string.Empty).ToLowerInvariant();
+
+        // always registered (the metrics classes depend on them): without OpenTelemetry nothing listens to the meter
+        services.AddMetrics();
+        services.AddSingleton(sp => new MetricsMeter(sp.GetRequiredService<IMeterFactory>(), metricsPrefix));
+        services.AddSingleton<IMetricsClient, MetricsClient>();
+
+        services.AddOpenTelemetry(configuration.GetSection("OpenTelemetry"), metricsPrefix);
+    }
 
     private static void AddOpenTelemetry(
         this IServiceCollection services,
@@ -25,11 +34,8 @@ public static class ObservabilityServiceRegistrationExtensions
         string applicationName
     )
     {
-        bool? a = configuration.GetValue<bool?>("Enabled");
         if (configuration.GetValue<bool?>("Enabled") ?? false)
         {
-            services.AddSingleton<IMetricsClient>(_ => new MetricsClient(applicationName));
-
             // string fileVersion =
             //     Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version ?? "0.0";
             // this is AOT friendly
@@ -40,11 +46,12 @@ public static class ObservabilityServiceRegistrationExtensions
             bool? isConsoleEnabled = configuration.GetValue<bool?>("ConsoleEnabled");
             bool? isAspNetCoreEnabled = configuration.GetValue<bool?>("AspNetCoreInstrumentationEnabled");
             bool? isRuntimeEnabled = configuration.GetValue<bool?>("RuntimeInstrumentationEnabled");
-            int? metricsPort = configuration.GetValue<int>("PrometheusExporterPort");
-            double[] histogramBounds =
-                configuration.GetValue<double[]>("HistogramBoundsInMs") ?? [200, 500, 1000, 5000,];
+            int? metricsPort = configuration.GetValue<int?>("PrometheusExporterPort");
+            // an array is a section (one child per item), not a value: GetValue cannot read it
+            double[] histogramBounds = configuration.GetSection("HistogramBoundsInMs").Get<double[]>() is
+                { Length: > 0, } bounds
+                ? bounds : [200, 500, 1000, 5000,];
 
-            services.AddSingleton<IMetricsClient>(_ => new MetricsClient(applicationName));
             services.AddOpenTelemetry()
                 .WithTracing(tracingBuilder =>
                     {
