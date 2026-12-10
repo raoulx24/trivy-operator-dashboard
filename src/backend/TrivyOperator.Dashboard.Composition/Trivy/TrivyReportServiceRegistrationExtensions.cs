@@ -292,10 +292,13 @@ public static class TrivyReportServiceRegistrationExtensions
                 sp.GetRequiredService<ICacheEntryBuilder<TReport, TId>>()
             );
 
-            // expiring cache
-            services.AddSingleton<
-                IExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>,
-                ExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>>();
+            // expiring cache (InMemoryCache:MultiContextReports)
+            services.AddSingleton<IExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>>(sp =>
+                new ExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>(
+                    sp.GetRequiredService<IMetricsClient>(),
+                    sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.MultiContextReports
+                )
+            );
 
             // provider
             services.AddSingleton<
@@ -329,9 +332,13 @@ public static class TrivyReportServiceRegistrationExtensions
                 sp.GetRequiredService<ICacheEntryBuilder<TReport, TId>>()
             );
 
-            services.AddSingleton<
-                IExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>,
-                ExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>>();
+            // expiring cache (InMemoryCache:FileRepositoryReports)
+            services.AddSingleton<IExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>>(sp =>
+                new ExpiringResourceDictionaryCache<TId, CacheEntry<TReport, TId>>(
+                    sp.GetRequiredService<IMetricsClient>(),
+                    sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.FileRepositoryReports
+                )
+            );
 
             // provider
             services.AddSingleton<IResourceProvider<TReport, TId>, FileTrivyReportProvider<TReport, TReport, TId>>();
@@ -584,9 +591,15 @@ public static class TrivyReportServiceRegistrationExtensions
         services.AddSingleton<
             ICacheEntryBuilder<TReport, TSlim, TId>, VulnerabilityReportSlimCacheEntryBuilder<TReport, TSlim, TId>>();
 
-        services.AddSingleton<
-            IExpiringResourceDictionaryCache<TId, CacheEntry<TSlim, TId>>,
-            ExpiringResourceDictionaryCache<TId, CacheEntry<TSlim, TId>>>();
+        // expiring cache (InMemoryCache:FileRepositoryReports or MultiContextReports)
+        services.AddSingleton<IExpiringResourceDictionaryCache<TId, CacheEntry<TSlim, TId>>>(sp =>
+            new ExpiringResourceDictionaryCache<TId, CacheEntry<TSlim, TId>>(
+                sp.GetRequiredService<IMetricsClient>(),
+                isFileRepository
+                    ? sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.FileRepositoryReports
+                    : sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.MultiContextReports
+            )
+        );
 
         // the provider gives the reports (IResourceProvider) and the slim reports as stored (IResourceEntryProvider, for CVE Details)
         if (isFileRepository)

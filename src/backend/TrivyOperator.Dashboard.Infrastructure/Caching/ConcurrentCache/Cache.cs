@@ -131,9 +131,9 @@ public class Cache<TKey, TValue> : ICache<TKey, TValue>
         return measurements;
     }
 
-    protected TValue GetValueForMetrics(TKey key) => dictionary[key];
-
-    protected IEnumerable<TKey> GetKeysForMetrics() => dictionary.Keys;
+    // the metrics read the dictionary directly: a metrics collection is not an access (it would keep an expiring cache
+    // alive forever)
+    protected IEnumerable<KeyValuePair<TKey, TValue>> GetEntriesForMetrics() => dictionary;
 
     protected int GetCountForMetrics() => dictionary.Count;
 

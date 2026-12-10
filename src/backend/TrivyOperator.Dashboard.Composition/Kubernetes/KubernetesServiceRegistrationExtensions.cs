@@ -1,4 +1,5 @@
 ﻿using k8s.Models;
+using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.Kubernetes.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.EventPipeline.EventPipelineStarters;
 using TrivyOperator.Dashboard.Application.Kubernetes.Namespaces;
@@ -7,6 +8,7 @@ using TrivyOperator.Dashboard.Application.Kubernetes.Queries.Contexts;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.Contexts.Abstractions;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.Namespaces.Services;
 using TrivyOperator.Dashboard.Application.Kubernetes.Queries.Namespaces.Services.Abstractions;
+using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.EventPipeline.EventPipelineStarters.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.EventPipeline.HostedServices;
 using TrivyOperator.Dashboard.Composition.Shared;
@@ -181,10 +183,13 @@ public static class KubernetesServiceRegistrationExtensions
 
         // ICacheEntityCodec is registered by the Trivy composition root
 
-        // expiring cache
-        services.AddSingleton<
-            IExpiringResourceDictionaryCache<Uid, CacheEntry<KubernetesNamespace, Uid>>,
-            ExpiringResourceDictionaryCache<Uid, CacheEntry<KubernetesNamespace, Uid>>>();
+        // expiring cache (InMemoryCache:Namespaces)
+        services.AddSingleton<IExpiringResourceDictionaryCache<Uid, CacheEntry<KubernetesNamespace, Uid>>>(sp =>
+            new ExpiringResourceDictionaryCache<Uid, CacheEntry<KubernetesNamespace, Uid>>(
+                sp.GetRequiredService<IMetricsClient>(),
+                sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.Namespaces
+            )
+        );
 
         // aggregator
         services.AddSingleton<

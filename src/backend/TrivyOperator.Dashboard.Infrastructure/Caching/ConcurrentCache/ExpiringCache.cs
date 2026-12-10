@@ -1,19 +1,17 @@
-﻿using Microsoft.Extensions.Options;
-using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
+﻿using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Caching.ConcurrentCache;
 
-// a plain cache that clears itself when not accessed for InMemoryCache:ExpireInMinutes
-// (no per entry expiration - see CacheExpiration)
+// a plain cache that clears itself when idle or too old (no per entry expiration - see CacheExpiration)
 public class ExpiringCache<TKey, TValue> : Cache<TKey, TValue>, IDisposable
     where TKey : notnull
 {
     private readonly CacheExpiration expiration;
 
-    public ExpiringCache(IMetricsClient metricsClient, IOptions<InMemoryCacheOptions> options)
+    public ExpiringCache(IMetricsClient metricsClient, CacheExpirationSettings settings)
         : base(metricsClient)
     {
-        expiration = new CacheExpiration(TimeSpan.FromMinutes(options.Value.ExpireInMinutes), Clear);
+        expiration = new CacheExpiration(settings, Clear);
     }
 
     public void Dispose() => expiration.Dispose();

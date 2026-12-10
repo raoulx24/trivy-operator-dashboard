@@ -25,35 +25,33 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
 
     public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
-        return [.. cache[DefaultContext].Values.Select(static x => x.Entry),];
+        return [.. entries.Values.Select(static x => x.Entry),];
     }
 
     public async Task<TTrivyReport?> GetResource(TKey key, CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
-        CacheEntry<TEntry, TKey>? cacheEntry = cache[DefaultContext].GetValueOrDefault(key);
+        CacheEntry<TEntry, TKey>? cacheEntry = entries.GetValueOrDefault(key);
 
         return cacheEntry is null ? null : cacheEntryBuilder.ToEntity(cacheEntry);
     }
 
     public async Task<IReadOnlyList<TTrivyReport>> GetResources(CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
         return
         [
-            .. cache[DefaultContext].Values.Select(cacheEntryBuilder.ToEntity),
+            .. entries.Values.Select(cacheEntryBuilder.ToEntity),
         ];
     }
 
     public async Task<IReadOnlyList<TTrivyReport>> GetResources(IEnumerable<TKey> keys, CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
-
-        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = cache[DefaultContext];
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = await EnsureCacheLoaded(ctx);
         List<TTrivyReport> result = [];
 
         foreach (TKey key in keys)
@@ -71,28 +69,28 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
 
     public async Task<TTrivyReport?> GetResourceSummary(TKey key, CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
-        CacheEntry<TEntry, TKey>? cacheEntry = cache[DefaultContext].GetValueOrDefault(key);
+        CacheEntry<TEntry, TKey>? cacheEntry = entries.GetValueOrDefault(key);
 
         return cacheEntry is null ? null : cacheEntryBuilder.ToSummary(cacheEntry);
     }
 
     public async Task<IReadOnlyList<TTrivyReport>> GetResourceSummaries(CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
         return
         [
-            .. cache[DefaultContext].Values.Select(cacheEntryBuilder.ToSummary),
+            .. entries.Values.Select(cacheEntryBuilder.ToSummary),
         ];
     }
 
     public async Task<IReadOnlyList<TKey>> GetResourceIds(CancellationToken ctx = default)
     {
-        await EnsureCacheLoaded(ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(ctx);
 
-        return [.. cache[DefaultContext].Keys,];
+        return [.. entries.Keys,];
     }
 
     public async Task Clear(CancellationToken ctx = default)
@@ -109,26 +107,22 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
         }
     }
 
-    // loaded when missing: never loaded yet, or cleared because stale (as KubernetesResourceProvider);
-    // IsStale alone is false right after startup, so it does not tell that nothing was loaded
-    private async Task EnsureCacheLoaded(CancellationToken ctx)
+    // the entries, loaded when missing: never loaded yet, or cleared by the cache's expiration (idle or max age);
+    // returned, not read again from the cache by the callers: the cache may be cleared at any moment after this
+    private async Task<ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>>> EnsureCacheLoaded(CancellationToken ctx)
     {
-        cache.ClearIfStale();
-
-        if (cache.ContainsKey(DefaultContext))
+        if (cache.TryGetValue(DefaultContext, out ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>>? cached))
         {
-            return;
+            return cached;
         }
 
         await refreshLock.WaitAsync(ctx);
 
         try
         {
-            cache.ClearIfStale();
-
-            if (cache.ContainsKey(DefaultContext))
+            if (cache.TryGetValue(DefaultContext, out cached))
             {
-                return;
+                return cached;
             }
 
             logger.LogInformation("Refreshing Trivy report cache");
@@ -145,12 +139,13 @@ public class FileTrivyReportProvider<TTrivyReport, TEntry, TKey>(
                 reports[key] = cacheEntryBuilder.ToCacheEntry(value);
             }
 
-
             cache.Clear();
 
             cache[DefaultContext] = reports;
 
             logger.LogInformation("Trivy report cache refreshed with {ReportCount} reports", reports.Count);
+
+            return reports;
         }
         finally
         {

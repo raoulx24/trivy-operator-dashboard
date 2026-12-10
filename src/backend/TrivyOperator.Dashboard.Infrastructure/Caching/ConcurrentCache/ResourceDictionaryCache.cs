@@ -14,13 +14,14 @@ public class ResourceDictionaryCache<TKey, TValue>(IMetricsClient metricsClient)
     {
         List<Measurement<long>> measurements = [];
         measurements.AddRange(
-            Keys.Select(key => new Measurement<long>(
-                    GetValueForMetrics(key).Count,
-                    new KeyValuePair<string, object?>("value_kind", "concurrent_dictionary"),
-                    new KeyValuePair<string, object?>("value_type", typeof(TValue).Name),
-                    new KeyValuePair<string, object?>("key_name", key)
+            GetEntriesForMetrics()
+                .Select(entry => new Measurement<long>(
+                        entry.Value.Count,
+                        new KeyValuePair<string, object?>("value_kind", "concurrent_dictionary"),
+                        new KeyValuePair<string, object?>("value_type", typeof(TValue).Name),
+                        new KeyValuePair<string, object?>("key_name", entry.Key)
+                    )
                 )
-            )
         );
 
         return measurements;

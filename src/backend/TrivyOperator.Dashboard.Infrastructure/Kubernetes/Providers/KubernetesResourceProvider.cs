@@ -33,9 +33,9 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     public async Task<TResource?> GetResource(TKey key, CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
-        CacheEntry<TEntry, TKey>? cacheEntry = cache[contextName].GetValueOrDefault(key);
+        CacheEntry<TEntry, TKey>? cacheEntry = entries.GetValueOrDefault(key);
 
         return cacheEntry is null ? null : cacheEntryBuilder.ToEntity(cacheEntry);
     }
@@ -43,20 +43,18 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     public async Task<IReadOnlyList<TResource>> GetResources(CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
         return
         [
-            .. cache[contextName].Values.Select(cacheEntryBuilder.ToEntity),
+            .. entries.Values.Select(cacheEntryBuilder.ToEntity),
         ];
     }
 
     public async Task<IReadOnlyList<TResource>> GetResources(IEnumerable<TKey> keys, CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
-
-        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = cache[contextName];
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> reports = await EnsureCacheLoaded(contextName, ctx);
         List<TResource> result = [];
 
         foreach (TKey key in keys)
@@ -75,9 +73,9 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     public async Task<TResource?> GetResourceSummary(TKey key, CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
-        CacheEntry<TEntry, TKey>? cacheEntry = cache[contextName].GetValueOrDefault(key);
+        CacheEntry<TEntry, TKey>? cacheEntry = entries.GetValueOrDefault(key);
 
         return cacheEntry is null ? null : cacheEntryBuilder.ToSummary(cacheEntry);
     }
@@ -85,20 +83,20 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     public async Task<IReadOnlyList<TResource>> GetResourceSummaries(CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
         return
         [
-            .. cache[contextName].Values.Select(cacheEntryBuilder.ToSummary),
+            .. entries.Values.Select(cacheEntryBuilder.ToSummary),
         ];
     }
 
     public async Task<IReadOnlyList<TKey>> GetResourceIds(CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
-        return [.. cache[contextName].Keys,];
+        return [.. entries.Keys,];
     }
 
     public async Task Clear(CancellationToken ctx = default)
@@ -118,29 +116,30 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
     public async Task<IReadOnlyList<TEntry>> GetEntries(CancellationToken ctx = default)
     {
         _ = contextResolver.TryGetCurrentContext(out ContextName contextName);
-        await EnsureCacheLoaded(contextName, ctx);
+        ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>> entries = await EnsureCacheLoaded(contextName, ctx);
 
-        return [.. cache[contextName].Values.Select(static x => x.Entry),];
+        return [.. entries.Values.Select(static x => x.Entry),];
     }
 
-    private async Task EnsureCacheLoaded(ContextName context, CancellationToken ctx)
+    // the context's entries, loaded when missing: never loaded yet, or cleared by the cache's expiration (idle or max age)
+    // returned, not read again from the cache by the callers: the cache may be cleared at any moment after this
+    private async Task<ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>>> EnsureCacheLoaded(
+        ContextName context,
+        CancellationToken ctx
+    )
     {
-        cache.ClearIfStale();
-
-        if (cache.ContainsKey(context))
+        if (cache.TryGetValue(context, out ConcurrentDictionary<TKey, CacheEntry<TEntry, TKey>>? cached))
         {
-            return;
+            return cached;
         }
 
         await refreshLock.WaitAsync(ctx);
 
         try
         {
-            cache.ClearIfStale();
-
-            if (cache.ContainsKey(context))
+            if (cache.TryGetValue(context, out cached))
             {
-                return;
+                return cached;
             }
 
             logger.LogInformation("Refreshing Kubernetes resource cache for context {Context}", context);
@@ -166,6 +165,8 @@ public class KubernetesResourceProvider<TKubernetesObject, TResource, TEntry, TK
                 reports.Count,
                 context
             );
+
+            return reports;
         }
         finally
         {

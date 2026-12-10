@@ -113,7 +113,8 @@ When `Enabled` is true, a bad `Authority`, an empty `ClientId` or `ClientSecret`
 | `Watchers:RetryBaseDelaySeconds` / `RetryMaxDelaySeconds` | 1 / 60 | same | — | Exponential backoff with jitter for transient failures; `Retry-After` is the minimum |
 | `Watchers:PermanentFailureRetrySeconds` | 300 | 300 | — | Retry interval for 403 and 404 |
 | `Watchers:RedAfterConsecutiveFailures` / `RedAfterSeconds` | 5 / 300 | same | — | When a failing watcher turns Red |
-| `InMemoryCache:ExpireInMinutes` | 10 | 10 | — | Sliding expiry of the on-request caches (multi-context, file repository) and CVE details |
+| `InMemoryCache:<Slice>:ExpireInMinutes` | 10 | 10 | — | Idle expiry: the whole slice cache is cleared when not read for this long. Slices: `Namespaces` (namespaces listed on request), `MultiContextReports` (reports of a non default context), `FileRepositoryReports`, `CveDetails` (cve.org / NVD lookups) |
+| `InMemoryCache:<Slice>:MaxAgeInMinutes` | 30 / 30 / 60 / 1440 | same | — | Max age, in the slice order above: the slice cache is cleared this long after its first read since the last clear, even while in use, so it reloads; 0 turns it off. Replaces the 1.x `InMemoryCache:ExpireInMinutes`, which is no longer read |
 | `Details:HousekeepingIntervalInSeconds` | (absent) | 600 | — | Detail-store sweep interval |
 | `Details:GraceInHours` | (absent) | 1 | — | Untouched and unreferenced details are removed after this; 0 turns removal off |
 | `Details:FixedVersionHistoryGraceInHours` | (absent) | 72 | — | Same, for fixed-version history |

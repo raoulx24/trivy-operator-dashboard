@@ -1,8 +1,10 @@
 ﻿using TrivyOperator.Dashboard.Application.CveDetails.Abstractions;
+using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Application.CveDetails.Options;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.CveDetails.Services;
+using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.CveSubjects.Abstractions;
 using TrivyOperator.Dashboard.Composition.Configuration;
@@ -84,9 +86,13 @@ public static class CveDetailsServiceRegistrationExtensions
         Func<IServiceProvider, ICveDetailsSubjects>? subjectsFactory
     )
     {
-        // only Ok results, until the whole cache is not read for InMemoryCache:ExpireInMinutes
-        services.AddSingleton<
-            ICache<CveId, CveSourceResult<CveDetailsInfo>>, ExpiringCache<CveId, CveSourceResult<CveDetailsInfo>>>();
+        // only Ok results, until the whole cache expires (InMemoryCache:CveDetails - idle or max age)
+        services.AddSingleton<ICache<CveId, CveSourceResult<CveDetailsInfo>>>(sp =>
+            new ExpiringCache<CveId, CveSourceResult<CveDetailsInfo>>(
+                sp.GetRequiredService<IMetricsClient>(),
+                sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.CveDetails
+            )
+        );
 
         services.AddCveDetailsProvider(configuration);
 
