@@ -1,5 +1,5 @@
 import { computed, effect, inject, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { PairedOptionsDto } from '@shared/ui/paired-options-selector/paired-options-selector.types';
 import { Observable } from 'rxjs';
 import { TrivyReport, TrivyReportDetail } from '../types/trivy-report';
@@ -34,7 +34,7 @@ export abstract class TrivyReportMasterDetailDataPageBase<
 
   protected abstract friendlyReportName: string;
 
-  protected readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   // --- the toolbar of the page (PageToolbarComponent in the nav bar) ---
   // The namespaces and the severities are sent to the backend (it returns the reports "as if" Trivy only knew them) and
@@ -202,8 +202,7 @@ export abstract class TrivyReportMasterDetailDataPageBase<
   }
 
   private goToDetailedPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree([this.detailedPageRoute]));
-    window.open(url, '_blank');
+    this.newTab.open([this.detailedPageRoute]);
   }
 
   private goToComparePage() {

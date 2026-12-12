@@ -3,6 +3,7 @@ import { HttpError, HubConnection, HubConnectionBuilder, LogLevel } from '@micro
 
 import { RetryPolicy } from '@shared/utils/retry-policy.utils';
 import { BoundLogger } from '../logging/log.service';
+import { HubConnectionLike } from './hub-connection-like';
 
 export interface ResilientHubConnectionOptions {
   // the full url of the hub (the api root + the hub path, so it also works under an ingress path)
@@ -32,7 +33,7 @@ export interface ResilientHubConnectionOptions {
  * - a 401 (start or reconnect) stops it and calls onUnauthorized.
  * The owner registers its handlers with on() before start().
  */
-export class ResilientHubConnection {
+export class ResilientHubConnection implements HubConnectionLike {
   private readonly connection: HubConnection;
   private readonly retryPolicy: RetryPolicy;
   private readonly isQuiet: boolean;

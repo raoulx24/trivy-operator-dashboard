@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
+
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 
 // the pages of an image, in a new tab (the same way the image dependency tree and the Base OS widget open them)
 @Injectable({ providedIn: 'root' })
 export class HomeImageHistoryService {
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   // the vulnerability reports history of the image
   open(digest: string): void {
@@ -32,9 +33,6 @@ export class HomeImageHistoryService {
   }
 
   private openPage(page: string, digest: string): void {
-    const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/open-trivy-rep'], { queryParams: { page, digest } }),
-    );
-    window.open(url, '_blank');
+    this.newTab.open(['/open-trivy-rep'], { queryParams: { page, digest } });
   }
 }

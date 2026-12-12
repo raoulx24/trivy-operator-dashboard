@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
 
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog';
@@ -12,6 +11,7 @@ import { ToolbarDirective } from '@core/layout/toolbar/toolbar.directive';
 import { injectLogger } from '@core/logging/inject-logger';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
@@ -64,7 +64,7 @@ export class ImageUpdatesComponent {
   private readonly api = inject(ImageUpdatesService);
   private readonly scanOnDemandApi = inject(ScanOnDemandService);
   private readonly confirmation = inject(ConfirmationService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
   private readonly persistence = inject(PersistenceService);
   private readonly log = injectLogger('Image updates');
 
@@ -291,7 +291,7 @@ export class ImageUpdatesComponent {
       accept: () =>
         this.scanOnDemandApi.submitOnDemandScan({ body: { image, reportTypes: types } }).subscribe({
           // in a new tab: this page stays as it is
-          next: () => window.open(this.router.serializeUrl(this.router.createUrlTree(['/scan-on-demand'])), '_blank'),
+          next: () => this.newTab.open(['/scan-on-demand']),
           error: (error: unknown) => {
             const body =
               error instanceof HttpErrorResponse ? (error.error as { detail?: string; title?: string } | null) : null;

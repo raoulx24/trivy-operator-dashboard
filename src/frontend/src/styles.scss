@@ -818,6 +818,22 @@ p-button.tod-pill-p-button button.p-button,
   }
 }
 
+// a pill button inside a table header cell: smaller than the row buttons, so it does not make the header row taller
+p-button.tod-pill-row-button.tod-header-button button.p-button {
+  min-width: 1.5rem;
+  height: 1.5rem;
+
+  &.p-button-icon-only,
+  &:not(:has(.p-button-label:not(:empty))) {
+    width: 1.5rem;
+  }
+
+  .p-button-icon,
+  .pi {
+    font-size: 0.7rem;
+  }
+}
+
 // a confirm dialog: Accept is the main pill (as a toggle that is on); a dangerous one (severity danger) in the danger color
 .p-confirmdialog .p-dialog-footer button.p-confirmdialog-accept-button {
   border-color: currentColor;

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
 import { AppVersionsService } from '@api/services/app-versions.service';
 import { HomeService } from '@api/services/home.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
@@ -81,7 +81,7 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
   private readonly homeService = inject(HomeService);
   private readonly appVersionsService = inject(AppVersionsService);
   private readonly mainAppInitService = inject(MainAppInitService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   hint = input<string>('not filtered');
   // changes (e.g. a counter) to reload with unchanged filters
@@ -358,7 +358,7 @@ export class HomeDataHealthComponent extends HomeWidgetBase {
 
   // the about page has the release notes; in a new tab, so the home page stays as it is
   protected openAbout(): void {
-    window.open(this.router.serializeUrl(this.router.createUrlTree(['/about'])), '_blank');
+    this.newTab.open(['/about']);
   }
 
   protected color(level: Level): string {

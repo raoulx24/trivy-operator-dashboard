@@ -22,6 +22,7 @@ import { MessageService } from '@openng/optimus-ui/api';
 import { provideOptimus } from '@openng/optimus-ui/config';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
+import { variantInterceptors, variantProviders, variantRouterFeatures } from './app.variant-providers';
 import { trivyOperatorDashboardPreset } from './themes/trivy-operator-dashboard.preset';
 
 export const appConfig: ApplicationConfig = {
@@ -30,9 +31,14 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
       withXhr(),
-      withInterceptors([httpErrorLoggingInterceptor, kubernetesContextInterceptor, sessionExpiredInterceptor]),
+      withInterceptors([
+        httpErrorLoggingInterceptor,
+        kubernetesContextInterceptor,
+        sessionExpiredInterceptor,
+        ...variantInterceptors,
+      ]),
     ),
-    provideRouter(routes),
+    provideRouter(routes, ...variantRouterFeatures),
     provideApiConfiguration(environment.baseUrl),
     { provide: PersistenceService, useClass: LocalStoragePersistenceService },
     MainAppInitService,
@@ -53,5 +59,6 @@ export const appConfig: ApplicationConfig = {
         },
       },
     }),
+    ...variantProviders,
   ],
 };

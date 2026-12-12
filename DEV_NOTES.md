@@ -155,6 +155,76 @@ git restore -- src/frontend
 Run `npm run build` or directly `ng build` to build the project. The build artifacts will be stored in the `dist/`
 directory.
 
+## Demo build (static, no backend)
+
+A build of the frontend that needs no backend: it answers the API from recorded, anonymized data
+(`src/frontend/src/demo`) and goes on any static host (a CDN, a bucket). Nothing of it is in the normal build. Hash
+routing and `<base href="./">` let it run from a subfolder.
+
+All commands run from `src/frontend`.
+
+### Rebuild (code changed, same data)
+
+```powershell
+npm run build:demo
+```
+
+The output is in `dist-demo/browser`.
+
+### Try it locally
+
+It has to be served over HTTP. Opened from disk (`file://`), the browser blocks the scripts (ES modules) and the data
+files.
+
+```powershell
+npx serve dist-demo/browser
+```
+
+### Refresh the data
+
+Needs the backend running (`http://localhost:5032/`, or set `DEMO_BACKEND_URL`) and the private config (below).
+
+```powershell
+npm run demo:record
+```
+
+```powershell
+npm run demo:sanitize
+```
+
+```powershell
+npm run build:demo
+```
+
+- `demo:record` saves the backend's answers, as they are, to `tmp/demo/raw` (git-ignored: it holds the cluster's real
+  names). It takes about 5 minutes: the home page searches and details are recorded whole.
+- `demo:sanitize` turns them into `src/demo/fixtures` (git-ignored, about 55 MB):
+    - it drops the left-out namespaces and apps and trims the old reports;
+    - it renames, maps the private registry to the public ones and redacts the secrets;
+    - last, it checks for leftovers. If any leak pattern still matches, it deletes the fixtures and fails, printing the
+      matches.
+- Dates are moved in the browser, at load time, by the whole days between the recording and today, so the data stays
+  current without a new recording. Public facts keep their dates: CVE publish dates, OS end of life, GitHub releases,
+  CVE details.
+
+### The private config
+
+The names that identify the recorded cluster are not in the repository. They are in `tmp/demo/private-config.json`
+(git-ignored; `DEMO_PRIVATE_CONFIG` sets another path). The fields are described in
+[demo-config.mjs](src/frontend/build/demo/demo-config.mjs) (`loadPrivateConfig`):
+
+- `registryMappingsFile`, `privateRegistry`, `extraRegistryHosts`: from the private registry to the public ones
+- `droppedNamespaces`, `droppedNameParts`: what is left out by its name
+- `renames`: what is renamed
+- `leakPatterns`: what must not be left
+
+Keep a copy somewhere safe: `tmp` is easy to clean. The rules that do not identify anything are in `demo-config.mjs`
+itself:
+
+- the namespaces the demo keeps (every other one is left out), and the apps left out by name
+- the namespaces that keep only some of their apps (none at the moment)
+- the limits: old reports per workload, SBOM digests per repository, history snapshots per image
+
 ## Running unit tests
 
 Run `npm test` or directly `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).

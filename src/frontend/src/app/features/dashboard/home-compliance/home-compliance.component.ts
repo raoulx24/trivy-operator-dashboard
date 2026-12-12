@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 
@@ -59,7 +59,7 @@ export class HomeComplianceComponent extends HomeWidgetBase {
   protected readonly panelHeight = 190;
 
   private readonly homeService = inject(HomeService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   hint = input<string>('');
   // changes (e.g. a counter) to reload with unchanged filters
@@ -190,8 +190,7 @@ export class HomeComplianceComponent extends HomeWidgetBase {
   }
 
   protected openReports(): void {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/cluster-compliance-reports']));
-    window.open(url, '_blank');
+    this.newTab.open(['/cluster-compliance-reports']);
   }
 
   // the resource name without the "k8s-" prefix, e.g. k8s-cis-1.23 -> "CIS 1.23", k8s-pss-restricted-0.1 -> "PSS restricted 0.1"

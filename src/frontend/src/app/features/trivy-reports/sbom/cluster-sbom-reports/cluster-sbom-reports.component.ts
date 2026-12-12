@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
 
 import { ClusterSbomReportDto } from '@api/models/cluster-sbom-report-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { ClusterSbomReportService } from '@api/services/cluster-sbom-report.service';
 
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { TreeNode } from '@openng/optimus-ui/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 
@@ -53,7 +53,7 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
   // endregion
 
   private readonly service = inject(ClusterSbomReportService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   protected override dataDtosLoader = () => this.service.getClusterSbomReportMinimalDtos();
 
@@ -126,8 +126,7 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
   }
 
   private goToDetailedPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['cluster-sbom-reports-detailed']));
-    window.open(url, '_blank');
+    this.newTab.open(['cluster-sbom-reports-detailed']);
   }
 
   /**

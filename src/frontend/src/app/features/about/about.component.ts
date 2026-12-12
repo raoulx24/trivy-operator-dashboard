@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
 
 import { CardModule } from '@openng/optimus-ui/card';
 import { PanelModule } from '@openng/optimus-ui/panel';
@@ -10,6 +9,7 @@ import { MarkdownModule, provideMarkdown } from 'ngx-markdown';
 import { AppVersion } from '@api/models/app-version';
 import { ReleaseDto } from '@api/models/release-dto';
 import { AppVersionsService } from '@api/services/app-versions.service';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { AppLogoComponent } from '@shared/ui/app-logo/app-logo.component';
 import { AppWordmarkComponent } from '@shared/ui/app-wordmark/app-wordmark.component';
 import { VersionUtils } from '@shared/utils/version.utils';
@@ -147,11 +147,11 @@ export class AboutComponent implements OnInit {
   private readonly log = injectLogger('About');
   private readonly appVersionsService = inject(AppVersionsService);
   private readonly mainAppInitService = inject(MainAppInitService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   // the report opens in a new tab: this page stays as it is
   openReport(route: string): void {
-    window.open(this.router.serializeUrl(this.router.createUrlTree([`/${route}`])), '_blank');
+    this.newTab.open([`/${route}`]);
   }
 
   constructor() {

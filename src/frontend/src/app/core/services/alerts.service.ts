@@ -4,7 +4,8 @@ import { ApiConfiguration } from '@api/api-configuration';
 import { AlertDto } from '@api/models/alert-dto';
 import { RetryPolicy } from '@shared/utils/retry-policy.utils';
 import { injectLogger } from '../logging/inject-logger';
-import { ResilientHubConnection } from '../signalr/resilient-hub-connection';
+import { HubConnectionFactory } from '../signalr/hub-connection-factory';
+import { HubConnectionLike } from '../signalr/hub-connection-like';
 import { SessionRedirectService } from './session-redirect.service';
 
 const FAKE_ALERT_EMITTER = 'FakeAlerts';
@@ -20,11 +21,11 @@ export class AlertsService {
   readonly refreshEvents = this._refreshCounter.asReadonly();
 
   private readonly hubPath = 'alerts-hub';
-  private readonly hubConnection: ResilientHubConnection;
+  private readonly hubConnection: HubConnectionLike;
 
   constructor() {
     const sessionRedirect = inject(SessionRedirectService);
-    this.hubConnection = new ResilientHubConnection({
+    this.hubConnection = inject(HubConnectionFactory).create({
       url: `${inject(ApiConfiguration).rootUrl}${this.hubPath}`,
       log: injectLogger('Alerts'),
       retryPolicy: new RetryPolicy({ initialDelayMs: 1_000, maxDelayMs: 30_000 }),

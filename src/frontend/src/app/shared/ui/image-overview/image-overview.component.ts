@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { TagModule } from '@openng/optimus-ui/tag';
 
@@ -10,6 +9,7 @@ import { VulnerabilityReportsHistoryDetailDto } from '@api/models/vulnerability-
 import { ImageOverviewService } from '@api/services/image-overview.service';
 import { injectLogger } from '@core/logging/inject-logger';
 import { MainAppInitService } from '@core/services/main-app-init.service';
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
@@ -84,7 +84,7 @@ const SEVERITIES: ReadonlyArray<{ id: number; field: keyof ImageSeveritiesDto }>
 export class ImageOverviewComponent {
   private readonly log = injectLogger('Image overview');
   private readonly service = inject(ImageOverviewService);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
   private readonly imageUpdates = inject(ImageUpdatesStateService);
   private readonly mainAppInit = inject(MainAppInitService);
 
@@ -410,8 +410,7 @@ export class ImageOverviewComponent {
   }
 
   private openInNewTab(queryParams: Record<string, string>): void {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/open-trivy-rep'], { queryParams }));
-    window.open(url, '_blank');
+    this.newTab.open(['/open-trivy-rep'], { queryParams });
   }
 
   private sum(dto: ImageSeveritiesDto | null | undefined): number {

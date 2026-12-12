@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Router } from '@angular/router';
 
 import { SbomReportImageDto } from '@api/models/sbom-report-image-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
 import { TrivyReportResourceInfoDto } from '@api/models/trivy-report-resource-info-dto';
 import { SbomReportService } from '@api/services/sbom-report.service';
 
+import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
 import { TreeNode } from '@openng/optimus-ui/api';
 import { GenericSbomComponent } from '@shared/ui/generic-sbom/generic-sbom.component';
 
@@ -64,7 +64,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
 
   private readonly service = inject(SbomReportService);
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  private readonly newTab = inject(NewTabNavigationService);
 
   protected readonly dataDtosLoader = () => this.service.getSbomReportImageMinimalDtos();
 
@@ -244,8 +244,7 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   }
 
   private goToDetailedPage() {
-    const url = this.router.serializeUrl(this.router.createUrlTree(['sbom-reports-detailed']));
-    window.open(url, '_blank');
+    this.newTab.open(['sbom-reports-detailed']);
   }
 
   /**

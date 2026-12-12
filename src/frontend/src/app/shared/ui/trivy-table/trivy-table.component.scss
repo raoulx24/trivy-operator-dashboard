@@ -104,4 +104,12 @@ $default-height-with-filters: max(calc(100dvh - 140px), var(--tod-page-min-heigh
   width: 3.5rem;
   min-width: 3.5rem;
   max-width: 3.5rem;
+  text-align: center;
+}
+
+/* the header cell: less vertical padding, so the collapse-all button does not make the header row taller; the button is
+   centered over the row chevrons */
+.trivy-table th.tod-expander-cell {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
 }

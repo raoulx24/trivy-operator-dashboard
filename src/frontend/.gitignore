@@ -2,10 +2,13 @@
 
 # compiled output
 /dist
+/dist-demo
 /dist-server
 /tmp
 /out-tsc
 /.angular
+# demo data: generated (npm run demo:record, demo:sanitize), not committed
+/src/demo/fixtures
 
 # dependencies
 /node_modules

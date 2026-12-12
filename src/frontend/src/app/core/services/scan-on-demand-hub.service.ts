@@ -2,7 +2,8 @@ import { inject, Injectable, Signal, signal } from '@angular/core';
 
 import { ApiConfiguration } from '@api/api-configuration';
 import { injectLogger } from '../logging/inject-logger';
-import { ResilientHubConnection } from '../signalr/resilient-hub-connection';
+import { HubConnectionFactory } from '../signalr/hub-connection-factory';
+import { HubConnectionLike } from '../signalr/hub-connection-like';
 import { MainAppInitService } from './main-app-init.service';
 import { SessionRedirectService } from './session-redirect.service';
 
@@ -13,7 +14,7 @@ import { SessionRedirectService } from './session-redirect.service';
 })
 export class ScanOnDemandHubService {
   private readonly hubPath = 'scan-on-demand-hub';
-  private readonly hubConnection?: ResilientHubConnection;
+  private readonly hubConnection?: HubConnectionLike;
 
   private readonly _changes = signal(0);
   // bumped on every "ScansChanged" and after every (re)connect (changes sent while disconnected are lost)
@@ -28,7 +29,7 @@ export class ScanOnDemandHubService {
     }
 
     const sessionRedirect = inject(SessionRedirectService);
-    this.hubConnection = new ResilientHubConnection({
+    this.hubConnection = inject(HubConnectionFactory).create({
       url: `${inject(ApiConfiguration).rootUrl}${this.hubPath}`,
       log: injectLogger('Scan on demand hub'),
       // the alerts hub already reports when the server is unreachable; here only debug
