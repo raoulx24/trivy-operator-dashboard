@@ -12,6 +12,7 @@ import { injectLogger } from '@core/logging/inject-logger';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { NewTabNavigationService } from '@core/services/new-tab-navigation.service';
+import { SCAN_ON_DEMAND_WRITE_POLICY } from '@core/services/scan-on-demand-write-policy';
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
@@ -71,6 +72,7 @@ export class ImageUpdatesComponent {
   private readonly settings = inject(MainAppInitService).backendSettingsDto;
   readonly isEnabled = computed(() => this.settings().isImageUpdatesEnabled);
   private readonly isScanOnDemandEnabled = computed(() => this.settings().isScanOnDemandEnabled);
+  private readonly scanWritePolicy = inject(SCAN_ON_DEMAND_WRITE_POLICY);
 
   // the image updates, shared with the pills of the other pages (ImageUpdatesStateService)
   private readonly state = inject(ImageUpdatesStateService);
@@ -78,7 +80,8 @@ export class ImageUpdatesComponent {
   readonly isLoading = this.state.isLoading;
   readonly rows = computed<ImageUpdateRow[]>(() => {
     const isScanOnDemandEnabled = this.isScanOnDemandEnabled();
-    return this.images().map((x) => toImageUpdateRow(x, isScanOnDemandEnabled));
+    // the column shows when scan on demand is on; its buttons work when this build may scan (not in the demo)
+    return this.images().map((x) => toImageUpdateRow(x, isScanOnDemandEnabled && this.scanWritePolicy.isAllowed));
   });
   readonly columns = computed(() => imageUpdateColumns(this.isScanOnDemandEnabled()));
 

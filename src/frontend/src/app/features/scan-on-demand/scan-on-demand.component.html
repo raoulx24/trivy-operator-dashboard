@@ -32,8 +32,10 @@
                 class="tod-pill-input"
                 [attr.aria-describedby]="formError() ? 'sod-image-error' : null"
                 [attr.aria-invalid]="!!formError()"
+                [attr.title]="writePolicy.isAllowed ? null : writePolicy.reason"
                 [class.p-invalid]="!!formError()"
                 [ngModel]="image()"
+                [readonly]="!writePolicy.isAllowed"
                 (keydown.enter)="submitForm()"
                 (ngModelChange)="onImageChange($event)"
               />
@@ -84,6 +86,8 @@
       </div>
     } @else if (result(); as r) {
       <app-scan-on-demand-result
+        [canChange]="writePolicy.isAllowed"
+        [changeDisabledReason]="writePolicy.reason"
         [result]="r"
         [scan]="resultScan()"
         [scans]="scans()"

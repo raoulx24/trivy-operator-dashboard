@@ -4,7 +4,7 @@ import { map, Observable, shareReplay, switchMap } from 'rxjs';
 
 // written by the sanitizer next to the fixtures
 export interface DemoManifest {
-  // when the data was recorded (ISO); every date is moved by the whole days between that day and today
+  // when the recording ended (ISO); the data is moved as if it had been recorded when the demo loads
   capturedAt: string;
 }
 
@@ -50,7 +50,15 @@ export function shardOf(key: string, shards: number): number {
 }
 
 const FIXTURES_ROOT = 'assets/demo/';
+const NO_SHIFT = { ms: 0, days: 0 };
 const DAY_MS = 86_400_000;
+
+// how far the recorded dates move: date-times by the time from the recording to the load of the demo (so the recording
+// is "now"), dates by the days between the two (UTC). Near midnight an item can land in the next day's bucket
+interface DemoDateShift {
+  ms: number;
+  days: number;
+}
 
 // loads the recorded responses (assets/demo/*.json), once each, with their dates moved to today
 @Injectable()
@@ -63,9 +71,15 @@ export class DemoFixtureStore {
     .get<DemoManifest>(`${FIXTURES_ROOT}manifest.json`)
     .pipe(shareReplay(1));
 
-  // whole days from the recording day to today (UTC)
-  readonly dayShift$: Observable<number> = this.manifest$.pipe(
-    map((manifest) => Math.round((this.utcDay(new Date()) - this.utcDay(new Date(manifest.capturedAt))) / DAY_MS)),
+  readonly dateShift$: Observable<DemoDateShift> = this.manifest$.pipe(
+    map((manifest) => {
+      const now = new Date();
+      const capturedAt = new Date(manifest.capturedAt);
+      return {
+        ms: Math.max(0, Math.round((now.getTime() - capturedAt.getTime()) / 1000) * 1000),
+        days: Math.max(0, Math.round((this.utcDay(now) - this.utcDay(capturedAt)) / DAY_MS)),
+      };
+    }),
     shareReplay(1),
   );
 
@@ -74,11 +88,11 @@ export class DemoFixtureStore {
     const key = `${name}|${shiftDates}`;
     let fixture$ = this.cache.get(key) as Observable<T> | undefined;
     if (!fixture$) {
-      fixture$ = this.dayShift$.pipe(
-        switchMap((dayShift) =>
+      fixture$ = this.dateShift$.pipe(
+        switchMap((shift) =>
           this.http
             .get(`${FIXTURES_ROOT}${name}.json`, { responseType: 'text' })
-            .pipe(map((text) => this.parse<T>(text, shiftDates ? dayShift : 0))),
+            .pipe(map((text) => this.parse<T>(text, shiftDates ? shift : NO_SHIFT))),
         ),
         shareReplay(1),
       );
@@ -95,22 +109,27 @@ export class DemoFixtureStore {
     );
   }
 
-  private parse<T>(text: string, dayShift: number): T {
-    if (dayShift === 0) return JSON.parse(text) as T;
+  private parse<T>(text: string, shift: DemoDateShift): T {
+    if (shift.ms === 0 && shift.days === 0) return JSON.parse(text) as T;
 
     return JSON.parse(text, (key, value) =>
-      typeof value === 'string' && !UNSHIFTED_DATE_KEYS.has(key) ? this.shiftDate(value, dayShift) : value,
+      typeof value === 'string' && !UNSHIFTED_DATE_KEYS.has(key) ? this.shiftDate(value, shift) : value,
     ) as T;
   }
 
-  // moves the date part only: the time and the offset stay as they are, so the daily buckets keep their items
-  private shiftDate(value: string, dayShift: number): string {
+  // a date by whole days; a date-time by the exact time, written back in UTC (with the fraction only when it had one)
+  private shiftDate(value: string, shift: DemoDateShift): string {
     const match = ISO_DATE.exec(value);
     if (!match) return value;
 
-    const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3] + dayShift));
-    const datePart = date.toISOString().slice(0, 10);
-    return `${datePart}${match[4] ?? ''}`;
+    if (!match[4]) {
+      return new Date(Date.UTC(+match[1], +match[2] - 1, +match[3] + shift.days)).toISOString().slice(0, 10);
+    }
+    // no offset: read as UTC, as the server writes it
+    const at = Date.parse(match[8] ? value : `${value}Z`);
+    if (Number.isNaN(at)) return value;
+    const shifted = new Date(at + shift.ms).toISOString();
+    return match[7] ? shifted : `${shifted.slice(0, 19)}Z`;
   }
 
   private utcDay(date: Date): number {

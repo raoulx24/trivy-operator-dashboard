@@ -81,7 +81,6 @@ async function recordMap(apiPath, entries, name = fixtureNameOf(apiPath)) {
 
 fs.rmSync(RAW_DIR, { recursive: true, force: true });
 fs.mkdirSync(RAW_DIR, { recursive: true });
-fs.writeFileSync(path.join(RAW_DIR, 'manifest.json'), JSON.stringify({ capturedAt: new Date().toISOString() }));
 
 // the namespaces kept: the server then leaves the dropped ones out of what it groups and counts
 const activeNamespaces = JSON.parse(await get('api/vulnerability-reports/active-namespaces'));
@@ -404,3 +403,15 @@ const vulnerabilityIds = distinct([
 // what the demo shows
 write('vulnerability-ids', JSON.stringify(vulnerabilityIds.filter(Boolean)));
 await record('api/cve-enrichment');
+
+// scan on demand: the scans, and the result of each scanned digest (kept or not by the sanitizer)
+const scans = await record('api/scan-on-demand/scans');
+const results = {};
+for (const digest of distinct(scans.map((x) => x.imageDigest).filter(Boolean))) {
+  results[digest] = await getOrNull(`api/scan-on-demand/results/${encodeURIComponent(digest)}`);
+}
+writeMap('scan-on-demand_results', results);
+
+// last: the demo moves the data so that this moment is "now" (nothing recorded is later); a recording that stopped
+// halfway has none, and the sanitizer refuses it
+fs.writeFileSync(path.join(RAW_DIR, 'manifest.json'), JSON.stringify({ capturedAt: new Date().toISOString() }));

@@ -72,6 +72,12 @@ export const WORKLOAD_KINDS = ['ReplicaSet', 'StatefulSet', 'DaemonSet', 'Job', 
 export const SECRET_PLACEHOLDER = '<secret redacted in the demo>';
 export const SECRET_KEEP_IMAGES = ['azure-powershell'];
 
+// the version the demo shows as its own
+export const DEMO_VERSION = '2.0.0-beta.1-demo';
+
+// scan on demand: the recorded scans (and their results) of these images stay; new scans are not available in the demo
+export const SCAN_ON_DEMAND_KEEP_IMAGES = ['docker.io/valkey/valkey:latest'];
+
 /**
  * The local part (JSON):
  * {
@@ -99,9 +105,10 @@ export function loadPrivateConfig() {
   };
 }
 
-// cluster reports, trimmed to a readable demo: the persistent volumes (one report each, named by their claim's uid), and
-// the cluster roles that come with Kubernetes and the well-known charts
+// cluster reports, trimmed to a readable demo: the persistent volumes (one report each, named by their claim's uid)
 export const CLUSTER_CONFIG_AUDIT_KEEP = 10;
+// the cluster roles the demo keeps (cluster RBAC assessments): only those Kubernetes itself comes with; nothing from charts
+// or apps. A role not in the cluster any more is simply not there
 export const CLUSTER_RBAC_KEEP = [
   'cluster-admin',
   'admin',
@@ -114,10 +121,6 @@ export const CLUSTER_RBAC_KEEP = [
   'system:controller:job-controller',
   'system:controller:horizontal-pod-autoscaler',
   'system:aggregate-to-edit',
-  'cert-manager-controller-challenges',
-  'trivy-operator',
-  'ingress-nginx',
-  'prometheus-kube-state-metrics',
 ];
 
 // the vulnerability history of an image is per namespace (its timeline, counts and status in the namespaces asked):

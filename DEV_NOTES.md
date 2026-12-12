@@ -203,9 +203,9 @@ npm run build:demo
     - it renames, maps the private registry to the public ones and redacts the secrets;
     - last, it checks for leftovers. If any leak pattern still matches, it deletes the fixtures and fails, printing the
       matches.
-- Dates are moved in the browser, at load time, by the whole days between the recording and today, so the data stays
-  current without a new recording. Public facts keep their dates: CVE publish dates, OS end of life, GitHub releases,
-  CVE details.
+- Dates are moved in the browser, at load time, as if the recording had just ended: date-times by the exact time since
+  then, dates (the daily charts) by the days. So the data stays current without a new recording. Public facts keep their
+  dates: CVE publish dates, OS end of life, GitHub releases, CVE details.
 
 ### The private config
 

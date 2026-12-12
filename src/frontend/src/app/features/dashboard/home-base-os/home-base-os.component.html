@@ -2,6 +2,7 @@
   heading="Base OS status"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
+  [fillGap]="!isExpanded()"
   [help]="help"
   [hint]="hint()"
   [refreshable]="true"
@@ -63,6 +64,12 @@
       <app-network-fill animate.enter="tod-vt-enter" [seed]="fillSeedRunway" />
     }
   </div>
+
+  <!-- expanded: the space under the grid, up to the bottom row of the frame (the frame's own drawing is off then: its content
+       takes the free height, and the two would share it, the content spilling over the drawing) -->
+  @if (isExpanded()) {
+    <app-network-fill class="flex-1 min-h-0" [seed]="fillSeedBottom" />
+  }
 
   <!-- the controls of the expanded widget, in the bottom row of the frame: the states whose boxes are shown (the runway has all of them) -->
   @if (isExpanded()) {

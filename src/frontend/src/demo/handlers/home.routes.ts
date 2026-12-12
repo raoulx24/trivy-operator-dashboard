@@ -213,7 +213,12 @@ interface NormalizedEntry {
 function filterNormalized<T extends NormalizedEntry>(entries: T[], dto: NormalizedDto, filter: DemoHomeFilter): T[] {
   return entries
     .filter((x) => filter.inNamespaces(x.namespaceIndexes.map((i) => dto.namespaceNames[i])))
-    .map((x) => ({ ...x, pairs: x.pairs.filter((p) => filter.hasSeverity(dto.pairs[p.pairIndex]?.severityId)) }))
+    .map((x) => ({
+      ...x,
+      // only the asked namespaces, as the server writes them
+      namespaceIndexes: x.namespaceIndexes.filter((i) => filter.inNamespace(dto.namespaceNames[i])),
+      pairs: x.pairs.filter((p) => filter.hasSeverity(dto.pairs[p.pairIndex]?.severityId)),
+    }))
     .filter((x, i) => x.pairs.length > 0 || entries[i]?.pairs.length === 0);
 }
 
@@ -227,19 +232,95 @@ const newImagesNormalized = get('api/home/new-images/normalized', (_request, fix
 const historyDriftSuffix = (request: DemoRequest): string =>
   request.query.get('activeImagesOnly') === 'false' ? '_all-images' : '';
 
+interface DriftDay {
+  day: string;
+  added: number;
+  addedBySeverity: Record<string, number>;
+  addedKnownExploited: number;
+}
+
+interface DriftEntry extends NormalizedEntry {
+  imageIndex: number;
+  addedAt: string;
+}
+
+// the recorded drift rows (all the kept namespaces), with what the sanitizer adds for the namespaces filter
+interface DriftRows extends NormalizedDto {
+  pairs: { severityId: number; isKnownExploited: boolean }[];
+  entries: DriftEntry[];
+  demoScope: { imageRunningIn: string[][]; pairActiveIn: string[][] };
+}
+
+// the rows of the asked severities and namespaces, as the server picks them (HomeTimelineService.CollectHistoryDrift):
+// an image running in the namespaces counts, a stale one by the namespaces of its history; a pair counts when its
+// vulnerability is still active in them; an entry left without pairs is not there
+function driftEntries(rows: DriftRows, filter: DemoHomeFilter): DriftEntry[] {
+  const { imageRunningIn, pairActiveIn } = rows.demoScope;
+  return rows.entries
+    .filter(
+      (x) =>
+        !filter.namespaces ||
+        imageRunningIn[x.imageIndex].some((ns) => filter.inNamespace(ns)) ||
+        x.namespaceIndexes.some((i) => filter.inNamespace(rows.namespaceNames[i])),
+    )
+    .map((x) => ({
+      ...x,
+      namespaceIndexes: x.namespaceIndexes.filter((i) => filter.inNamespace(rows.namespaceNames[i])),
+      pairs: x.pairs.filter(
+        (p) =>
+          filter.hasSeverity(rows.pairs[p.pairIndex]?.severityId) &&
+          (!filter.namespaces || pairActiveIn[p.pairIndex].some((ns) => filter.inNamespace(ns))),
+      ),
+    }))
+    .filter((x) => x.pairs.length > 0);
+}
+
+const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'unknown'];
+
+// the days (HomeTimelineService.GetHistoryDrift): the distinct (vulnerability, severity) pairs added on each day to any
+// image of the asked namespaces, counted from the rows (as recorded, they match the server's days for every choice of
+// severities); the recorded answer gives the days. An entry the date shift moved past the last day counts on it
 const historyDrift = get('api/home/history-drift', (request, fixtures, filter) =>
-  entryOf(fixtures, `home_history-drift${historyDriftSuffix(request)}_by-severities`, filter.severityKey),
+  combineLatest([
+    entryOf<{ days?: DriftDay[] }>(
+      fixtures,
+      `home_history-drift${historyDriftSuffix(request)}_by-severities`,
+      filter.severityKey,
+    ),
+    fixtures.load<DriftRows>(`home_history-drift_normalized${historyDriftSuffix(request)}`),
+  ]).pipe(
+    map(([dto, rows]) => {
+      if (!dto.days?.length) return dto;
+      const pairsOfDay = new Map(dto.days.map((x) => [x.day, new Set<number>()]));
+      const lastDay = dto.days[dto.days.length - 1].day;
+      for (const entry of driftEntries(rows, filter)) {
+        const day = entry.addedAt.slice(0, 10);
+        const pairs = pairsOfDay.get(day > lastDay ? lastDay : day);
+        entry.pairs.forEach((p) => pairs?.add(p.pairIndex));
+      }
+      return {
+        ...dto,
+        days: dto.days.map((x) => {
+          const pairs = [...(pairsOfDay.get(x.day) ?? [])].map((i) => rows.pairs[i]);
+          return {
+            ...x,
+            added: pairs.length,
+            addedBySeverity: Object.fromEntries(
+              SEVERITY_KEYS.map((key, severityId) => [key, pairs.filter((p) => p.severityId === severityId).length]),
+            ),
+            addedKnownExploited: pairs.filter((p) => p.isKnownExploited).length,
+          };
+        }),
+      };
+    }),
+  ),
 );
 
 const historyDriftNormalized = get('api/home/history-drift/normalized', (request, fixtures, filter) =>
-  fixtures
-    .load<NormalizedDto & { entries: NormalizedEntry[] }>(`home_history-drift_normalized${historyDriftSuffix(request)}`)
-    .pipe(
-      map((dto) => {
-        const entries = filterNormalized(dto.entries, dto, filter).filter((x) => x.pairs.length > 0);
-        return { ...dto, entries };
-      }),
-    ),
+  fixtures.load<DriftRows>(`home_history-drift_normalized${historyDriftSuffix(request)}`).pipe(
+    // the demo's own scope data stays out of the answer
+    map(({ demoScope, ...dto }) => ({ ...dto, entries: driftEntries({ ...dto, demoScope }, filter) })),
+  ),
 );
 
 // exposed secrets: the images of the asked namespaces, their totals

@@ -314,6 +314,7 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
   // the collapsed runway shows this many OS versions, the others scroll (the expanded one shows all of them)
   protected readonly runwayMaxHeight = eolRunwayHeight(9);
   protected readonly fillSeedRunway = `Base OS runway ${this.createdAt}`;
+  protected readonly fillSeedBottom = `Base OS bottom ${this.createdAt}`;
 
   protected readonly state = computed<HomeWidgetState>(() => {
     const resource = this.shown();

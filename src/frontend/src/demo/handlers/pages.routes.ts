@@ -223,13 +223,25 @@ export const pageRoutes: DemoRoute[] = [
   cveDetails,
   fixtureRoute('api/cve-enrichment'),
 
-  // scan on demand is off: no scans, no results
-  { method: 'GET', path: 'api/scan-on-demand/scans', handle: () => of([]) },
+  // scan on demand: the recorded scans and their results; nothing new is scanned, cancelled or deleted
+  fixtureRoute('api/scan-on-demand/scans'),
   {
     method: 'GET',
     path: 'api/scan-on-demand/results/{digest}',
-    handle: () => errorOf(404, 'Not Found', 'api/scan-on-demand/results'),
+    handle: (request, { fixtures }) => entryOf(fixtures, 'scan-on-demand_results', request.pathParams['digest'] ?? ''),
   },
+  ...(
+    [
+      ['POST', 'api/scan-on-demand/scans'],
+      ['DELETE', 'api/scan-on-demand/scans/{id}'],
+      ['POST', 'api/scan-on-demand/scans/{id}/cancel'],
+      ['DELETE', 'api/scan-on-demand/results/{digest}'],
+    ] as const
+  ).map(([method, path]): DemoRoute => ({
+    method,
+    path,
+    handle: () => errorOf(501, NOT_IN_DEMO, path, 'Scanning images is not available in the demo.'),
+  })),
   // the SBOM download (a zip the server builds)
   {
     method: 'POST',

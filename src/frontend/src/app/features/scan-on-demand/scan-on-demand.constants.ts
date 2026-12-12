@@ -153,7 +153,8 @@ export const scanMessage = (scan: OnDemandScanDto, previousDigest?: string): str
   return messages.length > 0 ? messages.join('; ') : undefined;
 };
 
-export const toScanRow = (scan: OnDemandScanDto, previousDigest?: string): OnDemandScanRow => {
+// canChange: false greys out re-scan, cancel and delete (SCAN_ON_DEMAND_WRITE_POLICY)
+export const toScanRow = (scan: OnDemandScanDto, previousDigest?: string, canChange = true): OnDemandScanRow => {
   const isFinal = isFinalScanState(scan.state);
   return {
     ...scan,
@@ -177,9 +178,9 @@ export const toScanRow = (scan: OnDemandScanDto, previousDigest?: string): OnDem
     cancel: '',
     delete: '',
     isInspectDisabled: scan.state !== 'Completed' || !scan.imageDigest,
-    isRescanDisabled: !isFinal,
-    isCancelDisabled: isFinal,
-    isDeleteDisabled: !isFinal,
+    isRescanDisabled: !canChange || !isFinal,
+    isCancelDisabled: !canChange || isFinal,
+    isDeleteDisabled: !canChange || !isFinal,
   };
 };
 

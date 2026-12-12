@@ -158,6 +158,9 @@ export class ScanOnDemandResultComponent {
 
   // the scans list, for the switcher: its completed scans
   scans = input<OnDemandScanDto[]>([]);
+  // false: re-scan and delete are greyed out (SCAN_ON_DEMAND_WRITE_POLICY), with the reason as their tooltip
+  canChange = input<boolean>(true);
+  changeDisabledReason = input<string | undefined>();
 
   // the digest of the completed scan picked in the switcher
   scanSelected = output<string>();
@@ -166,11 +169,15 @@ export class ScanOnDemandResultComponent {
   deleteRequested = output<void>();
 
   // the actions of the toolbar
-  protected readonly toolbarActions: PageToolbarAction[] = [
-    { id: 'rescan', label: 'Re-scan', icon: 'pi pi-refresh' },
-    { id: 'delete', label: 'Delete', icon: 'pi pi-trash' },
-    { id: 'allScans', label: 'All scans', icon: 'pi pi-list', title: 'Back to all the scans' },
-  ];
+  protected readonly toolbarActions = computed<PageToolbarAction[]>(() => {
+    const disabled = !this.canChange();
+    const title = disabled ? this.changeDisabledReason() : undefined;
+    return [
+      { id: 'rescan', label: 'Re-scan', icon: 'pi pi-refresh', disabled, title },
+      { id: 'delete', label: 'Delete', icon: 'pi pi-trash', disabled, title },
+      { id: 'allScans', label: 'All scans', icon: 'pi pi-list', title: 'Back to all the scans' },
+    ];
+  });
 
   protected onToolbarAction(action: string) {
     switch (action) {

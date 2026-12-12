@@ -6,7 +6,7 @@
        Delete, All scans; the rest about the scan is in the panel of the toolbar (the chevron) -->
   <ng-template appToolbar>
     <app-page-toolbar
-      [actions]="toolbarActions"
+      [actions]="toolbarActions()"
       [isRefreshVisible]="false"
       [severityIdsAvailable]="null"
       [view]="reportView()"

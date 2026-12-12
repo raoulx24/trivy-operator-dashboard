@@ -8,6 +8,7 @@ import path from 'node:path';
 import {
   CLUSTER_CONFIG_AUDIT_KEEP,
   CLUSTER_RBAC_KEEP,
+  DEMO_VERSION,
   FIXTURES_DIR,
   HISTORY_SNAPSHOTS_PER_IMAGE,
   HOME_SKIPPED_NAMESPACES,
@@ -18,6 +19,7 @@ import {
   RANDOM_SEED,
   RAW_DIR,
   REGISTRY_HOST_ALIASES,
+  SCAN_ON_DEMAND_KEEP_IMAGES,
   SECRET_KEEP_IMAGES,
   SECRET_PLACEHOLDER,
   SHARD_TARGET_BYTES,
@@ -37,6 +39,9 @@ const shardedMaps = new Set(); // the fixtures (maps: key -> answer) written in 
 // io
 
 const readRaw = (name) => JSON.parse(fs.readFileSync(path.join(RAW_DIR, `${name}.json`), 'utf8'));
+if (!fs.existsSync(path.join(RAW_DIR, 'manifest.json'))) {
+  throw new Error(`${RAW_DIR} has no manifest.json: the recording did not finish, run demo:record again`);
+}
 const put = (name, value) => fixtures.set(name, value);
 const passThrough = (...names) => names.forEach((name) => put(name, readRaw(name)));
 
@@ -389,11 +394,44 @@ const putMap = (name, value) => {
   put(name, value);
   shardedMaps.add(name);
 };
+// image updates: the server has one entry per registry, so an image pulled both from the private registry and from its
+// public one is two entries. The demo writes the private registry as the public one, so the two would read as one image
+// twice: the private entry goes (from the lists and from the counts of home's widget)
+const IMAGE_UPDATE_STATUS = ['pending', 'checked', 'notChecked', 'failed']; // ImageUpdateStatus -> home's count
+const TAG_STATE_MOVED = 2; // TagDigestState.Moved
+const sameImage = (a, b) => a.repository === b.repository && a.tag === b.tag && a.digest === b.digest;
+const registryTwins = (() => {
+  const all = readRaw('image-updates');
+  return all.filter(
+    (x) =>
+      x.registry === config.privateRegistry &&
+      keptDigests.has(x.digest) &&
+      all.some((y) => y.registry !== config.privateRegistry && sameImage(x, y)),
+  );
+})();
+const isRegistryTwin = (x) => registryTwins.some((twin) => twin.registry === x.registry && sameImage(twin, x));
+const withoutRegistryTwins = (dto) => {
+  if (!dto.items) return dto;
+  const counts = { ...dto };
+  for (const twin of registryTwins) {
+    const item = dto.items.find((x) => x.registry === twin.registry && sameImage(twin, x));
+    counts.total -= 1;
+    counts[IMAGE_UPDATE_STATUS[twin.status]] -= 1;
+    if (twin.newerPatch) counts.withNewerPatch -= 1;
+    if (twin.newerMinor) counts.withNewerMinor -= 1;
+    if (twin.tagState === TAG_STATE_MOVED && !twin.awaitingRescan) counts.rebuiltUpstream -= 1;
+    if (item?.newerPatch && item.fixPublished?.length > 0) counts.withNewerPatchAndFix -= 1;
+  }
+  return { ...counts, items: dto.items.filter((x) => !isRegistryTwin(x)) };
+};
 for (const kind of ['oldest-images', 'image-updates']) {
   const name = `home_${kind}_by-severities`;
   putMap(
     name,
-    mapValues(readRaw(name), (dto) => withItems(dto, byKeptDigest('digest'))),
+    mapValues(readRaw(name), (dto) => {
+      const kept = withItems(dto, byKeptDigest('digest'));
+      return kind === 'image-updates' ? withoutRegistryTwins(kept) : kept;
+    }),
   );
 }
 for (const kind of ['new-vulnerabilities', 'new-fixes', 'known-exploited']) {
@@ -565,12 +603,16 @@ const distinctCount = (items) => new Set(items).size;
   // the image timelines (new images, history drift): the kept apps' images, and only the pairs (vulnerability,
   // severity) they still point to
   const pruneTimeline = (dto) => {
-    const isKept = (image) =>
+    // an image's namespaces: its own (new images), else those of its entries (history drift)
+    const namespacesOf = (image, i) =>
+      image.namespaceIndexes ??
+      (dto.entries ?? []).filter((x) => x.imageIndex === i).flatMap((x) => x.namespaceIndexes ?? []);
+    const isKept = (image, i) =>
       !hasDroppedNamePart(image.repository) &&
-      (image.namespaceIndexes ?? []).some((i) => isKeptImageIn(dto.namespaceNames[i], image.repository));
+      namespacesOf(image, i).some((n) => isKeptImageIn(dto.namespaceNames[n], image.repository));
     const newImageIndex = [];
     const images = dto.images.filter((image, i) => {
-      if (!isKept(image)) return false;
+      if (!isKept(image, i)) return false;
       newImageIndex[i] = newImageIndex.filter((x) => x !== undefined).length;
       return true;
     });
@@ -597,17 +639,44 @@ const distinctCount = (items) => new Set(items).size;
   ]) {
     put(name, pruneTimeline(fixtures.get(name)));
   }
+
+  // history drift under a namespaces filter (HomeTimelineService.CollectHistoryDrift): an entry counts when its image
+  // runs in the asked namespaces (else, stale, by the namespaces of its history), and a pair when its vulnerability is
+  // still active in them. What the demo needs for that, next to the rows: the namespaces each image runs in and those
+  // each pair's vulnerability is active in (from the vulnerability reports)
+  const runningIn = new Map();
+  const activeIn = new Map();
+  for (const report of fixtures.get('vulnerability-reports_grouped-by-image')) {
+    const namespaces = report.namespaceNames ?? [];
+    runningIn.set(report.digest, new Set([...(runningIn.get(report.digest) ?? []), ...namespaces]));
+    for (const detail of report.details) {
+      const set = activeIn.get(detail.vulnerabilityId) ?? new Set();
+      namespaces.forEach((x) => set.add(x));
+      activeIn.set(detail.vulnerabilityId, set);
+    }
+  }
+  for (const name of ['home_history-drift_normalized', 'home_history-drift_normalized_all-images']) {
+    const dto = fixtures.get(name);
+    put(name, {
+      ...dto,
+      demoScope: {
+        imageRunningIn: dto.images.map((x) => [...(runningIn.get(x.digest) ?? [])].sort()),
+        pairActiveIn: dto.pairs.map((x) => [...(activeIn.get(x.vulnerabilityId) ?? [])].sort()),
+      },
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // home: two new fixes (one critical, one high), for the new fixes widget to show some. Real vulnerabilities of the kept
-// images that have a fix (from fix waiting), with the fix appearing on the day of the recording: the high one's at
-// the time the server saw it (it is real), the critical one's made up
+// images that have a fix (from fix waiting), with the fix appearing some hours before the end of the recording (the
+// demo's "now"): the high one at the time the server saw it when that was in the last day (it is real), else made up
 
 const NEW_FIXES = [
-  { vulnerabilityId: 'CVE-2026-31789', hour: 1 }, // openssl, critical
-  { vulnerabilityId: 'CVE-2026-116591', hour: null }, // klauspost/compress, high: its real fixSince
+  { vulnerabilityId: 'CVE-2026-31789', hoursAgo: 3, keepRecent: false }, // openssl, critical
+  { vulnerabilityId: 'CVE-2026-116591', hoursAgo: 6, keepRecent: true }, // klauspost/compress, high
 ];
+const HOUR_MS = 3_600_000;
 {
   const capturedAt = readRaw('manifest').capturedAt;
   const fixWaiting = fixtures.get('home_fix-waiting');
@@ -623,11 +692,13 @@ const NEW_FIXES = [
     const rows = fixWaiting.items.filter((x) => x.vulnerabilityId === fix.vulnerabilityId);
     const detail = fixWaitingDetails[fix.vulnerabilityId];
     if (rows.length === 0 || !detail?.item) throw new Error(`new fix ${fix.vulnerabilityId}: not in fix waiting`);
+    const end = Date.parse(capturedAt);
+    const recorded = rows.map((x) => x.fixSince).sort()[0];
+    const isRecent = recorded && end - Date.parse(recorded) < 20 * HOUR_MS && Date.parse(recorded) <= end;
     const at =
-      fix.hour === null
-        ? rows.map((x) => x.fixSince).sort()[0]
-        : `${capturedAt.slice(0, 10)}T${String(fix.hour).padStart(2, '0')}:${String(17 + fix.hour).padStart(2, '0')}:00Z`;
-    if (at.slice(0, 10) !== capturedAt.slice(0, 10)) throw new Error(`new fix ${fix.vulnerabilityId}: not of the day`);
+      fix.keepRecent && isRecent
+        ? recorded
+        : new Date(Math.floor((end - fix.hoursAgo * HOUR_MS) / 60_000) * 60_000).toISOString().replace('.000Z', 'Z');
     const fixedRows = rows.map((x) => ({ ...x, fixSince: at, fixAppearedAt: at }));
     const item = {
       ...detail.item,
@@ -770,7 +841,7 @@ const keptHistoryDigests = new Set();
 {
   // an image that also runs in a dropped namespace keeps the others; one that runs only there goes
   const items = readRaw('image-updates')
-    .filter((x) => keptDigests.has(x.digest))
+    .filter((x) => keptDigests.has(x.digest) && !isRegistryTwin(x))
     .map((x) => ({ ...x, namespaceNames: x.namespaceNames.filter(isKeptNamespace) }))
     .filter((x) => x.namespaceNames.length > 0);
   put('image-updates', items);
@@ -1083,13 +1154,60 @@ passThrough(
   put('infra-assessment-reports_active-namespaces', ['kube-system']);
 }
 
-// scan on demand is off in the demo
-put('backend-settings', {
-  ...readRaw('backend-settings'),
-  isScanOnDemandEnabled: false,
-  scanOnDemandAllowedReportTypes: [],
-  scanOnDemandUnavailableReason: null,
-});
+// scan on demand: on, with the scans of the kept images and their results; the demo refuses new scans (the routes)
+{
+  const scans = readRaw('scan-on-demand_scans').filter(
+    (x) => SCAN_ON_DEMAND_KEEP_IMAGES.includes(x.image) && x.state === 'Completed' && x.imageDigest,
+  );
+  const results = readRaw('scan-on-demand_results');
+  put('scan-on-demand_scans', scans);
+  putMap(
+    'scan-on-demand_results',
+    Object.fromEntries(scans.filter((x) => results[x.imageDigest]).map((x) => [x.imageDigest, results[x.imageDigest]])),
+  );
+  put('backend-settings', {
+    ...readRaw('backend-settings'),
+    isScanOnDemandEnabled: true,
+    scanOnDemandUnavailableReason: null,
+  });
+}
+// the watchers' event counts: recorded for the whole cluster, so out of proportion with the demo's reports. Each is the
+// demo's report count of its type times a stable factor (1.1 to 1.4: a watcher also sees updates), so it is in
+// proportion without matching a count shown elsewhere
+{
+  const resources = (name) => fixtures.get(name).reduce((sum, x) => sum + (x.resources?.length ?? 1), 0);
+  const items = (name) => fixtures.get(name).length;
+  const reportsOf = {
+    VulnerabilityReport: () => resources('vulnerability-reports_grouped-by-image'),
+    ExposedSecretReport: () => resources('exposed-secret-reports_grouped-by-image'),
+    SbomReport: () => items('sbom-reports_grouped-by-image_minimal'),
+    ConfigAuditReport: () => items('config-audit-reports'),
+    RbacAssessmentReport: () => items('rbac-assessment-reports'),
+    ClusterVulnerabilityReport: () => items('cluster-vulnerability-reports'),
+    ClusterConfigAuditReport: () => items('cluster-config-audit-reports'),
+    ClusterInfraAssessmentReport: () => items('cluster-infra-assessment-reports'),
+    ClusterSbomReport: () => items('cluster-sbom-reports'),
+    ClusterRbacAssessmentReport: () => items('cluster-rbac-assessment-reports'),
+    ClusterComplianceReport: () => items('cluster-compliance-reports'),
+  };
+  const factorOf = (kind) => {
+    let hash = 0x811c9dc5;
+    for (const char of kind) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+    return 1.1 + (hash % 31) / 100;
+  };
+  put(
+    'watcher-status',
+    fixtures.get('watcher-status').map((x) => {
+      const reports = reportsOf[x.kubernetesObjectType]?.();
+      return reports === undefined
+        ? x
+        : { ...x, eventsGauge: Math.max(1, Math.round(reports * factorOf(x.kubernetesObjectType))) };
+    }),
+  );
+}
+// the version the demo shows (about, data health): its own, not the recorded build's. The app reads it as 2.0 where it
+// compares versions (VersionUtils.parseVersion stops at the '-'), e.g. for the table migrations
+put('app-versions_current-version', { fileVersion: DEMO_VERSION, informationalVersion: DEMO_VERSION });
 put('manifest', readRaw('manifest'));
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1135,8 +1253,8 @@ const REGISTRY_PAIRS = [
 
 // an item of a dropped namespace (a workload, a resource, a row): by its namespace field
 const NAMESPACE_KEYS = ['namespaceName', 'resourceNamespace'];
-// what the server writes for no namespace (cluster-scoped reports)
-const NO_NAMESPACE = ['__none__', 'N/A'];
+// what the server writes for no namespace (cluster-scoped reports) or for all of them (the watchers: '')
+const NO_NAMESPACE = ['__none__', 'N/A', ''];
 const isShownNamespace = (ns) => isKeptNamespace(ns) || MADE_UP_NAMESPACES.includes(ns) || NO_NAMESPACE.includes(ns);
 const isOfDroppedNamespace = (item) =>
   NAMESPACE_KEYS.some((key) => typeof item[key] === 'string' && !isShownNamespace(item[key]));

@@ -27,6 +27,7 @@ import { injectLogger } from '@core/logging/inject-logger';
 import { PersistenceService } from '@core/persistence/persistence.service';
 import { MainAppInitService } from '@core/services/main-app-init.service';
 import { ScanOnDemandHubService } from '@core/services/scan-on-demand-hub.service';
+import { SCAN_ON_DEMAND_WRITE_POLICY } from '@core/services/scan-on-demand-write-policy';
 import {
   PageToolbarFilterDirective,
   PageToolbarSubjectDirective,
@@ -88,6 +89,8 @@ export class ScanOnDemandComponent {
   private readonly persistence = inject(PersistenceService);
 
   private readonly settings = inject(MainAppInitService).backendSettingsDto;
+  // the demo build may not scan: the actions are greyed out and the image field shows a fixed image
+  readonly writePolicy = inject(SCAN_ON_DEMAND_WRITE_POLICY);
   readonly isEnabled = computed(() => this.settings().isScanOnDemandEnabled);
   readonly unavailableReason = computed(() => this.settings().scanOnDemandUnavailableReason ?? undefined);
   readonly allowedTypes = computed(() => this.settings().scanOnDemandAllowedReportTypes ?? []);
@@ -96,7 +99,7 @@ export class ScanOnDemandComponent {
   readonly rows = computed<OnDemandScanRow[]>(() => {
     const scans = this.scans();
     const previous = previousDigests(scans);
-    return scans.map((x) => toScanRow(x, previous.get(x.id)));
+    return scans.map((x) => toScanRow(x, previous.get(x.id), this.writePolicy.isAllowed));
   });
   // the search of the page (in the header of the table): the image, the digest, the state and the message
   readonly search = signal<string>('');
@@ -124,7 +127,9 @@ export class ScanOnDemandComponent {
   // #region the submit form, in the toolbar: the image (the subject), the report types (a filter), Scan (an action); kept
   // in the local storage. The server validates everything again (registries, allowed types)
   readonly image = signal<string>(
-    (this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.image as string | undefined) ?? '',
+    this.writePolicy.isAllowed
+      ? ((this.persistence.getObject(SUBMIT_FORM_STORAGE_KEY)?.image as string | undefined) ?? '')
+      : (this.writePolicy.image ?? ''),
   );
   // the remembered types that are still allowed; all of them when none (the ceiling from the backend settings)
   readonly selectedTypes = linkedSignal<string[]>(() => {
@@ -146,8 +151,10 @@ export class ScanOnDemandComponent {
       id: 'scan',
       label: this.isSubmitting() ? 'Scanning…' : 'Scan',
       icon: 'pi pi-play',
-      title: 'Scan the image for the report types selected',
-      disabled: this.isSubmitting(),
+      title: this.writePolicy.isAllowed
+        ? 'Scan the image for the report types selected'
+        : (this.writePolicy.reason ?? 'Scanning is not available'),
+      disabled: this.isSubmitting() || !this.writePolicy.isAllowed,
     },
   ]);
 
@@ -168,6 +175,11 @@ export class ScanOnDemandComponent {
   }
 
   submitForm() {
+    // Enter in the (read-only) image field, when this build may not scan
+    if (!this.writePolicy.isAllowed) {
+      return;
+    }
+
     const image = this.image().trim();
 
     if (!image) {

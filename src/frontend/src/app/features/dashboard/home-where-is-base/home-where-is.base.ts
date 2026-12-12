@@ -333,17 +333,19 @@ export abstract class HomeWhereIsBase<
 
   onSearch(): void {
     const query = this.query().trim();
-    // a new search selects its first row again
-    this.autoSelect = true;
     this.selected.set(undefined);
     this.loaded.set(undefined);
 
     if (!query) {
-      // an empty box and Enter: the widget goes back to before the first search
+      // an empty box and Enter: the widget goes back to before the first search (no auto select: the old rows are still
+      // there for a moment, and the first of them must not be selected again)
+      this.autoSelect = false;
       this.request.set(undefined);
       return;
     }
 
+    // a new search selects its first row again
+    this.autoSelect = true;
     const namespaces = this.namespaces();
     this.request.set({ query, namespaces: namespaces.length > 0 ? namespaces : undefined });
   }
