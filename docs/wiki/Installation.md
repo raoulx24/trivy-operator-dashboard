@@ -1,97 +1,132 @@
 # Installation
 
-The recommended way to install the dashboard is the Helm chart. It is published on GitHub Container Registry, and its source is in `deploy/helm/trivy-operator-dashboard` in the repository.
+**TL;DR** Install the Helm chart with a values file that sets your ingress host and your storage class. The dashboard then needs nothing more than read access to Trivy's reports. Run exactly one replica. The two traps are the default storage class (Azure-only) and an ingress path (needs a rewrite).
 
-## Prerequisites
+Just want to try it? Use the [Quick Start](Quick-Start) instead.
 
-- A Kubernetes cluster with [Trivy Operator](https://github.com/aquasecurity/trivy-operator) installed and producing reports.
-- `helm` 3.8 or later (OCI charts).
-- An ingress controller, if you want to reach the dashboard from outside the cluster.
+## What you need
 
-### Kubernetes permissions
+| | |
+|---|---|
+| **Trivy Operator** | already installed and producing reports |
+| **Helm** | 3.8 or later (the chart is an OCI chart) |
+| **An ingress controller** | only if you want to reach it from outside the cluster |
+| **A storage class** | for the history volume (see [the storage trap](#the-storage-class-trap)) |
 
-By default the chart creates a `ClusterRole` with read-only access:
+### What it is allowed to do
+
+The chart creates a `ClusterRole` that only reads:
 
 | apiGroup | resources | verbs |
 |---|---|---|
 | (core) | `namespaces` | `get`, `watch`, `list` |
 | `aquasecurity.github.io` | `*` | `get`, `watch`, `list` |
 
-The dashboard watches `namespaces` so it can start (or stop) the report watchers when namespaces appear (or disappear). If you cannot grant `watch` on namespaces, keep the `aquasecurity.github.io` rights and set `kubernetes.namespaceList` (see [Configuration](Configuration#kubernetes)); that disables the namespace watcher.
+It watches `namespaces` so it can start (or stop) the report watchers when namespaces appear (or disappear). If your cluster will not grant `watch` on namespaces, keep the second row and set `kubernetes.namespaceList` instead: that switches the namespace watcher off.
 
-One optional feature needs more: [Scan On Demand](Scan-On-Demand) needs `create`, `get`, `list`, `delete` on `pods`, in one reserved namespace only (the chart can create that `Role` for you). Nothing else is needed: the dashboard does not read workloads' pods and does not read secrets.
+It does not read pods or secrets. The only exception is [Scan On Demand](Scan-On-Demand), which can create pods in one reserved namespace (and the chart can create that narrow `Role` for you).
 
-## Install
+## Step by step
 
-1. **Find the chart version** you want in the [chart list on GHCR](https://github.com/raoulx24/trivy-operator-dashboard/pkgs/container/charts%2Ftrivy-operator-dashboard).
+**1. Pick a chart version** from the [GitHub Container Registry list](https://github.com/raoulx24/trivy-operator-dashboard/pkgs/container/charts%2Ftrivy-operator-dashboard).
 
-2. **Write a values file** with only what you change (`my-values.yaml`). The defaults are in [values.yaml](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/deploy/helm/trivy-operator-dashboard/values.yaml). A minimal one usually sets the ingress host:
+**2. Write a values file** with only what you change. Defaults are in [values.yaml](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/deploy/helm/trivy-operator-dashboard/values.yaml). A typical one:
 
-   ```yaml
-   ingress:
-     enabled: true
-     className: nginx
-     hosts:
-       - host: trivy.example.com
-         paths:
-           - path: /
-             pathType: ImplementationSpecific
-   ```
+```yaml
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: trivy.example.com
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls:
+    - secretName: trivy-tls
+      hosts:
+        - trivy.example.com
 
-3. **(Optional) create the TLS secret** if the ingress terminates TLS, and reference it in `ingress.tls`:
+history:
+  distributedCache:
+    sidecar:
+      pvc:
+        storageClassName: <a storage class of your cluster>
 
-   ```sh
-   kubectl create secret tls trivy-tls --cert=path/to/cert/file --key=path/to/key/file
-   ```
-
-4. **Install:**
-
-   ```sh
-   helm install trivy-operator-dashboard \
-     oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard \
-     --version <chart-version> \
-     -n trivy-operator-dashboard --create-namespace \
-     -f my-values.yaml
-   ```
-
-5. **Open it.** Use the ingress address, or port-forward the service (default port `8900`):
-
-   ```sh
-   kubectl -n trivy-operator-dashboard port-forward svc/trivy-operator-dashboard 8900:8900
-   ```
-
-To inspect the chart locally instead:
-
-```sh
-helm pull oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard --version <chart-version>
-tar -xzf trivy-operator-dashboard-<chart-version>.tgz
+publicBaseUrl: "https://trivy.example.com"
 ```
 
-> **Static manifest.** `deploy/static/trivy-operator-dashboard.yaml` is a render of the chart with default values, for those who do not use Helm.
-
-## Check that it works
-
-1. The pod becomes ready (`/healthz/ready` is the readiness probe, `/healthz/live` the liveness probe).
-2. The **Home** page shows data. Data appears as the watchers finish their first list.
-3. **Watcher Status** (in the menu) shows every watcher green. A red watcher has the reason and a suggested remedy.
-
-## Upgrading
+**3. Create the TLS secret** (if the ingress terminates TLS):
 
 ```sh
-helm upgrade trivy-operator-dashboard \
+kubectl create secret tls trivy-tls --cert=path/to/cert/file --key=path/to/key/file -n trivy-operator-dashboard
+```
+
+**4. Install:**
+
+```sh
+helm install trivy-operator-dashboard \
   oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard \
-  --version <chart-version> -n trivy-operator-dashboard -f my-values.yaml
+  --version <chart-version> \
+  -n trivy-operator-dashboard --create-namespace \
+  -f my-values.yaml
 ```
 
-Things to know when moving to 2.0:
+> **No Helm?** `deploy/static/trivy-operator-dashboard.yaml` in the repository is the chart rendered with its default values. To read the chart itself, `helm pull oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard --version <chart-version>` downloads it.
 
-- The `kubernetes.trivyUse*Report` values of 1.9 are **replaced** by `enabledTrivyReports.*` and are ignored by 2.0. Without moving them, every report kind stays on.
-- A restart (new pod) clears the in-memory cache and, with authentication on, signs users out.
-- History survives a restart only if Valkey/Redis has a persistent volume (see [Configuration](Configuration#history)).
+**5. Check that it works:**
 
-## Serving the dashboard under an ingress path
+1. The pod becomes ready (the probes are `/healthz/ready` and `/healthz/live`).
+2. Open the address. The **Home** page shows data as soon as the watchers finish their first list.
+3. Open **Watcher Status**. Every watcher should be green; a red one tells you why.
 
-The dashboard supports a path such as `https://my-host/my-path/`, but the ingress **must strip the path** (a URL rewrite). The syntax differs per controller. For the NGINX Ingress Controller:
+![Watcher Status, every watcher green](images/watcher-status-page.png)
+
+What the colours mean: [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings#watcher-status).
+
+## Decisions you make at install time
+
+| Question | If yes | If no |
+|---|---|---|
+| Do I want **history** (and Scan On Demand)? | Keep `history.enabled: true`. Use the bundled Valkey sidecar (recommended), or point `history.distributedCache.connectionString` to your own Valkey or Redis | `history.enabled: false`. You lose History, Scan On Demand and the Home widgets that need them |
+| Do I want a **sign-in**? | See [Authentication](Authentication); it also needs `publicBaseUrl` and `forwardedHeaders` | The dashboard is open to anyone who can reach it. Keep it internal, or put a proxy in front |
+| Do I need **all namespaces**? | Default. Needs `watch` on namespaces | Set `kubernetes.namespaceList` (include only those) or `kubernetes.excludedNamespaceList` (ignore those) |
+| Do I need **all report kinds**? | Default | Switch kinds off under `enabledTrivyReports`; they are then not watched at all |
+| Is the cluster **air-gapped**? | See [Air-Gapped Clusters](Air-Gapped-Clusters) | Nothing to do |
+
+## Good to know
+
+- **The service listens on port 8900**, plain HTTP. TLS ends at the ingress.
+- **Everything is kept in memory.** After a restart the dashboard reads the reports again. History survives only if the Valkey volume does.
+- **Memory is the main sizing question.** The chart suggests, commented out in `values.yaml`:
+
+  ```yaml
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits:   { cpu: 1000m, memory: 384Mi }
+  ```
+
+  That is comfortable for a few hundred scanned images (about 500 is a safe estimate). SBOM reports are the large ones. See [Sizing](Sizing).
+- **The default `imagePullPolicy` is `Always`.** Fine for a tag you trust; pin the tag or the digest in your values if you want repeatable installs.
+
+## Tricky bits
+
+### The storage class trap
+
+With history enabled, the chart deploys a Valkey sidecar on a 10 Gi volume, using the storage class `managed-csi-premium`. That class exists on Azure AKS and almost nowhere else. On any other cluster the volume stays `Pending` and the pod never starts. Always set `history.distributedCache.sidecar.pvc.storageClassName` (`kubectl get storageclass` lists the choices).
+
+If you persist history, use block storage. NFS-like file systems were not validated.
+
+### One replica, really
+
+Cache, sessions and Scan On Demand processing all live in the pod. A second replica would show half-warm caches, sign users in and out, and process the same scans twice. Keep `replicaCount: 1`.
+
+### Trust the ingress, and only the ingress
+
+Behind an ingress, the dashboard learns the real client address and scheme from `X-Forwarded-*` headers. With `forwardedHeaders.knownNetworks` and `knownProxies` both empty, **anyone who can reach the pod directly can fake them**. That matters most with a sign-in on, where the client address goes into audit logs. Set `knownNetworks` to your ingress controller's pod CIDR.
+
+### Serving it under a path
+
+The dashboard can live under a path such as `https://my-host/my-path/`, but the ingress **must strip the path**. Controllers differ; this is the NGINX version:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -115,46 +150,32 @@ spec:
         pathType: ImplementationSpecific
 ```
 
-The important parts are the two annotations, the regex path and `pathType: ImplementationSpecific`. Then open `https://my-host/my-path/` (the trailing `/` matters).
+The parts that matter are the two annotations, the regex path and `ImplementationSpecific`. Open `https://my-host/my-path/`; the trailing slash matters. Traefik, HAProxy, Istio and others have their own rewrite syntax: check your controller's documentation.
 
-With [authentication](Authentication-OIDC), the backend also has to know the path to build the sign-in redirect addresses. Either let the ingress send `X-Forwarded-Prefix` (NGINX: `nginx.ingress.kubernetes.io/x-forwarded-prefix: /my-path`), or set `publicBaseUrl: https://my-host/my-path`; the latter wins.
+With a [sign-in](Authentication), the backend also has to know the path to build its redirect addresses. Either have the ingress send `X-Forwarded-Prefix` (NGINX: `nginx.ingress.kubernetes.io/x-forwarded-prefix: /my-path`), or set `publicBaseUrl: https://my-host/my-path`. The latter wins.
 
-## Resources
+## Other ways to connect
 
-The dashboard keeps all report data in memory to answer fast, and to avoid repeated calls to the Kubernetes API. The chart suggests (commented out in `values.yaml`):
+Both of these are experimental. Most installations should use neither.
 
-```yaml
-resources:
-  requests:
-    cpu: 100m
-    memory: 384Mi
-  limits:
-    cpu: 1000m
-    memory: 384Mi
-```
+### A kubeconfig instead of the service account
 
-That is enough for a few hundred scanned images (roughly 500 is a safe estimate). SBOM reports are the large ones. Adjust to your cluster, and watch memory when you have many images.
-
-## Other ways to connect to a cluster
-
-### A custom kubeconfig (experimental)
-
-By default the dashboard uses the in-cluster service account. You can give it a kubeconfig instead:
+By default the dashboard uses the pod's own service account. You can give it a kubeconfig:
 
 ```sh
 kubectl create secret generic <kubeConfigSecretName> --from-file=<kubeConfigFileName>=path/to/file
 ```
 
-then set `kubernetes.kubeConfigSecretName`, `kubernetes.kubeConfigFileName` and `kubernetes.kubeConfigPath`.
+then set `kubernetes.kubeConfigSecretName`, `kubeConfigFileName` and `kubeConfigPath`.
 
-- Every context in the file must actually work: authentication plugins (kubelogin, aws-iam-authenticator, gcloud, OIDC, Vault...), reachable clusters, RBAC, valid certificates and unexpired tokens.
-- `kubeConfigFileName` must be the key in the secret; a mismatch blocks the pod from starting.
+- **Every context in the file must really work**: authentication plugins (kubelogin, aws-iam-authenticator, gcloud, OIDC, Vault...), reachable clusters, RBAC, valid certificates, unexpired tokens.
+- `kubeConfigFileName` must be the key in the secret. A mismatch **blocks the pod from starting**.
 - A malformed file falls back to the defaults.
-- With `kubernetes.useDefaultContext: true` only the default context is used and the watchers run. With `false`, all contexts are available but the watchers are off ("passthrough mode") and **every request is slower**, because most of them query all namespaces directly.
+- With `kubernetes.useDefaultContext: true`, only the default context is used and the watchers run. With `false`, all contexts are offered but there are no watchers ("passthrough mode"), and **every request is slower**, because most of them query all namespaces directly.
 
-### File repository (experimental)
+### Reading Trivy's files instead of the API
 
-Instead of querying Kubernetes, the dashboard can read the report files that Trivy Operator exports to a persistent volume (`alternateReportStorage`). Minimum values:
+Trivy Operator can export its reports to a persistent volume (`alternateReportStorage`). The dashboard can read those files instead of querying Kubernetes:
 
 ```yaml
 fileRepository:
@@ -165,25 +186,14 @@ securityContext:
   runAsUser: 10000
 ```
 
-- The volume is ReadWriteOnce, so the dashboard has to run on the **same node** as Trivy Operator: set `affinity`.
-- When enabled, the `kubernetes.*` settings are ignored (only `enabledTrivyReports` still applies), and no RBAC is needed.
-- Trivy Operator's feature is not mature: not every report is available as a file, and the files are not cleaned up. Only reports with a non-empty `*CrSubpath` work.
-- **Scan on demand, image updates and the other features that need the default context are unavailable** in this mode.
+- The volume is ReadWriteOnce, so the dashboard must run on the **same node** as Trivy Operator. Set `affinity`.
+- The `kubernetes.*` settings are ignored (only `enabledTrivyReports` still applies), and no RBAC is needed.
+- Trivy's own feature is not mature: not every report is available as a file, and the files are not cleaned up. Only reports with a non-empty `*CrSubpath` value work.
+- **No Home page data, no Scan On Demand, no Image Updates.** They need the default Kubernetes context.
 
-## Logging
+## Next
 
-Logging uses [Serilog](https://github.com/serilog/serilog); set `logging.level` to `Debug`, `Information`, `Warning` or `Error`. The file sink can be switched on with `extraEnvValues`:
-
-```yaml
-extraEnvValues:
-- name: SERILOG__WRITETO__1__NAME
-  value: "File"
-```
-
-Writing to container storage is discouraged: attach a volume to the pod first (not covered here). Only the Console and File sinks are present at runtime.
-
-## Metrics and tracing
-
-OpenTelemetry (metrics and traces) is configured in the `openTelemetry` section of the values. There is also an experimental Prometheus exporter (`openTelemetry.prometheusExporterPort`). Do not use both: OpenTelemetry already provides the metrics, and using both duplicates them. If you use the Prometheus port, keep it different from the application port (`8900`); `8901` is the suggested value.
-
-A useful metric, `trivyoperatordashboard_history_cve_changes_count_cves_total`, counts CVEs added or removed between snapshots, by severity and namespace. See [Configuration](Configuration#alerting-on-new-cves) for an alert example.
+- [Upgrading](Upgrading), including what changed from 1.9 to 2.0.
+- [Authentication](Authentication), if the dashboard will be reachable by more than you.
+- [Configuration Reference](Configuration-Reference) for every setting.
+- [Observability](Observability) for logging, metrics and tracing.

@@ -1,58 +1,67 @@
 # Trivy Operator Dashboard
 
-Trivy Operator Dashboard is a web dashboard for the security findings that [Trivy Operator](https://github.com/aquasecurity/trivy-operator) produces in a Kubernetes cluster. It reads the Trivy reports, keeps them in memory for fast browsing, and adds what the raw reports lack: an at-a-glance Home page, history of vulnerability changes, comparison, SBOM graph, image update checks and on-demand image scans.
+**TL;DR** Trivy Operator scans your cluster and writes its findings as Kubernetes resources. They are accurate, and almost impossible to read at scale. This dashboard reads them, keeps them in memory, and answers the questions you actually have: *what is new, what is exploitable, what can I fix today, and where is it running?*
 
-![Overview](https://raw.githubusercontent.com/raoulx24/trivy-operator-dashboard/master/docs/imgs/combo.png)
+![The Home page on the demo data](images/home-page.png)
 
-## What it does
+## Try it first
 
-- **All Trivy reports**: vulnerabilities, exposed secrets, config audit, RBAC assessment, infra assessment, compliance and SBOM, namespaced and cluster-wide.
-- **Three ways to look at them**: the Home overview, Browse (master-detail) and Detailed (one big table with CSV export).
-- **History** of vulnerability reports: how CVEs appear, disappear and change severity over time.
-- **Compare** two reports side by side.
-- **Image overview**: everything the dashboard knows about one image in one place.
-- **Image updates**: is the tag you run still the image you scanned, and are there newer tags?
-- **Scan on demand**: scan an image that is not running in the cluster.
-- **Sign-in** with an OpenID Connect provider (Entra ID, ADFS, Keycloak, others).
-- **Exports**: CSV, and SBOM as CycloneDX (JSON, XML) or SPDX (JSON).
+- **Just look around:** the [live demo](https://raoulx24.github.io/trivy-operator-dashboard-demo/#/) is a fully working copy of the dashboard running on made-up data. Nothing to install.
+- **See it on your own data:** the [Quick Start](Quick-Start) puts the real thing on your cluster in a few minutes.
+
+## What you get
+
+- **An at-a-glance Home page.** About twenty small widgets, each built to answer one question ("Which running images have a newer patch?", "Which vulnerabilities are exploited in the wild?"). See [Home Page Widgets](Home-Page-Widgets).
+- **Every Trivy report, browsable.** Vulnerabilities, exposed secrets, config audit, RBAC, infra assessment, compliance and SBOM, with filters, sorting, CSV export and side-by-side [comparison](Comparing-Reports).
+- **Memory of the past.** [History](History) keeps snapshots of each image's vulnerabilities, so you can see what appeared, what disappeared, and when.
+- **One page per image.** The [Image overview](Image-Overview) gathers everything known about a single image in one place.
+- **A look at the registry.** [Image Updates](Image-Updates) tells you whether the tag you run was rebuilt, and whether newer tags exist.
+- **Scans on request.** [Scan On Demand](Scan-On-Demand) scans an image that is not running in the cluster, without ever running it.
+- **A sign-in, if you want one.** [Authentication](Authentication) uses any OpenID Connect provider.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  TO["Trivy Operator<br/>scans your workloads"] -->|writes reports| K8s[("Kubernetes API")]
+  K8s -->|watch| D["Dashboard<br/>(one pod, in-memory cache)"]
+  D --> B["Your browser"]
+  D -.->|optional| V[("Valkey / Redis<br/>history, scan results")]
+  D -.->|optional| N["Registries, CVE and<br/>end-of-life sources"]
+```
+
+The dashboard never scans anything itself. Trivy Operator produces the reports; the dashboard watches them and serves them fast. The dotted parts are optional: history and scan results need Valkey or Redis, and the registry and CVE lookups need internet access (they can be switched off, see [Air-Gapped Clusters](Air-Gapped-Clusters)).
+
+## Good to know
+
+- **It needs Trivy Operator.** The dashboard is useless without it, and it reads what the operator already produces.
+- **Read-only on your cluster.** It needs `get`, `watch` and `list` on namespaces and on the Trivy report resources, and nothing else. The one exception is Scan On Demand, which can create pods in one reserved namespace.
+- **One pod.** It is designed as a single instance: cache, sessions and scan processing live in that pod. Do not scale it to two.
+- **Sign-in is authentication only.** Once signed in, everybody sees everything. There are no roles yet.
 
 ## Where to go
 
 | I want to... | Read |
 |---|---|
-| Install it | [Installation](Installation) |
-| Tune a setting | [Configuration](Configuration) |
-| Put a login in front of it | [Authentication OIDC](Authentication-OIDC) |
-| Scan an image that is not running | [Scan On Demand](Scan-On-Demand) |
-| Know if my images are outdated | [Image Updates](Image-Updates) |
-| See everything about one image | [Image Overview](Image-Overview) |
+| Try it in five minutes | [Quick Start](Quick-Start) |
+| Install it properly | [Installation](Installation) |
 | Understand the Home page | [Home Page Widgets](Home-Page-Widgets) |
+| See what changed in my images over time | [History](History) |
+| Know if my images are outdated | [Image Updates](Image-Updates) |
+| Put a login in front of it | [Authentication](Authentication) |
+| Know how it works inside | [Architecture](Architecture) |
+| Tune a setting | [Configuration Reference](Configuration-Reference) |
 | Fix something that does not work | [Troubleshooting](Troubleshooting) |
 
-## How it works, in short
+## Tested with
 
-The dashboard runs as one pod in the cluster. It watches the Trivy Operator custom resources (`aquasecurity.github.io`) through the Kubernetes API, keeps them in an in-memory cache and serves them to the browser. Optional features add more:
-
-- **History, scan on demand** need Redis or Valkey (the chart can deploy a Valkey sidecar).
-- **CVE enrichment, CVE details, end-of-life, update checks and the version check** call public internet services, and can be switched off for air-gapped clusters (see [Configuration](Configuration#outbound-calls)).
-
-It is a **single-instance** application: keep `replicaCount: 1`.
-
-## Compatibility
-
-As stated in the project README (these are the versions it was tested with):
-
-| App | Version(s) |
+| | Version(s) |
 |---|---|
-| Kubernetes | 1.30 - 1.32; Linux; x64 |
-| Trivy Operator | 0.23 - 0.27 |
+| Kubernetes | 1.30 - 1.36 (Linux, x64) |
+| Trivy Operator | 0.23 - 0.36 |
 
-Browsers: mainly tested with Edge; also Chrome, Firefox and Opera. The dashboard is a desktop business application: use a laptop or desktop screen (1920x1080 recommended). On a phone it is usable, but not optimised.
+Browsers: mainly Edge; also Chrome, Firefox and Opera. It is a desktop business application: a laptop or desktop screen is the intended place (1920×1080 recommended). On a phone it works, but it was not designed for it.
 
-## Project links
+## The project
 
-- [Source code and issues](https://github.com/raoulx24/trivy-operator-dashboard)
-- [Release notes](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/RELEASE_NOTES.md)
-- [Contributing](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/CONTRIBUTING.md)
-- [Security policy](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/SECURITY.md)
-- Helm chart: `oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard`
+[Source and issues](https://github.com/raoulx24/trivy-operator-dashboard) · [Release notes](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/RELEASE_NOTES.md) · [Contributing](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/CONTRIBUTING.md) · [Security policy](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/SECURITY.md) · Helm chart: `oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard`

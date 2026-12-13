@@ -1204,6 +1204,22 @@ passThrough(
         : { ...x, eventsGauge: Math.max(1, Math.round(reports * factorOf(x.kubernetesObjectType))) };
     }),
   );
+  // home's data health shows the same counts (its reports box, recorded for the whole cluster too); a kind without a
+  // watcher (the made-up namespaced infra assessments) shows its own reports
+  const gaugeOf = new Map(fixtures.get('watcher-status').map((x) => [x.kubernetesObjectType, x.eventsGauge]));
+  const health = fixtures.get('home_data-health');
+  const infra = fixtures.get('infra-assessment-reports');
+  const times = infra.map((x) => x.updateTimestamp).sort();
+  put('home_data-health', {
+    ...health,
+    reports: health.reports.map((x) =>
+      gaugeOf.has(x.kind)
+        ? { ...x, count: gaugeOf.get(x.kind) }
+        : x.kind === 'InfraAssessmentReport' && infra.length > 0
+          ? { ...x, count: infra.length, oldestScanAt: times[0], newestScanAt: times[times.length - 1] }
+          : x,
+    ),
+  });
 }
 // the version the demo shows (about, data health): its own, not the recorded build's. The app reads it as 2.0 where it
 // compares versions (VersionUtils.parseVersion stops at the '-'), e.g. for the table migrations

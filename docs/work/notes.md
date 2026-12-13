@@ -174,3 +174,45 @@ The menu entry is gated by `isScanOnDemandEnabled`, so it is just greyed out. Th
 
 - show `scanOnDemandUnavailableReason` in the Settings page or in Home's data health;
 - or keep the menu entry clickable when a reason is set, so the page itself explains it.
+
+## History: the CVE changes counter may not be incremented for a new snapshot
+
+**Status:** suspected regression since 1.9, found while writing the wiki. Read from the code, **not run**: confirm with a real change before fixing.
+
+### What is expected
+
+`trivyoperatordashboard_history_cve_changes_count_cves_total` (labels `change_type` = `added` / `dropped`, `severity`, `namespace_name`, `resource_kind`) is documented as incremented whenever a new snapshot is created. The Prometheus alert in the docs (`TrivyNewHighOrCriticalCVEs`, `change_type="added"`, high or critical) depends on it.
+
+### What the code does
+
+1.9.0 (`VulnerabilityReportsHistoryRefresher`, lines ~85 and ~121): `metricsClient.RecordCveDeltas(snapshot, ResourceKind)` is called directly for the snapshot that was just stored.
+
+2.0 (`VulnerabilityReportsHistoryRefresher.HandleUpsertAsync`): the metric goes through the history event pipeline. At the end of the method only the snapshots in `forceRewrite` are published (`publisher.Publish(...)`), and `VulnerabilityReportsHistoryMetricsProcessor` calls `RecordCveDeltas` for each of them. What `forceRewrite` holds:
+
+| Branch | In `forceRewrite` |
+|---|---|
+| New snapshot (`placement.IsNew`) | only `nextSnapshot` (recomputed against the new one), **not `current`** |
+| Same CvesHash, same position (content update) | nothing |
+| Existing snapshot moved | the moved snapshot, the old successor, the new successor |
+| Unchanged latest (only last seen moves) | nothing (correct: no change) |
+
+So the normal case, a new snapshot appended at the end of the timeline (no `next`), publishes **nothing**, and the counter does not move. It moves only for the neighbours of an insertion in the middle and for moved snapshots (rare).
+
+The `forceRewrite[current.Key]` line is not in the file today. The history of the file is not conclusive (the "repo new structure" commit `196db28a` is a rename; `7bbc6e4b` "backend DDD split" and `d8c3065d` touched it later).
+
+### Side effects to keep in mind when fixing
+
+- A **moved** snapshot is published with the deltas of its new position, so it counts its `added` again each time it moves. Counting a state that comes back (A, B, A) as "added" again may or may not be wanted for the alert.
+- The neighbours that were only recomputed (their deltas against a new predecessor) are published too, and so counted again, although nothing changed in the cluster. This is probably wrong for a counter that alerts on new CVEs: only the snapshot that was **created** should be counted, with its own deltas.
+- The namespace label comes from the event's location (`kubernetesEvent.Location`), not from the snapshot, so a snapshot with several namespaces is counted for the namespace of the event that produced it.
+
+### Possible fix
+
+- In the `IsNew` branch publish `current` (and not the neighbours), and decide separately what a moved snapshot counts.
+- Or record the counter inside the refresher for the created snapshot, as 1.9 did, and keep the pipeline for the other consumers.
+
+### How to check
+
+Change a vulnerability set of an image in a test cluster (a new tag with a new CVE), then compare the counter on `/metrics` before and after. Expected: `added` grows by the number of new CVEs. If it does not, this note is confirmed.
+
+The wiki (`docs/wiki/History-Internals.md`, section "Metrics") carries a short warning that points at this. Remove it when this is fixed.
