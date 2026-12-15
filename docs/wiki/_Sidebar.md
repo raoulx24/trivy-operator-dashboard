@@ -23,6 +23,7 @@
 **How it works**
 - [Architecture](Architecture)
 - [Watchers and Cache](Watchers-and-Cache)
+- [Vulnerability Data Internals](Vulnerability-Data-Internals)
 - [History Internals](History-Internals)
 - [Image Updates Internals](Image-Updates-Internals)
 - [Scan On Demand Internals](Scan-On-Demand-Internals)

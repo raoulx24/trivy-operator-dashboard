@@ -1,6 +1,6 @@
 # Air-Gapped Clusters
 
-> **TL;DR** The dashboard works without internet, because its core job (reading Trivy Operator's reports from the cluster) needs none. Five **optional** features call public services; in a closed network switch them off (or point them at internal mirrors), otherwise they retry and fill the log with warnings. The page itself loads **nothing** from the internet. You also have to bring in the **images** the chart uses.
+> **TL;DR** The dashboard works without internet, because its core job (reading Trivy Operator's reports from the cluster) needs none. Five **optional** features call public services; in a closed network switch them off, point them at internal mirrors, or let them through an outbound **proxy** (if Trivy can fetch its database, you probably have one). Otherwise they retry and fill the log with warnings. The page itself loads **nothing** from the internet. You also have to bring in the **images** the chart uses.
 
 ## What needs the internet, and what does not
 
@@ -14,7 +14,7 @@
 | **Version check** | `api.github.com` | The About page cannot say whether a newer release exists |
 | **Scan on demand** | Nothing from the dashboard; the **image** is pulled by Trivy, from your registry | Works, if the registry is reachable and Trivy Operator has its vulnerability database |
 
-The browser needs nothing either: the front end is served by the dashboard, and its fonts, icons and scripts are bundled (I found no external fonts, CDN or script URL in the front-end sources). Links on the About page, and the references of a CVE, are plain links that only open when clicked.
+The browser needs nothing either: the front end is served by the dashboard, and its fonts, icons and scripts are bundled (no external fonts, CDN or script URL was found in the front-end sources). Links on the About page, and the references of a CVE, are plain links that only open when clicked.
 
 ## Option 1: switch them off
 
@@ -46,7 +46,25 @@ If you can host a copy, keep the feature and change its address:
 | `endOfLife.baseUrl` | `https://endoflife.date/api/v1` | An internal copy that serves the same API (endoflife.date can be self-hosted) |
 | `imageUpdates.registryMappings` | `{}` | Your proxy or pull-through cache, e.g. `docker.io: harbor.local/v2/dockerhub-proxy` ([Image Updates](Image-Updates)) |
 
-A mirror has to **speak the same API and return the same shape**; the dashboard does not adapt. I did not test any of these against a mirror, so run it once on a test pod and look at **Data health** (every job shows its last result). For the GitHub check, the application reads two repository addresses (`GitHub:BaseTrivyDashboardRepoUrl` and `GitHub:BaseTrivyOperatorRepoUrl`); they are not chart values, so a mirror would go through `extraEnvValues`. Switching it off is easier.
+A mirror has to **speak the same API and return the same shape**; the dashboard does not adapt. A mirror **should work**, in theory; it was not thoroughly tested. Run it once on a test pod and look at **Data health** (every job shows its last result). For the GitHub check, the application reads two repository addresses (`GitHub:BaseTrivyDashboardRepoUrl` and `GitHub:BaseTrivyOperatorRepoUrl`); they are not chart values, so a mirror would go through `extraEnvValues`. Switching it off is easier.
+
+## Option 3: an outbound proxy
+
+Many closed networks are not closed at all: they allow outbound traffic **through a proxy**. If yours does, you may keep every feature on, with an allow-list on the proxy for the hosts in the table above. The dashboard has no proxy setting of its own, so the standard way is the usual environment variables of the .NET runtime, set through the chart's `extraEnvValues`:
+
+```yaml
+extraEnvValues:
+  - name: HTTPS_PROXY
+    value: "http://proxy.corp.local:3128"
+  - name: HTTP_PROXY
+    value: "http://proxy.corp.local:3128"
+  - name: NO_PROXY
+    value: "kubernetes.default.svc,.svc,.cluster.local,10.0.0.0/8,localhost"
+```
+
+Two cautions. **`NO_PROXY` matters as much as the proxy**: the dashboard also talks to the Kubernetes API, to registries inside your network and to Valkey, and none of those should go through the proxy; list the API server address, your cluster domains and your internal registries. And it **should work**, in theory, and was not thoroughly tested: the .NET default is to read those variables and the application sets no proxy of its own, so try it on one pod and watch **Data health**.
+
+And a question worth asking before you decide: **how does Trivy get its own vulnerability database?** Trivy Operator's scans download the database (and the Java one) from a public registry. A cluster that can scan today already has an answer, a proxy or an internal mirror of those registries, and the dashboard's few calls can almost certainly use the same door. It is usually easier to extend an existing allow-list by five hosts than to run five mirrors.
 
 ## The images you have to bring in
 
@@ -81,4 +99,3 @@ The chart itself is an **OCI** chart: `helm pull` it where you have internet, pu
 - [Security Model](Security-Model#the-outside-world): what leaves the cluster.
 - [Installation](Installation), [Troubleshooting](Troubleshooting).
 
-*Read in the 2.0 chart, the composition code and the front-end sources: the switches, the base-URL values, the images, the way a disabled feature is registered, and the absence of external resources in the front end. Not run: an install with all egress denied, or any mirror. Not verified: the exact list of menu entries that disappear when a feature is off.*

@@ -114,13 +114,23 @@ public sealed class DistributedCacheOnDemandScanStore(
     public Task DeleteScanAsync(OnDemandScan scan, CancellationToken ctx = default) => executor.ExecuteAsync(
         async db =>
         {
-            await db.KeyDeleteAsync(ScanOnDemandKeys.Scan(scan.Id));
-            await db.SetRemoveAsync(ScanOnDemandKeys.Scans(), scan.Id.Value);
-
+            // the result first: if this fails halfway, the scan is still listed and can be deleted again
             if (scan.ImageDigest.IsValid)
             {
-                await db.SetRemoveAsync(ScanOnDemandKeys.ResultScans(scan.ImageDigest), scan.Id.Value);
+                RedisKey resultKey = ScanOnDemandKeys.Result(scan.ImageDigest);
+                RedisKey resultScansKey = ScanOnDemandKeys.ResultScans(scan.ImageDigest);
+
+                // not committed when the result is of another scan (a newer one replaced it) or is gone
+                ITransaction transaction = db.CreateTransaction();
+                transaction.AddCondition(Condition.HashEqual(resultKey, LastScanIdField, scan.Id.Value));
+                _ = transaction.KeyDeleteAsync([resultKey, resultScansKey,]);
+                await transaction.ExecuteAsync();
+
+                await db.SetRemoveAsync(resultScansKey, scan.Id.Value);
             }
+
+            await db.KeyDeleteAsync(ScanOnDemandKeys.Scan(scan.Id));
+            await db.SetRemoveAsync(ScanOnDemandKeys.Scans(), scan.Id.Value);
         },
         ctx
     );

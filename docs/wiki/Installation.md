@@ -79,7 +79,7 @@ helm install trivy-operator-dashboard \
 2. Open the address. The **Home** page shows data as soon as the watchers finish their first list.
 3. Open **Watcher Status**. Every watcher should be green; a red one tells you why.
 
-![Watcher Status, every watcher green](images/watcher-status-page.png)
+> **Screenshot placeholder:** Watcher Status, every watcher green. (1920×1080, taken at the end.)
 
 What the colours mean: [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings#watcher-status).
 

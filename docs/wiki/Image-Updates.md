@@ -2,7 +2,7 @@
 
 > **TL;DR** The dashboard asks the image registries two questions about every running image: *does my tag still point to the image that runs?* and *is there a newer tag of the same kind?* The answers are on **Tools → Image Updates** and in the *Image updates* widget on Home. It needs nothing in your cluster, only outbound HTTPS to the registries. Tags like `latest` are checked in a lighter way, because they are expected to move. How the checks work inside is in [Image Updates Internals](Image-Updates-Internals).
 
-![The Image Updates page](images/image-updates-page.png)
+> **Screenshot placeholder:** The Image Updates page. (1920×1080, taken at the end.)
 
 ## What it tells you
 
@@ -45,7 +45,7 @@ The toggles are remembered in your browser. Opened for **one image** (from a wid
 
 > **A trap with the defaults.** With **Updates only** on, an image whose check **failed** or is still **pending** is hidden too, because it has nothing to update (yet). If you suspect a registry problem, look at the *failed* count in the chevron, or turn **Updates only** off.
 
-![The toolbar with the counts open](images/image-updates-toolbar.png)
+> **Screenshot placeholder:** The toolbar with the counts open. (1920×1080, taken at the end.)
 
 ### The table
 
@@ -93,7 +93,7 @@ A distro or variant suffix is **not** a pre-release (`8.3.17-noble`, `v7.15.6-al
 
 Selecting a row opens the **history of its tag** under the table: what the tag pointed to over the retained range, drawn as a runway (the same drawing as the Rebuilds widget on Home), and a table of the builds, with the selected image's build marked.
 
-![The tag history under the table](images/image-updates-tag-history.png)
+> **Screenshot placeholder:** The tag history under the table. (1920×1080, taken at the end.)
 
 This is how you judge a floating tag: one that is *Unchanged* today may have been rebuilt many times this month. Pills at the top say more:
 
@@ -195,6 +195,8 @@ imageUpdates:
 
 ## Docker Hub limits
 
+These are the published limits (from the documentation, not measured here).
+
 - **Pulls:** anonymous, 100 per hour **per source IP** (per account with credentials). A pull is a `GET` of a manifest; a `HEAD` does not count.
 - **API calls** (tag lists): 1500 per minute, separately.
 
@@ -210,7 +212,7 @@ It shows counts (newer patch, of them with a published fix, newer minor, rebuilt
 
 | Symptom | Likely cause |
 |---|---|
-| The menu entry is missing or the page says it is not available | `imageUpdates.enabled`, or no default context / file repository (see Requirements) |
+| The menu entry is greyed out, or the page says it is not available | `imageUpdates.enabled`, or no default context / file repository (see Requirements) |
 | Many *Error* rows with 401 | A private registry without credentials, or a secret that does not match the registry host |
 | Many *Error* rows, timeouts | No route to the registry (egress, proxy), or a private CA missing from the trust store |
 | Everything says *Rebuilt upstream* | A mirror that re-pushes images, so digests differ (see the caution above) |
@@ -225,4 +227,3 @@ It shows counts (newer patch, of them with a published fix, newer minor, rebuilt
 - [Home Page Widgets](Home-Page-Widgets#11-image-updates): the widget and the Rebuilds widget.
 - [Image Overview](Image-Overview): where an image's updates are summarised.
 
-*Read in the 2.0 code and seen on the demo: the toolbar and its defaults (both toggles on), the table columns, the Tag digest and Newer tags states, the pills, the Scan newer rule, the options and their defaults, the credentials and mapping rules in the chart values. Taken over from the earlier page and not re-checked here: the list of tested registries (moved to Internals), the Docker Hub limits, the ECR and `subPath` remarks, and the mirror caveats. Not run: a check against a real registry from this session.*

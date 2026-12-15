@@ -6,7 +6,7 @@
 
 The backend does not poll the cluster. For each Trivy report kind it keeps a **watcher**: a long-lived Kubernetes *list and watch* that loads everything once, then receives changes as they happen. This page lists them.
 
-![The Watcher Status page, all green](images/watcher-status-page.png)
+> **Screenshot placeholder:** The Watcher Status page, all green. (1920×1080, taken at the end.)
 
 *The demo's watchers; the layout is the real one.*
 
@@ -67,7 +67,7 @@ The **bell** in the top bar appears **only while there is at least one alert**, 
 
 Today there is **one alert source: a watcher that turned red**. Its alert reads *Watcher for <kind>, context <name> and <namespace> failed (<reason>)*, with the category *Watcher Failed* and severity **Error**. The alert **disappears by itself** as soon as that watcher has a healthy event again. A yellow, recovering watcher does not raise an alert, and does not clear an existing one.
 
-The page is a **tree**: severity, then the issuer, then the levels below it. Every line has a count. The toolbar picks how deep the tree is unfolded. A collapsed line shows its children and their counts in one stacked view; a leaf shows the message and its category.
+The page is a **tree**: severity, then the issuer, then the levels below it. Every line has a count. The toolbar has a **Visible levels** selector that picks how deep the tree is unfolded (it appears only when there are alerts). A collapsed line shows its children and their counts in one stacked view; a leaf shows the message and its category.
 
 - The alerts are in the **memory of the pod**. A restart starts empty, and a watcher that is still red raises its alert again.
 - They are pushed to the browser live (SignalR on `/alerts-hub`); no refresh is needed. Behind a proxy, the same WebSocket rules as for [Scan On Demand](Scan-On-Demand) apply.
@@ -79,7 +79,7 @@ The page is a **tree**: severity, then the issuer, then the levels below it. Eve
 
 Settings is a page of four panels. **Everything here is stored in your browser**, per browser and per address; nothing is saved on the server. Another browser, or a private window, starts with the defaults.
 
-![The Settings page](images/settings-page.png)
+> **Screenshot placeholder:** The Settings page. (1920×1080, taken at the end.)
 
 ### Table States
 
@@ -96,7 +96,7 @@ The Detailed pages export to CSV. The first time you export from a page, the fil
 One row per report kind, with two columns:
 
 - **Backend**: read only. Unchecked if the report kind is switched off in the chart (`enabledTrivyReports`). Nothing for it is loaded, and there is no watcher.
-- **Frontend**: yours. Uncheck a kind you never use (Config Audit, for example) and its menu entries disappear from **your** browser. Press **Save**.
+- **Frontend**: yours. Uncheck a kind you never use (Config Audit, for example) and its menu entry is **greyed out** in **your** browser. Press **Save**.
 
 ### Display Settings
 
@@ -124,10 +124,12 @@ Two more pages in the menu:
 |---|---|
 | Home is empty, a watcher is red | See the colour table above; start with **Mitigation** |
 | Everything yellow for a long time | A big cluster is still doing its first load; watch **Items** grow. If it never ends, check the pod log for the failure |
-| A report kind is missing from the menu | It is off in the chart (Backend column) or hidden by you (Frontend column) |
+| A report kind is greyed out in the menu | It is off in the chart (Backend column) or hidden by you (Frontend column) |
 | Odd column sizes or hidden columns | Clear that table's state in **Settings** |
 | The bell shows, but a watcher looks green | The alert clears on that watcher's next healthy event; refresh the page |
 | **Log Messages** is empty, but the pod has errors | It shows the browser's log only |
+
+> **Not thoroughly tested:** a failing watcher and the Alerts page with data were tried at different points in time, not systematically.
 
 ## See also
 
@@ -136,4 +138,3 @@ Two more pages in the menu:
 - [Troubleshooting](Troubleshooting).
 - [Configuration Reference](Configuration-Reference): the `watchers` values.
 
-*Read in the 2.0 code and seen on the demo: the page's columns and colours, the mitigation texts, the retry and red rules and their defaults, the recreate action, the alert's text, category and removal rule, the Settings panels and display options, the Log Messages store (500 entries, in memory) and the version check. Not run: a real failing watcher, and the alerts page with data (the demo has none). The Alerts toolbar levels and the exact wording of the tree are from the template only. Not checked: the exact set of report kinds hidden by the "no activity" filter on a live cluster.*

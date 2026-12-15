@@ -113,7 +113,7 @@ authentication:
 
 ### Entra ID (Azure CLI)
 
-**Entra sign-in is tested in production** by the maintainer. The Azure CLI scripts below are from the maintainer's notes, which still mark them as not tested, and I have not run them either: read them before you run them. Run with `az login` done by someone allowed to create app registrations and assign app roles. Replace the URLs and the group. Two versions of the same steps: bash, and PowerShell. The role name is only shown in the user menu: the dashboard does not check it ([Authentication](Authentication#what-it-does-and-what-it-does-not)).
+**Entra sign-in is tested in production** by the maintainer. The Azure CLI scripts below were run in **PowerShell**; the **bash** version was **not** run. Read them before you run them. Run with `az login` done by someone allowed to create app registrations and assign app roles. Replace the URLs and the group. Two versions of the same steps: bash, and PowerShell. The role name is only shown in the user menu: the dashboard does not check it ([Authentication](Authentication#what-it-does-and-what-it-does-not)).
 
 **Bash:**
 
@@ -283,7 +283,7 @@ For local development, add `http://localhost:4200/signin-oidc` and `http://local
 
 ### ADFS (PowerShell)
 
-> **Not tested.** Written from the ADFS documentation, without an ADFS at hand. Check it at the first ADFS test, especially the `allatclaims` behaviour (the claims of the issuance rules in the id token).
+> **Not tested.** Written blind, from the ADFS documentation, without an ADFS at hand. Check it at the first ADFS test, especially the `allatclaims` behaviour (the claims of the issuance rules in the id token).
 
 ADFS 2016 or later, PowerShell as an ADFS administrator on the ADFS server. The server application (the dashboard) and the web API share the same identifier (the client id): with `allatclaims`, ADFS then puts the web API's issuance rule claims into the id token, with no `resource` parameter needed.
 
@@ -388,6 +388,8 @@ Register `https://my-host/my-path/signin-oidc` and `https://my-host/my-path/sign
 How the feature works, and the rules the pod template follows, are in [Scan On Demand](Scan-On-Demand#pod-template) and [its internals](Scan-On-Demand-Internals#the-scan-pod). **A template is used as written**: a container with no `securityContext` or `resources` in it gets none, so give every container what your platform needs. The namespace, service account and pull secret are in the [setup](Scan-On-Demand#setup); the chart creates the Role and RoleBinding for the pods when `scanOnDemand.rbac.create` is on.
 
 ### OpenShift (restricted SCC)
+
+> **Partially tested.** The pod templates were tried only in part; check each against your cluster's policies.
 
 No user ids: the SCC assigns them.
 
@@ -529,4 +531,3 @@ scanOnDemand:
 - [Scan On Demand](Scan-On-Demand), [Scan On Demand Internals](Scan-On-Demand-Internals)
 - [Installation](Installation), [Configuration Reference](Configuration-Reference)
 
-*The Keycloak, Entra, ADFS, template and mounting examples are the maintainer's, copied from the project notes with the status lines updated; the ingress example is from the old tips page and was checked against the installation page. Status: Keycloak dev mode and Entra sign-in in production are tested; the Entra CLI scripts, the ADFS guide and the templates were **not run by me**. The chart now has dedicated values for Scan On Demand, so the old "use extraEnvValues" examples were replaced.*

@@ -2,8 +2,7 @@
 
 > **TL;DR** Trivy Operator only keeps the **latest** report of an image. History keeps the past: every time an image's vulnerabilities **change**, the dashboard stores a snapshot, so you can answer "what got worse since Monday?", "when did this CVE show up?" and "did the new tag fix anything?". It needs a Valkey or Redis (the chart can run one as a sidecar) and some disk. This page is the guide. How snapshots are made and removed is in [History Internals](History-Internals).
 
-![The History page: images on the left, the snapshots of the selected image on the right](images/history-page.png)
-*One image selected. Left: one row per image, with its first and last counts. Right: its snapshots, with what each one added or removed. (This screenshot is wider than the others: the page is a wide table.)*
+> **Screenshot placeholder:** The History page: images on the left, the snapshots of the selected image on the right. One image selected. Left: one row per image, with its first and last counts. Right: its snapshots, with what each one added or removed. (1920×1080, taken at the end.)
 
 ## What it does
 
@@ -51,7 +50,7 @@ The full list, and the Redis ACL if your Valkey is locked down, are in [Configur
 - **The default storage class is `managed-csi-premium`, which exists only on Azure.** On any other cluster the PVC stays *Pending* and the pod never starts. Set `storageClassName` (see [Installation](Installation)).
 - **`deleteStaleImagesAfterDays: 0` deletes at once**, and can hit an image that is only waiting for Trivy Operator to rescan it. Leave a few days.
 - **Disabling history also removes the Valkey sidecar**, and [Scan On Demand](Scan-On-Demand) keeps its results in the same store, so it is affected too.
-- **Without a persistent volume, history does not survive a pod restart.** With the sidecar, the PVC is what keeps it.
+- **With the chart's sidecar the volume is always a PVC** (there is no `emptyDir` option), so history survives a pod restart. Valkey saves with `--save 60 100` (RDB snapshots: after 60 seconds if at least 100 keys changed), so on a crash the last changes can be lost; a clean shutdown saves first. If you disable the sidecar, you bring your own store and its persistence.
 - **Size:** about 1000 snapshots take roughly 15 MB, and the sidecar itself adds under 10 MB of memory. Growth is bounded by `keepDays` and `keepLast`.
 - **History starts when you enable it.** Nothing before that is reconstructed, and right after enabling, the "what changed" widgets are quiet by design.
 
@@ -82,7 +81,7 @@ One row per image digest in a namespace.
 | **Status** | Active, Fresh or Stale (see above) |
 | **Last Moment** | When the most recent scan matching this snapshot was seen |
 | **Count** | How many snapshots fall inside the highlighted window, out of all retained ones for this digest (for example `3/7`). The denominator includes snapshots older than the window |
-| **Delta History** | A small bar chart per day: bars above the axis are added CVEs, below are removed ones, coloured by severity. Several snapshots on one day are one bar. Hover for the numbers |
+| **Delta History** | A small bar chart with **one bar per UTC day**: bars above the axis are added findings, below are removed ones, coloured by severity. Several snapshots on one day are **summed** into one bar, days without a snapshot are drawn empty, and the chart covers at least the retention window (`vrHistoryMaxAgeDays`, 14 by default), further back if older snapshots exist. Hover for the numbers |
 | **Sum Deltas**, **C-Dif … U-Dif** | The total added and removed, and the same per severity, between the first and last snapshot of the window |
 
 A bar of `+3 High, −1 Medium` on a day means that on that day three High CVEs appeared and one Medium CVE disappeared.
@@ -101,8 +100,7 @@ All snapshots of the selected image. The **Moment** column shows two times: when
 
 The compare dialog works as described in [Comparing Reports](Comparing-Reports). One difference: it compares **all severities**, whatever the toolbar says (in the demo, Medium and Low rows appear while the filter is Critical and High).
 
-![The compare dialog, in Walk mode](images/history-deltas.png)
-*Walking through the snapshots of one image, "Only modified" on.*
+> **Screenshot placeholder:** The compare dialog, in Walk mode. Walking through the snapshots of one image, "Only modified" on. (1920×1080, taken at the end.)
 
 ## Alerting on new CVEs
 
@@ -139,7 +137,7 @@ More about metrics in [Observability](Observability). One caution about which sn
 | Fewer days than I expected | `keepDays` (14 by default) limits the history window |
 | History vanished after a restart | The sidecar has no persistent volume, or the PVC was recreated |
 | The pod is *Pending* after install | The default storage class does not exist on your cluster |
-| Severity totals differ slightly from the raw report | Duplicate entries Trivy Operator sometimes reports are merged before comparing. See [History Internals](History-Internals) |
+| Severity totals differ slightly from the live pages | History keeps the counts of the report **at the time** (every finding entry counts, repeats included); the live pages recompute severities from the shared store. See [Vulnerability Data Internals](Vulnerability-Data-Internals) |
 
 ## See also
 
@@ -149,4 +147,3 @@ More about metrics in [Observability](Observability). One caution about which sn
 - [Image Overview](Image-Overview): the overview of one image.
 - [Configuration Reference](Configuration-Reference): all `history.*` values.
 
-*Verified in the 2.0 code and chart: the toolbar and its defaults, the statuses, the actions, the retention defaults (14 / 2 / 3 / 360), the Azure-only default storage class, and, on the demo, the table columns and the compare dialog. Not verified: the exact meaning of each cell of the Delta History chart beyond the old docs, what happens to snapshots when the store is flushed, and the behaviour without a PVC (taken from the chart notes).*

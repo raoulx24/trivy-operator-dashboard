@@ -100,28 +100,32 @@ Needs Redis or Valkey. With `history.enabled: false` the chart sets **neither th
 The sidecar is the recommended setup: it listens only inside the pod, adds under 10 MB of memory, and about 1000 snapshots take roughly 15 MB. A PVC is required for persistence; block storage is recommended (NFS-like systems were not validated), about 50 IOPS is enough. Tested with Redis 7.2, Valkey 7.2 and Valkey 9; TLS and clusters are supported but less tested. See [History](History) and [History Internals](History-Internals).
 
 <details>
-<summary>Redis/Valkey ACL needed by History</summary>
+<summary>Redis/Valkey ACL (candidate for 2.0)</summary>
 
-| Purpose | Commands | Key patterns |
-|---|---|---|
-| Read/write snapshots | `HGET`, `HSET` | `vr:{*}:*:*` |
-| Read/write unprocessed snapshots | `HGET`, `HSET` | `vr-unprocessed:{*}:*:*` |
-| Manage the namespace set | `SMEMBERS`, `SADD`, `SREM` | `vr:namespaces` |
-| TTL | `EXPIRE` | all of the above |
-| Scanning | `SCAN` | all of the above |
+The 1.9 ACL (`vr:{*}:*:*`, `vr-unprocessed:{*}:*:*`, `vr:namespaces`) is **not** the 2.0 layout. Derived from the code of the stores, the 2.0 dashboard uses these keys:
+
+| Keys | Used by |
+|---|---|
+| `vr:{<digest>}:<hash>` (hashes), `vr:digests` (set), `vr:digests:firstSeenAt` | History |
+| `fv:{<cve|package>}` (hashes), `fv:changes` (sorted set), `fv:startedAt` | Fix tracking (Home widgets) |
+| `dl:digests` | Digest lifetimes (the builds of a tag) |
+| `sod:scan:*`, `sod:scans`, `sod:result:{<digest>}`, `sod:result:{<digest>}:scans` | Scan On Demand |
+| `persistence:migrations` | The migration marker |
+
+and these commands: `GET`, `SET`, `DEL`, `EXISTS`, `EXPIRE`, `TTL`, `HGET`, `HSET`, `HGETALL`, `HDEL`, `HEXISTS`, `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `ZADD`, `ZREM`, `ZRANGEBYSCORE`, `SCAN`, `PING`, and `MULTI`/`EXEC`/`WATCH` for the transactions. The client library also sends its own handshake commands when it connects.
 
 ```
 ACL SETUSER yourappuser on >yourpassword \
-  +HGET +HSET \
-  +SMEMBERS +SADD +SREM \
-  +SCAN +EXPIRE \
-  ~vr:{*}:*:* \
-  ~vr-unprocessed:{*}:*:* \
-  ~vr:namespaces \
-  -@admin -@dangerous -@scripting -@slow -@pubsub -@connection
+  ~vr:* ~fv:* ~dl:* ~sod:* ~persistence:migrations \
+  +get +set +del +exists +expire +ttl +pttl \
+  +hget +hset +hgetall +hdel +hexists \
+  +sadd +srem +smembers +sismember \
+  +zadd +zrem +zrangebyscore \
+  +scan +ping +multi +exec +watch +unwatch +discard \
+  +echo +info +client +select
 ```
 
-This covers History only. Scan On Demand and the digest lifetimes keep their own keys (`sod:*` and others), so an ACL that restricts keys needs those too; I have not listed them here.
+**This is a starting point, not a tested ACL.** It was derived from the code and **not run** against a restricted user. Start the dashboard with it against a test Valkey and watch for `NOPERM` in the Valkey log and in the dashboard log; add what is missing. A pre-2.0 data set also has `vr:namespaces` and `vr-unprocessed:*`, which only the one-time migration reads. The sidecar (reachable only from inside the pod) needs none of this.
 </details>
 
 ### Digest lifetimes
@@ -288,7 +292,7 @@ See [Observability](Observability).
 
 ## Settings the chart does not expose
 
-Set these through `extraEnvValues`; I list what I know, and did not run the overrides.
+Set these through `extraEnvValues` (the standard .NET environment binding: `__` is the section separator).
 
 | Environment variable | What it does |
 |---|---|
@@ -303,4 +307,4 @@ Set these through `extraEnvValues`; I list what I know, and did not run the over
 - [Security Model](Security-Model), [Troubleshooting](Troubleshooting)
 - The full commented file: [values.yaml](https://github.com/raoulx24/trivy-operator-dashboard/blob/master/deploy/helm/trivy-operator-dashboard/values.yaml)
 
-*Compared with the 2.0 chart: every value of `values.yaml` and its environment variable in `deployment.yaml` (all values are used by a template), and the application defaults where they differ. Not run: `helm template` or an install. The conditions (which variables the chart sets only when a feature is on) were read from the template, not rendered.*
+*Compared with the 2.0 chart: every value of `values.yaml` and its environment variable in `deployment.yaml` (all values are used by a template), and the application defaults where they differ. Rendered with helm 3.17.4 (default values, and with history off, Scan On Demand on, authentication on, the file repository on and the ingress off): lint passes, no template errors. Not installed on a cluster.*

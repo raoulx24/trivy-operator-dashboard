@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Measured** | One cluster, by the maintainer, during the 2.0 work: ~500 MB total (GC heap ~384 MB) with the SBOM page size at 100; ~320 MB total with 20. The size of that cluster was not recorded |
+| **Measured** | One cluster, by the maintainer, during the 2.0 work: ~500 MB total (GC heap ~384 MB) with the SBOM page size at 100; ~320 MB total with 20. The size of that cluster was not recorded; for scale, a cluster of the same kind has some 30 namespaces and, in Trivy Operator's reports, roughly 200 vulnerability, 600 SBOM, 300 exposed secret, 700 config audit and a few dozen RBAC reports |
 | **Not measured** | Any other cluster size, CPU, start-up time, the memory of the pod as the **sum** of everything (history, enrichment, the Valkey sidecar), or the effect of the shared-details store |
 
 So read the numbers below as **how the memory behaves**, not as a table to copy. The way to get *your* number is the last section.
@@ -47,7 +47,7 @@ The same rules, with the reasons, are in [Watchers and Cache](Watchers-and-Cache
 
 > **About the 384Mi advice in the values file.** It is a comment in `values.yaml`, not a default (`resources` is empty). With about 320 MB measured *in total* on one cluster, 384Mi leaves little room for the start-up peak or for growth. Treat it as a floor for a small cluster, not as a recommendation.
 
-.NET sizes its heap from the container limit when there is one (the runtime's default is a share of it, not all of it), so a pod with **no** limit will happily use what the node has, and a pod with a **tight** limit will collect more often. Neither is an error; both are why the number you read from the pod depends on the limit you set. I did not set any GC option in the image (it is the stock `aspnet:10.0-noble-chiseled` base, started with `dotnet TrivyOperator.Dashboard.dll`).
+.NET sizes its heap from the container limit when there is one (the runtime's default is a share of it, not all of it), so a pod with **no** limit will happily use what the node has, and a pod with a **tight** limit will collect more often. Neither is an error; both are why the number you read from the pod depends on the limit you set. The image sets no GC option (it is the stock `aspnet:10.0-noble-chiseled` base, started with `dotnet TrivyOperator.Dashboard.dll`).
 
 ## Other things that scale
 
@@ -75,4 +75,3 @@ If the pod is **killed at start-up** and works after you raise the limit, the pe
 - [Configuration Reference](Configuration-Reference#watchers): the watcher values.
 - [Installation](Installation), [Troubleshooting](Troubleshooting).
 
-*From the project's own measurements and notes (the two numbers above), the 2.0 chart and the options classes (the defaults and limits), and the build file (the base image). Not measured: anything about CPU, other cluster sizes, or the .NET heap behaviour of this image; the sentence about the runtime's default heap limit is general .NET behaviour, not checked in this project. The recommended starting values are my judgement from the one measurement, not a benchmark.*

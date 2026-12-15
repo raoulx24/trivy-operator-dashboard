@@ -27,7 +27,7 @@ What this means:
 
 - **Read only on the reports**, and nothing else is read: **no secrets, no configmaps, no pods** outside the scan namespace. The dashboard never reads or watches pods of your workloads; the running digests come from the reports.
 - The reports are read **in every namespace** (cluster wide), unless you set `kubernetes.namespaceList`; then only those. `kubernetes.excludedNamespaceList` is filtered **on the server**, so excluded objects never reach the pod. If you must narrow what the dashboard can read, narrow the **RBAC**, not only the lists. See [Watchers and Cache](Watchers-and-Cache#which-namespaces).
-- The rule is a wildcard on the group, so it also covers any report kind Trivy Operator adds later, and any other resource in that group. You can replace it with a rule per resource if your policy requires it; I did not test a narrower role.
+- The rule is a wildcard on the group, so it also covers any report kind Trivy Operator adds later, and any other resource in that group. You can replace it with a rule per resource if your policy requires it; A narrower role should work (not tested).
 - The service account token **is mounted** in the pod: the watchers need it.
 
 ## The container
@@ -65,7 +65,7 @@ When OpenTelemetry's Prometheus exporter is on (`openTelemetry.prometheusExporte
 
 - **Same-origin check.** A cross-origin `POST`, `PUT`, `PATCH`, `DELETE` or **WebSocket upgrade** is rejected (403), with or without sign-in. This stops another site from making your browser press "Recreate watcher" or start a scan. It looks at `Sec-Fetch-Site` and `Origin`; requests with neither (curl, scripts) pass, which is fine because with sign-in on they need the cookie anyway. The one exception is the OIDC callback, exact path, POST only.
 - **CORS** allows **no other origin** by default (`cors.allowedOrigins` is empty). Add an origin only for a real second front end.
-- **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` (no framing, no clickjacking), `Referrer-Policy: no-referrer`. In production, **HSTS** too. There is **no script CSP**.
+- **Security headers** on every response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` (no framing, no clickjacking), `Referrer-Policy: no-referrer`. In production, **HSTS** too (`Strict-Transport-Security: max-age=31536000; includeSubDomains`, seen on the wire; no network policy or penetration test was done). There is **no script CSP**.
 - **Cookies** (with sign-in on): `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Lax`. Details in [OIDC and Sessions](OIDC-and-Sessions).
 - **Forwarded headers.** The dashboard needs them to know its public address, but `X-Forwarded-*` can be forged by whoever reaches the pod directly. With `forwardedHeaders.knownNetworks` and `knownProxies` **both empty (the default), anybody is trusted**. With sign-in on, set them to your ingress controller.
 
@@ -90,7 +90,7 @@ If you need per-user views, put another gate in front (an auth proxy with its ow
 | The id token | Kept inside the session cookie's server-side ticket | The access and refresh tokens are **not kept** |
 | Reports, SBOMs, history, scan results | Pod memory; History and scan results also in Valkey, on the PVC if enabled | Not encrypted at rest by the dashboard. Use encrypted storage |
 
-**What the data itself reveals.** The dashboard shows which images you run, where, with which packages and versions, which CVEs they carry and which are exposed, the base OS, and (exposed secret reports) *that* a secret was found in a file. That is a map of your weak points; treat the dashboard like the reports it shows. The CSV exports carry the same data out of the browser. Whether the secret **value** is masked in an exposed-secret finding is decided by Trivy, not by the dashboard; check one of your own reports before you decide who may see that page. (I did not check this.)
+**What the data itself reveals.** The dashboard shows which images you run, where, with which packages and versions, which CVEs they carry and which are exposed, the base OS, and (exposed secret reports) *that* a secret was found in a file. That is a map of your weak points; treat the dashboard like the reports it shows. The CSV exports carry the same data out of the browser. What an exposed-secret finding contains is decided by Trivy, not by the dashboard: its `match` text shows the **first characters** of the surrounding line (for example `"token": "`) and the secret itself is **masked with asterisks**. The dashboard shows that text as it is, so check one of your own reports before you decide who may see that page.
 
 ## The outside world
 
@@ -132,4 +132,3 @@ What leaves the cluster: the CVE ids asked about, the OS names as product names,
 - [Watchers and Cache](Watchers-and-Cache)
 - [Installation](Installation), [Troubleshooting](Troubleshooting)
 
-*Read in the 2.0 chart and code: the ClusterRole and Role, the pod and container security contexts, the middleware order, the same-origin rule, CORS, the headers, the Swagger and metrics rules, the secret template, the forwarded-headers default, the ingress default, and the health endpoints. Not run: any of it on a cluster; no network policy, penetration test or narrower RBAC was tried. Not checked: whether Trivy masks the value in exposed-secret findings, and the HSTS header on the wire.*

@@ -52,7 +52,7 @@ Which one runs is decided **at start-up**, from the Helm values, **per report ki
 | Scan On Demand | Yes | **No** | **No** |
 | Image Updates, CVE enrichment (KEV, EPSS, EUVD) | Yes | **No** | **No** |
 | CVE details (the CVSS dialog) | Yes | Yes, for the CVEs of the reports read | Yes, same |
-| End of life | Yes | Registered, but its subjects come from the watch pipeline, so it finds nothing | Same |
+| End of life | Yes | Registered, but it has no subjects, because only the watch pipeline collects them | Same |
 | The tables, SBOM, comparison, export | Yes | Yes | Yes (kinds with files only) |
 
 **What the last two have in common.** Both are *request-driven*: the first request lists everything for a report kind, builds the cache, and later requests use it until it expires. One refresh lock guards the reload. There is no event stream, so nothing can compare "before" and "after": that is why **history, Home, alerts and everything built on them are watch-only**. Both are fine for a look at the reports; neither is built for a large estate.
@@ -66,7 +66,7 @@ Even the features that exist in all three models behave differently: in watch mo
 
 Choose **watch** unless you cannot: it is the model the rest of this wiki describes, and the one the maintainer runs. The other two are there for a quick look across clusters, or where API access is not possible.
 
-> **How this was checked.** Every row is read from the composition code (the per-feature resolvers), not seen on a running instance of each model. The end-of-life row is an inference: the feature is switched on whenever vulnerability reports are enabled, but its subjects are collected by processors of the watch pipeline, which does not run in the other two models. In the file repository model the Watcher Status page is registered when `useDefaultContext` is left at `true`, but no watcher is started.
+> **Good to know.** The end-of-life feature is switched on whenever vulnerability reports are enabled, but the only source of its subjects is a processor of the watch pipeline (the collector registered next to it), which does not run in the other two models, so there it has nothing to look up. $1 Both the multi-context and the file repository models were tried and work; the table above is read from the composition code.
 
 ## Constraints that shape everything
 
@@ -80,6 +80,5 @@ Choose **watch** unless you cannot: it is the model the rest of this wiki descri
 
 - **Operating it:** [Installation](Installation), [Configuration Reference](Configuration-Reference), [Sizing](Sizing), [Observability](Observability), [Troubleshooting](Troubleshooting).
 - **Reviewing its security:** [Security Model](Security-Model), [OIDC and Sessions](OIDC-and-Sessions).
-- **Understanding the data:** [Watchers and Cache](Watchers-and-Cache), [History Internals](History-Internals), [Scan On Demand Internals](Scan-On-Demand-Internals), [Image Updates Internals](Image-Updates-Internals).
+- **Understanding the data:** [Watchers and Cache](Watchers-and-Cache), [Vulnerability Data Internals](Vulnerability-Data-Internals), [History Internals](History-Internals), [Scan On Demand Internals](Scan-On-Demand-Internals), [Image Updates Internals](Image-Updates-Internals).
 
-*Read in the 2.0 composition code: the mode resolution and every feature's resolver, the on-request providers and their caches, and the maintainer's multi-context notes. Not run: the multi-context and file repository models against a cluster.*

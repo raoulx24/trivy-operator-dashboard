@@ -21,7 +21,7 @@ public interface IOnDemandScanService
     // a pending or running scan: the request is recorded and the runner cancels it right after (pod deleted, no result)
     Task<ScanCancelResult> CancelScanAsync(ScanId id, CancellationToken ctx = default);
 
-    // only a finished scan can be deleted (a pending or running one is cancelled first); its result stays
+    // only a finished scan can be deleted (a pending or running one is cancelled first); its result goes too
     Task<ScanDeleteResult> DeleteScanAsync(ScanId id, CancellationToken ctx = default);
     Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default);
 

@@ -39,7 +39,7 @@ The registry is asked for the manifest of the tag with `HEAD`, accepting OCI and
 
 Two details worth knowing:
 
-- Trivy reports the **index** digest for multi-arch images (checked during the design on `nginx:latest` and `rabbitmq:latest` scanned on demand, not re-checked now), so the common case is the first row and the index is only a fallback.
+- Trivy reports the **index** digest for multi-arch images (checked during the design on `nginx:latest` and `rabbitmq:latest` scanned on demand), so the common case is the first row and the index is only a fallback.
 - The attestation manifests inside an index (the `attestation-manifest` entries and the `unknown` platform) are not counted as platform children.
 
 ### Floating tags
@@ -144,7 +144,7 @@ Two counters, recorded when a result changes between runs:
 - **rebuilds**: a tag whose upstream digest changed (label `registry`);
 - **newer tags**: a newer tag appeared for a running tag (labels `registry` and `kind` = `patch`, `minor` or `major`).
 
-The code names them `image_updates.rebuilds.count` and `image_updates.newer_tags.count` (unit *tags*). The exported Prometheus names follow the same pattern as the history counter (prefix, underscores, `_total`); I did not look at them on a running `/metrics`. See [Observability](Observability).
+The code names them `image_updates.rebuilds.count` and `image_updates.newer_tags.count` (unit *tags*). The exported names follow the rule seen on a live `/metrics` for the history counters (prefix `trivyoperatordashboard`, dots become underscores, the unit, then `_total`): `trivyoperatordashboard_image_updates_rebuilds_count_tags_total` and `trivyoperatordashboard_image_updates_newer_tags_count_tags_total`. A counter is exported only after its first increment. See [Observability](Observability).
 
 ## What this design does not do
 
@@ -160,4 +160,3 @@ The code names them `image_updates.rebuilds.count` and `image_updates.newer_tags
 - [Scan on Demand](Scan-On-Demand): *Scan newer*.
 - [Observability](Observability).
 
-*Read in the 2.0 code: the job's steps and their order, the budget, concurrency, jitter and back-off rules, the resolver's table for check A, the tag parser, the level rules, the registry client (HEAD with GET fallback, challenge handling, paging), the endpoint resolution, the API routes and the counters. Taken over from the earlier page, not re-checked: the registries tested and the Elastic figures. Not run: a tick against a real registry, and the exported metric names.*

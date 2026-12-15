@@ -28,6 +28,7 @@
 | A watcher is yellow for a very long time | A huge first list, or it keeps failing and recovering | Watch **Items** grow; read the log; lower the page size ([Sizing](Sizing)) |
 | Everything is slow | `kubernetes.useDefaultContext: false`: no watchers, reports read on request | Use the default context if you can |
 | The pod does not start with a kubeconfig | `kubeConfigFileName` is not the key of the secret | They must match exactly ([Installation](Installation#a-kubeconfig-instead-of-the-service-account)) |
+| The severity counts differ a little from the raw Trivy report, or a list and its detail disagree | The counters are recomputed from the shared (CVE, package) severities, and the severity filter and the SBOM list use Trivy's stored ones | Expected after a reclassification; see [Vulnerability Data Internals](Vulnerability-Data-Internals#where-trivys-numbers-still-show) |
 | Table columns are tiny, missing or oddly placed | A saved layout from before an upgrade | **Settings → Table States → Clear** that table |
 
 ### The pod is restarted, or killed
@@ -64,7 +65,7 @@ See [Authentication](Authentication) and [OIDC and Sessions](OIDC-and-Sessions#f
 | The sidecar's PVC stays *Pending* | The default storage class (`managed-csi-premium`) is an Azure class | Set your own `storageClassName` ([Configuration Reference](Configuration-Reference#history)) |
 | History disappears after a restart | The sidecar has no persistent volume | Give it a PVC |
 | An image's history vanished | It was *stale* (no report) for longer than `deleteStaleImagesAfterDays` | Raise it; `0` can also delete an active image during a rescan |
-| Delta counts differ slightly from the raw scan | Duplicate findings are collapsed before comparing | Expected; the raw Trivy report is the truth |
+| Delta counts differ slightly from the live pages | History keeps the counts of the report at the time; the live pages recompute | Expected after a reclassification ([Vulnerability Data Internals](Vulnerability-Data-Internals)) |
 | The "new CVEs" alert stays silent | The CVE-changes counter may not count new snapshots in 2.0 (suspected, not confirmed) | [Observability](Observability#the-applications-own-metrics) |
 
 See [History](History) and [History Internals](History-Internals).
@@ -85,7 +86,7 @@ See [Scan On Demand](Scan-On-Demand#when-something-is-off) and [Internals](Scan-
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| The page is missing | The feature is off, or the file repository or a non-default context is in use | [Image Updates](Image-Updates#requirements) |
+| The menu entry is greyed out | The feature is off, or the file repository or a non-default context is in use | [Image Updates](Image-Updates#requirements) |
 | *Error* with 401 or 404 | The registry needs credentials, or the repository is private or not found | Add a docker-config secret (`credentialsSecretName`) |
 | Errors for a registry with a private CA | The CA is not in the dashboard's trust store | Add it to the image, or mount it |
 | Docker Hub is skipped, or nodes get `toomanyrequests` | The anonymous limit is per IP and shared | Add a `docker.io` credential entry |
@@ -113,4 +114,3 @@ See [Scan On Demand](Scan-On-Demand#when-something-is-off) and [Internals](Scan-
 
 Open an [issue](https://github.com/raoulx24/trivy-operator-dashboard/issues) with: the dashboard version (About page), the chart values you changed (without secrets), the relevant pod log lines, and a screenshot of **Watcher Status**.
 
-*Rebuilt from the earlier troubleshooting page and checked against the 2.0 pages of this wiki. Corrected: the Log Messages page is not the pod log; there is no namespaces watcher in 2.0; the probes; the storage class. Not run: any of the fixes on a cluster.*

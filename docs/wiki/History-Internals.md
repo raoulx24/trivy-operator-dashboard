@@ -29,7 +29,7 @@ Consequences, read from the code:
 
 - **A new snapshot needs a different set of (CVE, severity) pairs.** A CVE appearing, disappearing, or changing severity qualifies. A changed fixed version, score or modified date does not: it **updates** the snapshot that is already there.
 - **The installed version is not part of either hash.** A package update that leaves the CVE ids and severities as they were is not seen as a change by itself.
-- **Duplicates:** the repeats of one finding get the highest score of the repeats, so the hash does not depend on their order.
+- **Duplicates are not removed.** Every finding entry counts: the same CVE in two packages is two entries, and the deltas count **occurrences** of a (CVE, severity) pair (the same unit as the report pages and Trivy's own counters). The only change made to repeats of one package vulnerability is that they all get the **highest score** of the repeats, so the hash does not depend on their order or on their scores.
 - **The image is keyed by digest alone.** The namespaces that run the digest are recorded **on the snapshot** (merged as they appear), so the same image in three namespaces has one history, not three. (The 1.9 layout was per namespace; see *Migration*.)
 
 ## What happens when a report arrives
@@ -99,7 +99,7 @@ Snapshots are published to a metrics processor that increments a counter:
 
 Only values greater than 0 are recorded. See [History](History#alerting-on-new-cves) for an alert rule and [Observability](Observability) for the rest.
 
-> **Check before you rely on the alert.** In the 2.0 code, the refresher publishes the snapshots it **rewrote as neighbours or moved**. I could not find where a **newly appended** snapshot (the normal case) or an in-place update is published, whereas 1.9 recorded the counter for those directly. This was read, not run: watch the counter after a real change in your cluster before building an alert on it.
+> **Check before you rely on the alert.** In the 2.0 code, the refresher publishes the snapshots it **rewrote as neighbours or moved**. The code does not show where a **newly appended** snapshot (the normal case) or an in-place update is published, whereas 1.9 recorded the counter for those directly. **Not confirmed**: watch the counter after a real change in your cluster before building an alert on it.
 
 ## Retention
 
@@ -132,7 +132,9 @@ All of it is in Valkey or Redis. Payloads are compressed (Brotli), and writes us
 
 The braces make the digest the hash tag, so all snapshots of one digest live in one slot on a Redis/Valkey cluster.
 
-**About the ACL.** The 1.9 documents listed a minimal ACL built on `vr:{*}:*:*`, `vr-unprocessed:{*}:*:*` and `vr:namespaces`. Those keys are not the 2.0 layout, and the 2.0 code also uses sets, sorted sets, strings, transactions and key deletion, for history and for other features that share the store. **I have not derived a complete, verified ACL for 2.0.** Until there is one in the [Configuration Reference](Configuration-Reference), the safe choice is the sidecar (reachable only from inside the pod), or a Valkey dedicated to the dashboard.
+**About the ACL.** The 1.9 documents listed a minimal ACL built on `vr:{*}:*:*`, `vr-unprocessed:{*}:*:*` and `vr:namespaces`. Those keys are not the 2.0 layout, and the 2.0 code also uses sets, sorted sets, strings, transactions and key deletion, for history and for other features that share the store. A **candidate** ACL for 2.0, derived from the code and **not tested**, is in the [Configuration Reference](Configuration-Reference#history). Until you have tried it, the safe choice is the sidecar (reachable only from inside the pod), or a Valkey dedicated to the dashboard.
+
+> **If the store is flushed.** History, the fix tracking, the digest lifetimes and the scan results all live under their own keys in the same store, so a flush empties all of them. History then starts again from the next report, and the migration marker (`persistence:migrations`) is gone too, so the migration steps run again, on an empty store. (Not tested.)
 
 ## Migration (1.9 → 2.0)
 
@@ -159,4 +161,3 @@ Two other timelines live in the same store and feed other widgets. They are sepa
 - [Upgrading](Upgrading): the 1.9 → 2.0 steps.
 - [Observability](Observability): the metrics.
 
-*Read in the 2.0 code: the snapshot key and both hashes, the pipeline for new, same, updated and moved snapshots, the delta rules, the retention rules and the stale guard, the Redis key layout, the migration steps, the metric and its labels, and the conditions under which history is composed. Not verified by running it: the migration on real 1.9 data, the exact commands history needs from an ACL, how a very long timeline behaves, and that duplicate findings are merged (the code merges their scores; I did not find a step that removes repeats).*

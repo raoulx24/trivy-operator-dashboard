@@ -62,7 +62,7 @@ kubectl -n trivy-operator-dashboard port-forward svc/trivy-operator-dashboard 89
 
 Then browse to <http://localhost:8900>.
 
-![The Home page right after the first start (demo data shown)](images/home-page.png)
+> **Screenshot placeholder:** The Home page right after the first start (demo data shown). (1920×1080, taken at the end.)
 
 ## What you should see
 
@@ -70,7 +70,7 @@ Then browse to <http://localhost:8900>.
 - **History widgets start empty, on purpose.** History is recorded from the moment the dashboard starts. Widgets such as *New active vulnerabilities*, *History drift* or *Fixes now available* fill in as days go by. A fresh install cannot know what happened last week. [History](History) explains why.
 - **Check the plumbing once.** Open **Watcher Status** from the menu. Every watcher should be green. A red one shows the reason and what to do about it.
 
-![Watcher Status, every watcher green](images/watcher-status-page.png)
+> **Screenshot placeholder:** Watcher Status, every watcher green. (1920×1080, taken at the end.)
 
 What the colours mean: [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings#watcher-status).
 

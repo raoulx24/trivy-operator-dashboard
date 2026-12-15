@@ -270,7 +270,7 @@ export const onDemandScanColumns: readonly TrivyTableColumn[] = [
     renderType: 'action',
   },
   {
-    // the scan record only; a finished scan (the backend refuses a pending or running one)
+    // the scan record and its result; a finished scan (the backend refuses a pending or running one)
     field: DELETE_FIELD,
     header: 'Delete',
     isFilterable: false,

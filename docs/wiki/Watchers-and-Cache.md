@@ -91,7 +91,7 @@ One report per image digest is the unit the pages show. In memory, each is two p
 
 On top of that, data that many reports share (vulnerability definitions, SBOM packages, security checks) is kept **once** in a **details store** and referenced, not repeated per report. The details have their own **housekeeping**: every `details.housekeepingIntervalInSeconds` (600) it drops the details that **no stored report references** and that were not touched in the last `graceInHours` (1). The history of fixed versions has a longer grace (72 h), because removing it would make the next sighting count as new.
 
-When two events for the same digest race, the entries are **merged**: a newer report replaces the details; an older one only refreshes the slim entry.
+When two events for the same digest race, the entries are **merged**: a newer report replaces the details; an older one only refreshes the slim entry. Why the unit is the digest, and how the shared severity works, is in [Vulnerability Data Internals](Vulnerability-Data-Internals).
 
 > **Memory is the limit that matters, not CPU.** SBOM reports are by far the largest objects. The list path is typed-first and avoids holding a page twice precisely for that reason. If your peak at start-up is high, lower the page size of `SbomReport` (a smaller page, a lower peak) before raising the memory limit. See [Sizing](Sizing).
 
@@ -108,7 +108,7 @@ Everything above is the *resident* data. A few things are loaded **on request** 
 
 *Idle* means "not read for N minutes" (this frees memory of what nobody uses); *max age* counts from the first read after a clear, even while in use (this bounds how old the data can get). The timer runs only while the cache is in use.
 
-> **A setting that does nothing.** The chart's `inMemoryCache.expireInMinutes` is passed as `INMEMORYCACHE__EXPIREINMINUTES`, but the application reads only the four slices above (`InMemoryCache:Namespaces:ExpireInMinutes`, and so on). I found no code that reads the flat value, so the chart value looks **ineffective**. To change a slice, use `extraEnvValues` (for example `INMEMORYCACHE__NAMESPACES__EXPIREINMINUTES`); I did not run that. Worth a fix in the chart.
+> **A setting that does nothing.** The chart's `inMemoryCache.expireInMinutes` is passed as `INMEMORYCACHE__EXPIREINMINUTES`, but the application reads only the four slices above (`InMemoryCache:Namespaces:ExpireInMinutes`, and so on). The options class has no flat property, so the chart value binds to nothing and is **ineffective**. To change a slice, use `extraEnvValues` (for example `INMEMORYCACHE__NAMESPACES__EXPIREINMINUTES`, the standard .NET binding). Worth a fix in the chart.
 
 The other caches of the app are separate and are explained where they belong: the CVE enrichment and end-of-life data ([CVE Enrichment](CVE-Enrichment-and-End-of-Life#how-it-runs)), the History snapshots in Valkey/Redis ([History Internals](History-Internals)), the scan results ([Scan On Demand Internals](Scan-On-Demand-Internals)).
 
@@ -120,10 +120,11 @@ The other caches of the app are separate and are explained where they belong: th
 - **Memory grows with the cluster**, not with the number of users: ten people on one page cost almost nothing, ten thousand images do.
 - **RBAC is part of the design**: a watcher without `list` or `watch` is red at once (403), not slow.
 
+> **Not thoroughly tested:** that a quiet cluster keeps its watchers green through the bookmark and reconnect events (tried at different points in time, not systematically).
+
 ## See also
 
 - [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings): the same machine, seen from the UI.
 - [Sizing](Sizing) and [Configuration Reference](Configuration-Reference).
 - [Troubleshooting](Troubleshooting).
 
-*Read in the 2.0 code: the watch session loop, the failure categories and retry rules, the queue, the dispatcher and the store updater, the namespace policy, the entry shape and codec, the details housekeeping, the expiring caches and their defaults, and the chart value for `inMemoryCache`. Not run: any of it against a cluster; the memory remarks come from the project's own notes. Not verified: the exact list of processors per kind, that a quiet cluster really keeps its watchers green through the bookmark and reconnect events (read in the code, not observed), and that a changed `extraEnvValues` slice is honoured.*

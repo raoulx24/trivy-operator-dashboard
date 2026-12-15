@@ -60,7 +60,7 @@ It depends on how many images and how big their SBOMs are. Start at 512Mi to 768
 It needs Redis/Valkey (`history.enabled`), and only starts recording when the dashboard is running: it cannot look into the past. [History](History).
 
 **Why do the CVE counts differ a little from the raw Trivy report?**
-Duplicate findings are collapsed before comparing. [History Internals](History-Internals).
+History keeps the counts of the report at the time, and the live pages recompute severities from the current classification. [Vulnerability Data Internals](Vulnerability-Data-Internals).
 
 **Can I export?**
 Tables export to CSV; the SBOM page exports CycloneDX (JSON, XML) and SPDX. [Browsing Reports](Browsing-Reports), [SBOM Reports](SBOM-Reports).

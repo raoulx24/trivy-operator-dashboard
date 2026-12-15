@@ -25,7 +25,7 @@ Written to the **console** (so `kubectl logs` and your log collector see it), on
 - **Properties** on every line: the application, the machine name (the pod name), the thread, and the **authenticated user** on the request line when sign-in is on.
 - The request log line is written at the end of the request; `/metrics` requests are logged at the lowest level so a scraper does not fill the log.
 - Secrets are not logged: registry credentials show as `file:key`, the OIDC client secret never appears.
-- A file sink exists in the application's logging file but is **disabled** (`[disabled]File`); the console is the only output. Collect with your cluster's log agent. The old installation notes enable the file sink with `extraEnvValues`: `SERILOG__WRITETO__1__NAME` = `File`. Its default path is `App_Data/Logs/...` (daily files, 100 MB limit, from the config file), and the chart runs the container with a **read-only root filesystem**, so it only works with a volume mounted there, which the chart cannot add. I did not test this; prefer the console and a log agent.
+- A file sink exists in the application's logging file but is **disabled** (`[disabled]File`); the console is the only output. Collect with your cluster's log agent. The old installation notes enable the file sink with `extraEnvValues`: `SERILOG__WRITETO__1__NAME` = `File`. Its default path is `App_Data/Logs/...` (daily files, 100 MB limit, from the config file), and the chart runs the container with a **read-only root filesystem**, so it only works with a volume mounted there, which the chart cannot add. It can be done, but the intended way is to **ingest the console logs** with a log agent.
 
 What the log tells you that the pages do not: every watcher failure with its category and the delay before the retry, every recreate (a warning), cross-origin requests rejected (a warning), sign-in and session expiry, enrichment and registry errors.
 
@@ -58,7 +58,7 @@ All are in the meter `trivyoperatordashboard.metrics`; each name starts with `tr
 | `watcher.processed_messages.count` | counter | events | Pipeline events processed, per watcher | `resource_kind`, `resource_level`, `context_name`, `namespace_name`, `watch_event_type`, `failure_category`, `status_code` |
 | `cache.size` | gauge | items | Items in each in-memory cache of this pod | `value_kind`, `value_type` |
 
-**The names on the wire.** In Prometheus, dots become underscores and the unit and `_total` are appended to counters, so the history counter is `trivyoperatordashboard_history_cve_changes_count_cves_total` (the one the docs and the alert below use). The others follow the same pattern; I have **not** looked at them on a live `/metrics`, so check the exact spelling in your backend before you build a dashboard.
+**The names on the wire.** In Prometheus, dots become underscores and the unit and `_total` are appended to counters, so the history counter is `trivyoperatordashboard_history_cve_changes_count_cves_total` (the one the docs and the alert below use). The others follow the same pattern; it was checked on a live `/metrics` for the fixed-version counters, the end-of-life gauge, the cache gauge and the watcher counter. A counter is exported only after its first increment, so a quiet counter is absent, not zero.
 
 > **A counter that may undercount.** In the 2.0 code, `history.cve_changes.count` may not be incremented for a **new** snapshot, only for recomputed or moved ones. It is recorded as a suspected regression in the project notes and is not confirmed. If your alert on new CVEs stays silent when it should not, this is the first suspect ([History Internals](History-Internals#metrics)).
 
@@ -90,4 +90,3 @@ The dashboard is a single replica by design. If you run two anyway, the counters
 - [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings), [Home Page Widgets](Home-Page-Widgets)
 - [Troubleshooting](Troubleshooting), [Sizing](Sizing#measure-your-own)
 
-*Read in the 2.0 code: the log configuration and enrichment, the OpenTelemetry set-up (exporters, instrumentations, filters, buckets), the metric instruments (names, units, labels), and the Prometheus mapping rule. Not run: a collector, a scrape, or a live `/metrics`; the exported names other than the history counter are derived from the rule, not seen.*

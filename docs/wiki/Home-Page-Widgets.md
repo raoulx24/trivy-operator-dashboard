@@ -2,7 +2,7 @@
 
 > **TL;DR** The Home page is 21 small widgets, each answering one question about your cluster ("what changed since yesterday?", "which running image carries a known-exploited CVE?"). This page tells you which widget answers which question, what the filters do, and the one or two things per widget that are easy to misread. Every widget also has a **?** button with the same help inside the app.
 
-> 📷 *Here put image with the full Home page, all six groups visible, when the demo data is loaded, while no widget is expanded.*
+> **Screenshot placeholder:** The full Home page, all six groups visible, when the demo data is loaded, while no widget is expanded. (1920×1080, taken at the end.)
 
 ## Which widget answers my question?
 
@@ -34,7 +34,7 @@ The filters are in the top bar (on narrow screens they collapse into a **Filters
 
 | Filter | What it does |
 |---|---|
-| **Changes** | The time window: *Since previous visit*, *Last 24 hours*, *Last 7 days*, *History window*. Used only by **New active vulnerabilities**, **Fixes now available** and **Known exploited** |
+| **Changes** | The time window: *Since previous visit*, *Last 24 hours*, *Last 7 days*, *History window*. Used only by **New active vulnerabilities**, **Fixes now available** and **Known exploited**. The first two list only what appeared **in** the window. **Known exploited** is different: it lists everything exploited **now**, and the window only decides which entries are marked **new** |
 | **Namespaces** | Which namespaces count. Default: all |
 | **Severities** | Critical, High, Medium, Low, Unknown. Default: Critical and High. At least one stays selected |
 | **History: Active images only** | Default on. Used only by **History drift**. On: the history of images running now. Off: also images no longer running |
@@ -45,7 +45,7 @@ The filters are in the top bar (on narrow screens they collapse into a **Filters
 - *Since previous visit* means the previous **UTC day** on which you opened Home (tracked in your browser), never further back than the history window. It is greyed out when there is no earlier visit.
 - Your browser remembers the Changes window (as a choice, not a date), severities, namespaces and the active-images switch. It does **not** remember which widget is expanded or anything inside a widget (search text, sorts, toggles, selected rows).
 
-> 📷 *Here put image with the top filter bar open, when the Changes dropdown is expanded, while the severities are Critical and High.*
+> **Screenshot placeholder:** The top filter bar open, when the Changes dropdown is expanded, while the severities are Critical and High. (1920×1080, taken at the end.)
 
 ### Expanding a widget
 
@@ -108,7 +108,7 @@ Four search widgets: type, press **Enter**. Only the **Namespaces** filter appli
 
 Collapsed, they list the first results; click one to expand. Expanded, they show up to 500 matches on the left and, for the selected one, where it runs (namespaces, images) with links to the vulnerability report, the SBOM report, and Image updates (only when a newer version exists).
 
-> 📷 *Here put image with the "Where is… vulnerability" widget expanded, when a CVE prefix has been searched, while one result is selected and its images are listed.*
+> **Screenshot placeholder:** The "Where is… vulnerability" widget expanded, when a CVE prefix has been searched, while one result is selected and its images are listed. (1920×1080, taken at the end.)
 
 ## 4. New active vulnerabilities
 
@@ -136,7 +136,7 @@ Shows the number of ids now fixable, new fixes per day, and chips of the package
 
 **Answers:** *Which running vulnerabilities are exploited in the wild?*
 
-Those listed by **CISA KEV** or **ENISA EUVD**, whatever their severity. A red **new** pill means it became known-exploited since the window start; new ones come first, then by number of images. Expanded: exploitation data (KEV addition and due date, required action, ransomware use, EUVD date, EPSS percentile) and where it runs. When nothing is exploited it says so calmly.
+Those listed by **CISA KEV** or **ENISA EUVD**, whatever their severity. It shows **two things at once**: the whole current list (*now*), and, marked with a red **new** pill, the ones that became known-exploited since the window start. The window therefore does **not** shrink the list, it only highlights what is new; new ones come first, then by number of images. The small line under the widget says it, for example *1 ids, 1 new since 2026-10-14*. Expanded: exploitation data (KEV addition and due date, required action, ransomware use, EUVD date, EPSS percentile) and where it runs. When nothing is exploited it says so calmly.
 
 **Tricky:** the severity filter does **not** apply here (the window and namespaces do). A "Low" that is being exploited is still shown. See [CVE Enrichment and End of Life](CVE-Enrichment-and-End-of-Life).
 
@@ -191,11 +191,11 @@ Heatmap and expanded graph work like History drift.
 
 A scatter plot, one point per id: x is the number of images (log scale), y is the EPSS percentile, colour is severity, and a cross means known exploited. The **Include top N%** control keeps only the top share of percentiles (default 20%). Drag to select a region (shift adds one, click clears); click a point to expand. Expanded: the selected ids in a list, with details and fixes.
 
-**Tricky:** only ids **with** an EPSS score are plotted. A missing point means "no score", not "no risk".
+**Tricky:** only ids **with** an EPSS score are plotted. A missing point means "no score", not "no risk". The widget asks the server for at most **500** ids, the highest EPSS first.
 
 **Needs:** CVE enrichment.
 
-> 📷 *Here put image with the Reach vs EPSS scatter plot, when the default top 20% is on, while a region is selected by dragging.*
+> **Screenshot placeholder:** The Reach vs EPSS scatter plot, when the default top 20% is on, while a region is selected by dragging. (1920×1080, taken at the end.)
 
 ## 11. Image updates
 
@@ -241,7 +241,7 @@ One row per OS cycle (Alpine 3.19 covers 3.19.0 and 3.19.1). A runway bar runs t
 | **EOAS** | Active support ended; security fixes only until EOL |
 | **Supported** | None of the above |
 
-Expanded: choose which states to list (default EOL and Risky), with images, namespaces and workloads per cycle, and **Show all images** (a table with CSV export, ignoring the namespaces filter).
+Expanded: choose which states to list (default EOL and Risky), with images, namespaces and workloads per cycle, and **Show all images** (a table with Export to CSV, ignoring the namespaces filter; other expanded widgets with a "show all" list have it too).
 
 **Tricky:** cycles with no end-of-life data are not shown. A missing row is not a "Supported" row.
 
@@ -316,4 +316,3 @@ Buckets: under 7 days, 7-30, 30-90, 90 and more. Expanded: every id as a bar (lo
 - [Configuration Reference](Configuration-Reference): every switch mentioned above.
 - [Troubleshooting](Troubleshooting): a widget stays empty or reports an error.
 
-*Facts on this page come from the in-app help and the widget code. Not verified: the exact number of rows visible in some collapsed lists, the default size of the **Reach vs EPSS** list, and the empty state of **Package hotspots**.*

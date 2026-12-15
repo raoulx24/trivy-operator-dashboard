@@ -68,7 +68,7 @@ Three things are per pod: the **sessions** (memory), the **cookie encryption key
 ## Who am I: claims and the current user
 
 - The presets set the **name claim** (`preferred_username`, or `upn` for ADFS), the **roles claim** (`roles`, or `role`), the **groups claim** and whether to call **userinfo**. See the table in [Authentication](Authentication#providers).
-- Entra: app roles come in `roles`; `groups` becomes an **overage reference** beyond about 200 groups. ADFS: only what the issuance rules emit; its userinfo returns almost nothing (the subject). Keycloak: roles and groups need **mappers** (a flat, multivalued claim; by default they are nested in `realm_access`).
+- Entra: app roles come in `roles`; `groups` becomes an **overage reference** beyond about 200 groups (not applicable while the groups claim is off). ADFS: only what the issuance rules emit; its userinfo returns almost nothing (the subject). Keycloak: roles and groups need **mappers** (a flat, multivalued claim; by default they are nested in `realm_access`).
 - The code reads the user through an `ICurrentUser` abstraction (never raw claims), registered as anonymous when authentication is off. That is where authorization will attach.
 - `GET /api/auth/me` returns whether authentication is on, whether the caller is signed in, the sign-in name, the display name (the `name` claim, when sent) and the roles. **No id and no groups.** It works with authentication off.
 
@@ -91,4 +91,3 @@ Three things are per pod: the **sessions** (memory), the **cookie encryption key
 - [Security Model](Security-Model): the whole picture.
 - [Watchers and Cache](Watchers-and-Cache): the other reasons for one replica.
 
-*Read in the 2.0 code: the registration and its validation, the cookie and OIDC settings for both modes, the ticket store's deadline and expiry rules, the events, the request classifier, the same-origin exception, the login and logout endpoints, the presets, the current-user DTO, and the frontend redirect and loop guard. Not run by me: any sign-in (the production form-post path is tested by the maintainer with Entra ID). Untested: the ADFS `allatclaims` behaviour, and the Entra groups overage.*

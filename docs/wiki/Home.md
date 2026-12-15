@@ -2,7 +2,7 @@
 
 **TL;DR** Trivy Operator scans your cluster and writes its findings as Kubernetes resources. They are accurate, and almost impossible to read at scale. This dashboard reads them, keeps them in memory, and answers the questions you actually have: *what is new, what is exploitable, what can I fix today, and where is it running?*
 
-![The Home page on the demo data](images/home-page.png)
+> **Screenshot placeholder:** The Home page on the demo data. (1920×1080, taken at the end.)
 
 ## Try it first
 
@@ -61,6 +61,16 @@ The dashboard never scans anything itself. Trivy Operator produces the reports; 
 | Trivy Operator | 0.23 - 0.36 |
 
 Browsers: mainly Edge; also Chrome, Firefox and Opera. It is a desktop business application: a laptop or desktop screen is the intended place (1920×1080 recommended). On a phone it works, but it was not designed for it.
+
+## Status of this wiki
+
+The pages describe 2.0 as built. What was **not** tested is said on the page where it matters; in short:
+
+- **Should work, not thoroughly tested:** an install with egress denied, a mirror for an external source, an outbound proxy ([Air-Gapped Clusters](Air-Gapped-Clusters)).
+- **Not tested:** ADFS, and the bash version of the Entra scripts ([Recipes](Recipes)); a restricted Valkey ACL ([Configuration Reference](Configuration-Reference)); the Serilog file sink ([Observability](Observability)); a failing watcher and the Alerts page with data were tried only at different points in time ([Watchers, Alerts and Settings](Watchers-Alerts-and-Settings)).
+- **Open:** whether the History CVE-changes counter counts newly appended snapshots ([History Internals](History-Internals)).
+- **Partially tested:** the Scan On Demand pod templates ([Recipes](Recipes)).
+- **Screenshots:** placeholders for now; they are taken at the end.
 
 ## The project
 

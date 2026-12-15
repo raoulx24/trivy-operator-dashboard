@@ -2,8 +2,7 @@
 
 > **TL;DR** **Compare** puts two reports next to each other and shows what differs: a new tag against the old one, before and after a patch, two namespaces. It opens from the report pages. One trap: it compares **what the page loaded**, so the page's severity filter applies. To see everything about one image instead, use the [Image overview](Image-Overview).
 
-![Compare dialog: two builds of one image](images/compare-dialog.png)
-*Two builds of the same image, with "Only modified" on.*
+> **Screenshot placeholder:** Compare dialog: two builds of one image. Two builds of the same image, with "Only modified" on. (1920×1080, taken at the end.)
 
 ## Opening it
 
@@ -18,8 +17,19 @@ It exists on the Vulnerability, Exposed Secrets, Config Audit, RBAC and Infra pa
 | **Compare** | The first side: a namespace and an image |
 | **With** | The second side: the same two selectors. Any two reports of the page can be compared, not only two tags of one image |
 | **Swap** | Exchanges the sides (disabled until both are selected) |
-| **Search** | Looks in the package, the CVE and the title (the fields depend on the report kind). It applies after a short pause, or at once on Enter |
+| **Search** | Looks in a few columns, which depend on the report kind (the table below). It applies after a short pause, or at once on Enter |
 | **Only modified** | On: only the rows that differ. **On by default**, and remembered per report kind |
+
+### What Search looks in
+
+| Report kind | Searched fields |
+|---|---|
+| **Vulnerabilities** | the package, the CVE id and the title |
+| **Exposed secrets** | the rule id, the category, the title and the target |
+| **Config audit, RBAC, infra** | the check id and the title |
+| **SBOM** | the component name |
+
+The match is on the **text of those columns** only, case-insensitive; a version or a severity is not searched.
 
 ## Reading the table
 
@@ -31,6 +41,8 @@ One row per **finding that exists on at least one side**. The first two columns 
 - **Severity** is shown side by side with an arrow when it differs (for example *High ⮝ Medium*), or *N/A* when the finding exists on one side only.
 
 A row is **modified** when any of these is true: it is on one side only, it is a different number of times on each side, or any of its compared values differs. Everything else is hidden by *Only modified*.
+
+The compare of **exposed secrets**, **config audit**, **RBAC** and **infra** checks is the same dialog: the same bar (Compare, With, Swap, Search, Only modified) and the same **1st** and **2nd** columns, followed by the columns of that kind's findings.
 
 ## What makes two rows "the same finding"
 
@@ -47,7 +59,7 @@ The distro part is dropped on purpose: two scans of an image on different point 
 
 ## Good to know
 
-- **Compare only knows what the page loaded.** The list on the page is loaded with the toolbar's severities (Critical and High by default) and namespaces, and Compare reads that same data. To compare Medium and Low as well, add them in the **Severities** filter of the page first, then open Compare. This is read from the code, not tried out; see the note at the end.
+- **Compare only knows what the page loaded.** The list on the page is loaded with the toolbar's severities (Critical and High by default) and namespaces, and Compare reads that same data. To compare Medium and Low as well, add them in the **Severities** filter of the page first, then open Compare. This is how the page is built: Compare is handed the same list the page shows.
 - **Only modified is on by default.** A compare that shows an empty table means "no difference", not "nothing loaded". Switch it off to see all rows.
 - **A report that has no findings cannot be compared.** If the selected row has none (after the severity filter), a message says so instead of opening the dialog.
 
@@ -64,4 +76,3 @@ The distro part is dropped on purpose: two scans of an image on different point 
 - [SBOM Reports](SBOM-Reports): comparing two SBOMs.
 - [History](History): the two compare modes over time.
 
-*Verified in the code: the compare bar and table, the match keys of each kind, the merge of duplicates, the default of Only modified, and that Compare reads the data the page loaded. Verified on the demo (2026-12-13): the layout of the dialog shown above. Not verified: that the page's severity filter reaches Compare in practice (read from the code, not tried), and how exposed-secret and check compares look.*

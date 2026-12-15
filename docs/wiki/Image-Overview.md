@@ -2,8 +2,7 @@
 
 > **TL;DR** One dialog with everything the dashboard knows about **one image** (one digest): which reports exist and how many findings they hold, which workloads run it, how its vulnerabilities changed over time, and whether it is outdated. It opens from the Vulnerability, Exposed Secrets, SBOM and History pages, and every box has a button that jumps to the full report in a new tab. It replaces the "Dependency tree" of 1.9.
 
-![Image overview of one image](images/image-overview.png)
-*The overview of one image, every box filled in.*
+> **Screenshot placeholder:** Image overview of one image. The overview of one image, every box filled in. (1920×1080, taken at the end.)
 
 ## Opening it
 
@@ -86,4 +85,3 @@ Every "open" button opens the target in a **new browser tab**, filtered on the i
 - [Comparing Reports](Comparing-Reports): putting two reports side by side.
 - [History](History), [Image Updates](Image-Updates), [CVE Enrichment and End of Life](CVE-Enrichment-and-End-of-Life): the sources of its tags and boxes.
 
-*Verified on the demo (2026-12-13): the layout of the dialog shown above. Verified in the code: the entry points, the counts and the meters as described. Not verified: the details other than those visible in the screenshot.*

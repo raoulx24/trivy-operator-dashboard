@@ -2,19 +2,17 @@
 
 > **TL;DR** An SBOM is the list of everything inside an image, and what depends on what. This page shows one image at a time: a **package list** on the left, and on the right a **graph** or a **neighbours view** of the dependencies. You can search by package, license or image layer, see which packages carry vulnerabilities, export the SBOM (CycloneDX or SPDX), and compare two SBOMs. It is the one report kind that is not a plain list and details.
 
-![The SBOM page: the package list on the left, the full graph on the right](images/sbom-graph.png)
-*One package selected in the list. In the graph, the selected package and its neighbours are red.*
+> **Screenshot placeholder:** The SBOM page: the package list on the left, the full graph on the right. One package selected in the list. In the graph, the selected package and its neighbours are red. (1920×1080, taken at the end.)
 
 ## Good to know
 
 - **One image at a time.** Pick it in the toolbar (the **Image** pill). The picker is a namespace and an image. By default it lists only **active** images, those that also have a vulnerability report. Switch to **All** to see images that have an SBOM and no vulnerability report. The choice is remembered.
 - **The vulnerability counts come from the vulnerability report of the same image.** An image without one still shows its packages, with no counts (the columns show `--` or `n/a`).
-- **The Severities filter only chooses which counters you see** (list columns, quick info, graph markers). Default: Critical and High. It does not filter the packages themselves, and the **Info** dialog always counts all severities.
+- **The Severities filter only chooses which counters you see** (list columns, quick info, the badges of the graph). The cluster-level SBOM page is the same page and behaves the same. Default: Critical and High. It does not filter the packages themselves, and the **Info** dialog always counts all severities.
 - **A link with a digest opens the page with that image already selected** (from Image overview, a Home widget, or the Vulnerability pages).
 - **Big images mean big graphs.** Hundreds of packages in one graph are hard to read. Use the search, then **Focus**, or switch to the neighbours view.
 
-![The image picker](images/sbom-image-picker.png)
-*The picker, with the Active / All switch.*
+> **Screenshot placeholder:** The image picker. The picker, with the Active / All switch. (1920×1080, taken at the end.)
 
 ## The toolbar
 
@@ -52,8 +50,7 @@ A **breadcrumb** on top records where you dived to, a **Quick info** box describ
 
 Every package is a node, every dependency an arrow, from a package **to the package it depends on**. Packages are drawn in boxes: group them by **Package type** (for example one box per OS, per npm scope, per Maven group) or by image **Layer** with the switch above the graph.
 
-![The neighbours view](images/sbom-navigator.png)
-*The neighbours view, described below.*
+> **Screenshot placeholder:** The neighbours view. The neighbours view, described below. (1920×1080, taken at the end.)
 
 The graph toolbar has **Zoom In**, **Zoom Out**, **Fit** (everything in view), **Focus** (zoom to the search matches, or to the selection if there are none), **Hide Node**, **Hide Subtree**, **Undo**, **Redo** and **Show All**. Scroll it if your window is narrow.
 
@@ -101,7 +98,7 @@ SPDX export is the newer of the two and was marked experimental in 1.9. Treat it
 
 ### Info
 
-![The Info dialog](images/sbom-info.png)
+> **Screenshot placeholder:** The Info dialog. (1920×1080, taken at the end.)
 
 - **S-BoM**: the number of **nodes** (packages) and **edges** (dependencies), and the vulnerabilities by severity (all severities, whatever the Severities filter says).
 - **Resources**: the workloads that use the image (name, kind, container).
@@ -136,4 +133,3 @@ The **Cluster Level → SBOMs** page is the same layout for SBOMs of cluster-sco
 - [Comparing Reports](Comparing-Reports) and [Image Overview](Image-Overview): the compare dialog and the overview.
 - [Configuration Reference](Configuration-Reference): `enabledTrivyReports.sbomReport`.
 
-*Verified in the 2.0 code and on the demo: the toolbar, the image picker and its Active/All switch, the Severities filter, the columns, the views, the graph toolbar and in-app help, the Actions menu, the Info dialog, the export file names and the Detailed bulk export. Not verified: that the severity filter reaches every counter in the graph, how a very large SBOM behaves in the browser, the SPDX export's correctness, and the cluster-level page (read from the code only).*

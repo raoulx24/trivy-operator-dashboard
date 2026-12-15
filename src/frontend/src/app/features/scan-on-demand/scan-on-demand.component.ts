@@ -308,7 +308,7 @@ export class ScanOnDemandComponent {
     });
   }
 
-  // the scan record only (its result, if any, stays); the backend refuses a pending or running scan (409)
+  // the scan record and its result, if any; the backend refuses a pending or running scan (409)
   deleteScan(scan: OnDemandScanDto) {
     if (!isFinalScanState(scan.state)) {
       this.log.info(`Only a finished scan can be deleted (this one is ${scan.state}).`, { toast: true });
@@ -317,7 +317,7 @@ export class ScanOnDemandComponent {
 
     this.confirmation.confirm({
       header: 'Delete the scan',
-      message: `Delete the scan of ${scan.image} from the list? Its result, if any, stays.`,
+      message: `Delete the scan of ${scan.image} and its result, if any? This can't be undone.`,
       icon: 'pi pi-trash',
       acceptButtonProps: { label: 'Delete', severity: 'danger' },
       rejectButtonProps: { label: 'Cancel', text: true },

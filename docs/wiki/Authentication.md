@@ -138,4 +138,3 @@ Register `https://my-host/my-path/signin-oidc` and `.../signout-callback-oidc` a
 - [Installation](Installation): the ingress and the Helm chart.
 - [Troubleshooting](Troubleshooting).
 
-*Read in the 2.0 code: the validation and its messages, the presets and their defaults, the cookie and OIDC settings, the session rules, the callback and logout endpoints, the user menu, the sign-in loop guard, and the chart values. The security headers (also read in the code). Entra in production and Keycloak in development are tested by the maintainer, not by me for this page; I ran no sign-in.*

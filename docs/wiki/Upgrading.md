@@ -69,7 +69,7 @@ Tables remember their column order, sizes, sorts and filters in your browser. **
 
 The symptom is simple: **a table that looks wrong** (odd column widths, a column squeezed to nothing or missing, headers not matching the data). The cure is simple too: open **Settings → Table States** and use **Clear Selected** or **Clear All**. The tables then return to their defaults. Nothing but the layout is lost.
 
-![Settings, Table States panel with Clear Selected and Clear All](images/settings-table-states.png)
+> **Screenshot placeholder:** Settings, Table States panel with Clear Selected and Clear All. (1920×1080, taken at the end.)
 
 It is worth doing once after upgrading, even if nothing looks wrong yet. Every user does this in their own browser, because the layouts are stored there.
 

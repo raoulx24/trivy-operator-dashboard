@@ -4,7 +4,7 @@
 
 Find it under **Tools → Scan on Demand** (greyed out when the feature is off).
 
-![The Scan on Demand page](images/scan-on-demand-page.png)
+> **Screenshot placeholder:** The Scan on Demand page. (1920×1080, taken at the end.)
 
 *The public demo greys out Scan, Re-scan, Cancel and Delete; in a real install they work.*
 
@@ -42,17 +42,17 @@ The table lists the scans. It updates by itself (SignalR); if the connection dro
 
 - **Re-scan** submits the same image and types again. Submitting an image that is already pending or running returns **that** scan instead of a new one.
 - **Cancel** a pending or running scan: its pod is deleted and nothing is stored.
-- **Delete** (row) removes a scan from the list; its result, if any, stays.
+- **Delete** (row) removes the scan from the list **and its result**, the reports collected for the image. It works only on a **finished** scan (completed, failed, timed out, cancelled); a pending or running one has to be **cancelled** first. A failed, timed out or cancelled scan has no result, so only its row goes.
 
 ### The result
 
-![A scan result](images/scan-on-demand-result.png)
+> **Screenshot placeholder:** A scan result. (1920×1080, taken at the end.)
 
 **Inspect** opens the result in the same page: the toolbar has a switcher to the other completed scans, the report tabs (*Vulnerabilities*, *Exposed secrets*, *SBOM*, each with its count), **Re-scan**, **Delete** and **All scans**. The chevron opens the image, digest, OS, dates and severity counts. The tabs are the regular tables, so everything in [Browsing Reports](Browsing-Reports) and [SBOM Reports](SBOM-Reports) works here.
 
 - **Compare with running...** compares the report with the same report of an image **running in the cluster**. **Compare with scanned...** compares it with another scan result's. See [Comparing Reports and Image Overview](Comparing-Reports).
 - **Export** the SBOM as CycloneDX (JSON, XML) or SPDX.
-- **Delete** (in the result) removes the result **and all its scans**.
+- **Delete** (in the result) removes the result **and all its scans**, so the list changes.
 
 ### Scan states
 
@@ -171,7 +171,7 @@ You need a **template** when the platform insists on something: an OpenShift sec
 
 > **A template is used as written.** If it gives a container no `securityContext` or `resources`, the pod gets none. The built-in defaults apply only without a template.
 
-The chart has no value for extra volumes, so mounting a template file needs a patched Deployment (for example with kustomize). Worked examples (OpenShift restricted SCC, service mesh, dedicated nodes, mounting the file) are planned for [Recipes](Recipes). The full rules of how the pod is built are in [Internals](Scan-On-Demand-Internals#the-scan-pod).
+The chart has no value for extra volumes, so mounting a template file needs a patched Deployment (for example with kustomize). Worked examples (OpenShift restricted SCC, service mesh, dedicated nodes, mounting the file) are in [Recipes](Recipes). The full rules of how the pod is built are in [Internals](Scan-On-Demand-Internals#the-scan-pod).
 
 ## When something is off
 
@@ -188,7 +188,7 @@ The chart has no value for extra volumes, so mounting a template file needs a pa
 
 ## Without the feature: scan with a Deployment
 
-If you do not enable the feature, you can trigger a scan by hand with a Deployment whose init container never ends, so the main container (the image to scan) never starts:
+If you do not enable the feature, you can trigger a scan by hand with a Deployment whose init container never ends, so the main container (the image to scan) never starts. The example uses `alpine:latest` for the init container; you can use `registry.k8s.io/pause` (as the feature does) instead, or beside it:
 
 ```yaml
 apiVersion: apps/v1
@@ -216,6 +216,8 @@ spec:
 
 Trivy detects the image reference and produces the reports, which stay available for about 24 hours (the default TTL) after the Deployment is scaled down. The result shows up in the regular pages, in the namespace of the Deployment.
 
+> **Not tested:** a restart of the dashboard in the middle of a scan.
+
 ## See also
 
 - [Scan On Demand Internals](Scan-On-Demand-Internals): the runner, the pod, storage and clean-up.
@@ -223,4 +225,3 @@ Trivy detects the image reference and produces the reports, which stay available
 - [Comparing Reports](Comparing-Reports): the compare dialogs.
 - [Troubleshooting](Troubleshooting).
 
-*Read in the 2.0 code and seen on the demo: the page, its toolbar, columns and actions, the states, the options and defaults, the startup checks, the chart's Role, the pod-building rules (the scanned container's `env` is kept: this corrects the earlier page), the one-result-per-digest rule, and that `requestedBy` is never filled. From the earlier page, not re-checked: the cloud registries remark and the Deployment trick. Not run: a scan in a real cluster.*

@@ -14,7 +14,7 @@ public interface IOnDemandScanStore
     // the scan records only, no reports
     Task<IReadOnlyList<OnDemandScan>> GetScansAsync(CancellationToken ctx = default);
 
-    // removes the scan record only; the result of its digest (if any) stays
+    // removes the scan record and the result it produced; a result of the same digest from another scan stays
     Task DeleteScanAsync(OnDemandScan scan, CancellationToken ctx = default);
 
     // insert or replace; expires at result.ExpiresAt
