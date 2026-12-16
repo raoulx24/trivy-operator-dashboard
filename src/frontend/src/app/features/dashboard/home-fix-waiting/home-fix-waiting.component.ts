@@ -16,8 +16,6 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerability-dto';
 import { HomeService } from '@api/services/home.service';
-import { MainAppInitService } from '@core/services/main-app-init.service';
-import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
@@ -29,14 +27,12 @@ import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
-import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
-import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
+import { VulnerabilityChipsComponent } from '@shared/ui/vulnerability-chips/vulnerability-chips.component';
+import { VulnerabilityDetailsButtonComponent } from '@shared/ui/vulnerability-chips/vulnerability-details-button.component';
 
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { RowScrollerComponent } from '@shared/ui/row-scroller/row-scroller.component';
-import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
@@ -121,7 +117,6 @@ const LABEL_PADDING = 16;
   imports: [
     PopoverDirective,
     ChartTipDirective,
-    HomeExploitTagComponent,
     HomeImageLinksComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
@@ -136,7 +131,8 @@ const LABEL_PADDING = 16;
     SpanTimelineComponent,
     TagModule,
     TrivyBoxComponent,
-    VulnerabilityScoreTagComponent,
+    VulnerabilityChipsComponent,
+    VulnerabilityDetailsButtonComponent,
   ],
   templateUrl: './home-fix-waiting.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -178,10 +174,6 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   protected readonly timelineTicks: SpanTimelineTick[] = [7, 30, 90, 180, 365, 730].map((value) => ({ value }));
 
   private readonly homeService = inject(HomeService);
-  private readonly mainAppInitService = inject(MainAppInitService);
-  private readonly cveEnrichmentState = inject(CveEnrichmentStateService);
-  // the tags of the vulnerability id cell of the tables: here the labels of its EPSS and exploited ones
-  private readonly vulnerabilityTags = new VulnerabilityTagsPipe();
 
   hint = input<string>('');
   severities = input.required<number[]>();
@@ -353,8 +345,6 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   constructor() {
     super();
 
-    this.cveEnrichmentState.ensureLoaded();
-
     // the room of the timeline: its box without the padding (the box appears with the expanded widget)
     const destroyRef = inject(DestroyRef);
     const observer = new ResizeObserver((entries) => {
@@ -408,25 +398,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   }
 
   protected isKnownExploited(g: WaitGroup): boolean {
-    return g.rows.some((x) => x.isKnownExploited) || !!this.tagLabel(g.name, 'exploited');
-  }
-
-  // the details of a CVE (the dialog behind the CVSS tag of a vulnerability id): only for CVE ids, and only when the
-  // CVE details are enabled
-  protected hasCveDetails(vulnerabilityId: string): boolean {
-    return (
-      this.mainAppInitService.backendSettingsDto().isCveDetailsEnabled &&
-      vulnerabilityId.trim().toUpperCase().startsWith('CVE-')
-    );
-  }
-
-  // the label of the tag of the tables for the id (the same pipe), or '': 'EPSS 46%'; 'KEV', 'EUVD' or 'KEV/EUVD'
-  protected tagLabel(vulnerabilityId: string, source: VulnerabilityTagSource): string {
-    return (
-      this.vulnerabilityTags
-        .transform(vulnerabilityId, this.cveEnrichmentState.byId(), false)
-        .find((x) => x.source === source)?.label ?? ''
-    );
+    return g.rows.some((x) => x.isKnownExploited);
   }
 
   // "≥ 94d", "no date"

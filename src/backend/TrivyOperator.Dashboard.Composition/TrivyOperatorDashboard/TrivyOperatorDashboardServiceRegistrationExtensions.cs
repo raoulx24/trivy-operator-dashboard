@@ -15,6 +15,7 @@ using TrivyOperator.Dashboard.Composition.Kubernetes;
 using TrivyOperator.Dashboard.Composition.ScanOnDemand;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Composition.Trivy;
+using TrivyOperator.Dashboard.Composition.VulnerabilityOverview;
 using TrivyOperator.Dashboard.Composition.WatcherStates;
 
 namespace TrivyOperator.Dashboard.Composition.TrivyOperatorDashboard;
@@ -36,6 +37,7 @@ public static class TrivyOperatorDashboardServiceRegistrationExtensions
         services.AddNamespaceRelatedServices(configuration);
         services.AddTrivyReportRelatedServices(configuration);
         services.AddImageOverviewRelatedServices(configuration);
+        services.AddVulnerabilityOverviewRelatedServices(configuration);
         services.AddWatcherStateRelatedServices(configuration);
         services.AddHistoryRelatedServices(configuration);
         services.AddScanOnDemandRelatedServices(configuration);

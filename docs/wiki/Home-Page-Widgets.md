@@ -108,6 +108,8 @@ Four search widgets: type, press **Enter**. Only the **Namespaces** filter appli
 
 Collapsed, they list the first results; click one to expand. Expanded, they show up to 500 matches on the left and, for the selected one, where it runs (namespaces, images) with links to the vulnerability report, the SBOM report, and Image updates (only when a newer version exists).
 
+The **(i)** button and the **KEV/EUVD** and **EPSS** chips of a result open the [Vulnerability overview](Vulnerability-Overview). It looks at all namespaces, and counts images by digest, so its image counts can differ from this widget, which groups them by image name.
+
 > **Screenshot placeholder:** The "Where is… vulnerability" widget expanded, when a CVE prefix has been searched, while one result is selected and its images are listed. (1920×1080, taken at the end.)
 
 ## 4. New active vulnerabilities
@@ -313,6 +315,7 @@ Buckets: under 7 days, 7-30, 30-90, 90 and more. Expanded: every id as a bar (lo
 
 - [History](History): what the history widgets are built from and how long it is kept.
 - [Image overview](Image-Overview): where several widgets jump to.
+- [Vulnerability overview](Vulnerability-Overview): what the (i) button and the KEV/EUVD and EPSS chips of an id open.
 - [Configuration Reference](Configuration-Reference): every switch mentioned above.
 - [Troubleshooting](Troubleshooting): a widget stays empty or reports an error.
 

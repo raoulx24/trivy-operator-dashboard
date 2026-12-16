@@ -18,8 +18,6 @@ import { StepSelectComponent } from '@shared/ui/step-select/step-select.componen
 
 import { HomeReachEpssItemDto } from '@api/models/home-reach-epss-item-dto';
 import { HomeService } from '@api/services/home.service';
-import { MainAppInitService } from '@core/services/main-app-init.service';
-import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
@@ -33,9 +31,8 @@ import {
 } from '@shared/ui/scatter-select/scatter-select.types';
 import { ScrollerResizeDirective } from '@shared/ui/scroller-resize/scroller-resize.directive';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
-import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
-import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
+import { VulnerabilityChipsComponent } from '@shared/ui/vulnerability-chips/vulnerability-chips.component';
+import { VulnerabilityDetailsButtonComponent } from '@shared/ui/vulnerability-chips/vulnerability-details-button.component';
 import { SeverityUtils } from '@shared/utils/severity.utils';
 
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
@@ -48,7 +45,6 @@ import {
   sortRows,
   sortTitleOf,
 } from '../home-list-sort/home-list-sort';
-import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
 import { matchesFilter } from '../home-search-box/home-list-filter';
 import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.component';
@@ -85,7 +81,6 @@ function jitter(id: string): number {
     PopoverDirective,
     ChartTipDirective,
     DecimalPipe,
-    HomeExploitTagComponent,
     HomeImageLinksComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
@@ -98,7 +93,8 @@ function jitter(id: string): number {
     StepSelectComponent,
     TagModule,
     TrivyBoxComponent,
-    VulnerabilityScoreTagComponent,
+    VulnerabilityChipsComponent,
+    VulnerabilityDetailsButtonComponent,
   ],
   templateUrl: './home-reach-epss.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -110,10 +106,6 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
   private static readonly limit = 500;
 
   private readonly homeService = inject(HomeService);
-  private readonly mainAppInitService = inject(MainAppInitService);
-  private readonly cveEnrichmentState = inject(CveEnrichmentStateService);
-  // the tags of the vulnerability id cell of the tables: here the labels of its EPSS and exploited ones
-  private readonly vulnerabilityTags = new VulnerabilityTagsPipe();
 
   // the height of a row of the list (the virtual scroller needs all the rows to have the same one)
   protected readonly rowHeight = 64;
@@ -170,8 +162,6 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
         });
       }
     });
-
-    this.cveEnrichmentState.ensureLoaded();
 
     // a collapse ends a deselect: the next expand has the first id selected again
     effect(() => {
@@ -449,23 +439,6 @@ export class HomeReachEpssComponent extends HomeWidgetBase {
 
   protected readonly detailLoading = computed(() => this.detailData.isLoading());
   protected readonly detailError = computed(() => (this.detailData.error() as Error | undefined)?.message);
-
-  // the details of a CVE (the dialog behind the CVSS tag): only for CVE ids, and only when the CVE details are enabled
-  protected hasCveDetails(vulnerabilityId: string): boolean {
-    return (
-      this.mainAppInitService.backendSettingsDto().isCveDetailsEnabled &&
-      vulnerabilityId.trim().toUpperCase().startsWith('CVE-')
-    );
-  }
-
-  // the label of the tag of the tables for the id (the same pipe), or '': 'EPSS 46%'; 'KEV', 'EUVD' or 'KEV/EUVD'
-  protected tagLabel(vulnerabilityId: string, source: VulnerabilityTagSource): string {
-    return (
-      this.vulnerabilityTags
-        .transform(vulnerabilityId, this.cveEnrichmentState.byId(), false)
-        .find((x) => x.source === source)?.label ?? ''
-    );
-  }
 
   protected severityColor(severityId: number): string {
     return SeverityUtils.getCssColor(severityId);

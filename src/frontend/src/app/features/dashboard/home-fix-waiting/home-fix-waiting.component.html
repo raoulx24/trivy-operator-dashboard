@@ -135,22 +135,14 @@
                 @case ('id') {
                   <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span class="font-semibold break-all">{{ g.name }}</span>
+                    <app-vulnerability-details-button [vulnerabilityId]="g.name" />
                     <p-tag
                       class="text-xs"
                       [rounded]="true"
                       [style]="worstSeverity(g) | severityCssStyleById: 1"
                       [value]="worstSeverity(g) | severityNameById"
                     />
-                    @if (hasCveDetails(g.name)) {
-                      <app-vulnerability-score-tag label="CVSS" source="cveDetails" [vulnerabilityId]="g.name" />
-                    }
-                    @let epss = tagLabel(g.name, 'epss');
-                    @if (epss) {
-                      <app-vulnerability-score-tag source="epss" [label]="epss" [vulnerabilityId]="g.name" />
-                    }
-                    @if (isKnownExploited(g)) {
-                      <app-home-exploit-tag [vulnerabilityId]="g.name" />
-                    }
+                    <app-vulnerability-chips [isKnownExploited]="isKnownExploited(g)" [vulnerabilityId]="g.name" />
                   </span>
                   @if (g.rows[0]?.title; as title) {
                     <span class="text-xs tod-text-muted-color line-clamp-3" [todPopover]="title">{{ title }}</span>

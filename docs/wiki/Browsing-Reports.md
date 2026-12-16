@@ -97,6 +97,7 @@ The compliance page is a single table of the **controls** of one spec (CIS, NSA,
 ## See also
 
 - [Comparing Reports](Comparing-Reports) and [Image Overview](Image-Overview): the **Compare with...** and **Image overview** buttons.
+- [Vulnerability Overview](Vulnerability-Overview): opened from the **(i)** button of a vulnerability id, or from its **KEV/EUVD** and **EPSS** chips.
 - [SBOM Reports](SBOM-Reports): the one report kind that is a table and a graph.
 - [History](History): how the vulnerability snapshots change over time.
 

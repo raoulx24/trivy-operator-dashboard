@@ -651,7 +651,7 @@ p-tag.border-primary-color {
   line-height: 1.2;
 }
 
-// a tag that opens something (CVSS / EPSS / KEV/EUVD dialogs, the Trivy page): outlined, in the color of the text around
+// a tag that opens something (the overview of a vulnerability, the Trivy page): outlined, in the color of the text around
 // it (currentColor), so it reads as clickable the same way on a plain, hovered or selected row, in light and dark mode;
 // the filled tags (severity, ...) are labels only. Small enough for a 39px table row (id + one line of tags).
 .tod-score-tag,
@@ -710,8 +710,18 @@ p-tag.border-primary-color {
     font-size: 0.55rem;
   }
 
-  // a tag with nothing behind it (e.g. no Trivy page): dimmed, dashed, no hover effect
-  &.tod-score-tag-disabled,
+  // known exploited: filled, in the colors of the warn p-tag (the KEV/EUVD tag of the images), as it must stand out; the
+  // border and the lift still say that it is clickable
+  &.tod-score-tag-exploited {
+    background: var(--p-tag-warn-background);
+    color: var(--p-tag-warn-color);
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 15%, var(--p-tag-warn-background));
+    }
+  }
+
+  // a pill with nothing behind it: dimmed, dashed, no hover effect
   &.tod-pill-button-disabled {
     border-style: dashed;
     box-shadow: none;

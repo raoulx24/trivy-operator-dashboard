@@ -11,7 +11,7 @@
         [class.hidden]="!!toolbarTemplate() && !isWordmarkHidden()"
         [class.sm:hidden]="!toolbarTemplate()"
       >
-        <app-logo style="cursor: pointer" (click)="router.navigate(['/'])" />
+        <app-logo />
       </span>
       <!-- the name of the app as a wordmark in two lines: Trivy Operator (the product it is for, not ours) smaller and
            muted, and under it, at full size, Dashboard (the app itself), animated, with the shield after it (see

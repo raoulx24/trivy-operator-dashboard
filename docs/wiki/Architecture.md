@@ -51,7 +51,7 @@ Which one runs is decided **at start-up**, from the Helm values, **per report ki
 | History, Home widgets | Yes | **No** | **No** |
 | Scan On Demand | Yes | **No** | **No** |
 | Image Updates, CVE enrichment (KEV, EPSS, EUVD) | Yes | **No** | **No** |
-| CVE details (the CVSS dialog) | Yes | Yes, for the CVEs of the reports read | Yes, same |
+| CVE details (the Public record of the [Vulnerability overview](Vulnerability-Overview)) | Yes | Yes, for the CVEs of the reports read | Yes, same |
 | End of life | Yes | Registered, but it has no subjects, because only the watch pipeline collects them | Same |
 | The tables, SBOM, comparison, export | Yes | Yes | Yes (kinds with files only) |
 

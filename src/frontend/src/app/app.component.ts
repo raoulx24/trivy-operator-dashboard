@@ -17,12 +17,11 @@ import { ToastModule } from '@openng/optimus-ui/toast';
 import { NavMenuComponent } from '@core/layout/nav-menu/nav-menu.component';
 import { CurrentPageService } from '@core/services/current-page.service';
 import { NavBarVisibilityService } from '@core/services/nav-bar-visibility.service';
-import { VulnerabilityTagDialogsComponent } from '@shared/ui/vulnerability-tag-dialogs/vulnerability-tag-dialogs.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ToastModule, NavMenuComponent, RouterOutlet, VulnerabilityTagDialogsComponent],
+  imports: [ToastModule, NavMenuComponent, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
 })

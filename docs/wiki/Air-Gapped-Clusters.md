@@ -8,7 +8,7 @@
 |---|---|---|
 | **Reports, History, SBOMs, Compare, Home** | Nothing outside the cluster | Works fully |
 | **CVE enrichment** (KEV, EPSS, EUVD) | `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` | No exploited tags, no EPSS chips; the *Known exploited* and *Reach vs EPSS* widgets have nothing to show |
-| **CVE details** | `cveawg.mitre.org` or `services.nvd.nist.gov` | No CVSS chip or details dialog |
+| **CVE details** | `cveawg.mitre.org` or `services.nvd.nist.gov` | No Public record in the [Vulnerability overview](Vulnerability-Overview) (its cluster part needs no outbound call) |
 | **End of life** | `endoflife.date` | No OS support tags, no *Base OS status* data |
 | **Image updates** | The registries of your images | No update checks; the Updates page and widget have nothing to show |
 | **Version check** | `api.github.com` | The About page cannot say whether a newer release exists |

@@ -10,6 +10,7 @@
 - [Browsing Reports](Browsing-Reports)
   - [Comparing Reports](Comparing-Reports)
   - [Image Overview](Image-Overview)
+  - [Vulnerability Overview](Vulnerability-Overview)
 - [SBOM Reports](SBOM-Reports)
 - [Watchers, Alerts and Settings](Watchers-Alerts-and-Settings)
 

@@ -138,30 +138,17 @@
                   >
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span class="font-medium break-all">{{ item.vulnerabilityId }}</span>
+                      <app-vulnerability-details-button [vulnerabilityId]="item.vulnerabilityId" />
                       <p-tag
                         class="text-xs"
                         [rounded]="true"
                         [style]="item.severityId | severityCssStyleById: 1"
                         [value]="item.severityId | severityNameById"
                       />
-                      @if (hasCveDetails(item.vulnerabilityId)) {
-                        <app-vulnerability-score-tag
-                          label="CVSS"
-                          source="cveDetails"
-                          [vulnerabilityId]="item.vulnerabilityId"
-                        />
-                      }
-                      @let epss = tagLabel(item.vulnerabilityId, 'epss');
-                      @if (epss) {
-                        <app-vulnerability-score-tag
-                          source="epss"
-                          [label]="epss"
-                          [vulnerabilityId]="item.vulnerabilityId"
-                        />
-                      }
-                      @if (item.isKnownExploited || tagLabel(item.vulnerabilityId, 'exploited')) {
-                        <app-home-exploit-tag [vulnerabilityId]="item.vulnerabilityId" />
-                      }
+                      <app-vulnerability-chips
+                        [isKnownExploited]="item.isKnownExploited"
+                        [vulnerabilityId]="item.vulnerabilityId"
+                      />
                     </span>
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tod-text-muted-color">
                       <span>{{ item.images }} {{ item.images === 1 ? 'image' : 'images' }}</span>
@@ -187,7 +174,10 @@
             <div class="relative h-full">
               <div class="absolute inset-0 overflow-auto flex flex-col gap-2 text-sm">
                 @if (active(); as a) {
-                  <span class="font-semibold break-all">{{ a.vulnerabilityId }}</span>
+                  <span class="flex flex-wrap items-center gap-x-2">
+                    <span class="font-semibold break-all">{{ a.vulnerabilityId }}</span>
+                    <app-vulnerability-details-button [vulnerabilityId]="a.vulnerabilityId" />
+                  </span>
                   @if (detailError(); as error) {
                     <span class="home-widget-error">Error: {{ error }}</span>
                   } @else if (detail(); as d) {

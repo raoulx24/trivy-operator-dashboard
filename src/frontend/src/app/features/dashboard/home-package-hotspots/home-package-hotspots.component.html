@@ -193,30 +193,17 @@
                     >
                       <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span class="font-medium break-all">{{ id.vulnerabilityId }}</span>
+                        <app-vulnerability-details-button [vulnerabilityId]="id.vulnerabilityId" />
                         <p-tag
                           class="text-xs"
                           [rounded]="true"
                           [style]="id.severityId | severityCssStyleById: 1"
                           [value]="id.severityId | severityNameById"
                         />
-                        @if (hasCveDetails(id.vulnerabilityId)) {
-                          <app-vulnerability-score-tag
-                            label="CVSS"
-                            source="cveDetails"
-                            [vulnerabilityId]="id.vulnerabilityId"
-                          />
-                        }
-                        @let epss = tagLabel(id.vulnerabilityId, 'epss');
-                        @if (epss) {
-                          <app-vulnerability-score-tag
-                            source="epss"
-                            [label]="epss"
-                            [vulnerabilityId]="id.vulnerabilityId"
-                          />
-                        }
-                        @if (id.isKnownExploited || tagLabel(id.vulnerabilityId, 'exploited')) {
-                          <app-home-exploit-tag [vulnerabilityId]="id.vulnerabilityId" />
-                        }
+                        <app-vulnerability-chips
+                          [isKnownExploited]="id.isKnownExploited"
+                          [vulnerabilityId]="id.vulnerabilityId"
+                        />
                       </span>
 
                       <!-- the rows have a fixed height, so the room of three lines is always taken -->

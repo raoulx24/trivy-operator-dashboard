@@ -21,8 +21,6 @@ import { forkJoin, map } from 'rxjs';
 import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerability-dto';
 import { HomeNewVulnerabilityDetailDto } from '@api/models/home-new-vulnerability-detail-dto';
 import { HomeService } from '@api/services/home.service';
-import { MainAppInitService } from '@core/services/main-app-init.service';
-import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.service';
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
@@ -41,9 +39,8 @@ import {
 } from '@shared/ui/stacked-bar-chart/stacked-bar-chart.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
-import { VulnerabilityTagSource } from '@shared/ui/trivy-table/trivy-table.types';
-import { VulnerabilityTagsPipe } from '@shared/ui/trivy-table/vulnerability-tags.pipe';
-import { VulnerabilityScoreTagComponent } from '@shared/ui/vulnerability-score-tag/vulnerability-score-tag.component';
+import { VulnerabilityChipsComponent } from '@shared/ui/vulnerability-chips/vulnerability-chips.component';
+import { VulnerabilityDetailsButtonComponent } from '@shared/ui/vulnerability-chips/vulnerability-details-button.component';
 
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
@@ -65,7 +62,6 @@ import {
   sortTitleOf,
 } from '../home-list-sort/home-list-sort';
 import { HomeDaySelectComponent, dayOptionsOf } from '../home-pivot/home-day-select.component';
-import { HomeExploitTagComponent } from '../home-pivot/home-exploit-tag.component';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeNodeFiltersComponent } from '../home-pivot/home-node-filters.component';
 import {
@@ -114,11 +110,11 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
     ChartTipDirective,
     PercentPipe,
     TrivyTableDialogComponent,
-    HomeExploitTagComponent,
     HomeSelectedNodesComponent,
     HomeNodeFiltersComponent,
     HomeDaySelectComponent,
-    VulnerabilityScoreTagComponent,
+    VulnerabilityChipsComponent,
+    VulnerabilityDetailsButtonComponent,
     SeverityCssStyleByIdPipe,
     SeverityNameByIdPipe,
   ],
@@ -148,7 +144,7 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
     ],
     tips: [
       `Collapsed: the 5 rows that reach the most images; click one to expand on it.`,
-      `The CVSS, EPSS and KEV / EUVD tags open their details.`,
+      `The (i) button opens the overview of a vulnerability; its KEV / EUVD and EPSS chips open it at Exploitation.`,
     ],
   };
 
@@ -158,12 +154,8 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   protected readonly expandedHeight = '50.5rem';
 
   private readonly homeService = inject(HomeService);
-  private readonly mainAppInitService = inject(MainAppInitService);
-  private readonly cveEnrichmentState = inject(CveEnrichmentStateService);
   private readonly imageUpdates = inject(ImageUpdatesStateService);
   private readonly imageHistory = inject(HomeImageHistoryService);
-  // the tags of the vulnerability id cell of the tables: here the labels of its EPSS and exploited ones
-  private readonly vulnerabilityTags = new VulnerabilityTagsPipe();
 
   hint = input<string>('');
   // the start of the window (ISO, UTC)
@@ -565,7 +557,6 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   constructor() {
     super();
 
-    this.cveEnrichmentState.ensureLoaded();
     this.imageUpdates.ensureLoaded();
 
     // the width of the collapsed widget (what is measured while it is expanded is not kept)
@@ -794,25 +785,6 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
   protected clearAllFilters(): void {
     this.clearFilters();
     this.selectedDay.set(null);
-  }
-
-  // the details of a CVE (the dialog behind the CVSS tag of a vulnerability id): only for CVE ids, and only when the
-  // CVE details are enabled
-  protected hasCveDetails(vulnerabilityId: string): boolean {
-    return (
-      this.mainAppInitService.backendSettingsDto().isCveDetailsEnabled &&
-      vulnerabilityId.trim().toUpperCase().startsWith('CVE-')
-    );
-  }
-
-  // the label of the tag of the tables for the id (the same pipe), or '': 'EPSS 46%'; 'KEV', 'EUVD' or 'KEV/EUVD' for the
-  // known exploited catalogs listing the CVE
-  protected tagLabel(vulnerabilityId: string, source: VulnerabilityTagSource): string {
-    return (
-      this.vulnerabilityTags
-        .transform(vulnerabilityId, this.cveEnrichmentState.byId(), false)
-        .find((x) => x.source === source)?.label ?? ''
-    );
   }
 
   // the UTC day of a date, or '-'

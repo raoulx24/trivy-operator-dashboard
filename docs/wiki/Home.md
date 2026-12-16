@@ -15,6 +15,7 @@
 - **Every Trivy report, browsable.** Vulnerabilities, exposed secrets, config audit, RBAC, infra assessment, compliance and SBOM, with filters, sorting, CSV export and side-by-side [comparison](Comparing-Reports).
 - **Memory of the past.** [History](History) keeps snapshots of each image's vulnerabilities, so you can see what appeared, what disappeared, and when.
 - **One page per image.** The [Image overview](Image-Overview) gathers everything known about a single image in one place.
+- **One page per vulnerability.** The [Vulnerability overview](Vulnerability-Overview) does the same for a CVE: its packages, images and workloads, whether it is exploited, and its public record.
 - **A look at the registry.** [Image Updates](Image-Updates) tells you whether the tag you run was rebuilt, and whether newer tags exist.
 - **Scans on request.** [Scan On Demand](Scan-On-Demand) scans an image that is not running in the cluster, without ever running it.
 - **A sign-in, if you want one.** [Authentication](Authentication) uses any OpenID Connect provider.

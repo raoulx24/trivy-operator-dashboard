@@ -3393,6 +3393,36 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  '/api/vulnerability-overview/{vulnerabilityId}':
+    get:
+      tags:
+        - VulnerabilityOverview
+      operationId: GetVulnerabilityOverviewById
+      parameters:
+        - name: vulnerabilityId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VulnerabilityOverviewDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/vulnerability-reports:
     get:
       tags:
@@ -8374,6 +8404,114 @@ components:
         containerName:
           type: string
       additionalProperties: false
+    VulnerabilityOverviewDto:
+      type: object
+      properties:
+        isAvailable:
+          type: boolean
+        unavailableReason:
+          type: string
+          nullable: true
+        vulnerabilityId:
+          type: string
+        title:
+          type: string
+          nullable: true
+        link:
+          type: string
+          nullable: true
+        published:
+          type: string
+          format: date-time
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          nullable: true
+        severityId:
+          type: integer
+          format: int32
+          nullable: true
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/VulnerabilityOverviewPackageDto'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VulnerabilityOverviewImageDto'
+      additionalProperties: false
+    VulnerabilityOverviewFindingDto:
+      type: object
+      properties:
+        packageIndex:
+          type: integer
+          format: int32
+        installedVersions:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    VulnerabilityOverviewImageDto:
+      type: object
+      properties:
+        key:
+          type: string
+        digest:
+          type: string
+          nullable: true
+        registry:
+          type: string
+        name:
+          type: string
+        tag:
+          type: string
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/VulnerabilityOverviewFindingDto'
+        workloads:
+          type: array
+          items:
+            $ref: '#/components/schemas/VulnerabilityOverviewWorkloadDto'
+      additionalProperties: false
+    VulnerabilityOverviewPackageDto:
+      type: object
+      properties:
+        packageKey:
+          type: string
+        name:
+          type: string
+        severityId:
+          type: integer
+          format: int32
+        score:
+          type: number
+          format: double
+          nullable: true
+        fixedVersion:
+          type: string
+          nullable: true
+        firstSeen:
+          type: string
+          format: date-time
+          nullable: true
+        fixSince:
+          type: string
+          format: date-time
+          nullable: true
+      additionalProperties: false
+    VulnerabilityOverviewWorkloadDto:
+      type: object
+      properties:
+        namespaceName:
+          type: string
+          nullable: true
+        kind:
+          type: string
+        name:
+          type: string
+      additionalProperties: false
     VulnerabilityReportDenormalizedDto:
       type: object
       properties:
@@ -8895,6 +9033,7 @@ tags:
   - name: SbomReport
   - name: ScanOnDemand
   - name: Severities
+  - name: VulnerabilityOverview
   - name: VulnerabilityReports
   - name: VulnerabilityReportsHistory
   - name: WatcherStatus

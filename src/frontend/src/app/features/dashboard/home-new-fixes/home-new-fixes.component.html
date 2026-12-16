@@ -244,19 +244,14 @@
           {{ item.vulnerabilityId }}
         </button>
       }
+      <app-vulnerability-details-button [vulnerabilityId]="item.vulnerabilityId" />
       <p-tag
         class="text-xs"
         [rounded]="true"
         [style]="item.severityId | severityCssStyleById: 1"
         [value]="item.severityId | severityNameById"
       />
-      @if (hasCveDetails(item.vulnerabilityId)) {
-        <app-vulnerability-score-tag label="CVSS" source="cveDetails" [vulnerabilityId]="item.vulnerabilityId" />
-      }
-      <ng-container *ngTemplateOutlet="epssTag; context: { $implicit: item.vulnerabilityId }" />
-      <ng-container
-        *ngTemplateOutlet="exploitedTag; context: { $implicit: item.vulnerabilityId, known: item.isKnownExploited }"
-      />
+      <app-vulnerability-chips [isKnownExploited]="item.isKnownExploited" [vulnerabilityId]="item.vulnerabilityId" />
     </span>
 
     <!-- in the list the rows have a fixed height, so the room of three lines is always taken -->
@@ -273,22 +268,6 @@
       >
     </span>
   </div>
-</ng-template>
-
-<!-- the known exploited tag: KEV / EUVD / KEV/EUVD, as in the history widgets, that opens the dialog of KEV / EUVD; shown when the
-     CVE enrichment lists the id in one of them, or the report flags it -->
-<ng-template #exploitedTag let-id let-known="known">
-  @if (known || tagLabel(id, 'exploited')) {
-    <app-home-exploit-tag [vulnerabilityId]="id" />
-  }
-</ng-template>
-
-<!-- the EPSS tag, as in the tables (EPSS and the score, when the enrichment has one for the CVE), that opens its dialog -->
-<ng-template #epssTag let-id>
-  @let epss = tagLabel(id, 'epss');
-  @if (epss) {
-    <app-vulnerability-score-tag source="epss" [label]="epss" [vulnerabilityId]="id" />
-  }
 </ng-template>
 
 <!-- nothing to show: no fix appeared in the window (with the severities and namespaces of the filter) -->

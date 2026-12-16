@@ -17,6 +17,7 @@ using TrivyOperator.Dashboard.Api.ImageUpdates.Serializations;
 using TrivyOperator.Dashboard.Api.ScanOnDemand.Serializations;
 using TrivyOperator.Dashboard.Api.Serialization;
 using TrivyOperator.Dashboard.Api.Trivy.Serializations;
+using TrivyOperator.Dashboard.Api.VulnerabilityOverview.Serializations;
 using TrivyOperator.Dashboard.Application.Hosting.Options;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
@@ -195,6 +196,7 @@ public static class ApiServiceRegistrationExtensions
         options.TypeInfoResolverChain.Add(SbomReportApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(SeveritiesApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(ImageOverviewApiJsonContext.Default);
+        options.TypeInfoResolverChain.Add(VulnerabilityOverviewApiJsonContext.Default);
         options.TypeInfoResolverChain.Add(VulnerabilityReportsApiJsonContext.Default);
 
         options.Converters.Add(new DateTimeJsonConverter());
