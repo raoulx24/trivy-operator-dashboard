@@ -145,8 +145,9 @@ public sealed class EpssTimedHostedService(
 
             foreach (CveId id in batch)
             {
-                CveSourceResult<EpssScore> part = scores.TryGetValue(id, out EpssScore? score)
-                    ? CveSourceResult<EpssScore>.Ok(score, now) : CveSourceResult<EpssScore>.NotListed(now);
+                VulnerabilitySourceResult<EpssScore> part = scores.TryGetValue(id, out EpssScore? score)
+                    ? VulnerabilitySourceResult<EpssScore>.Ok(score, now)
+                    : VulnerabilitySourceResult<EpssScore>.NotListed(now);
 
                 infos.UpdatePart(
                     subjects,
@@ -184,7 +185,7 @@ public sealed class EpssTimedHostedService(
                 id,
                 info => info with
                 {
-                    Epss = CveSourceResult<EpssScore>.Failed(info.Epss, errorMessage, now),
+                    Epss = VulnerabilitySourceResult<EpssScore>.Failed(info.Epss, errorMessage, now),
                 }
             );
         }
@@ -192,14 +193,19 @@ public sealed class EpssTimedHostedService(
         return false;
     }
 
-    private static bool IsDue(CveSourceResult<EpssScore>? part, Timestamp now, TimeSpan entryTtl, TimeSpan errorTtl)
+    private static bool IsDue(
+        VulnerabilitySourceResult<EpssScore>? part,
+        Timestamp now,
+        TimeSpan entryTtl,
+        TimeSpan errorTtl
+    )
     {
         if (part is null)
         {
             return true;
         }
 
-        TimeSpan ttl = part.Status == CveSourceStatuses.Error ? errorTtl : entryTtl;
+        TimeSpan ttl = part.Status == VulnerabilitySourceStatuses.Error ? errorTtl : entryTtl;
 
         return now.Value >= part.FetchedAt.Value.Add(ttl);
     }

@@ -142,6 +142,12 @@ public static class TrivyDashboardConfigurationReader
     internal static string LoadCveDetailsProvider(this IConfiguration config) =>
         config.GetValue("CveDetails:Provider", CveDetailsProviders.CveOrg)!.Trim();
 
+    internal static bool LoadUseAdvisoryDetails(this IConfiguration config) =>
+        config.GetValue("AdvisoryDetails:Enabled", true);
+
+    internal static bool LoadAdvisoryDetailsAllowAnyId(this IConfiguration config) =>
+        config.GetValue("AdvisoryDetails:AllowAnyId", false);
+
     // VulnerabilityReport or ClusterVulnerabilityReport - the only sources of CVEs and OS info
     internal static bool LoadUseAnyVulnerabilityReport(this IConfiguration config)
     {

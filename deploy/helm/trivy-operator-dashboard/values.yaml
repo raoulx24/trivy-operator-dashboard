@@ -198,6 +198,15 @@ cveDetails:
     existingSecretKey: api-key                            # the key of the API key in existingSecret
     requestTimeoutInSeconds: 30
 
+# the public record of the vulnerability ids that are not CVEs (GHSA, GO, DLA...), from OSV.dev
+# each lookup sends the advisory id to OSV.dev (Google); disable it for air-gapped clusters
+advisoryDetails:
+  enabled: true
+  allowAnyId: false                                       # true: any id is proxied to OSV.dev, not only the ones in the reports
+  osv:
+    baseUrl: https://api.osv.dev/v1/vulns
+    requestTimeoutInSeconds: 30
+
 # scan an image on demand with a Trivy pod in a reserved namespace
 # the namespace is NOT created by the chart: create it first (and the service account / pull secret, if used)
 scanOnDemand:

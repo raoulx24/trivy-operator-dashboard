@@ -3,6 +3,42 @@ info:
   title: TrivyOperator.Dashboard
   version: '1.0'
 paths:
+  '/api/advisory-details/{id}':
+    get:
+      tags:
+        - AdvisoryDetails
+      operationId: GetAdvisoryDetailsById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisoryDetailsDto'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '404':
+          description: Not Found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Internal Server Error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /api/alerts:
     get:
       tags:
@@ -3853,6 +3889,75 @@ paths:
                 $ref: '#/components/schemas/ProblemDetails'
 components:
   schemas:
+    AdvisoryDetailsDto:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+        errorMessage:
+          type: string
+          nullable: true
+        fetchedAt:
+          type: string
+          format: date-time
+        summary:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        published:
+          type: string
+          format: date-time
+          nullable: true
+        lastModified:
+          type: string
+          format: date-time
+          nullable: true
+        withdrawn:
+          type: string
+          format: date-time
+          nullable: true
+        aliases:
+          type: array
+          items:
+            type: string
+          nullable: true
+        upstream:
+          type: array
+          items:
+            type: string
+          nullable: true
+        severityId:
+          type: integer
+          format: int32
+          nullable: true
+        severities:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdvisoryDetailsSeverityDto'
+          nullable: true
+        weaknesses:
+          type: array
+          items:
+            type: string
+          nullable: true
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/CveDetailsReferenceDto'
+          nullable: true
+      additionalProperties: false
+    AdvisoryDetailsSeverityDto:
+      type: object
+      properties:
+        type:
+          type: string
+        vector:
+          type: string
+      additionalProperties: false
     AlertDto:
       type: object
       properties:
@@ -3896,6 +4001,8 @@ components:
           type: integer
           format: int32
         isCveDetailsEnabled:
+          type: boolean
+        isAdvisoryDetailsEnabled:
           type: boolean
         isCveEnrichmentEnabled:
           type: boolean
@@ -9008,6 +9115,7 @@ components:
           format: int64
       additionalProperties: false
 tags:
+  - name: AdvisoryDetails
   - name: Alerts
   - name: AppVersions
   - name: BackendSettings

@@ -11,7 +11,7 @@
 | **The cluster** | The dashboard trusts the Kubernetes API and the reports Trivy Operator writes. A user who can write reports in the cluster controls what the dashboard shows |
 | **The users** | With sign-in **off**: everyone who can open the URL. With sign-in **on**: everyone the identity provider lets in. **All of them are equal**: no roles, no per-namespace views |
 | **The ingress** | Trusted to terminate TLS and to set the `X-Forwarded-*` headers. Tell the dashboard which proxies those are (below) |
-| **The outside services** | CISA, FIRST, ENISA, CVE.org or NVD, endoflife.date, GitHub, and the registries you check. The dashboard calls them; they never call it |
+| **The outside services** | CISA, FIRST, ENISA, CVE.org or NVD, OSV.dev, endoflife.date, GitHub, and the registries you check. The dashboard calls them; they never call it |
 
 ## What it can touch in the cluster
 
@@ -100,6 +100,7 @@ Only the dashboard pod makes outbound calls, and only the features you leave on:
 |---|---|---|
 | `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` | CVE enrichment | `cveEnrichment.enabled` |
 | `cveawg.mitre.org` or `services.nvd.nist.gov` | CVE details | `cveDetails.enabled` |
+| `api.osv.dev` | Advisory details | `advisoryDetails.enabled` |
 | `endoflife.date` | End of life | `endOfLife.enabled` |
 | `api.github.com` | The "is there a new version" check | `gitHub.serverCheckForUpdates` |
 | The registries of your images | Image updates | `imageUpdates.enabled` |

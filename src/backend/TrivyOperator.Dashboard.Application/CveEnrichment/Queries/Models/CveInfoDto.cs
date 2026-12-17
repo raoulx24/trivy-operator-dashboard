@@ -90,7 +90,7 @@ public static class CveInfoDtoExtensions
             info?.Euvd?.ToEuvdResultDto() ?? EuvdResultDto.NotProcessed
         );
 
-    public static KevResultDto ToKevResultDto(this CveSourceResult<KevEntry> result) =>
+    public static KevResultDto ToKevResultDto(this VulnerabilitySourceResult<KevEntry> result) =>
         new(
             result.Status.Value,
             result.ErrorMessage,
@@ -101,7 +101,7 @@ public static class CveInfoDtoExtensions
             result.Data?.RequiredAction
         );
 
-    public static EpssResultDto ToEpssResultDto(this CveSourceResult<EpssScore> result) =>
+    public static EpssResultDto ToEpssResultDto(this VulnerabilitySourceResult<EpssScore> result) =>
         new(
             result.Status.Value,
             result.ErrorMessage,
@@ -111,7 +111,7 @@ public static class CveInfoDtoExtensions
             result.Data?.Date
         );
 
-    public static EuvdResultDto ToEuvdResultDto(this CveSourceResult<EuvdEntry> result) =>
+    public static EuvdResultDto ToEuvdResultDto(this VulnerabilitySourceResult<EuvdEntry> result) =>
         new(
             result.Status.Value,
             result.ErrorMessage,

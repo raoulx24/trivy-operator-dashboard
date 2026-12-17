@@ -398,11 +398,40 @@ const vulnerabilityIds = distinct([
   ...rawOf('vulnerability-reports_grouped-by-image').flatMap((x) => x.details.map((d) => d.vulnerabilityId)),
   ...vulnerabilities.map((x) => x.vulnerabilityId),
   ...Object.values(snapshots).flatMap((list) => list.flatMap((x) => x.details.map((d) => d.vulnerabilityId))),
-]);
-// the CVE details are not recorded (the demo answers one made-up record for every id); the ids keep the enrichment to
-// what the demo shows
-write('vulnerability-ids', JSON.stringify(vulnerabilityIds.filter(Boolean)));
+  ...rawOf('cluster-vulnerability-reports_denormalized').map((x) => x.vulnerabilityId),
+]).filter(Boolean);
+// the ids keep the enrichment, the overviews and the public records to what the demo shows
+write('vulnerability-ids', JSON.stringify(vulnerabilityIds));
 await record('api/cve-enrichment');
+
+// per id: its overview (what the cluster has), then its public record: CVE details for a CVE, advisory details (OSV.dev)
+// for another id; a Debian TEMP- id has none (the server answers 404 without asking). A few requests at a time: the
+// public records are asked by the server to CVE.org / OSV.dev, one call per id, and the answers stay in its cache
+const isCve = (id) => id.toUpperCase().startsWith('CVE-');
+const hasAdvisoryRecord = (id) => !isCve(id) && !id.toUpperCase().startsWith('TEMP-');
+// an id the server fails on (e.g. the outside service is down) is left out and counted, not the end of the recording
+const PER_ID_CONCURRENCY = 4;
+async function recordPerId(apiPath, ids, name) {
+  const map = {};
+  const failed = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < ids.length) {
+      const id = ids[next++];
+      try {
+        map[id] = await getOrNull(`${apiPath}/${encodeURIComponent(id)}`);
+      } catch (error) {
+        failed.push(`${id}: ${error.message}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: PER_ID_CONCURRENCY }, worker));
+  writeMap(name, map);
+  if (failed.length) console.warn(`  ${failed.length} failed, left out:\n    ${failed.slice(0, 10).join('\n    ')}`);
+}
+await recordPerId('api/vulnerability-overview', vulnerabilityIds, 'vulnerability-overview');
+await recordPerId('api/cve-details', vulnerabilityIds.filter(isCve), 'cve-details');
+await recordPerId('api/advisory-details', vulnerabilityIds.filter(hasAdvisoryRecord), 'advisory-details');
 
 // scan on demand: the scans, and the result of each scanned digest (kept or not by the sanitizer)
 const scans = await record('api/scan-on-demand/scans');

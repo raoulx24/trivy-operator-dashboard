@@ -33,7 +33,7 @@ public sealed record CveDetailsReferenceDto(string Url, IReadOnlyList<string> Ta
 
 public static class CveDetailsDtoExtensions
 {
-    public static CveDetailsDto ToCveDetailsDto(this CveSourceResult<CveDetailsInfo> result, CveId id)
+    public static CveDetailsDto ToCveDetailsDto(this VulnerabilitySourceResult<CveDetailsInfo> result, CveId id)
     {
         CveDetailsInfo? info = result.Data;
 

@@ -1,6 +1,6 @@
 # Air-Gapped Clusters
 
-> **TL;DR** The dashboard works without internet, because its core job (reading Trivy Operator's reports from the cluster) needs none. Five **optional** features call public services; in a closed network switch them off, point them at internal mirrors, or let them through an outbound **proxy** (if Trivy can fetch its database, you probably have one). Otherwise they retry and fill the log with warnings. The page itself loads **nothing** from the internet. You also have to bring in the **images** the chart uses.
+> **TL;DR** The dashboard works without internet, because its core job (reading Trivy Operator's reports from the cluster) needs none. Six **optional** features call public services; in a closed network switch them off, point them at internal mirrors, or let them through an outbound **proxy** (if Trivy can fetch its database, you probably have one). Otherwise they retry and fill the log with warnings. The page itself loads **nothing** from the internet. You also have to bring in the **images** the chart uses.
 
 ## What needs the internet, and what does not
 
@@ -8,7 +8,8 @@
 |---|---|---|
 | **Reports, History, SBOMs, Compare, Home** | Nothing outside the cluster | Works fully |
 | **CVE enrichment** (KEV, EPSS, EUVD) | `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` | No exploited tags, no EPSS chips; the *Known exploited* and *Reach vs EPSS* widgets have nothing to show |
-| **CVE details** | `cveawg.mitre.org` or `services.nvd.nist.gov` | No Public record in the [Vulnerability overview](Vulnerability-Overview) (its cluster part needs no outbound call) |
+| **CVE details** | `cveawg.mitre.org` or `services.nvd.nist.gov` | No Public record of a CVE in the [Vulnerability overview](Vulnerability-Overview) (its cluster part needs no outbound call) |
+| **Advisory details** | `api.osv.dev` | No Public record of the ids that are not CVEs (GHSA, GO, DLA...) |
 | **End of life** | `endoflife.date` | No OS support tags, no *Base OS status* data |
 | **Image updates** | The registries of your images | No update checks; the Updates page and widget have nothing to show |
 | **Version check** | `api.github.com` | The About page cannot say whether a newer release exists |
@@ -23,6 +24,8 @@ cveEnrichment:
   enabled: false
 cveDetails:
   enabled: false
+advisoryDetails:
+  enabled: false
 endOfLife:
   enabled: false
 imageUpdates:
@@ -31,7 +34,7 @@ gitHub:
   serverCheckForUpdates: false
 ```
 
-This is the simplest, and it is what most closed clusters want. Switch off **all five**: a feature left on does not fail loudly, it retries (after its error TTL, 15 to 30 minutes) and logs a warning each time, and its widgets stay empty or show an error status in **Data health**.
+This is the simplest, and it is what most closed clusters want. Switch off **all six**: a feature left on does not fail loudly, it retries (after its error TTL, 15 to 30 minutes) and logs a warning each time, and its widgets stay empty or show an error status in **Data health**.
 
 ## Option 2: internal mirrors
 
@@ -43,6 +46,7 @@ If you can host a copy, keep the feature and change its address:
 | `cveEnrichment.epss.baseUrl` | `https://api.first.org/data/v1` | An internal service that answers the same API |
 | `cveEnrichment.euvd.baseUrl` | `https://euvdservices.enisa.europa.eu/api` | The same |
 | `cveDetails.cveOrg.baseUrl`, `cveDetails.nvd.baseUrl` | the provider APIs | The same |
+| `advisoryDetails.osv.baseUrl` | `https://api.osv.dev/v1/vulns` | The same |
 | `endOfLife.baseUrl` | `https://endoflife.date/api/v1` | An internal copy that serves the same API (endoflife.date can be self-hosted) |
 | `imageUpdates.registryMappings` | `{}` | Your proxy or pull-through cache, e.g. `docker.io: harbor.local/v2/dockerhub-proxy` ([Image Updates](Image-Updates)) |
 
@@ -64,7 +68,7 @@ extraEnvValues:
 
 Two cautions. **`NO_PROXY` matters as much as the proxy**: the dashboard also talks to the Kubernetes API, to registries inside your network and to Valkey, and none of those should go through the proxy; list the API server address, your cluster domains and your internal registries. And it **should work**, in theory, and was not thoroughly tested: the .NET default is to read those variables and the application sets no proxy of its own, so try it on one pod and watch **Data health**.
 
-And a question worth asking before you decide: **how does Trivy get its own vulnerability database?** Trivy Operator's scans download the database (and the Java one) from a public registry. A cluster that can scan today already has an answer, a proxy or an internal mirror of those registries, and the dashboard's few calls can almost certainly use the same door. It is usually easier to extend an existing allow-list by five hosts than to run five mirrors.
+And a question worth asking before you decide: **how does Trivy get its own vulnerability database?** Trivy Operator's scans download the database (and the Java one) from a public registry. A cluster that can scan today already has an answer, a proxy or an internal mirror of those registries, and the dashboard's few calls can almost certainly use the same door. It is usually easier to extend an existing allow-list by a few hosts than to run a mirror for each.
 
 ## The images you have to bring in
 

@@ -19,7 +19,7 @@ flowchart LR
 - **Dashboard pod.** A .NET backend. It holds the reports in memory ([Watchers and Cache](Watchers-and-Cache)), computes everything the pages show, and runs the background jobs ([Image Updates](Image-Updates), [CVE Enrichment and End of Life](CVE-Enrichment-and-End-of-Life)).
 - **Kubernetes API.** Read-only: get, list and watch on the Trivy resources. The one write is the short-lived pod of [Scan On Demand](Scan-On-Demand) ([Security Model](Security-Model#what-it-can-touch-in-the-cluster)).
 - **Valkey.** [History](History), scan results, and the digest lifetimes. Without it, those features are off.
-- **Optional outside calls.** Five features, all with switches ([Air-Gapped Clusters](Air-Gapped-Clusters)).
+- **Optional outside calls.** Six features, all with switches ([Air-Gapped Clusters](Air-Gapped-Clusters)).
 
 ## What lives where
 
@@ -28,7 +28,7 @@ flowchart LR
 | Trivy reports | Memory, compressed (a slim entry plus a details blob) | Rebuilt by the first list of each watcher |
 | History snapshots, scan results, digest lifetimes | Valkey | Kept, if the sidecar has a volume |
 | Sessions, alerts, watcher states | Memory | Lost: users sign in again, alerts reappear if still red |
-| Namespaces, CVE details, on-request data | Expiring caches in memory | Reloaded on demand |
+| Namespaces, CVE and advisory details, on-request data | Expiring caches in memory | Reloaded on demand |
 | Table layouts, filters | The user's browser | Kept there |
 
 A report's life, short: a change in the cluster becomes an event, goes through a bounded queue to one dispatcher, and the stages update the store, history, metrics, alerts and the subject lists of the other features. Details in [Watchers and Cache](Watchers-and-Cache#the-pipeline).
@@ -51,7 +51,7 @@ Which one runs is decided **at start-up**, from the Helm values, **per report ki
 | History, Home widgets | Yes | **No** | **No** |
 | Scan On Demand | Yes | **No** | **No** |
 | Image Updates, CVE enrichment (KEV, EPSS, EUVD) | Yes | **No** | **No** |
-| CVE details (the Public record of the [Vulnerability overview](Vulnerability-Overview)) | Yes | Yes, for the CVEs of the reports read | Yes, same |
+| CVE and advisory details (the Public record of the [Vulnerability overview](Vulnerability-Overview)) | Yes | Yes, for the ids of the reports read | Yes, same |
 | End of life | Yes | Registered, but it has no subjects, because only the watch pipeline collects them | Same |
 | The tables, SBOM, comparison, export | Yes | Yes | Yes (kinds with files only) |
 

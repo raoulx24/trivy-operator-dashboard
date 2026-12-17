@@ -37,7 +37,7 @@ Not in the normal mode. `useDefaultContext: false` reads other contexts on reque
 No. Memory, sessions, alerts and scan processing live in the pod, so two replicas would hold two separate copies. [Watchers and Cache](Watchers-and-Cache#consequences-worth-knowing).
 
 **Does it need the internet?**
-The core does not. Five optional features call public services (CVE enrichment, CVE details, end of life, image updates, the version check); switch them off in a closed cluster. [Air-Gapped Clusters](Air-Gapped-Clusters).
+The core does not. Six optional features call public services (CVE enrichment, CVE details, advisory details, end of life, image updates, the version check); switch them off in a closed cluster. [Air-Gapped Clusters](Air-Gapped-Clusters).
 
 **Does it send my data anywhere?**
 No reports leave the cluster. The outside calls carry CVE ids, OS names and image names and tags. [Security Model](Security-Model#the-outside-world).

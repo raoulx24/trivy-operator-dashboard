@@ -868,13 +868,33 @@ const keptHistoryDigests = new Set();
   );
 }
 
-// the enrichment of the ids the demo shows (the CVE details are made up in the browser)
-{
-  const ids = new Set(readRaw('vulnerability-ids').map((x) => x.toUpperCase()));
-  put(
-    'cve-enrichment',
-    readRaw('cve-enrichment').filter((x) => ids.has(x.cveId.toUpperCase())),
-  );
+// the enrichment of the ids the demo shows
+const shownVulnerabilityIds = new Set(readRaw('vulnerability-ids').map((x) => x.toUpperCase()));
+put(
+  'cve-enrichment',
+  readRaw('cve-enrichment').filter((x) => shownVulnerabilityIds.has(x.cveId.toUpperCase())),
+);
+
+// the public records (CVE.org / NVD, OSV.dev) of the ids the demo shows: public text, so kept as recorded (no renames,
+// see PUBLIC_RECORD_FIXTURES); only the found ones, and one that matches a leak pattern (a word of a private name
+// that is also in a public text) is left out, as if not found, and listed
+// the sources whose licence does not allow a copy in the demo: Chainguard (CC BY-NC-ND 4.0); their ids answer "not
+// found", as an id OSV.dev does not have
+const NOT_REPUBLISHED_PREFIXES = ['CGA-'];
+const PUBLIC_RECORD_FIXTURES = new Set(['cve-details', 'advisory-details']);
+for (const name of PUBLIC_RECORD_FIXTURES) {
+  const left = [];
+  const kept = Object.entries(readRaw(name)).filter(([id, value]) => {
+    if (!value || value.status !== 'Ok' || !shownVulnerabilityIds.has(id.toUpperCase())) return false;
+    if (NOT_REPUBLISHED_PREFIXES.some((prefix) => id.toUpperCase().startsWith(prefix))) return false;
+    const text = JSON.stringify(value);
+    const leaks = config.leakPatterns.some((pattern) => pattern.test(text));
+    if (leaks) left.push(id);
+    return !leaks;
+  });
+  // keyed in capitals: the server takes an id in any case (the routes ask so)
+  putMap(name, Object.fromEntries(kept.map(([id, value]) => [id.toUpperCase(), value])));
+  if (left.length) console.log(`${name}: ${left.length} left out (leak patterns): ${left.join(', ')}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1154,6 +1174,41 @@ passThrough(
   put('infra-assessment-reports_active-namespaces', ['kube-system']);
 }
 
+// the overview of every id the demo shows (keyed in capitals, as the public records below): the images of the kept vulnerability reports (a cluster scoped one,
+// Kubernetes itself, by the uid of its kept report) with their kept workloads; the packages that no kept image has go, and the findings' indexes follow.
+// The severity is the one of the first package left (the most severe first)
+{
+  const keptClusterUids = new Set(fixtures.get('cluster-vulnerability-reports').map((x) => x.uid));
+  const reportDigests = new Set(fixtures.get('vulnerability-reports_grouped-by-image').map((x) => x.digest));
+  const isKeptImage = (image) => (image.digest ? reportDigests.has(image.digest) : keptClusterUids.has(image.key));
+  const isKeptWorkload = (x) => !x.namespaceName || isKeptResource(x.namespaceName, x.name);
+  const trimmed = (overview) => {
+    const images = overview.images
+      .filter(isKeptImage)
+      .map((image) => ({ ...image, workloads: image.workloads.filter(isKeptWorkload) }));
+    const used = [...new Set(images.flatMap((x) => x.findings.map((f) => f.packageIndex)))].sort((a, b) => a - b);
+    const newIndex = new Map(used.map((old, index) => [old, index]));
+    const packages = used.map((old) => overview.packages[old]);
+    return {
+      ...overview,
+      severityId: packages[0]?.severityId ?? null,
+      packages,
+      images: images.map((image) => ({
+        ...image,
+        findings: image.findings.map((f) => ({ ...f, packageIndex: newIndex.get(f.packageIndex) })),
+      })),
+    };
+  };
+  putMap(
+    'vulnerability-overview',
+    Object.fromEntries(
+      Object.entries(readRaw('vulnerability-overview'))
+        .filter(([id, value]) => value && shownVulnerabilityIds.has(id.toUpperCase()))
+        .map(([id, value]) => [id.toUpperCase(), trimmed(value)]),
+    ),
+  );
+}
+
 // scan on demand: on, with the scans of the kept images and their results; the demo refuses new scans (the routes)
 {
   const scans = readRaw('scan-on-demand_scans').filter(
@@ -1169,6 +1224,9 @@ passThrough(
     ...readRaw('backend-settings'),
     isScanOnDemandEnabled: true,
     scanOnDemandUnavailableReason: null,
+    // the public records are recorded: on, whatever the recording says
+    isCveDetailsEnabled: true,
+    isAdvisoryDetailsEnabled: true,
   });
 }
 // the watchers' event counts: recorded for the whole cluster, so out of proportion with the demo's reports. Each is the
@@ -1265,6 +1323,7 @@ const REGISTRY_PAIRS = [
   ['imageRegistry', 'imageNameAndTag'],
   ['imageRegistry', 'imageName'],
   ['lastImageRegistry', 'lastImageNameAndTag'],
+  ['registry', 'name'], // the images of a vulnerability overview
 ];
 
 // an item of a dropped namespace (a workload, a resource, a row): by its namespace field
@@ -1327,7 +1386,7 @@ const sizes = [];
 // a map in parts: '<name>/index.json' = { shards }, '<name>/<n>.json' = the keys of part n
 const files = [];
 for (const [name, value] of fixtures) {
-  const rewritten = rewrite(value);
+  const rewritten = PUBLIC_RECORD_FIXTURES.has(name) ? value : rewrite(value);
   if (!shardedMaps.has(name)) {
     files.push([name, rewritten]);
     continue;

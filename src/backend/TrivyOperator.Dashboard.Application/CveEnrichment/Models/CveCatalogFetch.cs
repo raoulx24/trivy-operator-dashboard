@@ -5,7 +5,7 @@ namespace TrivyOperator.Dashboard.Application.CveEnrichment.Models;
 // internal state of a bulk source hosted service (KEV, EUVD) - last outcome of downloading the whole catalog
 // Entries are kept from a previous successful download when a later one fails
 public sealed record CveCatalogFetch<T>(
-    CveSourceStatus Status,
+    VulnerabilitySourceStatus Status,
     IReadOnlyDictionary<CveId, T>? Entries,
     string? Validator,
     string? ErrorMessage,

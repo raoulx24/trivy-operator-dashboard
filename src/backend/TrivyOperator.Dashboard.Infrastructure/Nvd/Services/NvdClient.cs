@@ -33,7 +33,7 @@ public class NvdClient(
     private const int PermitLimitWithApiKey = 50;
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromSeconds(30);
 
-    public async Task<CveSourceResult<CveDetailsInfo>> GetCve(CveId id, CancellationToken ctx = default)
+    public async Task<VulnerabilitySourceResult<CveDetailsInfo>> GetCve(CveId id, CancellationToken ctx = default)
     {
         NvdOptions nvdOptions = options.CurrentValue;
         string? apiKey = string.IsNullOrWhiteSpace(nvdOptions.ApiKey) ? null : nvdOptions.ApiKey.Trim();
@@ -91,13 +91,13 @@ public class NvdClient(
 
             if (nvdResponse.TotalResults == 0)
             {
-                return CveSourceResult<CveDetailsInfo>.NotListed(Timestamp.Now());
+                return VulnerabilitySourceResult<CveDetailsInfo>.NotListed(Timestamp.Now());
             }
 
             CveDetailsInfo? info = nvdResponse.ToDomain(id);
 
             return info is null ? Failed($"NVD returned no record for {id}")
-                : CveSourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
+                : VulnerabilitySourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)
         {
@@ -115,8 +115,8 @@ public class NvdClient(
         }
     }
 
-    private static CveSourceResult<CveDetailsInfo> Failed(string errorMessage) =>
-        CveSourceResult<CveDetailsInfo>.Failed(null, errorMessage, Timestamp.Now());
+    private static VulnerabilitySourceResult<CveDetailsInfo> Failed(string errorMessage) =>
+        VulnerabilitySourceResult<CveDetailsInfo>.Failed(null, errorMessage, Timestamp.Now());
 }
 
 internal static class NvdHttpResponseExtensions

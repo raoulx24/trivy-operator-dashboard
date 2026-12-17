@@ -16,11 +16,12 @@ namespace TrivyOperator.Dashboard.Application.CveDetails.Queries.Services;
 // singleton - it holds the in-flight calls
 public class CveDetailsService(
     ICveDetailsSubjects? subjects,
-    ICache<CveId, CveSourceResult<CveDetailsInfo>> cache,
+    ICache<CveId, VulnerabilitySourceResult<CveDetailsInfo>> cache,
     ICveDetailsProvider provider
 ) : QueryService, ICveDetailsService
 {
-    private readonly ConcurrentDictionary<CveId, Lazy<Task<CveSourceResult<CveDetailsInfo>>>> inFlight = new();
+    private readonly ConcurrentDictionary<CveId, Lazy<Task<VulnerabilitySourceResult<CveDetailsInfo>>>> inFlight =
+        new();
 
     public async Task<CveDetailsResult> GetById(string cveId, CancellationToken ctx = default)
     {
@@ -36,30 +37,31 @@ public class CveDetailsService(
             return CveDetailsResult.Of(CveDetailsLookupOutcomes.NotSubject);
         }
 
-        if (cache.TryGetValue(id, out CveSourceResult<CveDetailsInfo>? cached))
+        if (cache.TryGetValue(id, out VulnerabilitySourceResult<CveDetailsInfo>? cached))
         {
             return CveDetailsResult.Found(cached.ToCveDetailsDto(id));
         }
 
-        Lazy<Task<CveSourceResult<CveDetailsInfo>>> call = inFlight.GetOrAdd(
+        Lazy<Task<VulnerabilitySourceResult<CveDetailsInfo>>> call = inFlight.GetOrAdd(
             id,
-            key => new Lazy<Task<CveSourceResult<CveDetailsInfo>>>(() => Fetch(key))
+            key => new Lazy<Task<VulnerabilitySourceResult<CveDetailsInfo>>>(() => Fetch(key))
         );
 
         // the caller may give up (ctx); the shared call goes on for the others (bounded by the client timeout)
-        CveSourceResult<CveDetailsInfo> result = await call.Value.WaitAsync(ctx);
+        VulnerabilitySourceResult<CveDetailsInfo> result = await call.Value.WaitAsync(ctx);
 
-        return result.Status == CveSourceStatuses.NotListed ? CveDetailsResult.Of(CveDetailsLookupOutcomes.NotListed)
+        return result.Status == VulnerabilitySourceStatuses.NotListed
+            ? CveDetailsResult.Of(CveDetailsLookupOutcomes.NotListed)
             : CveDetailsResult.Found(result.ToCveDetailsDto(id));
     }
 
-    private async Task<CveSourceResult<CveDetailsInfo>> Fetch(CveId id)
+    private async Task<VulnerabilitySourceResult<CveDetailsInfo>> Fetch(CveId id)
     {
         try
         {
-            CveSourceResult<CveDetailsInfo> result = await provider.GetCve(id, CancellationToken.None);
+            VulnerabilitySourceResult<CveDetailsInfo> result = await provider.GetCve(id, CancellationToken.None);
 
-            if (result.Status == CveSourceStatuses.Ok)
+            if (result.Status == VulnerabilitySourceStatuses.Ok)
             {
                 cache[id] = result;
             }

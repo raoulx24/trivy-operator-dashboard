@@ -2,6 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { RouterFeatures, withHashLocation } from '@angular/router';
 
+import { PUBLIC_RECORD_ATTRIBUTIONS } from '@core/services/public-record-attribution';
 import { SCAN_ON_DEMAND_WRITE_POLICY } from '@core/services/scan-on-demand-write-policy';
 
 import { demoBackendInterceptor } from './http/demo-backend.interceptor';
@@ -18,6 +19,26 @@ export const variantProviders: (Provider | EnvironmentProviders)[] = [
       isAllowed: false,
       reason: 'Scanning images is not available in the demo',
       image: 'docker.io/valkey/valkey:latest',
+    },
+  },
+  // the public records are recorded copies (build/demo/record.mjs): their sources are credited under them
+  {
+    provide: PUBLIC_RECORD_ATTRIBUTIONS,
+    useValue: {
+      cve: {
+        text:
+          'A copy of the CVE® Record from CVE.org, recorded for this demo. CVE® is a registered trademark of ' +
+          'The MITRE Corporation.',
+        linkText: 'CVE Terms of Use',
+        linkUrl: 'https://www.cve.org/Legal/TermsOfUse',
+      },
+      advisory: {
+        text:
+          'A copy of the record from OSV.dev, recorded for this demo. Each record is under the licence of its source ' +
+          '(e.g. CC BY 4.0 for GitHub, Go and PyPI, CC BY-SA 4.0 for Ubuntu, CC0 for RustSec).',
+        linkText: 'OSV.dev data sources and licences',
+        linkUrl: 'https://google.github.io/osv.dev/data/',
+      },
     },
   },
 ];

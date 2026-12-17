@@ -1,0 +1,61 @@
+<div
+  class="grid grid-cols-1 items-center gap-x-6 gap-y-3 pb-2 text-xs"
+  [class]="hasRadar() ? 'min-[900px]:grid-cols-[50%_1fr]' : ''"
+>
+  @if (hasRadar()) {
+    <app-radar-chart
+      [axes]="explanation().radar"
+      [hoveredIndex]="hoveredIndex()"
+      (hoveredIndexChange)="hoveredIndex.set($event)"
+    />
+  }
+  <!-- one grid for all rows (rows are subgrids): fixed column widths (not content-sized), so the (?) sit at the same x in
+       every vector shown together, whatever its CVSS version -->
+  <div class="grid items-center gap-x-3 pl-4" [style.grid-template-columns]="columns()">
+    @for (metric of explanation().metrics; track metric.abbreviation) {
+      <div
+        class="col-span-3 grid grid-cols-subgrid items-center rounded px-2 py-0.5"
+        [class]="isHoveredMetric(metric.abbreviation) ? 'tod-highlighted-row' : ''"
+      >
+        <span>
+          <span class="tod-text-muted-color">{{ metric.name }}</span>
+          <span class="font-mono tod-text-muted-color"> ({{ metric.abbreviation }})</span>
+        </span>
+        <span class="font-medium">{{ metric.valueName }}</span>
+        <span>
+          @if (metric.description) {
+            <button
+              aria-label="What does this value mean?"
+              type="button"
+              class="tod-text-muted-color cursor-pointer border-0 bg-transparent p-0 align-middle hover:opacity-70"
+              [todPopover]="metricTip"
+              [todPopoverContext]="metric"
+              [todPopoverOptions]="{ maxWidth: '20rem' }"
+              [todPopoverPinnable]="true"
+            >
+              <i class="pi pi-question-circle"></i>
+            </button>
+          }
+        </span>
+      </div>
+    }
+    @if (explanation().notDefined.length) {
+      <!-- left on Not Defined: nothing to explain, so one muted line instead of a row each -->
+      <div class="tod-text-muted-color col-span-3 mt-1 px-2">
+        Not defined:
+        @for (group of explanation().notDefined; track group.group; let last = $last) {
+          {{ group.group }} ({{ group.abbreviations.join(', ') }}){{ last ? '' : ' · ' }}
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- the popover of a (?): the metric, its value and what the value means -->
+<ng-template #metricTip let-metric>
+  <div class="tod-text-contrast-color">
+    <div class="font-bold">{{ metric.name }} ({{ metric.abbreviation }})</div>
+    <div>{{ metric.valueName }}</div>
+    <div class="tod-text-inverted-muted-color">{{ metric.description }}</div>
+  </div>
+</ng-template>

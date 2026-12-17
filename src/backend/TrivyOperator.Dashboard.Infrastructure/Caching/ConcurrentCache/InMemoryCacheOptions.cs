@@ -14,4 +14,7 @@ public class InMemoryCacheOptions
 
     // CVE details fetched from the provider (cve.org / NVD)
     public CacheExpirationSettings CveDetails { get; set; } = new() { MaxAgeInMinutes = 1440, };
+
+    // advisory details (not CVEs - GHSA, GO, DLA...) fetched from OSV.dev
+    public CacheExpirationSettings AdvisoryDetails { get; set; } = new() { MaxAgeInMinutes = 1440, };
 }

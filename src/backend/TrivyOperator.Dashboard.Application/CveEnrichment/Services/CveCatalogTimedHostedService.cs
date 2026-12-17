@@ -38,8 +38,8 @@ public abstract class CveCatalogTimedHostedService<T>(
 
     protected abstract Task<CveProviderResult<T>> FetchCatalog(string? validator, CancellationToken ctx);
     protected abstract CveId GetId(T entry);
-    protected abstract CveSourceResult<T>? GetPart(CveInfo info);
-    protected abstract CveInfo WithPart(CveInfo info, CveSourceResult<T> part);
+    protected abstract VulnerabilitySourceResult<T>? GetPart(CveInfo info);
+    protected abstract CveInfo WithPart(CveInfo info, VulnerabilitySourceResult<T> part);
 
     public override async Task StopAsync(CancellationToken ctx)
     {
@@ -117,22 +117,27 @@ public abstract class CveCatalogTimedHostedService<T>(
         }
     }
 
-    private CveSourceResult<T> Resolve(CveId id, CveSourceResult<T>? previous)
+    private VulnerabilitySourceResult<T> Resolve(CveId id, VulnerabilitySourceResult<T>? previous)
     {
         CveCatalogFetch<T> current = catalog!;
 
         if (current.Entries is null)
         {
-            return CveSourceResult<T>.Failed(previous, current.ErrorMessage ?? "Not fetched", current.FetchedAt);
+            return VulnerabilitySourceResult<T>.Failed(
+                previous,
+                current.ErrorMessage ?? "Not fetched",
+                current.FetchedAt
+            );
         }
 
-        CveSourceResult<T> resolved = current.Entries.TryGetValue(id, out T? entry)
-            ? CveSourceResult<T>.Ok(entry, current.FetchedAt) : CveSourceResult<T>.NotListed(current.FetchedAt);
+        VulnerabilitySourceResult<T> resolved = current.Entries.TryGetValue(id, out T? entry)
+            ? VulnerabilitySourceResult<T>.Ok(entry, current.FetchedAt)
+            : VulnerabilitySourceResult<T>.NotListed(current.FetchedAt);
 
         // the catalog is the one from a previous successful download
-        return current.Status == CveSourceStatuses.Error ? resolved with
+        return current.Status == VulnerabilitySourceStatuses.Error ? resolved with
         {
-            Status = CveSourceStatuses.Error,
+            Status = VulnerabilitySourceStatuses.Error,
             ErrorMessage = current.ErrorMessage,
         } : resolved;
     }
@@ -158,7 +163,7 @@ public abstract class CveCatalogTimedHostedService<T>(
             jobs.Succeeded(JobName, $"{entries.Count:N0} CVEs", Add(now, RefreshInterval).Value);
 
             return new CveCatalogFetch<T>(
-                CveSourceStatuses.Ok,
+                VulnerabilitySourceStatuses.Ok,
                 entries,
                 result.Validator,
                 null,
@@ -175,7 +180,7 @@ public abstract class CveCatalogTimedHostedService<T>(
 
             return previous with
             {
-                Status = CveSourceStatuses.Ok,
+                Status = VulnerabilitySourceStatuses.Ok,
                 ErrorMessage = null,
                 FetchedAt = now,
                 NextFetchAt = Add(now, RefreshInterval),
@@ -197,7 +202,7 @@ public abstract class CveCatalogTimedHostedService<T>(
         );
 
         return new CveCatalogFetch<T>(
-            CveSourceStatuses.Error,
+            VulnerabilitySourceStatuses.Error,
             previous?.Entries,
             previous?.Entries is null ? null : previous.Validator,
             errorMessage,

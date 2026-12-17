@@ -43,6 +43,124 @@ markdown p {
   padding-top: 1.25rem;
 }
 
+// markdown inside a record box (e.g. an OSV.dev advisory): body-sized headings, tight paragraphs and lists
+.tod-markdown-compact {
+  display: block;
+  overflow-wrap: anywhere;
+
+  p,
+  ul,
+  ol,
+  pre,
+  blockquote {
+    margin: 0 0 0.5rem;
+    padding-top: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  // headings: clearly bigger than the body, h1/h2 with a rule under them (as on OSV.dev / GitHub)
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 1.25rem 0 0.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--p-text-color);
+  }
+
+  h1,
+  h2 {
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--tod-md-heading-rule);
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+  }
+
+  h4 {
+    font-size: 0.9375rem;
+  }
+
+  h5,
+  h6 {
+    font-size: 0.875rem;
+  }
+
+  // tables: bordered cells, a tinted header, room to breathe; wide ones scroll sideways
+  table {
+    display: block;
+    max-width: 100%;
+    margin: 0 0 0.75rem;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border: 1px solid var(--tod-md-heading-rule);
+  }
+
+  th {
+    font-weight: 600;
+    background: var(--tod-md-code-bg);
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  code,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+  }
+
+  // `inline code`: a tinted chip
+  :not(pre) > code {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--tod-app-border-radius-xsm);
+    background: var(--tod-md-code-bg);
+  }
+
+  // code block: its own box, scrolls sideways
+  pre {
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+    border-radius: var(--tod-app-border-radius-sm);
+    background: var(--tod-md-code-bg);
+  }
+
+  pre code {
+    padding: 0;
+    background: none;
+  }
+}
+
 // Blockquotes
 blockquote {
   padding-top: 1rem;

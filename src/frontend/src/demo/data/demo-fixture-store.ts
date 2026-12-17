@@ -19,6 +19,7 @@ const UNSHIFTED_DATE_KEYS = new Set([
   'published',
   'publishedDate',
   'lastModifiedDate',
+  'modified', // the vulnerability overview (Trivy's copy of the record)
   // the OS release / end of life / support (endoflife.date)
   'eolFrom',
   'eoasFrom',

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using TrivyOperator.Dashboard.Application.AdvisoryDetails.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Models;
 using TrivyOperator.Dashboard.Application.BackendSettings.Queries.Services.Abstractions;
 using TrivyOperator.Dashboard.Application.CveDetails.Queries.Services.Abstractions;
@@ -30,6 +31,7 @@ public class BackendSettingsService(
     IOptions<FileRepositoryOptions> frOptions,
     IOptions<RetentionOptions> historyRetentionOptions,
     ICveDetailsService cveDetailsService,
+    IAdvisoryDetailsService advisoryDetailsService,
     ICveEnrichmentService cveEnrichmentService,
     IEndOfLifeService endOfLifeService,
     IImageUpdatesService imageUpdatesService,
@@ -135,6 +137,7 @@ public class BackendSettingsService(
             IsFileRepositoryUsed = !string.IsNullOrWhiteSpace(frOptions.Value.BasePath),
             VrHistoryMaxAgeDays = historyRetentionOptions.Value.KeepDays,
             IsCveDetailsEnabled = cveDetailsService.IsEnabled,
+            IsAdvisoryDetailsEnabled = advisoryDetailsService.IsEnabled,
             IsCveEnrichmentEnabled = cveEnrichmentService.IsEnabled,
             IsVrHistoryEnabled = vrHistoryService.IsEnabled,
             IsEolEnabled = endOfLifeService.IsEnabled,

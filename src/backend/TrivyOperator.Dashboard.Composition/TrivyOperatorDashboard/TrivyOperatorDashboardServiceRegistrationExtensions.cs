@@ -1,4 +1,5 @@
-﻿using TrivyOperator.Dashboard.Composition.Alerts;
+﻿using TrivyOperator.Dashboard.Composition.AdvisoryDetails;
+using TrivyOperator.Dashboard.Composition.Alerts;
 using TrivyOperator.Dashboard.Composition.BackendSettings;
 using TrivyOperator.Dashboard.Composition.CveDetails;
 using TrivyOperator.Dashboard.Composition.CveEnrichment;
@@ -33,6 +34,7 @@ public static class TrivyOperatorDashboardServiceRegistrationExtensions
         services.AddCveSubjectsRelatedServices(configuration);
         services.AddCveEnrichmentRelatedServices(configuration);
         services.AddCveDetailsRelatedServices(configuration);
+        services.AddAdvisoryDetailsRelatedServices(configuration);
         services.AddKubernetesRelatedServices(configuration);
         services.AddNamespaceRelatedServices(configuration);
         services.AddTrivyReportRelatedServices(configuration);

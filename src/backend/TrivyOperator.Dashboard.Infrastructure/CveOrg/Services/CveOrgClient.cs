@@ -28,7 +28,7 @@ public class CveOrgClient(
 {
     public const string HttpClientName = "CveOrg";
 
-    public async Task<CveSourceResult<CveDetailsInfo>> GetCve(CveId id, CancellationToken ctx = default)
+    public async Task<VulnerabilitySourceResult<CveDetailsInfo>> GetCve(CveId id, CancellationToken ctx = default)
     {
         CveOrgOptions cveOrgOptions = options.CurrentValue;
 
@@ -52,7 +52,7 @@ public class CveOrgClient(
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                return CveSourceResult<CveDetailsInfo>.NotListed(Timestamp.Now());
+                return VulnerabilitySourceResult<CveDetailsInfo>.NotListed(Timestamp.Now());
             }
 
             if (!response.IsSuccessStatusCode)
@@ -75,8 +75,8 @@ public class CveOrgClient(
             // not published (rejected) or not the requested record
             CveDetailsInfo? info = record.ToDomain(id);
 
-            return info is null ? CveSourceResult<CveDetailsInfo>.NotListed(Timestamp.Now())
-                : CveSourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
+            return info is null ? VulnerabilitySourceResult<CveDetailsInfo>.NotListed(Timestamp.Now())
+                : VulnerabilitySourceResult<CveDetailsInfo>.Ok(info, Timestamp.Now());
         }
         catch (OperationCanceledException) when (ctx.IsCancellationRequested)
         {
@@ -94,8 +94,8 @@ public class CveOrgClient(
         }
     }
 
-    private static CveSourceResult<CveDetailsInfo> Failed(string errorMessage) =>
-        CveSourceResult<CveDetailsInfo>.Failed(null, errorMessage, Timestamp.Now());
+    private static VulnerabilitySourceResult<CveDetailsInfo> Failed(string errorMessage) =>
+        VulnerabilitySourceResult<CveDetailsInfo>.Failed(null, errorMessage, Timestamp.Now());
 }
 
 internal static class CveOrgHttpResponseExtensions

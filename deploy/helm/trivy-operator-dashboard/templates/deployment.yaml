@@ -315,6 +315,14 @@ spec:
               key: {{ ternary .existingSecretKey "NVD_API_KEY" (not (empty .existingSecret)) }}
         {{- end }}
         {{- end }}
+        - name: ADVISORYDETAILS__ENABLED
+          value: {{ .Values.advisoryDetails.enabled | quote }}
+        - name: ADVISORYDETAILS__ALLOWANYID
+          value: {{ .Values.advisoryDetails.allowAnyId | quote }}
+        - name: ADVISORYDETAILS__OSV__BASEURL
+          value: {{ .Values.advisoryDetails.osv.baseUrl | quote }}
+        - name: ADVISORYDETAILS__OSV__REQUESTTIMEOUTINSECONDS
+          value: {{ .Values.advisoryDetails.osv.requestTimeoutInSeconds | quote }}
         - name: WATCHERS__WATCHTIMEOUTINSECONDS
           value: {{ .Values.watchers.watchTimeoutInSeconds | quote }}
         - name: WATCHERS__FILTERWATCHERSWITHNOACTIVITY

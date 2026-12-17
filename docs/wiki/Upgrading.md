@@ -52,7 +52,7 @@ These eleven keys are the only ones removed from the chart values between 1.9.0 
 
 ### 2. Decide about the new outbound calls
 
-Four new features are **on by default** and talk to the internet. If your cluster is allowed to, nothing to do. If it is not, switch them off before the upgrade:
+Five new features are **on by default** and talk to the internet. If your cluster is allowed to, nothing to do. If it is not, switch them off before the upgrade:
 
 | Feature | Value | Calls |
 |---|---|---|
@@ -60,6 +60,7 @@ Four new features are **on by default** and talk to the internet. If your cluste
 | End of life | `endOfLife.enabled` | endoflife.date |
 | CVE enrichment | `cveEnrichment.enabled` | cisa.gov, first.org, enisa.europa.eu |
 | CVE details | `cveDetails.enabled` | cve.org / NVD |
+| Advisory details | `advisoryDetails.enabled` | osv.dev |
 
 For the full picture, see [Air-Gapped Clusters](Air-Gapped-Clusters). The version check against GitHub (`gitHub.serverCheckForUpdates`) was already there in 1.9.
 

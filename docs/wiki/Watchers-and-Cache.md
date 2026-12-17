@@ -105,6 +105,7 @@ Everything above is the *resident* data. A few things are loaded **on request** 
 | `MultiContextReports` | Reports of a **non default** context ( `kubernetes.useDefaultContext: false`): no watchers, read on request, slower | Idle 10 min, or 30 min |
 | `FileRepositoryReports` | Reports read from a file repository | Idle 10 min, or 60 min |
 | `CveDetails` | Answers of the CVE provider ([CVE Enrichment](CVE-Enrichment-and-End-of-Life#cve-details)) | Idle 10 min, or 24 h |
+| `AdvisoryDetails` | Answers of OSV.dev, for the ids that are not CVEs ([Advisory details](CVE-Enrichment-and-End-of-Life#advisory-details)) | Idle 10 min, or 24 h |
 
 *Idle* means "not read for N minutes" (this frees memory of what nobody uses); *max age* counts from the first read after a clear, even while in use (this bounds how old the data can get). The timer runs only while the cache is in use.
 

@@ -35,9 +35,9 @@ public sealed class EuvdTimedHostedService(
 
     protected override CveId GetId(EuvdEntry entry) => entry.Id;
 
-    protected override CveSourceResult<EuvdEntry>? GetPart(CveInfo info) => info.Euvd;
+    protected override VulnerabilitySourceResult<EuvdEntry>? GetPart(CveInfo info) => info.Euvd;
 
-    protected override CveInfo WithPart(CveInfo info, CveSourceResult<EuvdEntry> part) => info with
+    protected override CveInfo WithPart(CveInfo info, VulnerabilitySourceResult<EuvdEntry> part) => info with
     {
         Euvd = part,
     };

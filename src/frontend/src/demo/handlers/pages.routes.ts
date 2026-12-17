@@ -1,10 +1,12 @@
 import { HttpParams } from '@angular/common/http';
 import { combineLatest, forkJoin, map, of, switchMap } from 'rxjs';
 
+import { DemoFixtureStore } from '../data/demo-fixture-store';
 import { DemoRoute, entryOf, errorOf, fixtureRoute } from '../http/demo-route';
 
-// the pages besides the reports and the home page: vulnerability history, image updates, the image overview, the CVE
-// details; what the demo does not do (scan on demand, SBOM downloads) answers as such
+// the pages besides the reports and the home page: vulnerability history, image updates, the image overview, the
+// vulnerability overview and the public records; what the demo does not do (scan on demand, SBOM downloads) answers as
+// such
 
 // ---------------------------------------------------------------------------------------------------------------------
 // vulnerability history (VulnerabilityReportsHistoryMappings): recorded for the kept namespaces, every severity and
@@ -178,33 +180,73 @@ const imageOverviewCheck: DemoRoute = {
     entryOf(context.fixtures, 'image-overview_digest', request.query.get('digest') ?? '').pipe(map(() => null)),
 };
 
-// not recorded: one made-up record, under the id asked
+// the overview of a vulnerability id: as recorded (sanitized); an id not recorded is in no report the demo has, which
+// the server answers with an empty overview
+const vulnerabilityOverview: DemoRoute = {
+  method: 'GET',
+  path: 'api/vulnerability-overview/{vulnerabilityId}',
+  handle: (request, { fixtures }) => {
+    const id = (request.pathParams['vulnerabilityId'] ?? '').trim().toUpperCase();
+    return fixtures.entry('vulnerability-overview', id).pipe(
+      map(
+        (entry) =>
+          entry ?? {
+            isAvailable: true,
+            unavailableReason: null,
+            vulnerabilityId: id,
+            title: null,
+            link: null,
+            published: null,
+            modified: null,
+            severityId: null,
+            packages: [],
+            images: [],
+          },
+      ),
+    );
+  },
+};
+
+// a public record (CVE.org / OSV.dev), as recorded: public facts, so its dates are not moved; fetched "now". An id
+// without one answers 404, as the server does when the source has no record
+function publicRecordOf(fixtures: DemoFixtureStore, name: string, id: string, title: string, detail: string) {
+  return fixtures
+    .entry<Record<string, unknown>>(name, id, { shiftDates: false })
+    .pipe(
+      switchMap((entry) =>
+        entry
+          ? of({ ...entry, fetchedAt: new Date().toISOString() })
+          : errorOf(404, title, `api/${name}/${id}`, detail),
+      ),
+    );
+}
+
 const cveDetails: DemoRoute = {
   method: 'GET',
   path: 'api/cve-details/{cveId}',
-  handle: (request) =>
-    of({
-      cveId: request.pathParams['cveId'] ?? '',
-      status: 'Ok',
-      errorMessage: null,
-      fetchedAt: new Date().toISOString(),
-      description:
-        'Demo data. The demo shows this made-up record for every vulnerability; the dashboard shows here the record ' +
-        'of the vulnerability from cve.org: its description, CVSS scores, weaknesses and references.',
-      published: '1900-01-01T00:00:00Z',
-      lastModified: '1900-01-01T00:00:00Z',
-      cvss: [
-        {
-          version: '3.1',
-          source: 'demo',
-          baseScore: 7.5,
-          severityId: 1,
-          vectorString: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H',
-        },
-      ],
-      weaknesses: ['CWE-20'],
-      references: [],
-    }),
+  handle: (request, { fixtures }) => {
+    const id = (request.pathParams['cveId'] ?? '').trim().toUpperCase();
+    return publicRecordOf(
+      fixtures,
+      'cve-details',
+      id,
+      'CVE details not found',
+      `The CVE details provider has no record of ${id} (yet).`,
+    );
+  },
+};
+
+// the Debian temporary ids have no public record, as in the backend
+const advisoryDetails: DemoRoute = {
+  method: 'GET',
+  path: 'api/advisory-details/{id}',
+  handle: (request, { fixtures }) => {
+    const id = (request.pathParams['id'] ?? '').trim().toUpperCase();
+    const detail = id.startsWith('TEMP-')
+      ? `${id} is a Debian temporary id - it has no public record; see the Trivy page.`
+      : `OSV.dev has no record of ${id} (yet).`;
+    return publicRecordOf(fixtures, 'advisory-details', id, 'Advisory details not found', detail);
+  },
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -220,7 +262,9 @@ export const pageRoutes: DemoRoute[] = [
   tagBuilds,
   imageOverview,
   imageOverviewCheck,
+  vulnerabilityOverview,
   cveDetails,
+  advisoryDetails,
   fixtureRoute('api/cve-enrichment'),
 
   // scan on demand: the recorded scans and their results; nothing new is scanned, cancelled or deleted

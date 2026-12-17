@@ -7,6 +7,7 @@ using TrivyOperator.Dashboard.Application.CveDetails.Services;
 using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.CveSubjects.Abstractions;
+using TrivyOperator.Dashboard.Application.Shared.VulnerabilitySubjects.Services;
 using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Composition.Shared;
 using TrivyOperator.Dashboard.Domain.CveDetails.Entities;
@@ -59,8 +60,10 @@ public static class CveDetailsServiceRegistrationExtensions
                 services.AddCveDetailsServices(
                     configuration,
                     sp => new ReportEntriesCveDetailsSubjects(
-                        sp.GetService<IResourceEntryProvider<VulnerabilityReportSlim, Digest>>(),
-                        sp.GetService<IResourceEntryProvider<ClusterVulnerabilityReportSlim, Uid>>()
+                        new ReportEntriesVulnerabilityLookup(
+                            sp.GetService<IResourceEntryProvider<VulnerabilityReportSlim, Digest>>(),
+                            sp.GetService<IResourceEntryProvider<ClusterVulnerabilityReportSlim, Uid>>()
+                        )
                     )
                 );
                 break;
@@ -87,8 +90,8 @@ public static class CveDetailsServiceRegistrationExtensions
     )
     {
         // only Ok results, until the whole cache expires (InMemoryCache:CveDetails - idle or max age)
-        services.AddSingleton<ICache<CveId, CveSourceResult<CveDetailsInfo>>>(sp =>
-            new ExpiringCache<CveId, CveSourceResult<CveDetailsInfo>>(
+        services.AddSingleton<ICache<CveId, VulnerabilitySourceResult<CveDetailsInfo>>>(sp =>
+            new ExpiringCache<CveId, VulnerabilitySourceResult<CveDetailsInfo>>(
                 sp.GetRequiredService<IMetricsClient>(),
                 sp.GetRequiredService<IOptions<InMemoryCacheOptions>>().Value.CveDetails
             )
@@ -98,7 +101,7 @@ public static class CveDetailsServiceRegistrationExtensions
 
         services.AddSingleton<ICveDetailsService>(sp => new CveDetailsService(
                 subjectsFactory?.Invoke(sp),
-                sp.GetRequiredService<ICache<CveId, CveSourceResult<CveDetailsInfo>>>(),
+                sp.GetRequiredService<ICache<CveId, VulnerabilitySourceResult<CveDetailsInfo>>>(),
                 sp.GetRequiredService<ICveDetailsProvider>()
             )
         );

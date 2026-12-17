@@ -205,6 +205,17 @@ More on [Tips & Tricks](./tips-and-tricks.md). `PodTemplateFile` is not a chart 
 | nvd.existingSecret              | recommended: an existing secret holding the API key |
 | nvd.existingSecretKey           | the key of the API key in `existingSecret` |
 
+### `advisoryDetails` section
+
+The public record of the vulnerability ids that are not CVEs (GHSA, GO, DLA...), from OSV.dev
+
+| key name                        | description |
+| --------------------------------|-------------|
+| enabled                         | enables or disables the advisory details (the Public record of an id that is not a CVE) |
+| allowAnyId                      | allows looking up ids that are not in the reports. Default `false` |
+| osv.baseUrl                     | the OSV.dev API (`https://api.osv.dev/v1/vulns`) |
+| osv.requestTimeoutInSeconds     | per request |
+
 ### `cveEnrichment` section
 
 | key name                        | description |
@@ -258,7 +269,7 @@ The other keys (`processingIntervalInSeconds`, `requestTimeoutInSeconds`, `subje
 | fileExport.tempFolder           | temp folder for exported files. Empty: the default |
 
 > **Note: outbound calls**  
-> By default the pod calls `api.github.com`, `endoflife.date`, `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` and `cveawg.mitre.org`. For air-gapped clusters, turn off `gitHub.serverCheckForUpdates`, `endOfLife.enabled`, `cveEnrichment.enabled` and `cveDetails.enabled`
+> By default the pod calls `api.github.com`, `endoflife.date`, `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu`, `cveawg.mitre.org` and `api.osv.dev`. For air-gapped clusters, turn off `gitHub.serverCheckForUpdates`, `endOfLife.enabled`, `cveEnrichment.enabled`, `cveDetails.enabled` and `advisoryDetails.enabled`
 
 > **Note: kube config file**  
 

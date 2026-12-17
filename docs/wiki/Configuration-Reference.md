@@ -234,6 +234,9 @@ All on by default; the behaviour is in [CVE Enrichment and End of Life](CVE-Enri
 | `cveDetails.cveOrg.baseUrl`, `requestTimeoutInSeconds` | `https://cveawg.mitre.org/api/cve`, `30` |
 | `cveDetails.nvd.baseUrl`, `requestTimeoutInSeconds` | `https://services.nvd.nist.gov/rest/json/cves/2.0`, `30` |
 | `cveDetails.nvd.apiKey`, `existingSecret`, `existingSecretKey` | empty, empty, `api-key` (prefer the existing secret) |
+| `advisoryDetails.enabled` | `true` |
+| `advisoryDetails.allowAnyId` | `false` |
+| `advisoryDetails.osv.baseUrl`, `requestTimeoutInSeconds` | `https://api.osv.dev/v1/vulns`, `30` |
 | `endOfLife.enabled` | `true` |
 | `endOfLife.baseUrl` | `https://endoflife.date/api/v1` |
 | `endOfLife.processingIntervalInSeconds`, `productTtlInMinutes`, `notFoundTtlInMinutes`, `errorTtlInMinutes`, `requestTimeoutInSeconds` | `60`, `1440`, `1440`, `15`, `30` |
@@ -246,9 +249,10 @@ All on by default; the behaviour is in [CVE Enrichment and End of Life](CVE-Enri
 | `endoflife.date` | End of life | `endOfLife.enabled` |
 | `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` | CVE enrichment | `cveEnrichment.enabled` (or each source) |
 | `cveawg.mitre.org` or `services.nvd.nist.gov` | CVE details | `cveDetails.enabled` |
+| `api.osv.dev` | Advisory details (ids that are not CVEs) | `advisoryDetails.enabled` |
 | The registries of your images | Image updates | `imageUpdates.enabled` |
 
-For an **air-gapped cluster** switch off all five; or point the `baseUrl`s at an internal mirror. See [Air-Gapped Clusters](Air-Gapped-Clusters).
+For an **air-gapped cluster** switch off all six; or point the `baseUrl`s at an internal mirror. See [Air-Gapped Clusters](Air-Gapped-Clusters).
 
 ## Observability
 

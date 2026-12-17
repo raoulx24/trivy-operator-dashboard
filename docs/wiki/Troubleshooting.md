@@ -100,12 +100,12 @@ See [Scan On Demand](Scan-On-Demand#when-something-is-off) and [Internals](Scan-
 |---|---|---|
 | No KEV, EUVD or EPSS anywhere | `cveEnrichment.enabled` is off, or no outbound access | Check the jobs in **Data health** and the egress rules |
 | A CVE has no EPSS chip | The source has no score for it yet (a very new CVE) | Wait |
-| The Public record of the [Vulnerability overview](Vulnerability-Overview) is missing, or says not found | CVE details are off, the id is not a `CVE-` id, or the provider does not know it | [CVE Enrichment and End of Life](CVE-Enrichment-and-End-of-Life#when-something-is-off) |
+| The Public record of the [Vulnerability overview](Vulnerability-Overview) is missing, or says not found | CVE details (for a CVE) or advisory details (for another id) are off, the id is a Debian `TEMP-...` one, or the provider does not know it | [CVE Enrichment and End of Life](CVE-Enrichment-and-End-of-Life#when-something-is-off) |
 | An image has no OS support tag | The OS has no endoflife.date product, or the feature is off or not fetched yet | The same page |
 
 ## Air-gapped clusters, ingress and the bell
 
-- **Many failing outbound calls in an air-gapped cluster.** Switch off the five features that call the internet, or mirror them ([Air-Gapped Clusters](Air-Gapped-Clusters)).
+- **Many failing outbound calls in an air-gapped cluster.** Switch off the six features that call the internet, or mirror them ([Air-Gapped Clusters](Air-Gapped-Clusters)).
 - **The page under an ingress path does not load.** The ingress must **strip** the path, and the address needs the trailing `/`. The NGINX example is in [Recipes](Recipes#serving-under-an-ingress-path).
 - **The bell is lit.** A watcher has been red for long enough to raise an alert; the **Alerts** page says which, and **Watcher Status** says why. It goes away when the watcher is healthy again.
 - **It is reachable by everyone.** The chart's ingress is on by default and sign-in is off ([Security Model](Security-Model#what-it-exposes)).

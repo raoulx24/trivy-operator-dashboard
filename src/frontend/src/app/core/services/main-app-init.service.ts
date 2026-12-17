@@ -27,6 +27,7 @@ export class MainAppInitService {
     vrHistoryMaxAgeDays: 14,
     // off until the backend says otherwise, so nothing of them flashes before the settings arrive
     isCveDetailsEnabled: false,
+    isAdvisoryDetailsEnabled: false,
     isCveEnrichmentEnabled: false,
     // off until the backend says otherwise, so the history menu items do not flash before the settings arrive
     isVrHistoryEnabled: false,
@@ -116,6 +117,7 @@ export class MainAppInitService {
         trivyReportConfigDtos: newTrivyReportConfig,
         vrHistoryMaxAgeDays: this.defaultBackendSettingsDto?.vrHistoryMaxAgeDays ?? 14,
         isCveDetailsEnabled: this.defaultBackendSettingsDto?.isCveDetailsEnabled ?? false,
+        isAdvisoryDetailsEnabled: this.defaultBackendSettingsDto?.isAdvisoryDetailsEnabled ?? false,
         isCveEnrichmentEnabled: this.defaultBackendSettingsDto?.isCveEnrichmentEnabled ?? false,
         isVrHistoryEnabled: this.defaultBackendSettingsDto?.isVrHistoryEnabled ?? false,
         isEolEnabled: this.defaultBackendSettingsDto?.isEolEnabled ?? false,

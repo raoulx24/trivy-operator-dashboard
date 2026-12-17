@@ -1,0 +1,193 @@
+<div class="flex flex-col gap-6 text-sm">
+  @if (advisory(); as advisory) {
+    <span class="tod-text-muted-color text-xs">
+      published {{ advisory.published | date: 'yyyy-MM-dd' }} · modified
+      {{ advisory.lastModified | date: 'yyyy-MM-dd' }} · fetched {{ advisory.fetchedAt | date: 'yyyy-MM-dd HH:mm' }} ·
+      <a rel="noopener noreferrer" target="_blank" [href]="osvUrl()"
+        ><i class="pi pi-external-link mr-1 text-xs"></i>OSV.dev</a
+      >
+    </span>
+  }
+  @if (isLoading()) {
+    <div class="flex flex-col gap-2">
+      <p-skeleton height="1rem" />
+      <p-skeleton height="1rem" width="80%" />
+      <p-skeleton height="6rem" />
+    </div>
+  } @else if (problem(); as problem) {
+    <p-message [severity]="problem.severity">
+      <div class="flex flex-col gap-1">
+        <span class="font-medium">{{ problem.title }}</span>
+        @if (problem.detail) {
+          <span>{{ problem.detail }}</span>
+        }
+      </div>
+    </p-message>
+    @if (problem.severity !== 'info') {
+      <div>
+        <p-button
+          icon="pi pi-refresh"
+          size="small"
+          text
+          class="tod-pill-p-button"
+          [label]="retryCountdown() ? 'Retry in ' + retryCountdown() + 's' : 'Retry'"
+          (onClick)="reload()"
+        />
+      </div>
+    }
+  } @else if (advisory(); as advisory) {
+    @if (advisory.withdrawn) {
+      <p-message severity="warn">
+        Withdrawn by its source on {{ advisory.withdrawn | date: 'yyyy-MM-dd' }} - the reports may still list it.
+      </p-message>
+    }
+
+    <!-- two columns from xl up (severity, related ids, weaknesses and references left, description right), one column below -->
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <section class="tod-left-accent-border min-w-0 xl:relative xl:order-2 xl:min-h-[36rem]">
+        <!-- from xl up: as high as the other column, no more (the description scrolls inside); at least about a severity with its radar open plus 3 reference rows -->
+        <div class="flex flex-col xl:absolute xl:inset-0 xl:pl-4">
+          <h3 class="tod-text-muted-color text-sm mb-1">Description</h3>
+          @if (advisory.summary) {
+            <p class="font-medium m-0 mb-1">{{ advisory.summary }}</p>
+          }
+          @if (advisory.description?.trim(); as description) {
+            <div class="relative xl:min-h-0 xl:flex-1">
+              <app-scroller direction="vertical" class="block xl:absolute xl:inset-0">
+                <!-- markdown (sanitized); its links open in a new tab -->
+                <markdown class="tod-markdown-compact" [data]="description" (click)="onDescriptionClick($event)" />
+              </app-scroller>
+            </div>
+          } @else if (!advisory.summary) {
+            <span class="tod-text-muted-color">N/A</span>
+          }
+        </div>
+      </section>
+
+      <div class="flex min-w-0 flex-col gap-6">
+        <section class="tod-left-accent-border">
+          <h3 class="tod-text-muted-color text-sm mb-1">Severity</h3>
+          <div class="flex flex-col gap-2">
+            @let severityId = advisory.severityId;
+            @if (severityId !== null && severityId !== undefined) {
+              <span>
+                <p-tag
+                  rounded
+                  [style]="severityId | severityCssStyleById: 1 : 'all'"
+                  [value]="severityId | severityNameById"
+                />
+              </span>
+            }
+            @for (row of severityRows(); track $index) {
+              <div class="grid items-center gap-x-3 gap-y-1 grid-cols-[4rem_1fr_2.5rem]">
+                <span>{{ row.label }}</span>
+                <span class="font-mono text-xs break-all" [class.tod-text-muted-color]="!!row.explanation">{{
+                  row.vector
+                }}</span>
+                <span class="flex justify-end">
+                  @if (row.explanation) {
+                    <p-button
+                      rounded
+                      severity="secondary"
+                      size="small"
+                      text
+                      class="tod-pill-p-button"
+                      [attr.aria-expanded]="expandedIndexes().has($index)"
+                      [icon]="expandedIndexes().has($index) ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                      (onClick)="toggle($index)"
+                    />
+                  }
+                </span>
+                @if (row.explanation && expandedIndexes().has($index)) {
+                  <app-cvss-vector-details
+                    class="col-span-full"
+                    [explanation]="row.explanation"
+                    [metricColumns]="cvssMetricColumns()"
+                  />
+                }
+              </div>
+            }
+            @if ((severityId === null || severityId === undefined) && !severityRows().length) {
+              <span class="tod-text-muted-color">None given by the source</span>
+            }
+          </div>
+        </section>
+
+        @if (advisory.aliases?.length || advisory.upstream?.length) {
+          <section class="tod-left-accent-border">
+            <h3 class="tod-text-muted-color text-sm mb-1">Related ids</h3>
+            <div class="flex flex-col gap-2">
+              @if (advisory.aliases?.length) {
+                <ng-container
+                  [ngTemplateOutlet]="ids"
+                  [ngTemplateOutletContext]="{ label: 'Same vulnerability', values: advisory.aliases }"
+                />
+              }
+              @if (advisory.upstream?.length) {
+                <ng-container
+                  [ngTemplateOutlet]="ids"
+                  [ngTemplateOutletContext]="{ label: 'Based on', values: advisory.upstream }"
+                />
+              }
+            </div>
+          </section>
+        }
+
+        <section class="tod-left-accent-border">
+          <h3 class="tod-text-muted-color text-sm mb-1">Weaknesses</h3>
+          @if (advisory.weaknesses?.length) {
+            <div class="flex flex-wrap gap-2">
+              @for (weakness of advisory.weaknesses; track weakness) {
+                @if (cweUrl(weakness); as url) {
+                  <a rel="noopener noreferrer" target="_blank" class="no-underline!" [href]="url">
+                    <p-tag rounded severity="secondary">
+                      <span class="flex items-center gap-1"
+                        >{{ weakness }}<i class="pi pi-external-link text-xs"></i
+                      ></span>
+                    </p-tag>
+                  </a>
+                } @else {
+                  <p-tag rounded severity="secondary" [value]="weakness" />
+                }
+              }
+            </div>
+          } @else {
+            <span class="tod-text-muted-color">None given by the source</span>
+          }
+        </section>
+
+        <section class="tod-left-accent-border min-w-0">
+          <h3 class="tod-text-muted-color text-sm mb-1">References ({{ referenceRows().length }})</h3>
+          @if (referenceRows().length) {
+            <!-- about 7 rows, then it scrolls (see app-cve-record) -->
+            <div class="max-h-96 overflow-y-auto">
+              <app-trivy-table
+                extraClasses="h-auto! min-h-0!"
+                [dataDtos]="referenceRows()"
+                [isFlex]="false"
+                [stateKey]="'Advisory Details References'"
+                [trivyTableColumns]="referenceColumns"
+              />
+            </div>
+          } @else {
+            <span class="tod-text-muted-color">None given by the source</span>
+          }
+        </section>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- a row of related ids: each one opens its public page (CVE.org or OSV.dev) in a new tab -->
+<ng-template #ids let-label="label" let-values="values">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="tod-text-muted-color w-36">{{ label }}</span>
+    @for (id of values; track id) {
+      <a rel="noopener noreferrer" target="_blank" class="no-underline!" [href]="pageUrl(id)">
+        <p-tag rounded severity="secondary">
+          <span class="flex items-center gap-1">{{ id }}<i class="pi pi-external-link text-xs"></i></span>
+        </p-tag>
+      </a>
+    }
+  </div>
+</ng-template>

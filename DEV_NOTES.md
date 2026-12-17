@@ -197,15 +197,19 @@ npm run build:demo
 ```
 
 - `demo:record` saves the backend's answers, as they are, to `tmp/demo/raw` (git-ignored: it holds the cluster's real
-  names). It takes about 5 minutes: the home page searches and details are recorded whole.
+  names). It takes about 5 minutes, plus the public records: the home page searches and details are recorded whole,
+  and every vulnerability id the demo shows gets its overview and its public record (CVE details or advisory details).
+  The backend asks CVE.org / NVD and OSV.dev for those, so they must be on and reachable; the NVD provider without a
+  key is slow (its rate limit), CVE.org is the one to record with. An id the backend fails on is left out (listed).
 - `demo:sanitize` turns them into `src/demo/fixtures` (git-ignored, about 55 MB):
     - it drops the left-out namespaces and apps and trims the old reports;
-    - it renames, maps the private registry to the public ones and redacts the secrets;
+    - it renames, maps the private registry to the public ones and redacts the secrets (not in the public records:
+      they are public text, kept as recorded; one that matches a leak pattern is left out and listed);
     - last, it checks for leftovers. If any leak pattern still matches, it deletes the fixtures and fails, printing the
       matches.
 - Dates are moved in the browser, at load time, as if the recording had just ended: date-times by the exact time since
   then, dates (the daily charts) by the days. So the data stays current without a new recording. Public facts keep their
-  dates: CVE publish dates, OS end of life, GitHub releases, CVE details.
+  dates: CVE publish dates, OS end of life, GitHub releases, the public records (CVE details, advisory details).
 
 ### The private config
 
