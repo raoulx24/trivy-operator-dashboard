@@ -71,24 +71,39 @@ export const tagBuildSegments = (builds: TagBuildDto[], nowMs: number): SpanTime
   return stackedSegments(spans);
 };
 
-// the markers of one row: a diamond where the registry saw a build first, a tick at each rebuild
-export const tagBuildMarkers = (builds: TagBuildDto[], nowMs: number): SpanTimelineMarker[] => [
-  ...builds
-    .filter((b) => b.foundBy === 'Registry' && b.registryFirstSeenAt)
-    .map((b) => ({
-      at: ageInDays(b.registryFirstSeenAt, nowMs),
-      kind: 'diamond' as const,
-      color: 'var(--tod-rebuild-registry)',
-      label: `The registry saw ${shortDigest(b.digest)} first${b.clusterFirstSeenAt ? '' : ' (not in the cluster)'}`,
-    })),
-  ...builds
-    .filter((b) => b.isDrift)
+// the markers of one row: a tick at each rebuild the registry found first (any rebuild already shows as a change of the
+// color of the bar)
+export const tagBuildMarkers = (builds: TagBuildDto[], nowMs: number): SpanTimelineMarker[] =>
+  builds
+    .filter((b) => b.isDrift && b.foundBy === 'Registry')
     .map((b) => ({
       at: ageInDays(b.firstSeenAt, nowMs),
       kind: 'tick' as const,
-      label: `Rebuilt: ${shortDigest(b.digest)}`,
-    })),
-];
+      label: `Rebuilt: ${shortDigest(b.digest)}, the registry saw it first${b.clusterFirstSeenAt ? '' : ' (not in the cluster)'}`,
+    }));
+
+// an age on the axis of the runway and in its popovers: whole days (the ages of the builds have fractions)
+export const tagBuildAgeText = (days: number): string => (days < 1 ? '< 1d' : `${Math.floor(days)}d`);
+
+// the builds listed in the popover of a row
+const MAX_TIP_BUILDS = 6;
+
+// one line per build for the popover of a row, newest first: the day it was first found, its digest, what is special
+export const tagBuildTipLines = (builds: TagBuildDto[]): string[] => {
+  const lines = builds
+    .slice(-MAX_TIP_BUILDS)
+    .reverse()
+    .map((b) =>
+      [
+        b.firstSeenAt.substring(0, 10),
+        shortDigest(b.digest),
+        ...(b.isRunning ? ['running'] : []),
+        ...(!b.clusterFirstSeenAt ? ['not run here'] : b.foundBy === 'Registry' ? ['registry first'] : []),
+      ].join(' · '),
+    );
+  const older = builds.length - lines.length;
+  return older > 0 ? [...lines, `and ${older} older`] : lines;
+};
 
 export const TAG_BUILDS_LEGEND: SpanTimelineLegendItem[] = [
   {
@@ -96,7 +111,7 @@ export const TAG_BUILDS_LEGEND: SpanTimelineLegendItem[] = [
     label: 'build',
     color: 'var(--tod-rebuild-segment)',
     description:
-      'The build the tag pointed to, from when it was first found to the next rebuild (the newest to today).',
+      'The build the tag pointed to, from when it was first found to the next rebuild (the newest to today). A change of color is a rebuild.',
   },
   {
     kind: 'bar',
@@ -112,11 +127,10 @@ export const TAG_BUILDS_LEGEND: SpanTimelineLegendItem[] = [
     description: 'A build only the registry saw: it never ran here.',
   },
   {
-    kind: 'diamond',
+    kind: 'tick',
     label: 'registry first',
-    description: 'The registry pointed the tag to this build before any report showed it.',
+    description: 'A rebuild the registry saw before any report showed it.',
   },
-  { kind: 'tick', label: 'rebuild', description: 'A new build of the tag (its first sighting by either source).' },
 ];
 
 // where only one build was there it takes the whole height; where several overlap the bar is split in as many stripes,

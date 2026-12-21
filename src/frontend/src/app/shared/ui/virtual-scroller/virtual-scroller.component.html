@@ -3,7 +3,9 @@
     <button
       animate.enter="tod-scroll-btn-enter"
       animate.leave="tod-scroll-btn-leave"
-      class="absolute left-0 tod-scroll-btn hover:tod-scroll-btn py-1 px-4 rounded-full tod-box-shadow"
+      class="absolute left-0 tod-scroll-btn hover:tod-scroll-btn px-4 rounded-full tod-box-shadow"
+      [class.py-1]="buttonSize() === 'small'"
+      [class.py-7]="buttonSize() === 'large'"
       (click)="scrollLeft()"
     >
       <i class="pi pi-chevron-left text-sm"></i>
@@ -18,6 +20,8 @@
     [maxBufferPx]="itemSize() * 4"
     [minBufferPx]="itemSize() * 2"
     [style.height.px]="height()"
+    [class.tod-scroll-fade-left]="showLeftButton()"
+    [class.tod-scroll-fade-right]="showRightButton()"
   >
     <!-- the padding: the gap after the item, and room above and below it (e.g. for a box title on its top border) -->
     <div
@@ -34,7 +38,9 @@
     <button
       animate.enter="tod-scroll-btn-enter"
       animate.leave="tod-scroll-btn-leave"
-      class="absolute right-0 tod-scroll-btn hover:tod-scroll-btn py-1 px-4 rounded-full tod-box-shadow"
+      class="absolute right-0 tod-scroll-btn hover:tod-scroll-btn px-4 rounded-full tod-box-shadow"
+      [class.py-1]="buttonSize() === 'small'"
+      [class.py-7]="buttonSize() === 'large'"
       (click)="scrollRight()"
     >
       <i class="pi pi-chevron-right text-sm"></i>

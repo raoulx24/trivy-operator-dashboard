@@ -2502,6 +2502,31 @@ p-button.tod-neutral-button button.p-button-text {
   width: 100%;
 }
 
+/* the scrollers fade the edge behind which there is more to scroll to (start / end: vertical; left / right: horizontal) */
+.tod-scroll-fade-start {
+  mask-image: linear-gradient(to bottom, transparent, black 2rem);
+}
+
+.tod-scroll-fade-end {
+  mask-image: linear-gradient(to top, transparent, black 2rem);
+}
+
+.tod-scroll-fade-start.tod-scroll-fade-end {
+  mask-image: linear-gradient(to bottom, transparent, black 2rem, black calc(100% - 2rem), transparent);
+}
+
+.tod-scroll-fade-left {
+  mask-image: linear-gradient(to right, transparent, black 2rem);
+}
+
+.tod-scroll-fade-right {
+  mask-image: linear-gradient(to left, transparent, black 2rem);
+}
+
+.tod-scroll-fade-left.tod-scroll-fade-right {
+  mask-image: linear-gradient(to right, transparent, black 2rem, black calc(100% - 2rem), transparent);
+}
+
 .tod-scroll-btn {
   z-index: 10;
   background: var(--p-content-background);

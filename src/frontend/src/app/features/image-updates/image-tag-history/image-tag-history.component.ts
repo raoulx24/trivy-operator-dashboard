@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ImageUpdatesService } from '@api/services/image-updates.service';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
@@ -12,8 +13,10 @@ import {
   DAY_MS,
   shortDigest,
   TAG_BUILDS_LEGEND,
+  tagBuildAgeText,
   tagBuildMarkers,
   tagBuildSegments,
+  tagBuildTipLines,
 } from '@shared/utils/tag-builds.utils';
 
 // the image of a row of the image updates page: its tag and the digest it runs
@@ -30,7 +33,14 @@ export interface ImageTagHistorySubject {
 @Component({
   selector: 'app-image-tag-history',
   standalone: true,
-  imports: [ButtonModule, PopoverDirective, SpanTimelineComponent, TagBuildsTableComponent, TrivyBoxComponent],
+  imports: [
+    ButtonModule,
+    ChartTipDirective,
+    PopoverDirective,
+    SpanTimelineComponent,
+    TagBuildsTableComponent,
+    TrivyBoxComponent,
+  ],
   templateUrl: './image-tag-history.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block min-h-0' },
@@ -94,7 +104,10 @@ export class ImageTagHistoryComponent {
         start: Math.max(0, ...builds.map((b) => ageInDays(b.firstSeenAt, this.nowMs))),
         end: 0,
         valueLabel: `${this.rebuilds()}`,
-        details: [`${this.rebuilds()} ${this.rebuilds() === 1 ? 'rebuild' : 'rebuilds'} since ${this.dto()?.from}`],
+        details: [
+          `${this.rebuilds()} ${this.rebuilds() === 1 ? 'rebuild' : 'rebuilds'} since ${this.dto()?.from}`,
+          ...tagBuildTipLines(builds),
+        ],
         segments: tagBuildSegments(builds, this.nowMs),
         markers: tagBuildMarkers(builds, this.nowMs),
       },
@@ -102,5 +115,6 @@ export class ImageTagHistoryComponent {
   });
 
   protected readonly legend = TAG_BUILDS_LEGEND;
+  protected readonly runwayAgeText = tagBuildAgeText;
   protected readonly shortDigest = shortDigest;
 }

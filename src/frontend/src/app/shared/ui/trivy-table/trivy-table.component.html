@@ -42,7 +42,7 @@
         </div>
         <!-- too many actions for the width: they scroll (the scroller has its own py-2, cancelled so the header keeps its height);
              the chips stay visible beside it -->
-        <app-scroller class="block min-w-0 flex-initial -my-2">
+        <app-scroller buttonSize="small" class="block min-w-0 flex-initial -my-2">
           <div class="flex shrink-0 items-center gap-1.5">
             @if (isRefreshVisible()) {
               <app-pill-button

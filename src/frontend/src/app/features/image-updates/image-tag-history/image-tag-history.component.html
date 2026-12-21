@@ -83,7 +83,9 @@
               [maxMarkers]="200"
               [replay]="d"
               [rows]="runwayRows()"
+              [tickFormat]="runwayAgeText"
               [ticks]="runwayTicks()"
+              [todChartTip]="rowTip"
               [valueWidth]="40"
             />
           </div>
@@ -93,3 +95,13 @@
     }
   </div>
 </app-trivy-box>
+
+<!-- the popover of a row of the runway -->
+<ng-template #rowTip let-tip>
+  <div class="tod-text-contrast-color">
+    <div class="tod-tip-title">{{ tip.range }}</div>
+    @for (line of tip.row.details; track $index) {
+      <div>{{ line }}</div>
+    }
+  </div>
+</ng-template>

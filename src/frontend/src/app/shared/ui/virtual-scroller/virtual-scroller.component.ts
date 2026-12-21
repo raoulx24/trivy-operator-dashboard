@@ -43,6 +43,8 @@ export class VirtualScrollerComponent<T> implements AfterViewInit, OnDestroy {
   // of an item, in rem
   readonly itemWidth = input.required<number>();
   // between the items, in rem
+  // large scroll buttons are taller; small where the content is tight
+  readonly buttonSize = input<'small' | 'large'>('large');
   readonly gap = input<number>(1);
   readonly trackBy = input<TrackByFunction<T>>((index: number) => index);
 

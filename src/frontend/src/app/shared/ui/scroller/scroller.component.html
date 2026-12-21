@@ -8,7 +8,11 @@
     <button
       animate.enter="tod-scroll-btn-enter"
       animate.leave="tod-scroll-btn-leave"
-      class="absolute tod-scroll-btn hover:tod-scroll-btn py-1 px-4 rounded-full tod-box-shadow"
+      class="absolute tod-scroll-btn hover:tod-scroll-btn rounded-full tod-box-shadow"
+      [class.px-4]="!vertical() || buttonSize() === 'small'"
+      [class.px-10]="vertical() && buttonSize() === 'large'"
+      [class.py-1]="vertical() || buttonSize() === 'small'"
+      [class.py-7]="!vertical() && buttonSize() === 'large'"
       [class.left-0]="!vertical()"
       [class.top-0]="vertical()"
       (click)="scrollBackward()"
@@ -30,6 +34,10 @@
     [class.py-2]="!vertical()"
     [class.space-x-4]="!vertical()"
     [class.space-y-4]="vertical()"
+    [class.tod-scroll-fade-start]="vertical() && showStartButton()"
+    [class.tod-scroll-fade-end]="vertical() && showEndButton()"
+    [class.tod-scroll-fade-left]="!vertical() && showStartButton()"
+    [class.tod-scroll-fade-right]="!vertical() && showEndButton()"
   >
     <ng-content></ng-content>
   </div>
@@ -38,7 +46,11 @@
     <button
       animate.enter="tod-scroll-btn-enter"
       animate.leave="tod-scroll-btn-leave"
-      class="absolute tod-scroll-btn hover:tod-scroll-btn py-1 px-4 rounded-full tod-box-shadow"
+      class="absolute tod-scroll-btn hover:tod-scroll-btn rounded-full tod-box-shadow"
+      [class.px-4]="!vertical() || buttonSize() === 'small'"
+      [class.px-10]="vertical() && buttonSize() === 'large'"
+      [class.py-1]="vertical() || buttonSize() === 'small'"
+      [class.py-7]="!vertical() && buttonSize() === 'large'"
       [class.bottom-0]="vertical()"
       [class.right-0]="!vertical()"
       (click)="scrollForward()"

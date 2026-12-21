@@ -23,8 +23,10 @@ import {
   DAY_MS,
   shortDigest,
   TAG_BUILDS_LEGEND,
+  tagBuildAgeText,
   tagBuildMarkers,
   tagBuildSegments,
+  tagBuildTipLines,
 } from '@shared/utils/tag-builds.utils';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
@@ -48,8 +50,8 @@ const LABEL_PADDING = 16;
 // - expanded: on the left the heatmap and the runway under it (as wide as the heatmap), a network fill below; on the right
 //   the selected lane (its builds). The runway: one row per lane (filtered by the selected day, which is a band across the
 //   rows; the selected day fades the tags not rebuilt that day), what the tag pointed to: a segment per build up to the
-//   next rebuild, light and dark blue in turn (stripes where an older build still ran), a diamond where the registry saw
-//   a build first, a tick at each rebuild
+//   next rebuild, light and dark blue in turn (stripes where an older build still ran), a tick at each rebuild the
+//   registry found first
 // - the answer is handed to "On a glance" (answered), which draws the rebuilds per day as one of its lanes
 @Component({
   selector: 'app-home-rebuilds',
@@ -91,7 +93,7 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       `A floating tag (latest, main...) rebuilt often has a rebuild on many days: the violet corner (top left) marks them.`,
     ],
     expanded: [
-      `The runway: one row per tag, what the tag pointed to: each build from when it was first found to the next rebuild (the newest to today), light and dark blue in turn (orange: a build that never ran here), a diamond where the registry saw a build first, a tick at each rebuild. Where an older build still ran after a rebuild (a later report showed it: Mixed while it runs), the bar is split in stripes, one per build, the oldest on top.`,
+      `The runway: one row per tag, what the tag pointed to: each build from when it was first found to the next rebuild (the newest to today), light and dark blue in turn (orange: a build that never ran here), so a change of color is a rebuild; a line marks the rebuilds the registry found first. Where an older build still ran after a rebuild (a later report showed it: Mixed while it runs), the bar is split in stripes, one per build, the oldest on top.`,
       `Rescan pending: a workload's last report, from before the rebuild, still shows an older build; whether it still runs it is known at its next scan (until then it is not counted as Mixed).`,
       `On the right the selected tag and its builds.`,
     ],
@@ -270,13 +272,14 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
         end: 0,
         valueLabel: `${lane.rebuilds}`,
         details: [
-          lane.registry,
+          `${lane.registry}/${lane.label}`,
           `${lane.rebuilds} ${lane.rebuilds === 1 ? 'rebuild' : 'rebuilds'}, ${lane.foundByRegistry} found by the registry first`,
           ...(lane.upstreamAhead ? ['Ahead: the upstream build does not run here'] : []),
           ...(lane.mixedRunning ? ['Mixed: two builds run now'] : []),
           ...(lane.awaitingRescan
             ? ['Rescan pending: a report from before the rebuild still shows an older build']
             : []),
+          ...tagBuildTipLines(lane.builds),
         ],
         dimmed: this.isDimmed(lane),
         segments,
@@ -286,6 +289,7 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
   );
 
   protected readonly legend = TAG_BUILDS_LEGEND;
+  protected readonly runwayAgeText = tagBuildAgeText;
 
   // ---- the state of the frame
   protected readonly state = computed<HomeWidgetState>(() => {

@@ -27,6 +27,9 @@ export class ScrollerComponent implements AfterViewInit, OnDestroy {
   readonly direction = input<'horizontal' | 'vertical'>('horizontal');
   protected readonly vertical = computed(() => this.direction() === 'vertical');
 
+  // large scroll buttons are wider when vertical, taller when horizontal; small where the content is tight
+  readonly buttonSize = input<'small' | 'large'>('large');
+
   // where the content is scrolled to: the beginning (default), the middle or the end (the middle and the end are kept
   // while content grows or the room shrinks, until the user scrolls away from them)
   readonly startAt = input<'start' | 'middle' | 'end'>('start');
