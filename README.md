@@ -4,6 +4,14 @@
   <img src="docs/imgs/logo.blurred.png" width="500">
 </div>
 
+> ## **Psst... Something's cooking!**
+> Version 2.0 is in the oven and almost ready to come out. Want a taste before it's served?
+> [Try the live demo - GitHub pages](https://raoulx24.github.io/trivy-operator-dashboard-demo/#/): no cluster needed, nothing to
+> install. The data is made up, the flavour is real.
+>
+> *Still hungry? 1.9 is on the table today: see [Installation](docs/install-doc.md).*
+
+
 ## Intro
 
 Welcome to the Trivy Operator Dashboard, a comprehensive security management tool for Kubernetes environments. Built on
