@@ -138,6 +138,13 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
   constructor() {
     super();
     effect(() => this.answered.emit({ dto: this.data.value(), error: this.errorText() }));
+    this.publishGlanceDay(() => this.selectedDay());
+    // the day filter does not outlive the expanded widget
+    effect(() => {
+      if (!this.isExpanded()) {
+        this.selectedDay.set(null);
+      }
+    });
   }
 
   // ---- the day filter
@@ -150,6 +157,11 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       return;
     }
     this.animateItems(() => this.selectedDay.set(this.selectedDay() === day ? null : day));
+  }
+
+  // from "On a glance": its selected square was clicked again, the day filter goes (the widget stays expanded)
+  clearDay(): void {
+    this.selectedDay.set(null);
   }
 
   // from "On a glance": the widget opens on that day

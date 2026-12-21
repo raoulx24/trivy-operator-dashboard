@@ -20,6 +20,8 @@
   --p-panel-border-radius: var(--tod-app-border-radius-md);
   --p-card-border-radius: var(--tod-app-border-radius-md);
   --p-popover-border-radius: var(--tod-app-border-radius-md);
+  --p-menu-border-radius: var(--tod-app-border-radius-lg);
+  --p-tieredmenu-border-radius: var(--tod-app-border-radius-lg);
   --p-toast-border-radius: var(--tod-app-border-radius-md);
 
   --p-dialog-border-radius: var(--tod-app-border-radius-lg);

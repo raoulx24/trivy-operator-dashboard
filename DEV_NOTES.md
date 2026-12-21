@@ -201,7 +201,7 @@ npm run build:demo
   and every vulnerability id the demo shows gets its overview and its public record (CVE details or advisory details).
   The backend asks CVE.org / NVD and OSV.dev for those, so they must be on and reachable; the NVD provider without a
   key is slow (its rate limit), CVE.org is the one to record with. An id the backend fails on is left out (listed).
-- `demo:sanitize` turns them into `src/demo/fixtures` (git-ignored, about 55 MB):
+- `demo:sanitize` turns them into `src/demo/fixtures` (git-ignored, about 25 MB):
     - it drops the left-out namespaces and apps and trims the old reports;
     - it renames, maps the private registry to the public ones and redacts the secrets (not in the public records:
       they are public text, kept as recorded; one that matches a leak pattern is left out and listed);

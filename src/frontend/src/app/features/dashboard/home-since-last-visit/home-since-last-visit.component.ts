@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { HomeHistoryDriftDto } from '@api/models/home-history-drift-dto';
@@ -40,7 +40,9 @@ const LANES: { key: SinceLastVisitLane; caption: string }[] = [
 // - the teal bars under the lanes are the days the home page was opened (once per day, not per lane; a bar per run of
 //   days in a row), the orange corner a day
 //   with known exploited
-// a click on a square opens the widget of its lane on that day (the dashboard does it, see laneClicked)
+// a click on a square opens the widget of its lane on that day (the dashboard does it, see laneClicked) and the square stays
+// selected as long as the widget is expanded on that day: a day (un)selected in the widget (un)selects the square, a collapse
+// unselects it, and a click on the selected square drops the day filter of the widget
 @Component({
   selector: 'app-home-since-last-visit',
   standalone: true,
@@ -92,11 +94,24 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   // changes (e.g. a counter) to reload with unchanged filters
   refresh = input<number>(0);
 
+  // the selected square, from the dashboard: it follows the widgets (a day selected in the widget of a lane selects it here,
+  // a collapse unselects it); null = none
+  selection = input<SinceLastVisitClick | null>(null);
+
   laneClicked = output<SinceLastVisitClick>();
+  // the selected square was clicked again: the widget of the lane drops its day filter
+  laneCleared = output<SinceLastVisitLane>();
   // the refresh button: the strip reloads its own data, and asks for the widgets whose days it shows to reload theirs
   sourcesRefreshRequested = output<void>();
 
-  protected readonly selected = signal<LaneStripSelection | null>(null);
+  // the strip selects and unselects by itself on a click; it follows the selection input when that changes
+  protected readonly selected = linkedSignal<LaneStripSelection | null>(() => {
+    const selection = this.selection();
+    const laneIndex = LANES.findIndex((x) => x.key === selection?.lane);
+    const columnIndex = this.columns().indexOf(selection?.day ?? '');
+
+    return laneIndex >= 0 && columnIndex >= 0 ? { laneIndex, columnIndex } : null;
+  });
 
   // every day of the history range: from the first day any of the endpoints starts at, to today
   protected readonly columns = computed(() => {
@@ -251,8 +266,12 @@ export class HomeSinceLastVisitComponent extends HomeWidgetBase {
   }
 
   protected onCell(event: LaneStripCellClick): void {
-    // the strip only opens another widget: no square stays selected
-    this.selected.set(null);
-    this.laneClicked.emit({ lane: LANES[event.laneIndex].key, day: event.column });
+    const lane = LANES[event.laneIndex].key;
+    // the strip has already (un)selected the square
+    if (this.selected() === null) {
+      this.laneCleared.emit(lane);
+    } else {
+      this.laneClicked.emit({ lane, day: event.column });
+    }
   }
 }

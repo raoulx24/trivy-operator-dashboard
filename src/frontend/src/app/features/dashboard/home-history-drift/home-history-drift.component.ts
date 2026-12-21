@@ -620,6 +620,8 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
   constructor() {
     super();
 
+    this.publishGlanceDay(() => this.pivot.selectedDay());
+
     effect(() => this.daysChanged.emit(this.daysResult()));
 
     // the base reveals the widget once its two rows of boxes have a height; there are none here, the graph takes their place

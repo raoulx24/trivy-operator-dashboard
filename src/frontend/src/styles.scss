@@ -33,7 +33,7 @@ a:not([pRipple]):not(p-tieredmenu-item-link) {
 }
 
 // Lists
-ul:not(.p-carousel-indicator-list):not(.p-panelmenu-root-list):not(.p-tieredmenu-root-list) {
+ul:not(.p-carousel-indicator-list):not(.p-panelmenu-root-list):not(.p-tieredmenu-root-list):not(.p-menu-list) {
   list-style-type: disc !important;
   // padding-left: 1.25rem;
 }

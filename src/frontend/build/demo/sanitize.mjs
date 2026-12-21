@@ -1253,13 +1253,16 @@ passThrough(
     for (const char of kind) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
     return 1.1 + (hash % 31) / 100;
   };
+  // and every watcher healthy: a state of the recording moment (e.g. a watcher still on its first list) is not one of
+  // the demo
+  const healthy = { status: 'Green', mitigationMessage: 'All ok', lastException: '' };
   put(
     'watcher-status',
     fixtures.get('watcher-status').map((x) => {
       const reports = reportsOf[x.kubernetesObjectType]?.();
       return reports === undefined
-        ? x
-        : { ...x, eventsGauge: Math.max(1, Math.round(reports * factorOf(x.kubernetesObjectType))) };
+        ? { ...x, ...healthy }
+        : { ...x, ...healthy, eventsGauge: Math.max(1, Math.round(reports * factorOf(x.kubernetesObjectType))) };
     }),
   );
   // home's data health shows the same counts (its reports box, recorded for the whole cluster too); a kind without a
@@ -1270,6 +1273,8 @@ passThrough(
   const times = infra.map((x) => x.updateTimestamp).sort();
   put('home_data-health', {
     ...health,
+    watchersOk: health.watchersTotal,
+    watcherIssues: [],
     reports: health.reports.map((x) =>
       gaugeOf.has(x.kind)
         ? { ...x, count: gaugeOf.get(x.kind) }

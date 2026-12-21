@@ -39,6 +39,7 @@ import { HomeRebuildsComponent } from './home-rebuilds/home-rebuilds.component';
 import {
   HomeSinceLastVisitComponent,
   SinceLastVisitClick,
+  SinceLastVisitLane,
 } from './home-since-last-visit/home-since-last-visit.component';
 import { HomeWhereIsCheckComponent } from './home-where-is-check/home-where-is-check.component';
 import { HomeWhereIsLicenseComponent } from './home-where-is-license/home-where-is-license.component';
@@ -208,8 +209,47 @@ export class DashboardComponent {
     this.rebuildsWidget()?.refreshWidget();
   }
 
+  // the selected square of the strip: the day the expanded widget is filtered by (one widget is expanded at most)
+  protected readonly glanceSelection = signal<SinceLastVisitClick | null>(null);
+
+  // a widget reports the day it is filtered by (null: none, or collapsed): the strip follows. A null of a lane that is not
+  // the selected one is ignored (the widget that collapses because another opens)
+  protected onGlanceDay(lane: SinceLastVisitLane, day: string | null): void {
+    if (day !== null) {
+      this.glanceSelection.set({ lane, day });
+    } else if (this.glanceSelection()?.lane === lane) {
+      this.glanceSelection.set(null);
+    }
+  }
+
+  // the selected square clicked again: the widget of its lane drops the day filter
+  protected onSinceLastVisitCleared(lane: SinceLastVisitLane): void {
+    this.glanceSelection.set(null);
+    switch (lane) {
+      case 'vulnerabilities':
+        this.newVulnerabilitiesWidget()?.clearDay();
+        break;
+      case 'fixes':
+        this.newFixesWidget()?.clearDay();
+        break;
+      case 'exploited':
+        this.knownExploitedWidget()?.clearDay();
+        break;
+      case 'drift':
+        this.historyDriftWidget()?.clearDay();
+        break;
+      case 'images':
+        this.newImagesWidget()?.clearDay();
+        break;
+      case 'rebuilds':
+        this.rebuildsWidget()?.clearDay();
+        break;
+    }
+  }
+
   // a square of the strip: the widget of its lane opens on that day (the changes widgets select the first id of the day)
   protected onSinceLastVisitClick(event: SinceLastVisitClick): void {
+    this.glanceSelection.set(event);
     switch (event.lane) {
       case 'vulnerabilities':
         this.newVulnerabilitiesWidget()?.openDay(event.day);

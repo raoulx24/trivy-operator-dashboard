@@ -60,6 +60,8 @@
       [severities]="severityIds()"
       [today]="todayUtc"
       [visitDays]="visitDays"
+      [selection]="glanceSelection()"
+      (laneCleared)="onSinceLastVisitCleared($event)"
       (laneClicked)="onSinceLastVisitClick($event)"
       (sourcesRefreshRequested)="onSinceLastVisitRefresh()"
     />
@@ -77,6 +79,7 @@
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-new-vulnerabilities
       #newVulnerabilities
+      (glanceDay)="onGlanceDay('vulnerabilities', $event)"
       [hint]="changesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -85,6 +88,7 @@
     />
     <app-home-new-fixes
       #newFixes
+      (glanceDay)="onGlanceDay('fixes', $event)"
       [hint]="changesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -93,6 +97,7 @@
     />
     <app-home-known-exploited
       #knownExploited
+      (glanceDay)="onGlanceDay('exploited', $event)"
       [hint]="knownExploitedHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -104,6 +109,7 @@
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
     <app-home-history-drift
       #historyDrift
+      (glanceDay)="onGlanceDay('drift', $event)"
       [activeImagesOnly]="activeImagesOnly()"
       [hint]="historyDriftHint()"
       [namespaces]="namespaces()"
@@ -115,6 +121,7 @@
     />
     <app-home-new-images
       #newImages
+      (glanceDay)="onGlanceDay('images', $event)"
       [hint]="newImagesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -140,6 +147,7 @@
     />
     <app-home-rebuilds
       #rebuilds
+      (glanceDay)="onGlanceDay('rebuilds', $event)"
       [hint]="rebuildsHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"

@@ -173,12 +173,12 @@ export class LayeredGraphComponent {
   // the id of the selected node, two-way: a click on a node selects it, a click on the selected one unselects it (the
   // owner can also set it); null = none
   selectedNode = model<string | null>(null);
-  // several nodes can be selected (selectedNodes instead of selectedNode): at most one per column, and each one a direct
-  // peer (an edge) of the selected node in the next column. A click on:
-  // - a selected node unselects it, and the selected nodes left with no selected peer go too (a lone one stays);
-  // - a node in a column that has a selection replaces it: the selected nodes that are not peers of it go (and the ones
-  //   that were only connected through them), so a click on a node that is a peer of none starts a new selection;
-  // - a node in a column with no selection adds it when it is a peer of a selected node, and is ignored when not.
+  // several nodes can be selected (selectedNodes instead of selectedNode): at most one per column, all on one path (a
+  // selected node leads to the next one, not necessarily in the next column). A click on:
+  // - a selected node unselects it;
+  // - a node in a column that has a selection replaces it: the selected nodes that are not on a path with it go, so a
+  //   click on a node that is on a path with none starts a new selection;
+  // - a node in a column with no selection adds it when it is on a path through all the selected nodes, and is ignored when not.
   multiSelect = input<boolean>(false);
   selectedNodes = model<string[]>([]);
 
@@ -468,100 +468,51 @@ export class LayeredGraphComponent {
     const selected = this.selection();
     if (selected.length === 0) return null;
 
-    const { out, into } = this.graph();
-    const reach = (start: string): Set<string> => {
-      const result = new Set<string>([start]);
-      for (const next of [out, into]) {
-        const queue = [start];
-        for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
-          for (const other of next.get(id) ?? []) {
-            if (!result.has(other)) {
-              result.add(other);
-              queue.push(other);
-            }
-          }
-        }
-      }
-
-      return result;
-    };
-
-    const [first, ...others] = selected.map(reach);
+    const [first, ...others] = selected.map((id) => this.reach(id));
 
     return new Set([...first].filter((id) => others.every((set) => set.has(id))));
   });
 
-  // what stays lit with a selection: the nodes on a path through the selected ones, and the direct peers of each selected
-  // node (with several selected, the peers of one are not on a path through all, but they are what can be clicked next)
-  private readonly related = computed<Set<string> | null>(() => {
-    const path = this.onPath();
-    if (path === null) return null;
+  // what stays lit with a selection: the nodes on a path through all the selected ones (an intersection, so a node that
+  // is linked to only some of them is not lit)
+  private readonly related = computed<Set<string> | null>(() => this.onPath());
 
+  // the node and everything that leads to it or that it leads to (through any number of columns)
+  private reach(start: string): Set<string> {
     const { out, into } = this.graph();
-    const result = new Set(path);
-    for (const id of this.selection()) {
-      for (const other of [...(out.get(id) ?? []), ...(into.get(id) ?? [])]) result.add(other);
-    }
-
-    return result;
-  });
-
-  // two nodes are peers when an edge joins them (either way)
-  private isPeer(a: string, b: string): boolean {
-    const { out } = this.graph();
-
-    return (out.get(a)?.includes(b) ?? false) || (out.get(b)?.includes(a) ?? false);
-  }
-
-  // the selected nodes, in groups of nodes that are peers of one another (through the others of the group)
-  private groups(ids: string[]): string[][] {
-    const left = new Set(ids);
-    const result: string[][] = [];
-    for (const start of ids) {
-      if (!left.has(start)) continue;
-
-      left.delete(start);
-      const group = [start];
-      for (let i = 0; i < group.length; i++) {
-        for (const other of [...left]) {
-          if (this.isPeer(group[i], other)) {
-            left.delete(other);
-            group.push(other);
+    const result = new Set<string>([start]);
+    for (const next of [out, into]) {
+      const queue = [start];
+      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+        for (const other of next.get(id) ?? []) {
+          if (!result.has(other)) {
+            result.add(other);
+            queue.push(other);
           }
         }
       }
-      result.push(group);
     }
 
     return result;
   }
 
-  // the selection after a click on a node (multi select); null when the click is ignored
+  // the selection after a click on a node (multi select); null when the click is ignored. The selected nodes are always
+  // on one path (each leads to the next, in any of the columns after it, not only the one right after)
   private nextSelection(current: string[], id: string): string[] | null {
     const { nodes } = this.graph();
     const columnOf = (other: string): number => nodes.get(other)!.column;
 
-    if (current.includes(id)) {
-      // the nodes left with no peer go, unless only one is left; when what is left is cut in pieces, the biggest stays
-      const rest = current.filter((other) => other !== id);
-      if (rest.length <= 1) return rest;
-
-      const groups = this.groups(rest).filter((group) => group.length > 1);
-
-      return (
-        groups.sort((a, b) => b.length - a.length || Math.min(...a.map(columnOf)) - Math.min(...b.map(columnOf)))[0] ??
-        []
-      );
-    }
-
+    // the nodes stay on one path, so removing one leaves a valid selection
+    if (current.includes(id)) return current.filter((other) => other !== id);
     if (current.length === 0) return [id];
 
     const rest = current.filter((other) => columnOf(other) !== columnOf(id));
     const occupied = rest.length < current.length;
-    if (!occupied && !rest.some((other) => this.isPeer(other, id))) return null;
+    const linked = this.reach(id);
+    if (!occupied && !rest.every((other) => linked.has(other))) return null;
 
-    // what stays is what is connected to the clicked node through the selected nodes
-    return this.groups([id, ...rest])[0];
+    // what stays is what is on a path with the clicked node
+    return [id, ...rest.filter((other) => linked.has(other))];
   }
 
   // the order of the nodes in the columns (it does not depend on the selection, or the ordering would be done again at
@@ -709,6 +660,8 @@ export class LayeredGraphComponent {
     // multi select: a node in a column with no selection can be clicked when it is a peer of a selected node
     const multi = this.multiSelect() && selected.size > 0;
     const takenColumns = new Set([...selected].map((id) => nodes.get(id)!.column));
+    // the nodes on a path through all the selected ones
+    const linked = multi ? (this.onPath() ?? new Set<string>()) : new Set<string>();
 
     return this.layout().items.map((item) => {
       const column = columns[item.column];
@@ -781,7 +734,7 @@ export class LayeredGraphComponent {
         selectable:
           selectable &&
           !item.more &&
-          (!multi || takenColumns.has(item.column) || [...selected].some((id) => this.isPeer(id, item.id))),
+          (!multi || takenColumns.has(item.column) || linked.has(item.id)),
         selected: !item.more && selected.has(item.id),
         active: related === null || item.members.some((id) => related.has(id)),
         dimmed: !!dimmed && item.members.length > 0 && item.members.every((id) => dimmed.has(id)),

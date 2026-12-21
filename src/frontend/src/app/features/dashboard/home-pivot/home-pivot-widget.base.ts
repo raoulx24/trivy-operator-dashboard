@@ -179,6 +179,11 @@ export abstract class HomePivotWidgetBase<
     if (!isSelected) this.scrollToPairBox(pairKey);
   }
 
+  // from "On a glance": its selected square was clicked again, the day filter goes (the widget stays expanded)
+  clearDay(): void {
+    this.pivot.pickDay(null);
+  }
+
   // for another widget (a click elsewhere on a day): the same as a click on that day of the heatmap
   openDay(day: string): void {
     this.onHeatmapDay(day);

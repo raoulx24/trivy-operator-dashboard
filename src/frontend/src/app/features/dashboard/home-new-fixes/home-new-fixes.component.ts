@@ -406,6 +406,11 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
   protected openPackage(packageName: string): void {
     this.pick({ match: (x) => x.packageName === packageName });
   }
+  // from "On a glance": its selected square was clicked again, the day filter goes (the widget stays expanded)
+  clearDay(): void {
+    this.selectedDay.set(null);
+  }
+
   protected onBarClicked(event: StackedBarClick): void {
     this.openDay(event.column.label);
   }
@@ -513,6 +518,8 @@ export class HomeNewFixesComponent extends HomeWidgetBase {
 
   constructor() {
     super();
+
+    this.publishGlanceDay(() => this.selectedDay());
 
     this.imageUpdates.ensureLoaded();
 

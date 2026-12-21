@@ -449,6 +449,11 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
     this.pick({ match: (x) => x.firstSeenAt?.substring(0, 10) === date });
   }
 
+  // from "On a glance": its selected square was clicked again, the day filter goes (the widget stays expanded)
+  clearDay(): void {
+    this.selectedDay.set(null);
+  }
+
   protected onBarClicked(event: StackedBarClick): void {
     this.openDay(event.column.label);
   }
@@ -556,6 +561,8 @@ export class HomeNewVulnerabilitiesComponent extends HomeWidgetBase {
 
   constructor() {
     super();
+
+    this.publishGlanceDay(() => this.selectedDay());
 
     this.imageUpdates.ensureLoaded();
 

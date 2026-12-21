@@ -7,6 +7,7 @@ import {
   computed,
   effect,
   inject,
+  output,
   signal,
 } from '@angular/core';
 
@@ -46,6 +47,10 @@ export abstract class HomeWidgetBase {
   // so only this widget reloads
   protected readonly localRefresh = signal(0);
 
+  // the UTC day ("yyyy-MM-dd") the widget is filtered by while expanded, null otherwise: "On a glance" shows it as the selected square
+  // (only the widgets that have a day filter publish it, see publishGlanceDay)
+  readonly glanceDay = output<string | null>();
+
   readonly canExpand = computed(() => !!this.group && this.group.isWide());
   readonly isExpanded = computed(() => this.id !== undefined && this.group?.expandedId() === this.id);
 
@@ -63,6 +68,11 @@ export abstract class HomeWidgetBase {
         this.group?.unregister(this.id);
       }
     });
+  }
+
+  // called once in the constructor of a widget with a day filter: emits the day while expanded, null when not (or collapsed)
+  protected publishGlanceDay(day: () => string | null): void {
+    effect(() => this.glanceDay.emit(this.isExpanded() ? day() : null), { injector: this.injector });
   }
 
   // for a widget that got more data while expanded: once it is rendered (the widget is bigger now), the page scrolls
