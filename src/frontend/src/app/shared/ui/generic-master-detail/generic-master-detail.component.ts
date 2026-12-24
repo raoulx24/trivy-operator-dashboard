@@ -47,7 +47,6 @@ export class GenericMasterDetailComponent<
   mainTableSelectedRowChanged = output<TDataSet | null>();
 
   mainTableIsClearSelectionVisible = input<boolean | undefined>(false);
-  mainTableIsCollapseAllVisible = input<boolean | undefined>(false);
   mainTableIsExportCsvVisible = input<boolean | undefined>(false);
   mainTableIsRefreshVisible = input<boolean | undefined>(false);
   mainTableIsFooterVisible = input<boolean | undefined>(false);
@@ -68,7 +67,6 @@ export class GenericMasterDetailComponent<
   mainTableExternalFilterLabel = input<string | null>(null);
 
   detailsIsClearSelectionVisible = input<boolean | undefined>(false);
-  detailsIsCollapseAllVisible = input<boolean | undefined>(false);
   detailsIsExportCsvVisible = input<boolean | undefined>(false);
   detailsIsRefreshVisible = input<boolean | undefined>(false);
   detailsIsFooterVisible = input<boolean | undefined>(false);

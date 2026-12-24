@@ -69,7 +69,6 @@ export class GenericReportsCompareComponent<
   // all the compared rows; the switch of the modified rows and the search are applied by trivyReportDetailsCompared
   protected fullTrivyReportDetailsCompared = signal<TrivyReportDetailComparedDto[]>([]);
 
-  compareIsCollapseAllVisible = input<boolean | undefined>(false);
   compareStateKey = input<string | undefined>(undefined);
   compareExtraClasses = input<string | undefined>(undefined);
 

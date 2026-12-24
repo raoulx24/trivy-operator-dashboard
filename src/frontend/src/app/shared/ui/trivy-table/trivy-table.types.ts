@@ -5,7 +5,6 @@ export interface MultiHeaderAction {
   enabledIfRowSelected?: boolean;
   enabledIfDataLoaded?: boolean;
   icon?: string;
-  specialAction?: 'Go to Detailed \u29C9' | 'Clear Selection' | 'Clear Sort/Filters' | 'Collapse All';
   // the actions with the same menu are one pill with that label, opening a menu of them (e.g. 'Export' with its formats)
   menu?: string;
 }

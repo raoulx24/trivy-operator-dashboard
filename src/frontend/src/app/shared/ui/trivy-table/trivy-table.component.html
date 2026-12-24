@@ -121,7 +121,7 @@
         @if (rowExpansionRender()) {
           <!-- above the chevrons of the rows: collapse them all, while one is expanded -->
           <th class="tod-expander-cell">
-            @if (dataKey() && isCollapseAllVisible() && anyRowExpanded()) {
+            @if (dataKey() && anyRowExpanded()) {
               <p-button
                 ariaLabel="Collapse all the rows"
                 icon="pi pi-angle-double-up"

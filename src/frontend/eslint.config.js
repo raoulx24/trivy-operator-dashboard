@@ -6,7 +6,7 @@ const parser = require('@typescript-eslint/parser');
 
 module.exports = [
   {
-    ignores: ['.angular', 'dist', 'node_modules', 'src/api'],
+    ignores: ['.angular', 'dist', 'dist-demo', 'node_modules', 'src/api'],
   },
   {
     files: ['**/*.ts'],

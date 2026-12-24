@@ -18,7 +18,6 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { injectLogger } from '@core/logging/inject-logger';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
@@ -105,7 +104,6 @@ import { MiniBarChartComponent } from '../mini-bar-chart/mini-bar-chart.componen
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TrivyTableComponent<TData> implements OnInit {
-  private readonly log = injectLogger('Trivy table');
   // data
   dataDtos = model<TData[]>([]);
   activeNamespaces = input<string[]>([]);
@@ -137,7 +135,6 @@ export class TrivyTableComponent<TData> implements OnInit {
 
   // buttons & footer visibility
   isClearSelectionVisible = input<boolean | undefined>(false);
-  isCollapseAllVisible = input<boolean | undefined>(false);
   isExportCsvVisible = input<boolean | undefined>(false);
   isRefreshVisible = input<boolean | undefined>(false);
   isFooterVisible = input<boolean | undefined>(false);
@@ -192,9 +189,9 @@ export class TrivyTableComponent<TData> implements OnInit {
     const pills: HeaderActionPill[] = [];
     for (const actionItem of this.multiHeaderActions() ?? []) {
       const disabled = this.isHeaderActionDisabled(actionItem);
-      const label = this.multiHeaderActionGetLabel(actionItem);
-      const icon = this.multiHeaderActionGetIcon(actionItem) || undefined;
-      const command = this.multiHeaderActionGetCommand(actionItem);
+      const label = actionItem.label;
+      const icon = actionItem.icon || undefined;
+      const command = () => this.multiHeaderActionRequested.emit(actionItem.label);
 
       if (!actionItem.menu) {
         pills.push({ label, icon, disabled, command });
@@ -219,16 +216,9 @@ export class TrivyTableComponent<TData> implements OnInit {
     const dataLoaded = (this.dataDtos().length ?? 0) > 0;
     const rowSelected = this.isTableRowsSelected();
 
-    return !!(
-      (actionItem.enabledIfDataLoaded && !dataLoaded) ||
-      (actionItem.enabledIfRowSelected && !rowSelected) ||
-      (actionItem.specialAction === 'Clear Selection' && !rowSelected) ||
-      (actionItem.specialAction === 'Clear Sort/Filters' && !this.isTableFilteredSorted()) ||
-      (actionItem.specialAction === 'Collapse All' && !this.anyRowExpanded())
-    );
+    return !!((actionItem.enabledIfDataLoaded && !dataLoaded) || (actionItem.enabledIfRowSelected && !rowSelected));
   }
 
-  protected isTableFilteredSorted = signal<boolean>(this.checkIfTableIsFilteredOrSorted());
   // the column filters hide rows (the label in the header)
   protected isTableFiltered = signal<boolean>(false);
 
@@ -410,7 +400,6 @@ export class TrivyTableComponent<TData> implements OnInit {
 
   protected onTableCollapseAll() {
     this.expandedRows.set({});
-    // this.updateMultiHeaderActionCollapsed();
     if (this.tableStateKey) {
       const tableStateJson = this.persistence.getObject(this.tableStateKey);
       if (!tableStateJson) {
@@ -547,7 +536,6 @@ export class TrivyTableComponent<TData> implements OnInit {
 
     if (isFilterCleared || isSortChanged) {
       if (this.tableStateKey) table.saveState();
-      this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
       this.isTableFiltered.set(!!table.filteredValue);
     }
   }
@@ -587,58 +575,6 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.headerActionMenu?.toggle(event);
   }
 
-  // multiHeader actions - helpers
-  private multiHeaderActionGetLabel(actionItem: MultiHeaderAction): string {
-    switch (actionItem.specialAction) {
-      case 'Go to Detailed \u29C9':
-        return 'Detailed';
-      case 'Clear Selection':
-        return 'Clear Selected';
-      case 'Clear Sort/Filters':
-        return 'Clear Sort/Filters';
-      case 'Collapse All':
-        return 'Collapse All';
-      default:
-        return actionItem.label;
-    }
-  }
-
-  protected multiHeaderActionGetCommand(actionItem: MultiHeaderAction): () => void {
-    if (actionItem.specialAction) {
-      switch (actionItem.specialAction) {
-        case 'Go to Detailed ⧉':
-          return () => this.multiHeaderActionRequested.emit('goToDetailedPage');
-        case 'Clear Selection':
-          return () => this.onTableClearSelected();
-        case 'Clear Sort/Filters':
-          return () => this.onClearSortFilters();
-        case 'Collapse All':
-          return () => this.onTableCollapseAll();
-        default:
-          this.log.warn('Unknown special action.', { data: actionItem, toast: false });
-      }
-    }
-    return () => this.multiHeaderActionRequested.emit(actionItem.label);
-  }
-
-  private multiHeaderActionGetIcon(actionItem: MultiHeaderAction): string {
-    if (actionItem.specialAction) {
-      switch (actionItem.specialAction) {
-        case 'Go to Detailed \u29C9':
-          return 'pi pi-external-link';
-        case 'Clear Selection':
-          return 'pi pi-list';
-        case 'Clear Sort/Filters':
-          return 'pi pi-filter-slash';
-        case 'Collapse All':
-          return 'pi pi-angle-double-up';
-        default:
-          this.log.warn('Unknown special action.', { data: actionItem, toast: false });
-      }
-    }
-    return actionItem.icon ?? '';
-  }
-
   // various table event handlers
   protected onRowAction(rowDto: TData, columnName: string) {
     this.rowActionRequested.emit({ row: rowDto, col: columnName });
@@ -655,26 +591,8 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.expandedRows.set({ ...this.expandedRows() });
   }
 
-  protected onClearSortFilters() {
-    OptimusTableStateUtil.clearFilters(this.trivyTable.filters);
-    this.trivyTable.clear();
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
-    this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
-    // this.updateMultiHeaderActionClearSortFilters();
-    if (this.tableStateKey) {
-      const tableStateJson = this.persistence.getObject(this.tableStateKey);
-      if (!tableStateJson) {
-        return;
-      }
-      OptimusTableStateUtil.clearTableFilters(tableStateJson);
-      OptimusTableStateUtil.clearTableMultiSort(tableStateJson);
-      this.persistence.setObject(this.tableStateKey, tableStateJson);
-    }
-  }
-
   protected onSort() {
     if (this.removeSortOnThirdClick()) return;
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
     this.isTableFiltered.set(!!this.trivyTable?.filteredValue);
   }
 
@@ -715,7 +633,6 @@ export class TrivyTableComponent<TData> implements OnInit {
     }
 
     if (this.tableStateKey) table.saveState();
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
   }
 
   // a restored sort is the one the next click starts from (so its third click is told too)
@@ -733,7 +650,6 @@ export class TrivyTableComponent<TData> implements OnInit {
 
     this.trivyTableFilteredRecords.set(table.filteredValue?.length ?? this.trivyTableTotalRecords());
     this.isTableFiltered.set(!!table.filteredValue);
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
   }
 
   // the Showing chip: the rows shown of all the rows of the host, the filter of the host and the column filters together
@@ -761,19 +677,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     table._filter();
     if (this.tableStateKey) table.saveState();
     this.trivyTableFilteredRecords.set(table.filteredValue?.length ?? this.trivyTableTotalRecords());
-    this.isTableFilteredSorted.set(this.checkIfTableIsFilteredOrSorted());
     this.isTableFiltered.set(!!table.filteredValue);
-  }
-
-  // is sorted or filtered helper
-  protected checkIfTableIsFilteredOrSorted(): boolean {
-    if (!this.trivyTable || this.isLoading()) {
-      return false;
-    }
-    return (
-      !!this.trivyTable.filteredValue ||
-      (this.trivyTable.multiSortMeta == null ? false : this.trivyTable.multiSortMeta.length > 0)
-    );
   }
 
   protected isTableSorted(): boolean {
