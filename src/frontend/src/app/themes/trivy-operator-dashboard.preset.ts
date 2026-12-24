@@ -173,6 +173,12 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
       },
     },
     togglebutton: {
+      // the hover is on the inner pill (styles.scss, p-selectbutton), not on the square around it, which stays as the track;
+      // here and not in root, as the base theme sets it per color scheme
+      colorScheme: {
+        light: { root: { hoverBackground: 'var(--tod-togglebutton-background-border-color)' } },
+        dark: { root: { hoverBackground: 'var(--tod-togglebutton-background-border-color)' } },
+      },
       icon: {
         checkedColor: 'var(--p-text-color)',
       },
@@ -180,19 +186,20 @@ export const trivyOperatorDashboardPreset = definePreset(Nora, {
         // the checked toggle is a raised pill (a lighter surface and a shadow), not a solid color
         checkedBackground: 'var(--tod-togglebutton-checked-background)',
         checkedShadow: '0px 1px 2px 0 rgba(0, 0, 0, 0.6)',
-        borderRadius: '4px',
-        padding: '0.25rem 0.25rem',
+        borderRadius: 'var(--tod-selectbutton-border-radius)',
+        padding: '0.25rem 0.625rem',
         // every select button of the app is small: the same padding as the default size
         sm: {
-          padding: '0.25rem 0.25rem',
+          padding: '0.25rem 0.625rem',
         },
       },
       root: {
         background: 'var(--tod-togglebutton-background-border-color)',
         checkedBackground: 'var(--tod-togglebutton-background-border-color)',
         checkedColor: 'var(--p-text-color)',
-        borderColor: 'var(--tod-togglebutton-background-border-color)',
-        checkedBorderColor: 'var(--tod-togglebutton-background-border-color)',
+        borderColor: 'var(--tod-selectbutton-border-color)',
+        checkedBorderColor: 'var(--tod-selectbutton-border-color)',
+        disabledBorderColor: 'var(--tod-selectbutton-border-color)',
         transitionDuration: '.5s',
         borderRadius: '4px',
         fontWeight: '500',

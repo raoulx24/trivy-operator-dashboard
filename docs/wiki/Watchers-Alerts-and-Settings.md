@@ -100,14 +100,14 @@ One row per report kind, with two columns:
 
 ### Display Settings
 
-How the **severity counts** (the coloured round tags) are drawn, with a live sample:
+How the **severity counts** (the coloured round tags) are drawn when a count is zero or missing (`--`), with a live sample. A change applies at once and is remembered in this browser:
 
 | Option | Effect |
 |---|---|
 | **All** | Every count is shown in full colour |
 | **Non Null** | Counts of 0 and above are shown; missing ones are faint |
-| **Non Zero** *(default)* | Counts above 0 are shown; zeros are faint |
-| **Only Non Zero** | Counts above 0 are shown; zeros are hidden |
+| **Non Zero** *(default)* | Counts above 0 are shown; zeros and missing ones are faint |
+| **Only Non Zero** | Counts above 0 are shown; zeros and missing ones are hidden |
 
 The light/dark switch is the round button at the top right of every page; it follows your system until you pick one, then remembers it.
 

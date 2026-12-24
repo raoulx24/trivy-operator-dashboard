@@ -163,41 +163,49 @@
   </div>
   <div class="col-span-12 md:col-span-6">
     <p-panel header="Display Settings" class="h-full">
-      <div class="flex flex-col">
-        <span class="text-lg font-semibold pb-2">Severities</span>
-        <span class="font-semibold pb-2">Select Severity display option</span>
-        <p-selectButton
-          optionLabel="label"
-          optionValue="id"
-          size="small"
-          unselectable="true"
-          class="text-sm inline-flex w-fit"
-          [options]="severityCssStyleByIdOptions()"
-          [(ngModel)]="severityCssStyleByIdOptionValue"
-          (onOptionClick)="onSeverityCssStyleByIdOptionsClick($event)"
-        />
-        <span class="font-semibold pt-2">Sample</span>
-        <div class="py-2">
-          @for (sampleValue of [1, 0, -1]; track sampleValue) {
-            <p-tag
-              class="mr-1"
-              [rounded]="true"
-              [style]="
-                3
-                  | severityCssStyleById
-                    : sampleValue
-                    : severityCssStyleByIdOptions()[severityCssStyleByIdOptionIndex].id
-              "
-              [value]="sampleValue | vulnerabilityCount"
-            />
-          }
-          <span class="text-sm">{{ severityCssStyleByIdOptionDescription }}</span>
+      @let option = severityOption();
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-semibold">Severity counts</span>
+          <span class="text-sm tod-text-muted-color">
+            How the tags with the counts look when a count is zero or missing (--)
+          </span>
         </div>
+        <div class="flex flex-col gap-2">
+          <p-selectbutton
+            ariaLabel="Severity counts"
+            optionLabel="label"
+            optionValue="id"
+            size="small"
+            class="text-sm inline-flex w-fit"
+            [allowEmpty]="false"
+            [ngModel]="option.id"
+            [options]="severityOptions"
+            (ngModelChange)="onSeverityOptionChange($event)"
+          />
+          <span class="text-sm">{{ option.description }}</span>
+        </div>
+        <!-- as wide as the tags; the description is not in it, or its width would change with the option -->
+        <app-trivy-box class="w-fit max-w-full">
+          <span boxTitle>Sample</span>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            @for (item of severitySample; track item.severityId) {
+              <span class="flex flex-col items-center gap-1">
+                <p-tag
+                  [rounded]="true"
+                  [style]="item.severityId | severityCssStyleById: item.count : option.id"
+                  [value]="item.count | vulnerabilityCount"
+                />
+                <span class="text-xs tod-text-muted-color">{{ item.severityId | severityNameById }}</span>
+              </span>
+            }
+          </div>
+        </app-trivy-box>
       </div>
       <ng-template pTemplate="footer">
         <p class="text-sm">
           <i class="pi pi-info-circle"></i>
-          <b> Hint:</b> Use the options to change various dispaly settings.
+          <b> Hint:</b> A change applies at once and is remembered in this browser.
         </p>
       </ng-template>
     </p-panel>

@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from '@openng/optimus-ui/button';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TagModule } from '@openng/optimus-ui/tag';
@@ -24,6 +23,7 @@ import { CveEnrichmentStateService } from '@core/state/cve-enrichment-state.serv
 import { ImageUpdatesStateService } from '@core/state/image-updates-state.service';
 import { ActivityHeatmapComponent } from '@shared/ui/activity-heatmap/activity-heatmap.component';
 import { LayeredGraphComponent } from '@shared/ui/layered-graph/layered-graph.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
 import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-table-dialog.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
@@ -144,13 +144,13 @@ interface NewImagesTableRow {
   selector: 'app-home-new-images',
   standalone: true,
   imports: [
+    PillButtonComponent,
     WeekdayNamePipe,
     ChartTipDirective,
     HomeWidgetFrameComponent,
     ActivityHeatmapComponent,
     TrivyBoxComponent,
     LayeredGraphComponent,
-    ButtonModule,
     FormsModule,
     SelectModule,
     SkeletonModule,

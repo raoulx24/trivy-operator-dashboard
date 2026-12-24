@@ -2,7 +2,7 @@
   <ng-template pTemplate="start">
     <div appToolbarFit class="flex items-center gap-4">
       <p-button icon="pi pi-bars" [raised]="true" [text]="true" (click)="openDrawer()" />
-      <!-- the logo: only when the wordmark is not shown (the wordmark ends in the same shield); both go home. Hidden by
+      <!-- the logo: only when the wordmark is not shown (the wordmark ends in the same shield). Hidden by
            its wrapper (the logo's own display would win over a class on it). With a toolbar it stands in for the wordmark
            when the wordmark gives way, so it is measured as the wordmark's section then (see ToolbarFitDirective); without,
            it is there below sm, where the wordmark is hidden -->
@@ -22,9 +22,7 @@
           <h4
             aria-label="Trivy Operator Dashboard"
             data-toolbar-section="wordmark"
-            style="cursor: pointer"
             class="tod-app-wordmark no-margins font-semibold flex"
-            (click)="router.navigate(['/'])"
           >
             <app-wordmark />
           </h4>
@@ -33,9 +31,7 @@
         <div class="flex items-center gap-4">
           <h4
             aria-label="Trivy Operator Dashboard"
-            style="cursor: pointer"
             class="tod-app-wordmark no-margins font-semibold hidden sm:flex"
-            (click)="router.navigate(['/'])"
           >
             <app-wordmark />
           </h4>

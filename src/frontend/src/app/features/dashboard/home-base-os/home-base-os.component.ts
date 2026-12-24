@@ -1,9 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
-import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { IconComponent } from '@shared/ui/icon/icon.component';
 
@@ -22,6 +20,7 @@ import {
 } from '@shared/ui/eol-runway/eol-runway.state';
 import { EolRunwayItem, EolRunwayState } from '@shared/ui/eol-runway/eol-runway.types';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
+import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { PopoverService } from '@shared/ui/popover/popover.service';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
@@ -52,7 +51,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
 // its state as a tag, its dates, images and namespaces
 // it loads by itself (a change of a filter, or of refresh, reloads it): the lists of images and namespaces are asked
 // from the server only while expanded (the runway needs the counts only)
-// expanded: the boxes of the states picked in the select button (default: EOL and risky; the runway has all the cycles)
+// expanded: the boxes of the states picked in the toggle pills (default: EOL and risky; the runway has all the cycles)
 // layout: three boxes per row; the runway takes two thirds of the last row; when one box is left over after the full
 // rows (or there is only one), it sits beside the runway, on its left, else the runway has its row alone, on the left
 @Component({
@@ -71,8 +70,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
     TrivyBoxComponent,
     NgTemplateOutlet,
     ButtonModule,
-    FormsModule,
-    SelectButtonModule,
+    PillButtonComponent,
     TagModule,
     TrivyTableDialogComponent,
   ],
@@ -401,8 +399,12 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
   }
 
   // a state is picked or dropped: the boxes that stay glide to their places, the others fade in or out
-  protected onStatesChange(states: EolRunwayState[] | null): void {
-    this.animateItems(() => this.selectedStates.set(states ?? []));
+  protected toggleState(state: EolRunwayState): void {
+    this.animateItems(() =>
+      this.selectedStates.update((states) =>
+        states.includes(state) ? states.filter((x) => x !== state) : [...states, state],
+      ),
+    );
   }
 
   // the lists are capped by the server; the counts are not

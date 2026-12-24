@@ -13,7 +13,7 @@
   --p-select-border-radius: var(--tod-app-border-radius-sm);
   --p-splitbutton-border-radius: var(--tod-app-border-radius-sm);
   --p-inputtext-border-radius: var(--tod-app-border-radius-sm);
-  --p-selectbutton-border-radius: var(--tod-app-border-radius-sm);
+  --p-selectbutton-border-radius: var(--tod-selectbutton-border-radius);
 
   --p-border-radius-md: var(--tod-app-border-radius-md);
   --p-menubar-border-radius: var(--tod-app-border-radius-md);
@@ -34,7 +34,9 @@
   --tod-datatable-footer-cell-background: var(--p-datatable-header-cell-background);
   --tod-datatable-header-cell-padding: 0.5rem 0.5rem;
   --tod-datatable-column-title-font-weight: 400;
-  --tod-selectbutton-border-radius: 4px;
+  /* a select button is a pill, with the outline of the pill buttons (.tod-pill-button) */
+  --tod-selectbutton-border-radius: 9999px;
+  --tod-selectbutton-border-color: color-mix(in srgb, var(--p-text-color) 70%, transparent);
   --tod-tabs-tab-padding: 0.5rem 0.75rem;
   --tod-tag-font-size: 0.75rem;
   --tod-tag-font-weight: 600;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -6,7 +6,7 @@ import { CardModule } from '@openng/optimus-ui/card';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { PanelModule } from '@openng/optimus-ui/panel';
-import { SelectButtonModule, SelectButtonOptionClickEvent } from '@openng/optimus-ui/selectbutton';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
 import { TableModule } from '@openng/optimus-ui/table';
 import { TagModule } from '@openng/optimus-ui/tag';
 
@@ -18,8 +18,26 @@ import { OptimusTableStateUtil } from '@shared/utils/optimus-table-state.util';
 import { ClearTablesOptions, SavedCsvFileName, TrivyReportConfig } from './settings.types';
 
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
+import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
 import { VulnerabilityCountPipe } from '@shared/pipes/vulnerability-count.pipe';
-import { sample } from 'rxjs';
+import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
+
+// how the tags of the counts by severity look; the order is the one of the select button
+const SEVERITY_OPTIONS: { id: SeverityColorByNameOption; label: string; description: string }[] = [
+  { id: 'all', label: 'All', description: 'Every count is in full color.' },
+  { id: 'grayNulls', label: 'Non Null', description: 'Missing counts are faint; zeros are in full color.' },
+  { id: 'grayBelowOne', label: 'Non Zero', description: 'Zeros and missing counts are faint.' },
+  { id: 'hideNonPositive', label: 'Only Non Zero', description: 'Zeros and missing counts are hidden.' },
+];
+
+// counts, zeros and a missing one (-1), so every option looks different
+const SEVERITY_SAMPLE: { severityId: number; count: number }[] = [
+  { severityId: 0, count: 2 },
+  { severityId: 1, count: 14 },
+  { severityId: 2, count: 0 },
+  { severityId: 3, count: 37 },
+  { severityId: 4, count: -1 },
+];
 
 @Component({
   selector: 'app-settings',
@@ -36,6 +54,8 @@ import { sample } from 'rxjs';
     TagModule,
     VulnerabilityCountPipe,
     SeverityCssStyleByIdPipe,
+    SeverityNameByIdPipe,
+    TrivyBoxComponent,
   ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
@@ -46,14 +66,15 @@ export class SettingsComponent implements OnInit {
   public csvFileNames = signal<SavedCsvFileName[]>([]);
   public trivyReportConfigs = signal<TrivyReportConfig[]>([]);
 
-  severityCssStyleByIdOptions = signal<{ id: SeverityColorByNameOption; label: string }[]>([]);
-  severityCssStyleByIdOptionIndex: number = 0;
-  severityCssStyleByIdOptionValue = signal<SeverityColorByNameOption>('grayBelowOne');
-  severityCssStyleByIdOptionDescription: string = '';
-
   private readonly mainAppInitService = inject(MainAppInitService);
   private readonly settingsService = inject(SettingsService);
   private readonly persistence = inject(PersistenceService);
+
+  protected readonly severityOptions = SEVERITY_OPTIONS;
+  protected readonly severitySample = SEVERITY_SAMPLE;
+  protected readonly severityOption = computed(() =>
+    SEVERITY_OPTIONS.find((x) => x.id === this.settingsService.severityCssStyleByIdOption())!,
+  );
 
   constructor() {
     effect(() => {
@@ -65,7 +86,6 @@ export class SettingsComponent implements OnInit {
   ngOnInit() {
     this.loadTableOptions();
     this.loadCsvFileNames();
-    this.loadSeverityColorByName();
   }
 
   onClearTableStatesSelected(_event: MouseEvent) {
@@ -121,6 +141,13 @@ export class SettingsComponent implements OnInit {
     );
   }
 
+  protected onSeverityOptionChange(option: SeverityColorByNameOption | null): void {
+    // a click on the selected option may give null: the option stays
+    if (option) {
+      this.settingsService.severityCssStyleByIdOption.set(option);
+    }
+  }
+
   private loadTableOptions() {
     this.clearTablesOptions.set(
       this.persistence
@@ -158,61 +185,4 @@ export class SettingsComponent implements OnInit {
       })) ?? [],
     );
   }
-
-  private loadSeverityColorByName() {
-    this.setSeverityColorByNameOptionIndex(
-      this.settingsService.severityCssStyleByIdOptions.indexOf(this.settingsService.severityCssStyleByIdOption()),
-    );
-
-    this.severityCssStyleByIdOptions.set(
-      this.settingsService.severityCssStyleByIdOptions.map((x) => {
-        let label = '';
-        switch (x) {
-          case 'all':
-            label = 'All';
-            break;
-          case 'grayBelowOne':
-            label = 'Non Zero';
-            break;
-          case 'grayNulls':
-            label = 'Non Null';
-            break;
-          case 'hideNonPositive':
-            label = 'Only Non Zero';
-            break;
-        }
-        return { id: x, label: label };
-      }),
-    );
-    this.severityCssStyleByIdOptionValue.set(this.settingsService.severityCssStyleByIdOption());
-  }
-
-  onSeverityCssStyleByIdOptionsClick(event: SelectButtonOptionClickEvent) {
-    if (event.index !== undefined) {
-      this.setSeverityColorByNameOptionIndex(event.index);
-    }
-  }
-
-  private setSeverityColorByNameOptionIndex(index: number) {
-    this.severityCssStyleByIdOptionIndex = index;
-    this.settingsService.severityCssStyleByIdOption.set(
-      this.settingsService.severityCssStyleByIdOptions[index] ?? this.settingsService.severityCssStyleByIdOption(),
-    );
-    switch (index) {
-      case 0:
-        this.severityCssStyleByIdOptionDescription = 'All are visible';
-        break;
-      case 1:
-        this.severityCssStyleByIdOptionDescription = 'All not null (0 and above) are visible; rest are faint';
-        break;
-      case 2:
-        this.severityCssStyleByIdOptionDescription = 'All above 0 are visible; rest are faint';
-        break;
-      case 3:
-        this.severityCssStyleByIdOptionDescription = 'All above 0 are visible; rest are not';
-        break;
-    }
-  }
-
-  protected readonly sample = sample;
 }

@@ -12,12 +12,11 @@
   font-family: monospace;
 }
 
-// the report cards, side by side (stacked on a narrow screen)
+// the report cards, side by side (stacked on a narrow screen), as far apart as the boxes above and below them (gap-5)
 .image-overview-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem;
-  padding-top: 0.5rem;
+  gap: 1.25rem;
 }
 
 // a card whose report is not available

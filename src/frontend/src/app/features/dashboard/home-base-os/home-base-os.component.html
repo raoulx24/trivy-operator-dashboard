@@ -27,36 +27,21 @@
 
   <!-- the controls of the expanded widget, in the bottom row of the frame: the states whose boxes are shown (the runway has all of them) -->
   @if (isExpanded()) {
-    <div frameActions class="flex items-center gap-2">
-      <span class="text-sm whitespace-nowrap">Show cycles in state:</span>
-      <p-selectbutton
-        optionLabel="label"
-        optionValue="value"
-        size="small"
-        class="text-sm inline-flex w-fit"
-        [multiple]="true"
-        [ngModel]="selectedStates()"
-        [options]="stateOptions"
-        (ngModelChange)="onStatesChange($event)"
-      >
-        <ng-template #item let-item>
-          <!-- the theme gives the highlighted content only 0.25rem at the sides: px-1 keeps the dot off its edge -->
-          <span class="inline-flex items-center gap-1.5 px-1">
-            <span class="tod-state-dot" [style.background]="item.color"></span>
-            {{ item.label }}
-          </span>
-        </ng-template>
-      </p-selectbutton>
-      <p-button
-        icon="pi pi-list"
-        label="Show all images"
-        severity="secondary"
-        size="small"
-        class="inline-flex"
-        [raised]="true"
-        [text]="true"
-        (onClick)="showTheDialogMan.set(true)"
-      />
+    <div frameActions class="flex flex-wrap items-center gap-2">
+      <div aria-label="The states of the cycles shown" role="group" class="flex items-center gap-1.5">
+        <span class="text-xs tod-text-muted-color">Show</span>
+        @for (option of stateOptions; track option.value) {
+          <app-pill-button
+            [active]="selectedStates().includes(option.value)"
+            [dotColor]="option.color"
+            [label]="option.label"
+            [title]="'The boxes of the cycles in this state: ' + option.label"
+            [toggle]="true"
+            (pressed)="toggleState(option.value)"
+          />
+        }
+      </div>
+      <app-pill-button icon="pi-list" label="Show all images" (pressed)="showTheDialogMan.set(true)" />
     </div>
   }
 </app-home-widget-frame>
@@ -165,7 +150,10 @@
       </div>
 
       <div class="flex flex-col">
-        @for (image of item.imageDetails; track image.imageRegistry + '/' + image.imageNameAndTag + '@' + image.imageDigest) {
+        @for (
+          image of item.imageDetails;
+          track image.imageRegistry + '/' + image.imageNameAndTag + '@' + image.imageDigest
+        ) {
           <div class="flex items-center justify-between gap-1">
             <span class="break-all">{{ image.imageNameAndTag }}</span>
             <!-- a cluster scoped image has no digest, so no report to open -->

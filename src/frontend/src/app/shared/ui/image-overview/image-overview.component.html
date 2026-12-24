@@ -58,137 +58,133 @@
     </app-trivy-box>
 
     <!-- the reports: one card each, dimmed when the report is not available -->
-    <app-trivy-box>
-      <span boxTitle>Reports</span>
-
-      <div class="image-overview-cards">
-        <app-trivy-box [class.image-overview-dimmed]="!dto.vulnerabilityReport" [isCompact]="true">
-          <span boxTitle>Vulnerability</span>
-          @if (dto.vulnerabilityReport) {
-            <p-button
-              ariaLabel="Open the vulnerability report"
-              boxTitleEnd
-              severity="secondary"
-              size="small"
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              [rounded]="true"
-              [text]="true"
-              [todPopover]="'Open the vulnerability report'"
-              (onClick)="openPage('vulnerability-reports')"
-            >
-              <ng-template #icon><app-icon name="security" /></ng-template>
-            </p-button>
-          }
-          @if (dto.vulnerabilityReport; as vr) {
-            @if (vulnerabilityTotal() === 0) {
-              <div class="flex flex-col items-center gap-1 py-1 text-center">
-                <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
-                <span class="font-semibold">None found</span>
-              </div>
-            } @else {
-              <div class="flex flex-wrap gap-1">
-                <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
-              </div>
-              <div class="image-overview-meters">
-                <span class="tod-text-muted-color text-xs">All</span>
-                <app-meter-group
-                  [animate]="true"
-                  [height]="8"
-                  [segments]="vulnerabilitySegments()"
-                  [todChartTip]="meterTip"
-                />
-                <span class="tod-text-muted-color text-xs">Fixable</span>
-                <app-meter-group
-                  [animate]="true"
-                  [height]="8"
-                  [max]="vulnerabilityTotal()"
-                  [segments]="fixableSegments()"
-                  [todChartTip]="meterTip"
-                />
-              </div>
-            }
-          } @else {
-            <span class="text-sm tod-text-muted-color">Not available</span>
-          }
-        </app-trivy-box>
-
-        <app-trivy-box [class.image-overview-dimmed]="!dto.exposedSecretReport" [isCompact]="true">
-          <span boxTitle>Exposed secrets</span>
-          @if (dto.exposedSecretReport) {
-            <p-button
-              ariaLabel="Open the exposed secret report"
-              boxTitleEnd
-              severity="secondary"
-              size="small"
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              [rounded]="true"
-              [text]="true"
-              [todPopover]="'Open the exposed secret report'"
-              (onClick)="openPage('exposed-secret-reports')"
-            >
-              <ng-template #icon><app-icon name="key_off" /></ng-template>
-            </p-button>
-          }
-          @if (dto.exposedSecretReport; as es) {
-            @if (es.critical + es.high + es.medium + es.low + es.unknown > 0) {
-              <div class="flex flex-wrap gap-1">
-                <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: es, ids: secretSeverityIds }" />
-              </div>
-              <div class="pt-2">
-                <app-meter-group [animate]="true" [height]="8" [segments]="secretSegments()" [todChartTip]="meterTip" />
-              </div>
-            } @else {
-              <div class="flex flex-col items-center gap-1 py-1 text-center">
-                <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
-                <span class="font-semibold">None found</span>
-              </div>
-            }
-          } @else {
-            <span class="text-sm tod-text-muted-color">Not available</span>
-          }
-        </app-trivy-box>
-
-        <app-trivy-box [class.image-overview-dimmed]="!dto.sbomReport" [isCompact]="true">
-          <span boxTitle>SBOM</span>
-          @if (dto.sbomReport) {
-            <p-button
-              ariaLabel="Open the SBOM report"
-              boxTitleEnd
-              severity="secondary"
-              size="small"
-              class="text-sm tod-button-compact tod-icon-button inline-flex"
-              [rounded]="true"
-              [text]="true"
-              [todPopover]="'Open the SBOM report'"
-              (onClick)="openPage('sbom-reports')"
-            >
-              <ng-template #icon><app-icon name="graph_3" /></ng-template>
-            </p-button>
-          }
-          @if (dto.sbomReport; as sbom) {
-            <div class="flex flex-col gap-1">
-              <span class="text-sm">{{ sbom.components }} components</span>
-              @if (ecosystemSegments().length) {
-                <div class="pt-1">
-                  <app-meter-group
-                    [animate]="true"
-                    [height]="8"
-                    [segments]="ecosystemSegments()"
-                    [todChartTip]="componentsTip"
-                  />
-                </div>
-                <span class="text-xs tod-text-muted-color">{{ ecosystemLegend() }}</span>
-              }
-              @if (sbomFacts()) {
-                <span class="text-xs tod-text-muted-color">{{ sbomFacts() }}</span>
-              }
+    <div class="image-overview-cards">
+      <app-trivy-box [class.image-overview-dimmed]="!dto.vulnerabilityReport" [isCompact]="true">
+        <span boxTitle>Vulnerability</span>
+        @if (dto.vulnerabilityReport) {
+          <p-button
+            ariaLabel="Open the vulnerability report"
+            boxTitleEnd
+            severity="secondary"
+            size="small"
+            class="text-sm tod-button-compact tod-icon-button inline-flex"
+            [rounded]="true"
+            [text]="true"
+            [todPopover]="'Open the vulnerability report'"
+            (onClick)="openPage('vulnerability-reports')"
+          >
+            <ng-template #icon><app-icon name="security" /></ng-template>
+          </p-button>
+        }
+        @if (dto.vulnerabilityReport; as vr) {
+          @if (vulnerabilityTotal() === 0) {
+            <div class="flex flex-col items-center gap-1 py-1 text-center">
+              <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
+              <span class="font-semibold">None found</span>
             </div>
           } @else {
-            <span class="text-sm tod-text-muted-color">Not available</span>
+            <div class="flex flex-wrap gap-1">
+              <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: vr.total, ids: severityIds }" />
+            </div>
+            <div class="image-overview-meters">
+              <span class="tod-text-muted-color text-xs">All</span>
+              <app-meter-group
+                [animate]="true"
+                [height]="8"
+                [segments]="vulnerabilitySegments()"
+                [todChartTip]="meterTip"
+              />
+              <span class="tod-text-muted-color text-xs">Fixable</span>
+              <app-meter-group
+                [animate]="true"
+                [height]="8"
+                [max]="vulnerabilityTotal()"
+                [segments]="fixableSegments()"
+                [todChartTip]="meterTip"
+              />
+            </div>
           }
-        </app-trivy-box>
-      </div>
-    </app-trivy-box>
+        } @else {
+          <span class="text-sm tod-text-muted-color">Not available</span>
+        }
+      </app-trivy-box>
+
+      <app-trivy-box [class.image-overview-dimmed]="!dto.exposedSecretReport" [isCompact]="true">
+        <span boxTitle>Exposed secrets</span>
+        @if (dto.exposedSecretReport) {
+          <p-button
+            ariaLabel="Open the exposed secret report"
+            boxTitleEnd
+            severity="secondary"
+            size="small"
+            class="text-sm tod-button-compact tod-icon-button inline-flex"
+            [rounded]="true"
+            [text]="true"
+            [todPopover]="'Open the exposed secret report'"
+            (onClick)="openPage('exposed-secret-reports')"
+          >
+            <ng-template #icon><app-icon name="key_off" /></ng-template>
+          </p-button>
+        }
+        @if (dto.exposedSecretReport; as es) {
+          @if (es.critical + es.high + es.medium + es.low + es.unknown > 0) {
+            <div class="flex flex-wrap gap-1">
+              <ng-container *ngTemplateOutlet="severityTags; context: { $implicit: es, ids: secretSeverityIds }" />
+            </div>
+            <div class="pt-2">
+              <app-meter-group [animate]="true" [height]="8" [segments]="secretSegments()" [todChartTip]="meterTip" />
+            </div>
+          } @else {
+            <div class="flex flex-col items-center gap-1 py-1 text-center">
+              <app-icon [class]="'tod-home-empty-shield'" [name]="'verified_user'" />
+              <span class="font-semibold">None found</span>
+            </div>
+          }
+        } @else {
+          <span class="text-sm tod-text-muted-color">Not available</span>
+        }
+      </app-trivy-box>
+
+      <app-trivy-box [class.image-overview-dimmed]="!dto.sbomReport" [isCompact]="true">
+        <span boxTitle>SBOM</span>
+        @if (dto.sbomReport) {
+          <p-button
+            ariaLabel="Open the SBOM report"
+            boxTitleEnd
+            severity="secondary"
+            size="small"
+            class="text-sm tod-button-compact tod-icon-button inline-flex"
+            [rounded]="true"
+            [text]="true"
+            [todPopover]="'Open the SBOM report'"
+            (onClick)="openPage('sbom-reports')"
+          >
+            <ng-template #icon><app-icon name="graph_3" /></ng-template>
+          </p-button>
+        }
+        @if (dto.sbomReport; as sbom) {
+          <div class="flex flex-col gap-1">
+            <span class="text-sm">{{ sbom.components }} components</span>
+            @if (ecosystemSegments().length) {
+              <div class="pt-1">
+                <app-meter-group
+                  [animate]="true"
+                  [height]="8"
+                  [segments]="ecosystemSegments()"
+                  [todChartTip]="componentsTip"
+                />
+              </div>
+              <span class="text-xs tod-text-muted-color">{{ ecosystemLegend() }}</span>
+            }
+            @if (sbomFacts()) {
+              <span class="text-xs tod-text-muted-color">{{ sbomFacts() }}</span>
+            }
+          </div>
+        } @else {
+          <span class="text-sm tod-text-muted-color">Not available</span>
+        }
+      </app-trivy-box>
+    </div>
 
     <!-- the workloads the reports of the image refer to (they may not run anymore), with the reports that do and their config audits -->
     <app-trivy-box>

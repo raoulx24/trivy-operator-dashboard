@@ -191,16 +191,7 @@
         <ng-template #item let-option><app-home-pivot-option [option]="option" /></ng-template>
         <ng-template #selectedItem let-option><app-home-pivot-option [option]="option" /></ng-template>
       </p-select>
-      <p-button
-        icon="pi pi-list"
-        label="Show all"
-        severity="secondary"
-        size="small"
-        class="inline-flex"
-        [raised]="true"
-        [text]="true"
-        (onClick)="showAllDialog.set(true)"
-      />
+      <app-pill-button icon="pi-list" label="Show all" (pressed)="showAllDialog.set(true)" />
     </div>
   }
 </app-home-widget-frame>

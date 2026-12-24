@@ -66,7 +66,7 @@ import { buildNavMenuItems, createDrawerNavigator, findSectionIdForRoute } from 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavMenuComponent {
-  protected router = inject(Router);
+  private router = inject(Router);
   private alertsService = inject(AlertsService);
   private mainAppInitService = inject(MainAppInitService);
   private currentPageService = inject(CurrentPageService);
