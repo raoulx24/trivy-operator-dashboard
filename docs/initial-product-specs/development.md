@@ -117,8 +117,8 @@ Evidence: `src/frontend/package.json:11-12`; `src/frontend/build/preBuild.js`; `
 - **Comments.** Lower-case comments explain why; there are few XML doc comments.
 - **Code style.** `src/backend/.editorconfig` and `src/frontend/.editorconfig`; frontend formatting through Prettier
   (`.prettierrc.js`) and linting through ESLint (`eslint.config.js`).
-- **Lock files.** `RestorePackagesWithLockFile` is on, but `packages.lock.json` is git-ignored
-  (`TrivyOperator.Dashboard.csproj:10`; `src/backend/.gitignore:242`).
+- **Lock files.** No NuGet lock files are generated; trivy reads the NuGet packages of the image from
+  `TrivyOperator.Dashboard.deps.json`.
 
 ## 6. Quality gates (current state)
 

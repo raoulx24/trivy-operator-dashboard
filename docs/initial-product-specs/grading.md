@@ -307,6 +307,8 @@ Evidence: [operations.md](operations.md).
 - **CI** is manual-only with no quality gates. Release images are built from whatever is checked out.
 - **Reproducibility:** no NuGet lock file, `npm install` instead of `npm ci`, and floating base images. Two builds of
   the same commit can differ.
+  - **Edit (2026-12-25):** partly resolved, the image build now uses `npm ci`, so the npm packages are the locked ones.
+    There is still no NuGet lock file, and the base images still float. The grade was not revised.
 - **Upgrade safety:** a one-way, destructive storage migration runs automatically on first start, with no backup step
   and no down path ([upgrading.md](upgrading.md) §3.4). With `Recreate`, an upgrade means downtime plus a restart
   storm of re-lists.

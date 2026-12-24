@@ -17,6 +17,8 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+        <!-- security pin (GHSA-jhxf-6qff-p2jg, Microsoft.Bcl.Cryptography), not used directly. On each OpenIdConnect bump: delete it, build, restore it only if NU1903 returns -->
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
     </ItemGroup>
 
     <ItemGroup>

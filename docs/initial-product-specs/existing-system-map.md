@@ -449,6 +449,9 @@ The sidecar is `valkey/valkey:7.2` (`values.yaml:59-61`).
   pre-compression, then `dotnet publish` with the version arguments, then the chiseled runtime (`build/dockerfile:1-33`).
   NuGet lock files are enabled (`csproj:10`) but git-ignored (`src/backend/.gitignore:242`), so the image build
   restores without a lock.
+  - **Edit (2026-12-25):** the image build now uses `npm ci`, and adds an SBOM of the shipped npm packages
+    (`frontend.cdx.json`, next to the app, not served) for trivy. NuGet lock files are now disabled and no longer shipped
+    in the image; trivy reads the NuGet packages from `TrivyOperator.Dashboard.deps.json`.
 - **CI** (`.github/workflows/docker-publish.yml`):
   - manual dispatch only; the push trigger is commented out (lines 3-7);
   - GitVersion sets the versions;
@@ -566,6 +569,7 @@ Scan on Demand must be added by hand (`docs/work/scan-on-demand.md:29-36`).
   (`docker-publish.yml:39,45,292`), and `actions/checkout@v3` and `azure/setup-helm@v3` (`helm-publish.yml:12,15`).
 - Floating image tags: `node:26` and `valkey:7.2`.
 - `npm install` rather than `npm ci` (`build/dockerfile:5`).
+  - **Edit (2026-12-25):** resolved, the image build now uses `npm ci`.
 - No lock file for the NuGet restore.
 
 ---

@@ -6,7 +6,6 @@
         <LangVersion>default</LangVersion>
         <IsPackable>false</IsPackable>
         <Platforms>AnyCPU;x64</Platforms>
-        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <FileVersion Condition=" '$(FileVersion)' != '' ">$(FileVersion)</FileVersion>
         <InformationalVersion Condition=" '$(SemVerFileVersion)' != '' ">$(SemVerFileVersion)</InformationalVersion>
     </PropertyGroup>

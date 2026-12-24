@@ -2,8 +2,15 @@
 FROM node:26 AS build-node
 COPY ./src/frontend /src
 WORKDIR /src
-RUN npm install
+RUN npm ci
 RUN npm run build -- --configuration production --base-href ./ --deploy-url ./
+
+# SBOM of the shipped npm packages: the bundled js hides them from trivy, which picks up *.cdx.json files in images.
+# The dev packages are removed first (hence after the build): npm sbom --omit=dev also drops the shipped packages that a
+# dev package depends on, @angular/core included
+RUN npm pkg delete devDependencies \
+    && npm prune \
+    && npm sbom --sbom-format cyclonedx > /src/frontend.cdx.json
 
 # precompressed copies next to the files (x.js.gz, x.js.br), served by PrecompressedStaticFilesMiddleware (keep its
 # file types in step with these). Done once, so the best levels (brotli -Z = 11). No .html: index.html is only served
@@ -26,5 +33,7 @@ RUN dotnet publish /src/TrivyOperator.Dashboard.Composition/TrivyOperator.Dashbo
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS final
 COPY --from=build-dotnet /build /opt/trivy.dashboard
 COPY --from=build-node /src/dist/browser /opt/trivy.dashboard/wwwroot
+# next to the app, not in wwwroot: it must not be served
+COPY --from=build-node /src/frontend.cdx.json /opt/trivy.dashboard/
 WORKDIR /opt/trivy.dashboard
 ENTRYPOINT ["dotnet", "TrivyOperator.Dashboard.dll"]

@@ -20,14 +20,18 @@
 
     <ItemGroup>
         <PackageReference Include="KubernetesClient" Version="21.0.41" />
+        <!-- security pin (GHSA-r5w3-c3gf-w53h), not used directly. On each KubernetesClient bump: delete it, build, restore it only if NU1903 returns -->
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
         <PackageReference Include="MemoryPack" Version="1.22.0" />
         <PackageReference Include="MemoryPack.Generator" Version="1.22.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.16" />
+        <!-- security pin (GHSA-jhxf-6qff-p2jg, Microsoft.Bcl.Cryptography), not used directly. On each OpenIdConnect bump: delete it, build, restore it only if NU1903 returns -->
+        <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
         <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="10.0.16" />
-        <PackageReference Include="StackExchange.Redis" Version="3.5.0" />
+        <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
     </ItemGroup>
 
     <ItemGroup>
