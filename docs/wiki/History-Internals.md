@@ -74,7 +74,7 @@ Deltas describe the step *between two neighbours*, so a change in the middle of 
 | Same CvesHash, same place, other content | The snapshot against its predecessor |
 | Existing snapshot moved | The **old successor** against the old predecessor; the moved snapshot against its **new** predecessor; the **new successor** against the moved snapshot |
 
-Neighbours are updated **first** and the moved snapshot **last**, so a failure halfway leaves the snapshot where it was and the retry computes everything again. If a neighbour cannot be read from the store at that moment, the whole step is retried.
+Neighbours are updated **first** and the moved snapshot **last**, so a failure halfway leaves the snapshot where it was and the retry computes everything again. A failed write is retried until it succeeds, with a growing pause (1 to 30 seconds): a report is never skipped, so a lasting store failure holds back the vulnerability reports behind it. A neighbour that cannot be read (deleted meanwhile, or corrupt) is logged and left out, and the snapshots are compared with the nearest readable one.
 
 Examples (letters are snapshots, in order):
 
