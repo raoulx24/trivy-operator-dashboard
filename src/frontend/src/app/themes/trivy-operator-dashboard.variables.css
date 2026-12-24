@@ -210,14 +210,12 @@
   --tod-span-timeline-row-hover: color-mix(in srgb, var(--p-text-color) 5%, transparent);
 
   /* fix waiting time: the waiting buckets (< 7d, 7-30d, 30-90d, >= 90d), calm to warm, and the value written on them */
+  /* the most height of the collapsed home widgets in the rows with lists */
+  --tod-home-row-height: 30rem;
   --tod-fix-waiting-age-1: var(--p-teal-300);
   --tod-fix-waiting-age-2: var(--p-yellow-300);
   --tod-fix-waiting-age-3: var(--p-amber-400);
   --tod-fix-waiting-age-4: var(--p-orange-500);
-  --tod-fix-waiting-age-text-1: var(--p-surface-900);
-  --tod-fix-waiting-age-text-2: var(--p-surface-900);
-  --tod-fix-waiting-age-text-3: var(--p-surface-900);
-  --tod-fix-waiting-age-text-4: var(--p-surface-900);
 
   /* oldest running images: the bar of an image without a vulnerability id (of the selected severities) */
   --tod-oldest-images-no-ids: var(--p-surface-400);

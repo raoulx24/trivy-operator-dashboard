@@ -34,8 +34,6 @@ import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/h
 import { HomeDaysResult, HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
 import { RebuildLaneView } from './home-rebuilds.types';
 
-// the lanes seen in the collapsed list (the others are scrolled to)
-const COLLAPSED_VISIBLE_LANES = 2;
 // the room of a character of a runway label (px, a rough size), to cut a label that does not fit
 const LABEL_CHAR_WIDTH = 7;
 const LABEL_PADDING = 16;
@@ -77,6 +75,9 @@ const LABEL_PADDING = 16;
   host: { class: 'block min-w-0' },
 })
 export class HomeRebuildsComponent extends HomeWidgetBase {
+  // the list is as tall as all its rows, and shrinks to the room of the widget
+  protected readonly allRows = Number.MAX_SAFE_INTEGER;
+
   protected readonly help: HomeWidgetHelp = {
     question: `Which <strong>running tags got another image</strong> under the same name? A rebuild upstream, or a new pull, changes what runs (and what the reports scan) without a new tag.`,
     goodToKnow: [
@@ -216,9 +217,8 @@ export class HomeRebuildsComponent extends HomeWidgetBase {
       : lanes;
   });
 
-  // the collapsed list: every lane, COLLAPSED_VISIBLE_LANES seen, the others scrolled to
+  // the collapsed list: every lane, the ones that do not fit are scrolled to
   protected readonly collapsedLanes = this.dayFirstLanes;
-  protected readonly collapsedVisibleRows = COLLAPSED_VISIBLE_LANES;
 
   protected readonly selectedKey = signal<string | null>(null);
   protected readonly selected = computed(() => this.allLanes().find((x) => x.key === this.selectedKey()) ?? null);

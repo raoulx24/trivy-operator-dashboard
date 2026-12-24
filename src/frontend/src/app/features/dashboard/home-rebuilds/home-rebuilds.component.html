@@ -15,48 +15,50 @@
     @if (d.isAvailable) {
       @if (!isExpanded()) {
         <!-- collapsed: the heatmap of the rebuilds per day, and beside it (or under it, when narrow) the first lanes -->
-        <div class="flex flex-wrap items-stretch gap-4">
-          <app-trivy-box class="max-w-full">
-            <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />
-          </app-trivy-box>
-          <div class="flex flex-col gap-3 flex-1 min-w-[18rem]">
-            @if (lanes().length === 0) {
-              <ng-container *ngTemplateOutlet="empty" />
-            } @else {
-              <app-row-scroller [visibleRows]="collapsedVisibleRows">
-                @for (lane of collapsedLanes(); track lane.key) {
-                  <div
-                    class="flex flex-col gap-1 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] min-w-0 transition-opacity duration-250"
-                    [class.opacity-30]="isDimmed(lane)"
-                  >
-                    <div class="flex items-center gap-x-2 min-w-0">
-                      <span
-                        class="font-medium truncate min-w-0"
-                        [class.cursor-pointer]="canExpand()"
-                        [todPopover]="lane.registry + '/' + lane.label"
-                        (click)="canExpand() && openLane(lane)"
-                      >
-                        {{ lane.label }}
+        <div class="tod-home-list @container">
+          <div class="flex flex-col @[48rem]:flex-row gap-4 min-h-0">
+            <app-trivy-box class="max-w-full shrink-0">
+              <ng-container *ngTemplateOutlet="heatmap; context: { $implicit: d }" />
+            </app-trivy-box>
+            <div class="tod-home-side-hide tod-home-list flex flex-col gap-3 flex-1 min-w-0">
+              @if (lanes().length === 0) {
+                <ng-container *ngTemplateOutlet="empty" />
+              } @else {
+                <app-row-scroller [visibleRows]="allRows">
+                  @for (lane of collapsedLanes(); track lane.key) {
+                    <div
+                      class="flex flex-col gap-1 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] min-w-0 transition-opacity duration-250"
+                      [class.opacity-30]="isDimmed(lane)"
+                    >
+                      <div class="flex items-center gap-x-2 min-w-0">
+                        <span
+                          class="font-medium truncate min-w-0"
+                          [class.cursor-pointer]="canExpand()"
+                          [todPopover]="lane.registry + '/' + lane.label"
+                          (click)="canExpand() && openLane(lane)"
+                        >
+                          {{ lane.label }}
+                        </span>
+                        <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
+                        <span class="flex-1"></span>
+                        <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
+                      </div>
+                      <span class="text-xs tod-text-muted-color truncate">
+                        {{ lane.rebuilds }} {{ lane.rebuilds === 1 ? 'rebuild' : 'rebuilds' }}
+                        @if (lane.lastRebuildAt) {
+                          · last {{ ageText(lane.lastRebuildAt) }}
+                        }
+                        @if (lane.foundByRegistry > 0) {
+                          · {{ lane.foundByRegistry }} found by the registry first
+                        }
+                        · <span [todPopover]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
+                        {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
                       </span>
-                      <ng-container *ngTemplateOutlet="pills; context: { $implicit: lane }" />
-                      <span class="flex-1"></span>
-                      <ng-container *ngTemplateOutlet="openButtons; context: { $implicit: lane }" />
                     </div>
-                    <span class="text-xs tod-text-muted-color truncate">
-                      {{ lane.rebuilds }} {{ lane.rebuilds === 1 ? 'rebuild' : 'rebuilds' }}
-                      @if (lane.lastRebuildAt) {
-                        · last {{ ageText(lane.lastRebuildAt) }}
-                      }
-                      @if (lane.foundByRegistry > 0) {
-                        · {{ lane.foundByRegistry }} found by the registry first
-                      }
-                      · <span [todPopover]="lane.namespaceNames.join(', ')">{{ namespacesText(lane) }}</span> ·
-                      {{ lane.workloads }} {{ lane.workloads === 1 ? 'workload' : 'workloads' }}
-                    </span>
-                  </div>
-                }
-              </app-row-scroller>
-            }
+                  }
+                </app-row-scroller>
+              }
+            </div>
           </div>
         </div>
       } @else {

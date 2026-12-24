@@ -32,6 +32,35 @@
   }
 }
 
+// tod-home-group-equal: the widgets stacked beside the expanded one have the same height, whatever their content (16rem at
+// least; their lists scroll); from 1536px up, as under it they are below the expanded one
+@media (min-width: 1536px) {
+  .home-group.home-group-open.tod-home-group-equal {
+    grid-template-rows: repeat(var(--home-group-rows), minmax(16rem, 1fr));
+
+    > :not(.home-widget-expanded) {
+      contain: size;
+      overflow: hidden;
+    }
+  }
+}
+
+// the expanded Base OS is as tall as the widgets stacked beside it (the rows and the gaps between them), its content
+// scrolls; below them (under 1536px) the same, but no more than most of the screen
+.home-group.home-group-squeezed > app-home-base-os.home-widget-expanded {
+  height: calc(var(--home-group-rows) * var(--home-group-row-height) + (var(--home-group-rows) - 1) * 0.5rem);
+}
+
+// tod-home-group-fixed: a row of collapsed widgets is as tall as its tallest content, up to --tod-home-row-height; the
+// lists that do not fit shrink and scroll (styles.scss); min-height: 0, else the content would make the row taller
+.home-group.tod-home-group-fixed:not(.home-group-open) {
+  grid-auto-rows: fit-content(var(--tod-home-row-height));
+
+  > * {
+    min-height: 0;
+  }
+}
+
 // under 1536px (tailwind 2xl), the groups other than the first (two widgets, which stay side by side): the expanded widget takes the whole
 // width and the others go below it, in one row
 @media (max-width: 1535.98px) {
@@ -54,5 +83,22 @@
       contain: none;
       overflow: visible;
     }
+  }
+
+  // the widgets below the expanded one keep the same limit
+  .home-group.home-group-open.tod-home-group-fixed:not(.tod-home-group-side) {
+    grid-template-rows: auto fit-content(var(--tod-home-row-height));
+
+    > :not(.home-widget-expanded) {
+      min-height: 0;
+    }
+  }
+
+  // nothing beside it to match: the screen limits it too, so the widgets below are not far down
+  .home-group.home-group-squeezed > app-home-base-os.home-widget-expanded {
+    height: min(
+      80vh,
+      calc(var(--home-group-rows) * var(--home-group-row-height) + (var(--home-group-rows) - 1) * 0.5rem)
+    );
   }
 }

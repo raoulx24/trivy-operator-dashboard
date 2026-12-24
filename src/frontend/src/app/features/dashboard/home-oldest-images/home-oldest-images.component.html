@@ -15,9 +15,9 @@
     @if (imageCount() === 0 && state().isAvailable) {
       <ng-container *ngTemplateOutlet="empty" />
     } @else if (imageCount() > 0) {
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="tod-home-list flex flex-col gap-3 pt-2">
         <!-- the headline: the oldest age, and the images older than oldDays -->
-        <div class="flex flex-wrap items-baseline gap-x-2">
+        <div class="tod-home-headline flex flex-wrap items-baseline gap-x-2">
           <span class="text-3xl font-semibold">{{ daysLabel(oldestDays()) }}</span>
           <span class="tod-text-muted-color">
             oldest; <span class="tod-headline-num">{{ oldCount() }}</span>
@@ -30,7 +30,7 @@
           labelPosition="above"
           [animate]="true"
           [max]="timelineMax()"
-          [maxHeight]="collapsedMaxHeight"
+          [maxHeight]="null"
           [referenceAt]="referenceAt()"
           [rows]="collapsedRows()"
           [selectable]="canExpand()"

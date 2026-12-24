@@ -16,7 +16,6 @@ import { Subscription } from 'rxjs';
 
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
-import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TagModule } from '@openng/optimus-ui/tag';
 
 import { AdvisoryDetailsDto } from '@api/models/advisory-details-dto';
@@ -31,6 +30,7 @@ import {
   cvssMetricColumns,
   CvssVectorDetailsComponent,
 } from '@shared/ui/cvss-vector-details/cvss-vector-details.component';
+import { PublicRecordSkeletonComponent } from '@shared/ui/public-record-skeleton/public-record-skeleton.component';
 import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
@@ -57,10 +57,10 @@ type AdvisorySeverityRow = { label: string; vector: string; explanation?: CvssEx
     DatePipe,
     MarkdownComponent,
     MessageModule,
+    PublicRecordSkeletonComponent,
     NgTemplateOutlet,
     SeverityCssStyleByIdPipe,
     SeverityNameByIdPipe,
-    SkeletonModule,
     TagModule,
     ScrollerComponent,
     TrivyTableComponent,

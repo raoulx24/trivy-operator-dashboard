@@ -25,6 +25,9 @@ import { HomeWidgetExpansionService } from './home-widget-expansion.service';
 export class HomeWidgetGroupDirective {
   // the same as the tailwind "lg" breakpoint
   private static readonly wideQuery = '(min-width: 1024px)';
+  // the same as the tailwind "2xl" breakpoint (and the media query of dashboard.component.scss): under it, only the
+  // tod-home-group-side group keeps the other widgets beside the expanded one
+  private static readonly sideQuery = '(min-width: 1536px)';
   private static nextId = 0;
 
   private readonly destroyRef = inject(DestroyRef);
@@ -44,11 +47,16 @@ export class HomeWidgetGroupDirective {
   // the expanded widget of the page (not necessarily of this group)
   readonly expandedId = this.expansion.expandedId.asReadonly();
   readonly isWide = signal(false);
+  private readonly isExtraWide = signal(false);
 
   protected readonly isOpen = computed(() => {
     const id = this.expandedId();
     return id !== null && this.isWide() && this.widgetIds().has(id);
   });
+  // the widgets not expanded are stacked beside the expanded one (not below it)
+  readonly isSideLayout = computed(
+    () => this.isOpen() && (this.isExtraWide() || this.host.classList.contains('tod-home-group-side')),
+  );
   // the height of the stacked widgets (css value), null when they are not squeezed
   protected readonly rowHeight = computed(() => {
     const height = this.collapsedHeight();
@@ -65,6 +73,12 @@ export class HomeWidgetGroupDirective {
     const onChange = (e: MediaQueryListEvent) => this.isWide.set(e.matches);
     query.addEventListener('change', onChange);
     this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
+
+    const sideQuery = window.matchMedia(HomeWidgetGroupDirective.sideQuery);
+    this.isExtraWide.set(sideQuery.matches);
+    const onSideChange = (e: MediaQueryListEvent) => this.isExtraWide.set(e.matches);
+    sideQuery.addEventListener('change', onSideChange);
+    this.destroyRef.onDestroy(() => sideQuery.removeEventListener('change', onSideChange));
 
     // narrower than lg: back to the normal layout (no animation, the window is being resized)
     effect(() => {
@@ -96,8 +110,10 @@ export class HomeWidgetGroupDirective {
   toggle(id: number): void {
     const next = this.expandedId() === id ? null : id;
     if (next !== null && !this.isOpen()) {
-      // the row as it is now (a widget of this group is not expanded yet)
-      this.collapsedHeight.set(this.host.offsetHeight);
+      // a row as it is now (a widget of this group is not expanded yet): that of the first widget, as the group may
+      // have wrapped into several rows
+      const first = this.host.firstElementChild as HTMLElement | null;
+      this.collapsedHeight.set(first?.offsetHeight ?? null);
     }
     this.motion.run(() => this.expansion.expandedId.set(next), 'widget');
   }

@@ -88,8 +88,8 @@ const LABEL_PADDING = 16;
 export class HomeOldestImagesComponent extends HomeWidgetBase {
   // the server allows 500; the collapsed widget needs all of them too (the count of the old ones)
   private static readonly fetchLimit = 500;
-  // the images seen in the collapsed widget; the others are scrolled to (the rows of the timeline are in an app-scroller)
-  private static readonly collapsedVisibleRows = 5;
+  // the most images of the collapsed list
+  private static readonly collapsedListLimit = 10;
 
   protected readonly help: HomeWidgetHelp = {
     question: `Which <strong>running images are the oldest</strong>? An image that runs for a long time is usually one nobody rebuilt.`,
@@ -178,9 +178,9 @@ export class HomeOldestImagesComponent extends HomeWidgetBase {
   private readonly byAge = computed(() => this.sortImages(this.allImages(), 'age'));
   protected readonly oldestDays = computed(() => this.byAge()[0]?.days ?? null);
   protected readonly oldCount = computed(() => this.allImages().filter((x) => x.days > OLD_DAYS).length);
-  protected readonly collapsedRows = computed(() => this.toRows(this.byAge(), 300));
-  // px, the axis and collapsedVisibleRows rows (the sizes are the ones of app-span-timeline: axis 22, row with the label above 42)
-  protected readonly collapsedMaxHeight = 22 + HomeOldestImagesComponent.collapsedVisibleRows * 42;
+  protected readonly collapsedRows = computed(() =>
+    this.toRows(this.byAge().slice(0, HomeOldestImagesComponent.collapsedListLimit), 300),
+  );
 
   // ---- the expanded widget: the filter box, the sort, the selection
   protected readonly filterText = signal('');

@@ -41,8 +41,8 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
   host: { class: 'block min-w-0' },
 })
 export class HomeExposedSecretsComponent extends HomeWidgetBase {
-  // images asked for (the server allows 500), scrolled in a viewport of maxVisibleImages; the count above them is the real one
-  private static readonly limit = 500;
+  // images asked for, scrolled in a viewport of maxVisibleImages; the count above them is the real one
+  private static readonly limit = 10;
   private static readonly maxVisibleImages = 2;
 
   // the height of an image row (the same for all, so the viewport is known): the name line and the types line, one line each;

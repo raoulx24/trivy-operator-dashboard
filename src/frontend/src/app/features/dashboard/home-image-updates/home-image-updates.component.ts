@@ -51,9 +51,11 @@ import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placehol
   host: { class: 'block min-w-0' },
 })
 export class HomeImageUpdatesComponent extends HomeWidgetBase {
-  // images asked for (the server allows 500); the collapsed widget shows maxVisibleImages and scrolls to the others (the expanded one, all); the counts are the real ones
+  // the list is as tall as all its rows, and shrinks to the room of the widget
+  protected readonly allRows = Number.MAX_SAFE_INTEGER;
+
+  // images asked for (the server allows 500); the collapsed widget shows what fits and scrolls to the others (the expanded one, all); the counts are the real ones
   private static readonly limit = 500;
-  protected readonly maxVisibleImages = 2;
 
   // the height of an image row (the same for all, so the viewport is known): the name line and the tags line
   protected readonly rowHeight = 64;

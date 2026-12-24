@@ -20,9 +20,9 @@
         @for (tick of tickViews(); track tick.x) {
           <text
             dominant-baseline="central"
-            text-anchor="middle"
             y="7"
             class="axis-label tod-chart-label tod-chart-label-muted"
+            [attr.text-anchor]="tick.anchor"
             [attr.x]="tick.x"
           >
             {{ tick.label }}
@@ -33,7 +33,7 @@
   </div>
 
   <!-- the rows, in a vertical scroller as tall as they are, up to maxHeight (with the axis) -->
-  <div [style.height.px]="rowsViewHeight()">
+  <div class="tod-chart-rows" [style.height.px]="rowsViewHeight()">
     <app-scroller direction="vertical" class="block h-full">
       <div>
         <svg

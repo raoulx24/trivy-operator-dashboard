@@ -2767,9 +2767,56 @@ ul.p-panelmenu-submenu {
   view-transition-name: tod-sticky-nav;
 }
 
+// Home page: a collapsed widget in the column beside the expanded one (.home-widget-side, HomeWidgetBase) shows less:
+// - tod-home-side-hide: not shown there
+// - tod-home-headline: the headline is smaller, its numbers a little bigger than its text
+// - tod-home-list: see below
+.home-widget-side {
+  .tod-home-side-hide {
+    display: none !important;
+  }
+
+  .tod-home-headline {
+    font-size: 0.875rem;
+
+    .text-3xl,
+    .tod-headline-num {
+      font-size: 1.15em;
+      line-height: inherit;
+      font-weight: 700;
+    }
+  }
+}
+
+// Home page: the lists of the collapsed widgets (on side, or in a row with a height limit, tod-home-group-fixed).
+// tod-home-list marks the wrappers from the frame body to a list (app-row-scroller, or a drawing with rows): the list is
+// as tall as all its rows, and shrinks (and scrolls) when they do not fit. It never grows: what is left of the widget is
+// for the network drawing under it
+.home-widget-side,
+.tod-home-group-fixed > .tod-home-widget:not(.home-widget-expanded) {
+  .tod-home-frame-body {
+    // clip, not hidden: what sticks out a little (a scroll button, its shadow, a ring outline) is still drawn
+    overflow: clip;
+    overflow-clip-margin: 0.5rem;
+  }
+
+  .tod-home-list,
+  .tod-home-list :is(app-row-scroller, app-span-timeline, app-eol-runway) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tod-home-list :is(app-row-scroller > div, .tod-chart-rows) {
+    min-height: 0;
+  }
+}
+
 // a group squeezing the widgets beside the expanded one (HomeWidgetGroupDirective, squeezeOthers): their content is cut
 .home-group-squeezed > :not(.home-widget-expanded) .tod-home-frame-body {
-  overflow: hidden;
+  // clip, not hidden: what sticks out a little (a scroll button, its shadow, a ring outline) is still drawn
+  overflow: clip;
+  overflow-clip-margin: 0.5rem;
 }
 
 :root.tod-widget-vt {

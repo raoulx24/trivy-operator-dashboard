@@ -19,11 +19,8 @@ import { HomeService } from '@api/services/home.service';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
 import { SeverityNameByIdPipe } from '@shared/pipes/severity-name-by-id.pipe';
-import { MeterGroupComponent } from '@shared/ui/meter-group/meter-group.component';
-import { MeterGroupSegment } from '@shared/ui/meter-group/meter-group.types';
 import { NetworkFillComponent } from '@shared/ui/network-fill/network-fill.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
-import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
 import { SpanTimelineComponent } from '@shared/ui/span-timeline/span-timeline.component';
 import { SpanTimelineRow, SpanTimelineTick } from '@shared/ui/span-timeline/span-timeline.types';
 import { TrivyBoxComponent } from '@shared/ui/trivy-box/trivy-box.component';
@@ -58,13 +55,12 @@ interface WaitGroup {
   rows: HomeActiveVulnerabilityDto[];
 }
 
-// the waiting buckets of the meter and the colors of the bars, in days: [from, to)
+// the waiting buckets, for the colors of the bars, in days: [from, to)
 interface WaitBucket {
   label: string;
   from: number;
   to: number;
   color: string;
-  textColor: string;
 }
 
 const BUCKETS: WaitBucket[] = [
@@ -73,28 +69,24 @@ const BUCKETS: WaitBucket[] = [
     from: 0,
     to: 7,
     color: 'var(--tod-fix-waiting-age-1)',
-    textColor: 'var(--tod-fix-waiting-age-text-1)',
   },
   {
     label: '7–30d',
     from: 7,
     to: 30,
     color: 'var(--tod-fix-waiting-age-2)',
-    textColor: 'var(--tod-fix-waiting-age-text-2)',
   },
   {
     label: '30–90d',
     from: 30,
     to: 90,
     color: 'var(--tod-fix-waiting-age-3)',
-    textColor: 'var(--tod-fix-waiting-age-text-3)',
   },
   {
     label: '≥ 90d',
     from: 90,
     to: Infinity,
     color: 'var(--tod-fix-waiting-age-4)',
-    textColor: 'var(--tod-fix-waiting-age-text-4)',
   },
 ];
 
@@ -107,7 +99,7 @@ const LABEL_PADDING = 16;
 //   of them, or of refresh, reloads it
 // - one request, the rows (up to the server limit) as the server sorts them (the longest known fix first); everything else is
 //   computed here
-// - collapsed: the longest wait and the ids, a meter of the ids by waiting bucket, and the first ids as bars (a click on one
+// - collapsed: the longest wait and the ids, and the first ids as bars (a click on one
 //   expands the widget, with that id selected)
 // - expanded: all the entries as bars on a timeline (fix known since -> today), grouped by id, package or image and sorted by
 //   wait or reach; the popover of a bar has its details
@@ -116,12 +108,10 @@ const LABEL_PADDING = 16;
   standalone: true,
   imports: [
     PopoverDirective,
-    ChartTipDirective,
     HomeImageLinksComponent,
     HomeSearchBoxComponent,
     HomeWidgetFrameComponent,
     IconComponent,
-    MeterGroupComponent,
     NetworkFillComponent,
     NgTemplateOutlet,
     PillButtonComponent,
@@ -140,19 +130,21 @@ const LABEL_PADDING = 16;
   host: { class: 'block min-w-0' },
 })
 export class HomeFixWaitingComponent extends HomeWidgetBase {
-  // the server allows 500; the collapsed widget needs all the rows too (the meter and the longest wait are of all of them)
+  // the list is as tall as all its rows, and shrinks to the room of the widget
+  protected readonly allRows = Number.MAX_SAFE_INTEGER;
+
+  // the server allows 500; the collapsed widget needs all the rows too (the longest wait is of all of them)
   private static readonly fetchLimit = 500;
-  // the collapsed list: the ids that wait the longest, up to collapsedListLimit, collapsedVisibleRows seen and the others
-  // scrolled to
-  private static readonly collapsedListLimit = 100;
-  protected readonly collapsedVisibleRows = 4;
+  // the collapsed list: the ids that wait the longest, up to collapsedListLimit, the ones that do not fit
+  // are scrolled to
+  private static readonly collapsedListLimit = 10;
 
   // the help dialog of the frame (html): short, the important parts in bold
   protected readonly help: HomeWidgetHelp = {
     question: `Which <strong>vulnerabilities could I already fix</strong>, and for how long has the fix been waiting? The longest waits are the cheapest wins.`,
     goodToKnow: [
       `<strong>Fix known since</strong> is a lower bound of the wait (hence the ≥). A row without history has no date and goes last.`,
-      `An id is in the bucket of its longest waiting package.`,
+      `The color of a bar is the wait: under 7, 30 or 90 days, or longer. An id takes its longest waiting package.`,
       `Only active vulnerabilities with a fix, running now, in the severities and namespaces of the filter bar.`,
     ],
     expanded: [
@@ -170,7 +162,6 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   protected readonly expandedMinHeight = 'min(30rem, 70vh)';
   private readonly timelineHost = viewChild<ElementRef<HTMLElement>>('timelineHost');
   protected readonly timelineHeight = signal<number | null>(null);
-  protected readonly buckets = BUCKETS;
   protected readonly timelineTicks: SpanTimelineTick[] = [7, 30, 90, 180, 365, 730].map((value) => ({ value }));
 
   private readonly homeService = inject(HomeService);
@@ -212,20 +203,9 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
 
   // ---- the collapsed widget: the ids (all the rows), the longest wait first
   private readonly idGroups = computed(() => this.sortGroups(this.toGroups(this.allItems(), 'id'), 'wait'));
-  protected readonly idCount = computed(() => this.idGroups().length);
   protected readonly topGroups = computed(() => this.idGroups().slice(0, HomeFixWaitingComponent.collapsedListLimit));
   protected readonly longestDays = computed(() => this.idGroups()[0]?.days ?? null);
   protected readonly undatedIds = computed(() => this.idGroups().filter((x) => x.days === null).length);
-
-  // the ids by bucket; the meter is of all the ids, so the ids without a date are its empty part
-  protected readonly mix = computed<MeterGroupSegment[]>(() =>
-    BUCKETS.map((b) => ({
-      label: `fix known ${b.label}`,
-      value: this.idGroups().filter((x) => x.days !== null && x.days >= b.from && x.days < b.to).length,
-      color: b.color,
-      textColor: b.textColor,
-    })),
-  );
 
   // ---- the expanded widget: the filter box, the grouping and the sort
   protected readonly filterText = signal('');

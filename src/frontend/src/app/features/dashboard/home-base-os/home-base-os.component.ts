@@ -10,7 +10,7 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 import { HomeBaseOsImageRowDto } from '@api/models/home-base-os-image-row-dto';
 import { HomeBaseOsItemDto } from '@api/models/home-base-os-item-dto';
 import { HomeService } from '@api/services/home.service';
-import { EolRunwayComponent, eolRunwayHeight } from '@shared/ui/eol-runway/eol-runway.component';
+import { EolRunwayComponent } from '@shared/ui/eol-runway/eol-runway.component';
 import {
   EOL_RISK_DAYS,
   EOL_STATE_COLORS,
@@ -29,6 +29,7 @@ import { TrivyTableDialogComponent } from '@shared/ui/trivy-table-dialog/trivy-t
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 import { PopoverDirective } from '@shared/ui/popover/popover.directive';
+import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 import { HomeVtItemDirective } from '../home-motion/home-vt-item.directive';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { HomeImageLinksComponent } from '../home-pivot/home-image-links.component';
@@ -58,6 +59,7 @@ type BaseOsImageTableRow = HomeBaseOsImageRowDto & { eolState: EolRunwayState | 
   selector: 'app-home-base-os',
   standalone: true,
   imports: [
+    ScrollerComponent,
     PopoverDirective,
     HomeImageLinksComponent,
     IconComponent,
@@ -311,8 +313,6 @@ export class HomeBaseOsComponent extends HomeWidgetBase {
   // a new drawing on every creation of the widget (e.g. every visit of the home page), the same while it lives
   private readonly createdAt = new Date().toISOString();
   protected readonly fillSeedBoxes = `Base OS boxes ${this.createdAt}`;
-  // the collapsed runway shows this many OS versions, the others scroll (the expanded one shows all of them)
-  protected readonly runwayMaxHeight = eolRunwayHeight(9);
   protected readonly fillSeedRunway = `Base OS runway ${this.createdAt}`;
   protected readonly fillSeedBottom = `Base OS bottom ${this.createdAt}`;
 

@@ -27,6 +27,8 @@ import { HomeWidgetGroupDirective } from '../home-widget-group/home-widget-group
     // styles.scss names the widgets (view-transition-name) with this while one expands or collapses
     class: 'tod-home-widget',
     '[class.home-widget-expanded]': 'isExpanded()',
+    // collapsed in the narrow column beside the expanded one: styles.scss trims what it shows (tod-home-side-hide, ...)
+    '[class.home-widget-side]': 'isOnSide()',
     // Esc collapses the expanded widget
     '(document:keydown.escape)': 'onEscape($event)',
     // styles.scss gives the widget its view-transition-name from this, only while a transition runs
@@ -53,6 +55,8 @@ export abstract class HomeWidgetBase {
 
   readonly canExpand = computed(() => !!this.group && this.group.isWide());
   readonly isExpanded = computed(() => this.id !== undefined && this.group?.expandedId() === this.id);
+
+  readonly isOnSide = computed(() => !!this.group?.isSideLayout() && !this.isExpanded());
 
   constructor() {
     // every widget is brought into view when it is expanded; one that gets more data calls revealAfterRender again

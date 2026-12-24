@@ -128,8 +128,11 @@ interface PackageDetail {
   host: { class: 'block min-w-0' },
 })
 export class HomePackageHotspotsComponent extends HomeWidgetBase {
+  // the list is as tall as all its rows, and shrinks to the room of the widget
+  protected readonly allRows = Number.MAX_SAFE_INTEGER;
+
   // the server allows 500
-  private static readonly collapsedLimit = 5;
+  private static readonly collapsedLimit = 10;
   private static readonly expandedLimit = 100;
 
   // the height of a row of the list of the vulnerabilities (the virtual scroller needs all the rows to have the same one)

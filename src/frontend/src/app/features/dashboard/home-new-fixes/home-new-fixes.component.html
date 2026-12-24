@@ -16,7 +16,7 @@
       <ng-container *ngTemplateOutlet="empty" />
     } @else if (totals(); as t) {
       <div class="flex flex-col gap-3 pt-2">
-        <div class="flex items-baseline gap-2">
+        <div class="tod-home-headline flex items-baseline gap-2">
           <span class="text-3xl font-semibold">{{ t.vulnerabilityIds }}</span>
           <span class="tod-text-muted-color"
             >ids now fixable on <span class="tod-headline-num">{{ t.images }}</span>
@@ -39,7 +39,7 @@
           [todChartTip]="columnTip"
           (columnClicked)="onBarClicked($event)"
         />
-        <div class="flex flex-wrap gap-2">
+        <div class="tod-home-side-hide flex flex-wrap gap-2">
           @for (chip of chips(); track chip.name) {
             <button
               type="button"
@@ -55,7 +55,7 @@
             </button>
           }
         </div>
-        <span class="text-xs tod-text-muted-color"
+        <span class="tod-home-side-hide text-xs tod-text-muted-color"
           >Bars: new fixes per day, the highlighted days are the window. Chips: the packages that fix the most ids, the
           ones to bump.</span
         >

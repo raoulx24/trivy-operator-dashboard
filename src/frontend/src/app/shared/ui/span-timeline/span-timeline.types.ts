@@ -119,6 +119,7 @@ export interface SpanTimelineMarkerView {
 }
 
 export interface SpanTimelineTickView {
+  anchor: 'start' | 'middle';
   x: number;
   label: string;
 }

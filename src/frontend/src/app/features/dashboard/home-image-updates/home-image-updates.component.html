@@ -26,11 +26,11 @@
         @if (items().length === 0) {
           <ng-container *ngTemplateOutlet="allCurrent" />
         } @else {
-          <!-- the images with a newer patch or minor: maxVisibleImages seen, the others scrolled to (all of them in the expanded
-               widget) -->
-          <div>
-            <app-row-scroller [visibleRows]="maxVisibleImages">
-              @for (item of items(); track item.digest + item.tag) {
+          <!-- the images with a newer patch or minor: the ones that do not fit are scrolled to (all of them in the
+               expanded widget) -->
+          <div class="tod-home-list">
+            <app-row-scroller [visibleRows]="allRows">
+              @for (item of items(); track item.registry + '/' + item.repository + ':' + item.tag + '@' + item.digest) {
                 <div
                   class="flex flex-col gap-1.5 pt-2 px-1 text-sm border-t border-[var(--p-content-border-color)] shrink-0 w-full"
                   [style.height.px]="rowHeight"
@@ -161,7 +161,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @for (item of expandedItems(); track item.digest + item.tag) {
+                      @for (item of expandedItems(); track item.registry + '/' + item.repository + ':' + item.tag + '@' + item.digest) {
                         <tr class="border-t border-[var(--p-content-border-color)] align-top">
                           <td class="px-2 py-1.5 min-w-0">
                             <span
@@ -250,7 +250,7 @@
 
 <!-- the counts above the list (collapsed) or the table (expanded) -->
 <ng-template #headline let-d>
-  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1">
+  <div class="tod-home-headline flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1">
     <span class="flex items-baseline gap-2">
       <span class="text-3xl font-semibold">{{ d.withNewerPatch }}</span>
       <span class="text-sm tod-text-muted-color"

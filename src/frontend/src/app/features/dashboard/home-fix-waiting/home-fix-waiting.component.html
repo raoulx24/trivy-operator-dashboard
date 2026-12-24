@@ -15,9 +15,9 @@
     @if (allItems().length === 0 && state().isAvailable) {
       <ng-container *ngTemplateOutlet="empty" />
     } @else if (totals(); as t) {
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="tod-home-list flex flex-col gap-3 pt-2">
         <!-- the headline: the longest wait, and the ids that wait -->
-        <div class="flex flex-wrap items-baseline gap-x-2">
+        <div class="tod-home-headline flex flex-wrap items-baseline gap-x-2">
           <span class="text-3xl font-semibold">{{ daysLabel(longestDays()) }}</span>
           <span class="tod-text-muted-color"
             >longest; <span class="tod-headline-num">{{ t.vulnerabilityIds }}</span>
@@ -25,32 +25,16 @@
           >
           @if (undatedIds() > 0) {
             <span
-              todPopover="Ids whose rows have no fix date (no history): left out of the buckets"
+              todPopover="Ids whose rows have no fix date (no history): their bars have no color"
               class="text-xs tod-text-muted-color"
               >· {{ undatedIds() }} without date</span
             >
           }
         </div>
 
-        <!-- the ids by waiting bucket -->
-        <div class="flex flex-col gap-1">
-          <app-meter-group
-            [animate]="true"
-            [max]="idCount()"
-            [segments]="mix()"
-            [showValues]="true"
-            [todChartTip]="idsMeterTip"
-          />
-          <div class="flex justify-between text-xs tod-text-muted-color">
-            @for (b of buckets; track b.label) {
-              <span>{{ b.label }}</span>
-            }
-          </div>
-        </div>
-
         <!-- the ids that wait the longest; a click expands the widget on the id -->
-        <div class="flex flex-col gap-2">
-          <app-row-scroller [visibleRows]="collapsedVisibleRows">
+        <div class="tod-home-list flex flex-col gap-2">
+          <app-row-scroller [visibleRows]="allRows">
             @for (g of topGroups(); track g.key; let i = $index) {
               <button
                 type="button"
@@ -287,18 +271,5 @@
     <span class="text-xs tod-text-muted-color"
       >No vulnerability with a fix runs now in the selected severities and namespaces.</span
     >
-  </div>
-</ng-template>
-
-<!-- the popover of a segment of a meter: what it is, how many ids, and its share -->
-<ng-template #idsMeterTip let-ctx>
-  <div class="tod-text-contrast-color">
-    <div class="tod-tip-row tod-tip-title">
-      <span class="tod-tip-swatch" [style.background]="ctx.color"></span>{{ ctx.label }}
-    </div>
-    <div>{{ ctx.value }}{{ ctx.max !== undefined ? ' of ' + ctx.max : '' }} ids</div>
-    <div class="tod-text-inverted-muted-color">
-      {{ ctx.sharePercent.toFixed(ctx.sharePercent < 10 ? 1 : 0) }}% of the total
-    </div>
   </div>
 </ng-template>

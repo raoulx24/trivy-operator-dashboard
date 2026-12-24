@@ -59,6 +59,9 @@ let nextInstanceId = 0;
 const MAX_GROW = 600;
 // ticks closer than this to each other (or to the right end) are dropped
 const MIN_TICK_GAP = 52;
+// a tick label closer than this to the left edge starts at its tick (centered, it would be cut); it then reaches that much
+// further to the right
+const EDGE_TICK_ROOM = 40;
 // candidates of the automatic ticks of a log axis
 const LOG_TICKS = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1095, 1825, 3650];
 
@@ -327,15 +330,16 @@ export class SpanTimelineComponent {
 
     const views = ticks
       .filter((t) => t.value > 0 && t.value <= this.domainMax())
-      .map((t) => ({ x: this.x(t.value), label: t.label ?? format(t.value) }))
+      .map((t) => ({ x: this.x(t.value), label: t.label ?? format(t.value), anchor: 'middle' as const }))
       .sort((a, b) => Math.abs(a.x - this.nowX()) - Math.abs(b.x - this.nowX()));
 
     // from the now end: drop what would overlap the "now" label or the previous one
     const kept: SpanTimelineTickView[] = [];
     let last = this.nowX();
     for (const view of views) {
-      if (Math.abs(last - view.x) < MIN_TICK_GAP) continue;
-      kept.push(view);
+      const atEdge = view.x < EDGE_TICK_ROOM;
+      if (Math.abs(last - view.x) < MIN_TICK_GAP + (atEdge ? EDGE_TICK_ROOM : 0)) continue;
+      kept.push({ ...view, anchor: atEdge ? 'start' : 'middle' });
       last = view.x;
     }
     return kept;

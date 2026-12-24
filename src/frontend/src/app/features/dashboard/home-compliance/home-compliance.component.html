@@ -2,7 +2,7 @@
   heading="Compliance"
   [canExpand]="false"
   [expanded]="false"
-  [fillGap]="false"
+  [fillGap]="isOnSide()"
   [help]="help"
   [hint]="selectedReport() ? selectedLabel() + ' selected' : hint()"
   [refreshable]="true"
@@ -31,7 +31,7 @@
       @if (!shown()) {
         <!-- the panels fade out and in when the selection changes (the fade of the component, 250 ms) -->
         <div
-          class="flex flex-col gap-2 transition-opacity duration-[250ms] ease-in-out"
+          class="tod-home-side-hide flex flex-1 flex-col gap-2 transition-opacity duration-[250ms] ease-in-out"
           [class.opacity-0]="fading()"
           [style.min-height.px]="panelHeight"
         >
@@ -42,7 +42,7 @@
         </div>
       } @else {
         <div
-          class="flex flex-col gap-2 transition-opacity duration-[250ms] ease-in-out"
+          class="tod-home-side-hide flex flex-1 flex-col gap-2 transition-opacity duration-[250ms] ease-in-out"
           [class.opacity-0]="fading()"
           [style.min-height.px]="panelHeight"
         >

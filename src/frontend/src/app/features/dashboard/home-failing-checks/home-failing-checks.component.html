@@ -15,9 +15,9 @@
     @if (isLoaded() && allItems().length === 0 && state().isAvailable) {
       <ng-container *ngTemplateOutlet="empty" />
     } @else if (!isLoaded() || allItems().length > 0) {
-      <div class="flex flex-col gap-3 pt-2">
+      <div class="tod-home-list flex flex-col gap-3 pt-2">
         <!-- the headline: the distinct failing checks -->
-        <div class="flex flex-wrap items-baseline gap-x-2">
+        <div class="tod-home-headline flex flex-wrap items-baseline gap-x-2">
           <span class="text-3xl font-semibold">{{ totalChecks() }}</span>
           <span class="tod-text-muted-color">distinct {{ totalChecks() === 1 ? 'check' : 'checks' }} failing</span>
         </div>
@@ -38,7 +38,7 @@
         />
 
         @if (widespreadRows().length > 0) {
-          <div class="flex flex-col gap-1">
+          <div class="tod-home-side-hide tod-home-list flex flex-col gap-1">
             <span class="text-sm">Most widespread</span>
             <app-span-timeline
               origin="left"
@@ -54,7 +54,7 @@
           </div>
         }
 
-        <span class="text-xs tod-text-muted-color"
+        <span class="tod-home-side-hide text-xs tod-text-muted-color"
           >Grid: distinct checks by family and severity, so it doesn't grow with cluster size. Bars: failing out of
           evaluated resources.</span
         >

@@ -57,10 +57,10 @@
       [namespaces]="namespaces()"
       [rebuilds]="rebuildsDays()"
       [refresh]="refreshCounter()"
+      [selection]="glanceSelection()"
       [severities]="severityIds()"
       [today]="todayUtc"
       [visitDays]="visitDays"
-      [selection]="glanceSelection()"
       (laneCleared)="onSinceLastVisitCleared($event)"
       (laneClicked)="onSinceLastVisitClick($event)"
       (sourcesRefreshRequested)="onSinceLastVisitRefresh()"
@@ -69,39 +69,39 @@
     <app-home-data-health [refresh]="refreshCounter()" />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup class="tod-home-group-equal tod-home-group-fixed grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-where-is-vulnerability [hint]="searchHint()" [namespaces]="namespaces()" />
     <app-home-where-is-package [hint]="searchHint()" [namespaces]="namespaces()" />
     <app-home-where-is-check [hint]="searchHint()" [namespaces]="namespaces()" />
     <app-home-where-is-license [hint]="searchHint()" [namespaces]="namespaces()" />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
+  <div appHomeWidgetGroup class="tod-home-group-fixed grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2">
     <app-home-new-vulnerabilities
       #newVulnerabilities
-      (glanceDay)="onGlanceDay('vulnerabilities', $event)"
       [hint]="changesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
       [severities]="severityIds()"
       [since]="since()"
+      (glanceDay)="onGlanceDay('vulnerabilities', $event)"
     />
     <app-home-new-fixes
       #newFixes
-      (glanceDay)="onGlanceDay('fixes', $event)"
       [hint]="changesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
       [severities]="severityIds()"
       [since]="since()"
+      (glanceDay)="onGlanceDay('fixes', $event)"
     />
     <app-home-known-exploited
       #knownExploited
-      (glanceDay)="onGlanceDay('exploited', $event)"
       [hint]="knownExploitedHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
       [since]="since()"
+      (glanceDay)="onGlanceDay('exploited', $event)"
     />
     <app-home-exposed-secrets [hint]="exposedSecretsHint()" [namespaces]="namespaces()" [refresh]="refreshCounter()" />
   </div>
@@ -109,7 +109,6 @@
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
     <app-home-history-drift
       #historyDrift
-      (glanceDay)="onGlanceDay('drift', $event)"
       [activeImagesOnly]="activeImagesOnly()"
       [hint]="historyDriftHint()"
       [namespaces]="namespaces()"
@@ -118,10 +117,10 @@
       [today]="todayUtc"
       [visitDays]="visitDays"
       (daysChanged)="driftDays.set($event)"
+      (glanceDay)="onGlanceDay('drift', $event)"
     />
     <app-home-new-images
       #newImages
-      (glanceDay)="onGlanceDay('images', $event)"
       [hint]="newImagesHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
@@ -129,6 +128,7 @@
       [today]="todayUtc"
       [visitDays]="visitDays"
       (daysChanged)="newImagesDays.set($event)"
+      (glanceDay)="onGlanceDay('images', $event)"
     />
     <app-home-reach-epss
       [hint]="stateHint()"
@@ -138,7 +138,11 @@
     />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2" [squeezeOthers]="0.3">
+  <div
+    appHomeWidgetGroup
+    class="tod-home-group-fixed grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2"
+    [squeezeOthers]="0.3"
+  >
     <app-home-image-updates
       [hint]="stateHint()"
       [namespaces]="namespaces()"
@@ -147,13 +151,13 @@
     />
     <app-home-rebuilds
       #rebuilds
-      (glanceDay)="onGlanceDay('rebuilds', $event)"
       [hint]="rebuildsHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"
       [today]="todayUtc"
       [visitDays]="visitDays"
       (answered)="rebuildsDays.set($event)"
+      (glanceDay)="onGlanceDay('rebuilds', $event)"
     />
     <app-home-base-os
       [hint]="baseOsHint()"
@@ -169,7 +173,11 @@
     />
   </div>
 
-  <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2" [squeezeOthers]="0.3">
+  <div
+    appHomeWidgetGroup
+    class="tod-home-group-fixed grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4 gap-2"
+    [squeezeOthers]="0.3"
+  >
     <app-home-compliance hint="cluster, not filtered" [refresh]="refreshCounter()" />
     <app-home-failing-checks
       [hint]="stateHint()"

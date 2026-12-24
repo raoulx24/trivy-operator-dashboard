@@ -2,7 +2,7 @@
   heading="Data health"
   [canExpand]="canExpand()"
   [expanded]="isExpanded()"
-  [fillGap]="!isExpanded()"
+  [fillGap]="false"
   [help]="help"
   [hint]="hint()"
   [refreshable]="true"
@@ -11,70 +11,109 @@
   (refreshRequested)="refreshWidget()"
 >
   @if (dto(); as d) {
-    <div class="@container flex flex-col gap-3 pt-1">
-      <!-- the headline: the watchers ring and the verdict at the left, where the history and the fix tracking begin at the right (collapsed and expanded) -->
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div [class.cursor-pointer]="canExpand() && !isExpanded()" (click)="expandOnClick()">
-          <app-ring-gauge [animate]="true" [data]="watcherGauge()" [selectable]="false" [size]="76" />
-        </div>
+    <!-- collapsed: in the middle of the height the row gives the widget -->
+    <div
+      class="@container flex flex-col gap-3 pt-1"
+      [class.flex-1]="!isExpanded()"
+      [class.justify-center]="!isExpanded()"
+    >
+      <!-- the headline. Narrow widget: a centered stack, the verdict between the two rings, then the sources, the new
+           version and the dates. Wide: three columns, the outer ones equal so the verdict is in the middle of the widget:
+           the rings over the sources | the verdict | the dates over the new version (the sources only while collapsed) -->
+      <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-items-center gap-x-4 gap-y-3">
         <div
-          [class.cursor-pointer]="canExpand() && !isExpanded()"
-          [todPopover]="linesTip"
-          [todPopoverContext]="servicesTip()"
-          (click)="expandOnClick()"
+          class="contents @min-[42rem]:flex @min-[42rem]:col-start-1 @min-[42rem]:row-start-1 @min-[42rem]:flex-col @min-[42rem]:items-center @min-[42rem]:gap-3 @min-[42rem]:justify-self-start"
         >
-          <app-ring-gauge [animate]="true" [data]="servicesGauge()" [selectable]="false" [size]="76" />
-        </div>
-        <!-- the verdict, in the middle: a big icon (the shield when all is good, else the warning) over the words; the counts
-             are in the popover -->
-        <div class="flex justify-center min-w-0 flex-1">
-          <!-- the popover is on the icon and the words only (a block as wide as they are), not on the empty space around -->
-          <div
-            class="flex flex-col items-center gap-1 text-center"
-            [todPopover]="linesTip"
-            [todPopoverContext]="verdictTip()"
-          >
-            <app-icon [class]="'tod-data-health-icon'" [name]="verdictIcon()" [style.color]="color(verdictLevel())" />
-            <span class="text-2xl font-semibold">
-              @if (attention() === 0) {
-                All good
-              } @else {
-                <span class="tod-headline-num">{{ attention() }}</span> to look at
-              }
-            </span>
+          <div class="contents @min-[42rem]:flex @min-[42rem]:gap-4">
+            <div
+              class="col-start-1 row-start-1"
+              [class.cursor-pointer]="canExpand() && !isExpanded()"
+              (click)="expandOnClick()"
+            >
+              <app-ring-gauge [animate]="true" [data]="watcherGauge()" [selectable]="false" [size]="76" />
+            </div>
+            <div
+              class="col-start-3 row-start-1"
+              [class.cursor-pointer]="canExpand() && !isExpanded()"
+              [todPopover]="linesTip"
+              [todPopoverContext]="servicesTip()"
+              (click)="expandOnClick()"
+            >
+              <app-ring-gauge [animate]="true" [data]="servicesGauge()" [selectable]="false" [size]="76" />
+            </div>
           </div>
+
+          @if (!isExpanded()) {
+            <!-- the sources, only a dot each -->
+            <div class="col-span-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+              @for (row of sources(); track row.source) {
+                <span
+                  class="flex items-center gap-1.5"
+                  [class.cursor-pointer]="canExpand()"
+                  [todPopover]="linesTip"
+                  [todPopoverContext]="row.tip"
+                  (click)="expandOnClick()"
+                >
+                  <span class="size-2 rounded-full shrink-0" [style.background]="color(row.level)"></span>
+                  {{ row.source }}
+                </span>
+              }
+            </div>
+          }
         </div>
-        <!-- where the history and the fix tracking begin -->
-        <!-- (narrow widget: it is a row of its own, centered; wide: at the right) -->
-        <div class="flex flex-col items-center w-full @min-[42rem]:w-auto @min-[42rem]:items-end @min-[42rem]:ml-auto">
-          <div class="flex flex-col gap-0.5 text-center @min-[42rem]:text-right text-xs tod-text-muted-color">
+
+        <!-- the verdict: a big icon (the shield when all is good, else the warning) over the words; the counts are in the
+             popover, which is on the icon and the words only -->
+        <div
+          class="col-start-2 row-start-1 flex flex-col items-center gap-1 text-center"
+          [todPopover]="linesTip"
+          [todPopoverContext]="verdictTip()"
+        >
+          <app-icon [class]="'tod-data-health-icon'" [name]="verdictIcon()" [style.color]="color(verdictLevel())" />
+          <span class="text-2xl font-semibold">
+            @if (attention() === 0) {
+              All good
+            } @else {
+              <span class="tod-headline-num">{{ attention() }}</span> to look at
+            }
+          </span>
+        </div>
+
+        <div
+          class="contents @min-[42rem]:flex @min-[42rem]:col-start-3 @min-[42rem]:row-start-1 @min-[42rem]:flex-col @min-[42rem]:items-end @min-[42rem]:gap-3 @min-[42rem]:justify-self-end"
+        >
+          <!-- where the history and the fix tracking begin; narrow widget: the last line (order-last) -->
+          <div
+            class="order-last col-span-3 flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm tod-text-muted-color @min-[42rem]:order-none @min-[42rem]:flex-col @min-[42rem]:items-end"
+          >
             <span>
               History
-              @if (d.isVrHistoryEnabled) {
-                since <span class="tod-headline-num">{{ day(d.historyStartedAt) }}</span>
-                @if (historyDays() !== undefined) {
-                  ({{ historyDays() }}d)
-                }
-              } @else {
+              @if (!d.isVrHistoryEnabled) {
                 is not enabled
+              } @else {
+                @if (historyDays() !== undefined) {
+                  <span class="font-semibold tod-text-primary-color">{{ historyDays() }}d</span> ·
+                }
+                since {{ day(d.historyStartedAt) }}
               }
             </span>
             <span>
-              Fix tracking since <span class="tod-headline-num">{{ day(d.fixTrackingStartedAt) }}</span>
+              Fix tracking
               @if (fixTrackingDays() !== undefined) {
-                ({{ fixTrackingDays() }}d)
+                <span class="font-semibold tod-text-primary-color">{{ fixTrackingDays() }}d</span> ·
               }
+              since {{ day(d.fixTrackingStartedAt) }}
             </span>
           </div>
-          <!-- outside the muted lines, so the pill has the color of the text: a newer release than the running version, or a
-               running version newer than the latest release (experimental); the about page has the release notes -->
+          <!-- a newer release than the running version, or a running version newer than the latest release (experimental);
+               the about page has the release notes -->
           @if (versionInfo(); as v) {
             @if (v.isNewer) {
               <app-pill-button
                 icon="pi-external-link"
                 todPopover="Open the about page, with the release notes"
-                class="tod-pill-button-large mt-2"
-                [active]="true"
+                class="col-span-3"
+                [active]="false"
                 [label]="'New version available: ' + v.latest"
                 (pressed)="openAbout()"
               />
@@ -82,8 +121,8 @@
               <app-pill-button
                 icon="pi-external-link"
                 todPopover="You run {{ v.current }}, newer than the latest release. Open the about page"
-                class="tod-pill-button-large mt-2"
-                [active]="true"
+                class="col-span-3"
+                [active]="false"
                 [label]="'Experimental build: ahead of release ' + v.latest"
                 (pressed)="openAbout()"
               />
@@ -91,24 +130,6 @@
           }
         </div>
       </div>
-
-      @if (!isExpanded()) {
-        <!-- the sources, only a dot each -->
-        <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          @for (row of sources(); track row.source) {
-            <span
-              class="flex items-center gap-1.5"
-              [class.cursor-pointer]="canExpand()"
-              [todPopover]="linesTip"
-              [todPopoverContext]="row.tip"
-              (click)="expandOnClick()"
-            >
-              <span class="size-2 rounded-full shrink-0" [style.background]="color(row.level)"></span>
-              {{ row.source }}
-            </span>
-          }
-        </div>
-      }
 
       @if (isExpanded()) {
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
