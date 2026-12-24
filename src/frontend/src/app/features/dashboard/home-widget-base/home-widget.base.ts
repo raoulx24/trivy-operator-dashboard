@@ -11,6 +11,8 @@ import {
   signal,
 } from '@angular/core';
 
+import { isEscapeTaken } from '@shared/utils/escape.utils';
+
 import { HomeMotionService } from '../home-motion/home-motion.service';
 import { HomeWidgetGroupDirective } from '../home-widget-group/home-widget-group.directive';
 
@@ -107,14 +109,9 @@ export abstract class HomeWidgetBase {
     }
   }
 
-  // Esc collapses the widget when it is expanded; not when the key was for something else: a dialog (the help, a table) or a
-  // popup is open, or another handler took it
+  // Esc collapses the widget when it is expanded; not when the key was for something else (a dialog: the help, a table)
   protected onEscape(event: Event): void {
-    if (
-      !this.isExpanded() ||
-      event.defaultPrevented ||
-      document.querySelector('.p-dialog-mask, .p-overlay, .p-select-overlay, [role="dialog"]')
-    ) {
+    if (!this.isExpanded() || isEscapeTaken(event)) {
       return;
     }
 

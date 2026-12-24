@@ -37,6 +37,7 @@ import { PageToolbarAction } from '@shared/ui/page-toolbar/page-toolbar.types';
 import { SearchBoxComponent } from '@shared/ui/search-box/search-box.component';
 import { TrivyTableComponent } from '@shared/ui/trivy-table/trivy-table.component';
 import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
+import { isEscapeTaken } from '@shared/utils/escape.utils';
 
 import { ScanOnDemandResultComponent } from './scan-on-demand-result/scan-on-demand-result.component';
 import {
@@ -237,9 +238,10 @@ export class ScanOnDemandComponent {
     });
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    if (this.isCollapsed()) {
+  // Esc leaves the result, unless it was for a dialog over it (the compare, the confirmation) or a popup
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event) {
+    if (this.isCollapsed() && !isEscapeTaken(event)) {
       this.expand();
     }
   }

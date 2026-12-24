@@ -253,9 +253,14 @@ export class NavMenuComponent {
   }
 
   // the panel closes with Esc and with a click anywhere else (it only holds information, nothing in it opens an overlay)
-  @HostListener('document:keydown.escape')
-  onEscape() {
-    this.toolbar.closePanel();
+  // an Esc that closes it is taken: the page below does not react too (see isEscapeTaken); this listener runs first, as
+  // the nav bar is made before any page
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event) {
+    if (this.isToolbarPanelOpen()) {
+      event.preventDefault();
+      this.toolbar.closePanel();
+    }
   }
 
   @HostListener('document:pointerdown', ['$event'])
