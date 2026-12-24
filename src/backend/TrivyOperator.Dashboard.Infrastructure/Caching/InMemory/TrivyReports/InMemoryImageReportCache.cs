@@ -17,6 +17,34 @@ public class InMemoryImageReportCache<TResource>(
 ) : InMemoryTrivyReportCache<TResource, Digest>(cache, cacheEntryBuilder, contextResolver, logger)
     where TResource : class, IImageReport<TResource>
 {
+    // a report can move to another digest and keep its uid (e.g. Trivy overwrites the report of a DaemonSet at each
+    // rollout), so its occurrence is removed from any other digest
+    // - stored first, removed after: the workload never disappears, at worst it is twice for a moment
+    public override async Task Upsert(TResource resource, CancellationToken ctx = default)
+    {
+        await base.Upsert(resource, ctx);
+
+        _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
+
+        if (!Cache.TryGetValue(
+                contextName,
+                out ConcurrentDictionary<Digest, CacheEntry<TResource, Digest>>? innerCache
+            ))
+        {
+            return;
+        }
+
+        HashSet<Uid> uids = [.. resource.Occurrences.Select(static x => x.Metadata.Uid),];
+
+        foreach ((Digest key, CacheEntry<TResource, Digest> entry) in innerCache)
+        {
+            if (key != resource.Id && entry.Entry.Occurrences.Any(x => uids.Contains(x.Metadata.Uid)))
+            {
+                RemoveOccurrences(innerCache, key, x => uids.Contains(x.Metadata.Uid), ctx);
+            }
+        }
+    }
+
     public override Task ClearByNamespace(NamespaceName ns, CancellationToken ctx = default)
     {
         _ = ContextResolver.TryGetCurrentContext(out ContextName contextName);
