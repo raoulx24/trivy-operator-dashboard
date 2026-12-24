@@ -81,7 +81,8 @@ the old and new pods never run together (`templates/deployment.yaml:12-13`).
   too, except `isInUse` → `status` and `resourceNamespace` → `__namespaceNamesSort`, which are dropped). Without them, Optimus UI
   drops any column missing from the saved `columnOrder`, so renamed columns would vanish. Not run against a real 1.9 state.
 - **The 1.9 history metric name** `trivyoperatordashboard_history_cve_changes_count_cves_total` is unchanged
-  (`RELEASE_NOTES.md:9`; `Infrastructure/Metrics/MetricsClient.cs:25`).
+  (`RELEASE_NOTES.md:9`; `VulnerabilityReportsHistoryMetrics.cs`), but its **labels changed**: `namespace_name` is replaced by `registry`,
+  `repository` and `tag`, and `resource_kind` is `VulnerabilityReport` (was `vulnerabilityreportcr`). Alerts that use them must be updated.
 
 ### 3.4 Observed upgrade path, and its gaps
 

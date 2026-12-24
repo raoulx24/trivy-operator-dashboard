@@ -104,7 +104,7 @@ The compare dialog works as described in [Comparing Reports](Comparing-Reports).
 
 ## Alerting on new CVEs
 
-Every new snapshot increments a Prometheus counter, `trivyoperatordashboard_history_cve_changes_count_cves_total`, with labels `change_type` (`added` or `dropped`), `severity` and `namespace_name`. A rule that fires when a High or Critical CVE is added:
+A new snapshot with CVE changes, or an earlier CVE state that becomes the latest again, increments a Prometheus counter, `trivyoperatordashboard_history_cve_changes_count_cves_total`, with labels `change_type` (`added` or `dropped`), `severity` and the image (`registry`, `repository`, `tag`). The first snapshot of an image digest has nothing to compare with, so a **new image** (a new tag, usually) is not counted. A rule that fires when a High or Critical CVE is added:
 
 ```yaml
 groups:
@@ -112,19 +112,21 @@ groups:
   rules:
   - alert: TrivyNewHighOrCriticalCVEs
     expr: |
-      trivyoperatordashboard_history_cve_changes_count_cves_total{
-        change_type="added",
-        severity=~"high|critical"
-      } > 0
+      increase(trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"}[1h]) > 0
+      or
+      (trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"} > 0
+        unless trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"} offset 1h)
     for: 0m
     labels:
       severity: warning
     annotations:
       summary: "New high/critical CVEs detected"
-      description: "A new high or critical CVE was added in namespace {{ $labels.namespace_name }} (severity={{ $labels.severity }})."
+      description: "A new high or critical CVE was added to {{ $labels.registry }}/{{ $labels.repository }}:{{ $labels.tag }} (severity={{ $labels.severity }})."
 ```
 
-More about metrics in [Observability](Observability). One caution about which snapshots are counted is in [History Internals](History-Internals#metrics).
+The second half of the expression is needed: a series (one per image) appears only with its first change, and `increase()` does not see that first value. The alert resolves one hour after the change.
+
+More about metrics in [Observability](Observability). Which snapshots are counted is in [History Internals](History-Internals#metrics).
 
 ## When something is off
 

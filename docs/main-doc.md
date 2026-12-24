@@ -106,7 +106,7 @@ When a scan produces a **CVE hash** that already exists in the history, the exis
 
 > **Important:** To ensure consistent comparisons, all vulnerability entries sharing the same **compound key** are collapsed into a single record before processing. This compensates for an observed Trivy Operator behavior where the same CVE for the same resource may occasionally be reported multiple times, even though the resource exists only once. As a result, CVE delta counts remain accurate and vulnerability state changes are not missed. In rare cases, however, the displayed severity totals may differ slightly from the raw scan output because duplicate entries are removed during normalization.
 
-A Prometheus metric, `trivyoperatordashboard_history_cve_changes_count_cves_total`, is incremented whenever a new **snapshot** is created. It records `added` or `removed` CVEs by `severity` and `namespace` and is intended primarily for alerting on meaningful vulnerability changes.
+A Prometheus metric, `trivyoperatordashboard_history_cve_changes_count_cves_total`, is incremented whenever a new **snapshot** is created, or an existing one becomes the latest again; the first snapshot of a digest is not counted. It records `added` or `dropped` CVEs by `severity` and image (`registry`, `repository`, `tag`) and is intended primarily for alerting on meaningful vulnerability changes.
 
 Vulnerability Report Snapshot Lifecycle Data Flow Diagram
 ```mermaid

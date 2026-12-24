@@ -21,7 +21,7 @@ What is still pending, as far as the wiki work knows. Not a promise that the res
 - **Multi-context and file repository models**: both work; end of life is inferred from the code to have no subjects there, not checked (Architecture).
 
 ## Open question about behaviour
-- **History CVE-changes counter**: the 2.0 code publishes it for rewritten or moved snapshots; where a newly appended snapshot is counted is not clear. Watch it after a real change (History Internals, Observability, Troubleshooting).
+- **History CVE-changes counter**: fixed in code (new snapshots are counted, labels per image), not run. Rescan an image, same digest, after a vulnerability DB change, and compare `/metrics` before and after; a new tag does not test it (first snapshot of a digest).
 
 ## Known from code or theory only
 - The names of the counters that have not been emitted yet (`image_updates` rebuilds and newer tags, `history.cve_changes`), derived from the naming rule seen on a live `/metrics`.

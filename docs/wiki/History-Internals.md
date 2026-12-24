@@ -86,20 +86,28 @@ Examples (letters are snapshots, in order):
 
 ## Metrics
 
-Snapshots are published to a metrics processor that increments a counter:
+A snapshot that brings a CVE change is published to a metrics processor that increments a counter:
 
 `trivyoperatordashboard_history_cve_changes_count_cves_total`
 
 | Label | Values |
 |---|---|
 | `change_type` | `added` or **`dropped`** (1.9 documents say `removed`) |
-| `severity` | `critical`, `high`, `medium`, `low`, `unknown` |
-| `namespace_name` | one series per namespace of the snapshot |
-| `resource_kind` | the kind of report, `vulnerabilityreport` |
+| `severity` | `critical`, `high`, `medium`, `low`, `unknown`, `none` (a vulnerability without severity) |
+| `registry`, `repository`, `tag` | the image, as named by the report that brought the change |
+| `resource_kind` | the kind of report, `VulnerabilityReport` |
 
 Only values greater than 0 are recorded. See [History](History#alerting-on-new-cves) for an alert rule and [Observability](Observability) for the rest.
 
-> **Check before you rely on the alert.** In the 2.0 code, the refresher publishes the snapshots it **rewrote as neighbours or moved**. The code does not show where a **newly appended** snapshot (the normal case) or an in-place update is published, whereas 1.9 recorded the counter for those directly. **Not confirmed**: watch the counter after a real change in your cluster before building an alert on it.
+| Case | Counted |
+|---|---|
+| New snapshot (at the end, or inserted) | Yes, with its own deltas |
+| Earlier CVE state that becomes the latest again | Yes |
+| Neighbours whose deltas are recomputed | No |
+| First snapshot of a digest | No: there is nothing to compare it with |
+| Rescan without a CVE change | No |
+
+There is no namespace label: the history is kept per image digest, so a change is counted once, wherever the image runs.
 
 ## Retention
 

@@ -66,7 +66,7 @@ See [Authentication](Authentication) and [OIDC and Sessions](OIDC-and-Sessions#f
 | History disappears after a restart | The sidecar has no persistent volume | Give it a PVC |
 | An image's history vanished | It was *stale* (no report) for longer than `deleteStaleImagesAfterDays` | Raise it; `0` can also delete an active image during a rescan |
 | Delta counts differ slightly from the live pages | History keeps the counts of the report at the time; the live pages recompute | Expected after a reclassification ([Vulnerability Data Internals](Vulnerability-Data-Internals)) |
-| The "new CVEs" alert stays silent | The CVE-changes counter may not count new snapshots in 2.0 (suspected, not confirmed) | [Observability](Observability#the-applications-own-metrics) |
+| The "new CVEs" alert stays silent | The CVEs came with a new image (a new digest): its first snapshot is not counted | [Observability](Observability#the-applications-own-metrics) |
 
 See [History](History) and [History Internals](History-Internals).
 

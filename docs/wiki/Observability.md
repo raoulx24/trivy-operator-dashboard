@@ -49,7 +49,7 @@ All are in the meter `trivyoperatordashboard.metrics`; each name starts with `tr
 
 | Name | Type | Unit | What it counts | Labels |
 |---|---|---|---|---|
-| `history.cve_changes.count` | counter | cves | CVEs **added** and **dropped** in new history snapshots | `change_type`, `severity`, `namespace_name`, `resource_kind` |
+| `history.cve_changes.count` | counter | cves | CVEs **added** and **dropped** in new history snapshots | `change_type`, `severity`, `registry`, `repository`, `tag`, `resource_kind` |
 | `history.new_pairs.count` | counter | pairs | (CVE, package) pairs seen for the first time | `severity`, `resource_kind` |
 | `history.new_fixes.count` | counter | pairs | (CVE, package) pairs whose **fix appeared** | `severity`, `resource_kind` |
 | `image_updates.rebuilds.count` | counter | tags | Tags whose upstream digest changed | `registry` |
@@ -60,11 +60,11 @@ All are in the meter `trivyoperatordashboard.metrics`; each name starts with `tr
 
 **The names on the wire.** In Prometheus, dots become underscores and the unit and `_total` are appended to counters, so the history counter is `trivyoperatordashboard_history_cve_changes_count_cves_total` (the one the docs and the alert below use). The others follow the same pattern; it was checked on a live `/metrics` for the fixed-version counters, the end-of-life gauge, the cache gauge and the watcher counter. A counter is exported only after its first increment, so a quiet counter is absent, not zero.
 
-> **A counter that may undercount.** In the 2.0 code, `history.cve_changes.count` may not be incremented for a **new** snapshot, only for recomputed or moved ones. It is recorded as a suspected regression in the project notes and is not confirmed. If your alert on new CVEs stays silent when it should not, this is the first suspect ([History Internals](History-Internals#metrics)).
+> **What the CVE changes counter does not count.** The first snapshot of an image digest, so the CVEs of a new image or tag are not in it. The full list of cases is in [History Internals](History-Internals#metrics).
 
 ### An alert on new CVEs
 
-The rule from [History](History#alerting-on-new-cves) fires when a high or critical CVE is **added**. The counters **sum over pods and restarts**; with one replica this is fine. Use `increase(...[1h]) > 0` rather than a bare `> 0` if you do not want the alert to stay firing for as long as the series exists.
+The rule from [History](History#alerting-on-new-cves) fires when a high or critical CVE is **added**. The counters **sum over pods and restarts**; with one replica this is fine. It resolves after one hour; a bare `> 0` would stay firing for as long as the series exists.
 
 ### Alert ideas that use the others
 

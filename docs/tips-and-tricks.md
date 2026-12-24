@@ -105,14 +105,16 @@ groups:
   rules:
   - alert: TrivyNewHighOrCriticalCVEs
     expr: |
-      trivyoperatordashboard_history_cve_changes_count_cves_total{
-        change_type="added",
-        severity=~"high|critical"
-      } > 0
+      increase(trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"}[1h]) > 0
+      or
+      (trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"} > 0
+        unless trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added", severity=~"high|critical"} offset 1h)
     for: 0m
     labels:
       severity: warning
     annotations:
       summary: "New high/critical CVEs detected"
-      description: "A new high or critical CVE was added in namespace {{ $labels.namespace_name }} (severity={{ $labels.severity }})."
+      description: "A new high or critical CVE was added to {{ $labels.registry }}/{{ $labels.repository }}:{{ $labels.tag }} (severity={{ $labels.severity }})."
 ```
+
+The second half of the expression is needed: a series (one per image) appears only with its first change, and `increase()` does not see that first value. The alert resolves one hour after the change.

@@ -64,7 +64,7 @@ Meter `TrivyOperator.Dashboard.metrics` (`Infrastructure/Metrics/MetricsClient.c
 | Instrument | Type | Tags | Meaning | Evidence |
 |------------|------|------|---------|----------|
 | `TrivyOperator.Dashboard.watcher.processed_messages.count` | counter (events) | `resource_kind`, `resource_level` (cluster_scoped or namespaced), `context_name`, ... | Pipeline events processed per report type | `Application/Kubernetes/EventPipeline/EventProcessors/EventPipelineMetricsProcessor.cs:53-62` |
-| `TrivyOperator.Dashboard.history.cve_changes.count` | counter (CVEs) | `resource_kind`, `namespace_name`, `severity`, `change_type` (`added` or `dropped`) | CVE deltas of history snapshots | `MetricsClient.cs:24-25,60-85` |
+| `TrivyOperator.Dashboard.history.cve_changes.count` | counter (CVEs) | `resource_kind`, `registry`, `repository`, `tag`, `severity`, `change_type` (`added` or `dropped`) | CVE deltas of history snapshots | `MetricsClient.cs:24-25,60-85` |
 | `TrivyOperator.Dashboard.cache.size` | observable gauge (items) | `value_kind`, `value_type` | Size of each in-memory cache | `Infrastructure/Caching/ConcurrentCache/Cache.cs:16-22` |
 | Watcher events gauge | observable gauge | per watcher | Shown in Watcher Status | `Infrastructure/Kubernetes/WatcherStates/Internals/WatcherEventsGauge.cs` |
 | ASP.NET Core, HTTP client, runtime | OpenTelemetry instrumentation | standard | Request duration (histogram bounds 200/500/1000/5000 ms), GC, thread pool | `ObservabilityServiceRegistrationExtensions.cs:42-46` |
@@ -77,7 +77,6 @@ Points to know when using these:
   `/metrics`.
 - **Label value for removed CVEs.** It is `change_type="dropped"` in code (`MetricsClient.cs:83`), not "removed" as
   `docs/main-doc.md:109` says.
-- **Coverage gap.** The history counter is fed only for re-computed or moved snapshots (map, risk 2).
 - **Port exposure.** Without `openTelemetry.prometheusExporterPort` in Helm, the Service exposes no metrics port
   ([kubernetes.md](kubernetes.md) §9).
 
