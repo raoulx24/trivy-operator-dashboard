@@ -1,180 +1,196 @@
 # Kubernetes deployment
 
-- **Commit:** d69abcc070be3e1a0b2a193f57d6730e97614e34 (branch `release/2.0.0`)
-- **Date:** 2026-11-29
-- **Status:** describes the shipped deployment artifacts and the runtime contract with the cluster. This is input
-  data, not a spec. User-facing install steps are in `docs/install-doc.md`. Paths are relative to
-  `deploy/helm/trivy-operator-dashboard/` unless noted.
+- **Commit:** 120d563c4a665082326e8d7bb5859dc301213b77 (branch `release/2.0.0`)
+- **Date:** 2026-12-25
+- **Status:** describes what exists; it authorizes no work. Evidence, risks, and open questions are in
+  [existing-system-map.md](existing-system-map.md). The short paths are explained in [README.md](README.md).
+- **How it was checked:** the chart was rendered offline with `helm template` (4.3.3) in several configurations. It was
+  not installed on a cluster, and the maintainer's own list says the same (`docs/work/to-be-tested.md:13`).
 
 ---
 
 ## 1. Artifacts
 
-| Artifact | Version | State | Evidence |
-|----------|---------|-------|----------|
-| Helm chart `trivy-operator-dashboard` | chart 1.9.0, appVersion 1.9.0, image tag 1.9.0 | Partly updated for 2.0: has authentication, CORS, forwarded headers, and `publicBaseUrl`; lacks Scan on Demand and the renamed report switches | `Chart.yaml:7-9`; `values.yaml:80-112,133` |
-| Static manifest | Renders the 1.9 defaults plus `EXCLUDEDNAMESPACELIST` | No authentication; old report switches | `deploy/static/trivy-operator-dashboard.yaml` (302 lines) |
-| OCI chart | Published by hand to `oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard` | — | `.github/workflows/helm-publish.yml`; `docs/install-doc.md:17-43` |
-| Image | `ghcr.io/raoulx24/trivy-operator-dashboard`, linux/amd64 and arm64, cosign-signed | — | `.github/workflows/docker-publish.yml:11,98-101,291-298` |
+| Artifact | State | Evidence |
+|----------|-------|----------|
+| Helm chart `trivy-operator-dashboard` | Templates and values are for 2.0, but chart version, app version, and image tag are still **1.9.0** | `Chart.yaml:7-9`; `values.yaml:269` |
+| OCI chart | Published by hand to `oci://ghcr.io/raoulx24/charts` | `.github/workflows/helm-publish.yml:3-30` |
+| Static manifest | A render of the **1.9** chart: 1.9 image, 1.9 report switches, no authentication | `deploy/static/trivy-operator-dashboard.yaml:127,140-161` |
+| Image | `ghcr.io/raoulx24/trivy-operator-dashboard`, amd64 and arm64, signed with cosign | `.github/workflows/docker-publish.yml:291-298` |
 
-Install command, from `docs/install-doc.md:33-35`:
-
-```sh
-helm install trivy-operator-dashboard oci://ghcr.io/raoulx24/charts/trivy-operator-dashboard \
-  --version <chart version> -f my-values.yaml
-```
+To try 2.0 with the chart of this branch, install it from the folder and set `image.tag` to a 2.0 image. User-facing
+steps are in `docs/install-doc.md` and in the wiki (`docs/wiki/Installation.md`).
 
 ## 2. What the chart creates
 
-| Object | Notes | Evidence |
-|--------|-------|----------|
-| ServiceAccount | `serviceAccount.create: true` | `templates/serviceaccount.yaml`; `values.yaml:140-143` |
-| ClusterRole + ClusterRoleBinding | `namespaces` and `aquasecurity.github.io/*`: get, watch, list | `templates/clusterrole.yaml:6-12`; `values.yaml:145-146` |
-| Secret | `DC_CONN_STRING` (always), `OIDC_CLIENT_SECRET` (when authentication is on without `existingSecret`) | `templates/secret.yaml:1-10` |
-| Deployment | `replicas: 1`, `strategy: Recreate`; dashboard container plus an optional Valkey sidecar | `templates/deployment.yaml:1-300` |
-| PersistentVolumeClaim | `<fullname>-dc-data`, 10Gi, RWO, `storageClassName: managed-csi-premium` | `templates/pvc-dc.yaml`; `values.yaml:62-65` |
-| Service | ClusterIP, 8900 (`http`), plus 8901 (`metrics`) with Prometheus annotations when `openTelemetry.prometheusExporterPort` is set | `templates/service.yaml` |
-| Ingress | On by default; `className: nginx`; host `chart-example.local` | `templates/ingress.yaml`; `values.yaml:169-184` |
-| Test pod | `helm test` connection check (busybox) | `templates/tests/test-connection.yaml` |
+| Object | When | Notes | Evidence |
+|--------|------|-------|----------|
+| Deployment | always | One replica, `Recreate`; the dashboard container and the Valkey sidecar | `templates/deployment.yaml:8-13,33-460` |
+| Service | always | ClusterIP 8900 `http`; plus `metrics` and the `prometheus.io/*` annotations when a Prometheus port is set | `templates/service.yaml:5-25` |
+| Ingress | on by default | Class `nginx`, host `chart-example.local`, no TLS | `values.yaml:305-320` |
+| Secret | always | `DC_CONN_STRING`; `OIDC_CLIENT_SECRET` and `NVD_API_KEY` when given as values without an `existingSecret` | `templates/secret.yaml:7-13` |
+| ConfigMap `…-registries` | always | `mappings.json`: registry and repository mappings of the image updates; the app reloads it on change | `templates/configmap-registries.yaml:7-10` |
+| PVC `…-dc-data` | history and sidecar on (default) | 10 Gi, ReadWriteOnce, class `managed-csi-premium` | `templates/pvc-dc.yaml:1-13`; `values.yaml:67-70` |
+| ServiceAccount | `serviceAccount.create` (default) | — | `templates/serviceaccount.yaml:1-12` |
+| ClusterRole and binding | `clusterRbac.create` (default) | §4 | `templates/clusterrole.yaml:6-12` |
+| Role and binding in the scan namespace | Scan on Demand and `rbac.create` on | §4; the namespace itself is not created | `templates/role-scan-on-demand.yaml:1-30`; `values.yaml:210-229` |
+| Test pod | `helm test` | busybox `wget` on the service | `templates/tests/test-connection.yaml:9-15` |
 
-```mermaid
-flowchart LR
-    ing["Ingress"] --> svc["Service :8900"] --> c["dashboard<br/>:8900 http, :8901 metrics"]
-    c -->|"localhost:6379"| v["valkey sidecar"]
-    v --- pvc[("PVC dc-data")]
-    c --- tmp[("emptyDir /tmp 1Gi")]
-    c --- dpk[("emptyDir /data-protection-keys")]
-    c -. optional .- kc[("Secret: kubeconfig<br/>(subPath mount)")]
-    c -. optional .- fr[("PVC of Trivy Operator<br/>(file repository)")]
-```
+The chart has no NetworkPolicy, no PodDisruptionBudget, and no value for extra volumes. Everything the app can be
+configured with is in [configuration.md](configuration.md); what the chart does not map goes through `extraEnvValues`.
+That list takes plain values only (`templates/deployment.yaml:397-400`), so a password passed there can be read in the
+Deployment.
 
 ## 3. Pod and container security
 
 | Setting | Value | Evidence |
 |---------|-------|----------|
-| `podSecurityContext` | `fsGroup: 1000` | `values.yaml:153-154` |
-| Container `securityContext` | `runAsUser: 1000`, `runAsNonRoot`, `readOnlyRootFilesystem`, drop ALL | `values.yaml:156-162` |
-| Writable paths | `/tmp` (emptyDir, 1Gi: SBOM export zips) and `/data-protection-keys` (emptyDir, 10Mi) | `templates/deployment.yaml:211-261` |
-| Runtime image | `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled` | `build/dockerfile:29` |
-| Valkey sidecar | `runAsNonRoot`, uid 1000, no privilege escalation, read-only root, drop ALL; binds to `127.0.0.1` only | `values.yaml:66-72`; `templates/deployment.yaml:235-248` |
-| Resources | Not set; comments advise requests of 100m / 384Mi and limits of 1000m / 384Mi | `values.yaml:186-193` |
+| Dashboard container | uid 1000, non-root, read-only root filesystem, all capabilities dropped | `values.yaml:289-298` |
+| Valkey container | the same, plus no privilege escalation; listens on `127.0.0.1` only | `values.yaml:71-77`; `templates/deployment.yaml:446-454` |
+| Writable paths | `/tmp` (1 Gi, SBOM exports) and `/data-protection-keys` (10 Mi, the key ring that encrypts the sign-in cookie), both `emptyDir` | `templates/deployment.yaml:410-415,461-470` |
+| Read-only mounts | the mappings, and the secret `regcred` if it exists | `templates/deployment.yaml:416-424,471-479` |
+| Runtime image | `aspnet:10.0-noble-chiseled` (no shell, no package manager) | `build/dockerfile:33` |
+| Resources | none set; comments advise 100m and 384Mi, limits 1000m and 384Mi | `values.yaml:322-329` |
 
-The 384Mi advice matches the `DOTNET_GCHeapHardLimit=0x18000000` used in development
-(`src/backend/TrivyOperator.Dashboard/Properties/launchSettings.json:9`). The owner reports 320-500 MB for one cluster
-(`docs/work/feature-multi-context-notes.md:61`). Inferred: the advised 384Mi limit may be tight for larger clusters;
-not certain, please verify.
+- **The pod does not meet the `restricted` Pod Security Standard:** no container sets a seccomp profile, and the
+  dashboard container does not forbid privilege escalation. *Failure (inferred):* in a namespace that enforces
+  `restricted`, no pod starts. Two values fix it: `podSecurityContext.seccompProfile.type: RuntimeDefault` and
+  `securityContext.allowPrivilegeEscalation: false`. The scan pods do meet it
+  (`Infrastructure/ScanOnDemand/Kubernetes/ScanPodSpecBuilder.cs:104-122`).
+- **Memory:** the owner measured about 320 MB with an SBOM page size of 20 and about 500 MB with 100
+  (`docs/wiki/Sizing.md:9`). The advised limit of 384Mi leaves little room; the same page advises 512Mi or more.
+- **`regcred`** is mounted by default when a secret of that name exists in the namespace
+  (`values.yaml:143-144`), so its registry credentials are used for the image update checks.
 
 ## 4. RBAC
 
-**Main pipeline (chart).** Read-only access to namespaces and all Trivy CRDs, cluster-wide
-(`templates/clusterrole.yaml:6-12`).
-
-- `docs/install-doc.md:11-14` says `watch` on namespaces lets the app start and stop watchers for new or deleted
-  namespaces. In 2.0 the namespace policy is fixed at startup, and cluster-wide mode uses one cluster-wide watcher per
-  type (`src/backend/TrivyOperator.Dashboard/Application/Kubernetes/Namespaces/NamespacePolicy.cs:14`).
-- The owner's notes say the namespace `list`/`watch` rule may no longer be needed in cluster-wide default-context mode
-  (`docs/work/feature-multi-context-notes.md:94`). Not verified.
-
-**Scan on Demand (not in the chart).** A Role and RoleBinding in the scan namespace with pods
-create/get/list/delete, plus `list` on the report CRDs there (the ClusterRole already covers that). The sample is in
-`docs/work/scan-on-demand.md:123-153`. The app checks these permissions at startup with `SelfSubjectAccessReview` and
-turns the feature off, with a reason, when they are missing
-(`src/backend/TrivyOperator.Dashboard/Composition/ScanOnDemand/ScanOnDemandStartupChecks.cs:113-155`).
-
-**Namespaced alternative.** Namespaced Roles with `Kubernetes:NamespaceList` are mentioned as possible but out of
-scope (`docs/install-doc.md:212-214`).
+- **Main pipeline:** `get`, `watch`, and `list` on `namespaces` and on everything in `aquasecurity.github.io`,
+  cluster-wide (`templates/clusterrole.yaml:6-12`). The app never writes to a Trivy report. In the default mode it does
+  not watch or list namespaces either (`Composition/Kubernetes/KubernetesServiceRegistrationExtensions.cs:99-109`);
+  only Scan on Demand reads its own one (`Composition/ScanOnDemand/ScanOnDemandStartupChecks.cs:103`).
+- **Scan on Demand:** `create`, `get`, `list`, and `delete` on pods, in the scan namespace only. The app checks these
+  rights at startup and switches the feature off, with a reason, when one is missing (lines 119-166).
+- **Namespaced roles** instead of the ClusterRole need `kubernetes.namespaceList`; the documents call this possible but
+  out of scope (`docs/install-doc.md:369-371`).
 
 ## 5. Probes and lifecycle
 
-| Probe | Path | Settings | What it checks |
-|-------|------|----------|----------------|
-| startup | `/healthz/ready` | period 10 s × 30 | Always healthy (stub): gates nothing (`src/backend/.../Api/Kubernetes/HealthChecks/WatchersReadinessHealthCheck.cs:11`) |
-| readiness | `/healthz/ready` | period 30 s | Same stub |
-| liveness | `/healthz/live` | period 30 s | Unhealthy if a green watcher has had no event for (`Watchers:WatchTimeoutInSeconds` × 1.1 + 120) s, which is 780 s with the shipped 600 (`WatchersLivenessHealthCheck.cs:16-24`) |
+| Probe | Path | Settings | What it means |
+|-------|------|----------|---------------|
+| startup | `/healthz/ready` | every 10 s, 30 times | The web server answers. The check itself is a stub (`Api/Kubernetes/HealthChecks/WatchersReadinessHealthCheck.cs:11`) |
+| readiness | `/healthz/ready` | every 30 s | The same stub: the pod is ready before any report is loaded |
+| liveness | `/healthz/live` | every 30 s | Fails when a green watcher was silent for 780 s (`WatchersLivenessHealthCheck.cs:15-38`) |
 
-Evidence: `values.yaml:195-211`; `src/backend/TrivyOperator.Dashboard/Composition/Health/HealthEndpointExtensions.cs:10-24`.
+Evidence: `values.yaml:331-346`; `Composition/Health/HealthEndpointExtensions.cs:9-25`.
 
-- **Shutdown:** the host's shutdown timeout is 10 s (`Composition/TrivyOperatorDashboard/TrivyOperatorDashboardHostConfiguration.cs:12`).
-- **Upgrades:** with `Recreate`, every upgrade is downtime. Each start re-lists every report CR, re-downloads the
-  enrichment feeds, and runs pending Redis migrations (failures stop startup).
-- **Sessions:** a new pod gets a new data-protection key ring, so users sign in again. This is usually silent through
-  the identity provider's session (`templates/deployment.yaml:256-258`).
+- **Startup has 300 seconds.** The web server starts after the Redis check (up to 60 s) and the two migrations
+  (`Composition/Program.cs:44,72,86`). A longer migration is killed by the startup probe. The one of the history then
+  goes on with the next image (`Infrastructure/History/Migrations/VulnerabilityReportsHistoryV2Migration.cs:225-241`),
+  so a large history costs restarts, not data. The one of the digest lifetimes starts over each time
+  (`Infrastructure/DigestLifetimes/Migrations/DigestLifetimeV1Migration.cs:39-84`), so it must fit into one start; it
+  does less work per image. *Inferred.*
+- **An upgrade is a downtime.** `Recreate` stops the old pod first; the new one lists every report again and
+  downloads every feed again.
+- **A new pod signs everybody out:** the key ring and the sessions are gone. Usually the session at the identity
+  provider signs the user in again without a question (`templates/deployment.yaml:465-470`).
+- **A changed secret does not restart the pod.** The secrets are environment variables, and the pod template has no
+  checksum annotation. *Failure (rendered: two renders with different client secrets differ only in the Secret):* after
+  rotating `authentication.oidc.clientSecret` with `helm upgrade`, the pod keeps the old secret, and sign-in fails
+  when the provider drops it, until somebody restarts the pod.
+- **Shutdown** has 10 seconds (`Composition/TrivyOperatorDashboard/TrivyOperatorDashboardHostConfiguration.cs:9`).
 
 ## 6. Valkey / Redis
 
-- **Sidecar:** used when `history.enabled` and `history.distributedCache.sidecar.enabled` are both true (the defaults).
-  It runs `valkey/valkey:7.2` with `--save 60 100` (RDB) on the PVC (`templates/deployment.yaml:233-248`).
-- **Connection string:** `history.distributedCache.connectionString` (default `localhost:6379,...`), passed through
-  the Secret. It is set **only when `history.enabled`** (`templates/deployment.yaml:98-118`).
-- **Scan on Demand without history** needs the connection string set through `extraEnvValues`. Otherwise the image's
-  `appsettings.json` value `192.168.85.3:6379` applies, not `localhost` as `docs/work/scan-on-demand.md:176-177` says.
-- **Storage class:** `managed-csi-premium` is an Azure (AKS) class (`values.yaml:63`). Inferred: on other clusters the
-  PVC stays Pending, and so does the pod, until the value is changed.
-- **External Redis:** set the connection string and `sidecar.enabled: false`. TLS and auth go in the
-  StackExchange.Redis connection string (`ssl=True,password=...`); nothing else is supported.
-- **Sizing:** the owner reports about 16 MB for 40 days of history (`docs/work/feature-multi-context-notes.md:62`).
+- **Sidecar** (default): `valkey/valkey:7.2`, no password, reachable only from inside the pod, on the PVC
+  (`templates/deployment.yaml:443-460`). It has no resource settings and no probe of its own.
+- **Durability:** `--save 60 100` writes a snapshot when at least 100 keys changed, and a normal stop writes one too.
+  A crash loses the changes since the last snapshot, which on a quiet cluster can be old. There is no backup, and
+  `helm uninstall` deletes the volume claim, and the history with it.
+- **Storage class:** `managed-csi-premium` exists only on AKS (`values.yaml:68`). Elsewhere the volume, and so the pod,
+  stays Pending (inferred). An empty value renders an empty field, which selects the cluster's default class.
+- **External Redis or Valkey:** set `connectionString` and `sidecar.enabled: false`. TLS and the password go into the
+  same string (`ssl=True,password=…`), which is stored in the chart's Secret.
+- **A restricted user (ACL): neither documented list is enough to start the app.** Both were tried with the client
+  library alone (StackExchange.Redis 3.6.0) and a small fake server that applies the rules as Redis documents them; that
+  the app then stops is inferred from its startup code.
+  - The list of the installation guide is from 1.9 (`docs/install-doc.md:302-321`). It never grants `PING`, which the
+    startup check sends. Its last line also takes `SCAN` and `SMEMBERS` back: rules count
+    [from left to right](https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/), and both commands
+    are in the category `@slow` ([SCAN](https://valkey.io/commands/scan/),
+    [SMEMBERS](https://valkey.io/commands/smembers/)). *Reproduced:* the client cannot even connect. *Failure
+    (inferred):* the startup check gives up after 60 seconds, and the app stops.
+  - The wiki's candidate for 2.0 is marked as untested (`docs/wiki/Configuration-Reference.md:103-128`). It lacks
+    `HMGET`, `HMSET`, `UNLINK`, `SETNX`, and `SETEX`, which the client library sends for the calls the stores make.
+    *Reproduced:* the client connects, and these commands are refused. *Failure (inferred):* the second migration always
+    ends with deleting a key, sent as `UNLINK`, so the app stops at its first start
+    (`Infrastructure/DigestLifetimes/Migrations/DigestLifetimeV1Migration.cs:76`).
+- **Scan on Demand needs Redis too,** but the chart sets the connection string only with history on (§10).
 
 ## 7. Ingress, paths, and TLS
 
-- **TLS** is terminated at the ingress. In Production the app assumes HTTPS at the browser and always sets Secure
-  cookies (`src/backend/TrivyOperator.Dashboard/Composition/Authentication/AuthenticationServiceRegistrationExtensions.cs:24-25`).
-- **Under a path** (`https://host/my-path/`), the ingress must rewrite. The NGINX sample uses
-  `rewrite-target: /$2`, `use-regex: "true"`, path `/my-path(/|$)(.*)`, and `pathType: ImplementationSpecific`
-  (`docs/tips-and-tricks.md:44-88`). With authentication the backend must also know the path: send
-  `X-Forwarded-Prefix`, or set `publicBaseUrl` with the path, which wins (`docs/tips-and-tricks.md:90-96`).
-- **Trusted proxies:** set `forwardedHeaders.knownNetworks` to the ingress controller's pod CIDR. If it is empty,
-  anyone who can reach the pod can fake the scheme, host, and client IP (`values.yaml:88-92`).
-- **OIDC redirect URIs** to register: `<publicBaseUrl>/signin-oidc` and `<publicBaseUrl>/signout-callback-oidc`
-  (`values.yaml:93`).
+- **TLS** ends at the ingress. In Production the sign-in cookie is always `Secure`, so authentication needs HTTPS in the
+  browser.
+- **Under a path** (`https://host/my-path/`), the ingress must strip the path; an NGINX example is in
+  `docs/tips-and-tricks.md:44-84`. With sign-in, the backend must also know the path: `X-Forwarded-Prefix`, or
+  `publicBaseUrl`, which wins (`docs/tips-and-tricks.md:90-96`).
+- **Trusted proxies:** with both `forwardedHeaders` values empty (the default), anybody who reaches the pod can set the
+  scheme, host, and client address (`values.yaml:91-95`).
+- **Redirect addresses** to register at the provider: `<public base url>/signin-oidc` and
+  `<public base url>/signout-callback-oidc` (`values.yaml:98`).
+- **Anonymous by default:** the ingress is on and sign-in is off, so a default install shows all findings to everybody
+  who reaches the host.
 
 ## 8. Optional modes
 
-### Custom kubeconfig and multi-context
+| Mode | Values | Works with this chart? |
+|------|--------|------------------------|
+| **Own kubeconfig** | `kubernetes.kubeConfigFileName`, `kubeConfigPath`, `kubeConfigSecretName` | **No:** mounted at the wrong path (§10) |
+| **Multi-context** | the same, and `useDefaultContext: false` | **No,** as it needs the kubeconfig. Without one, only the pod's own cluster is offered |
+| **File repository** | `fileRepository.enabled: true`, `pvcName`, `basePath` | **No:** reads a random part of the kinds (§10) |
+| **Scan on Demand** | `scanOnDemand.enabled: true`; create the namespace first | Yes, with history on |
+| **Sign-in** | `authentication.enabled: true`, `authority`, `clientId`, and a client secret | Yes; the chart refuses to render without them (`templates/deployment.yaml:139-146`) |
 
-Set `kubernetes.kubeConfigFileName`, `kubeConfigPath`, and `kubeConfigSecretName` (all three). The chart mounts the
-Secret's key with `subPath` and sets `KUBERNETES__KUBECONFIGFILENAME` to `<path>/<file>` (`templates/_helpers.tpl:66-75`;
-`templates/deployment.yaml:42-43`).
-
-- **Updates:** a `subPath` mount does not receive Secret updates, so a restart is needed.
-- **Multi-context:** `useDefaultContext: false` turns it on. Every context in the kubeconfig becomes selectable per
-  request, and Home, History, Scan on Demand, and watcher state are off ([architecture.md](architecture.md) §3).
-- **Generating a kubeconfig:** `tools/k8s.create.kubeconfig.for.sa.ps1` builds one for a service account.
-
-### File repository (Trivy Operator `alternateReportStorage`)
-
-Set `fileRepository.enabled: true`, plus `pvcName` (default `trivy-operator-pvc`) and `basePath` (default
-`/var/lib/trivy-operator`). The chart mounts Trivy Operator's PVC.
-
-- The chart notes the pod must also match Trivy Operator's user (uid 10000) and affinity.
-- Only report kinds with a non-empty subpath work (issue #7) (`values.yaml:24-41`; `templates/deployment.yaml:70-96`).
+- **File repository mode** also needs the user id of Trivy Operator (10000) and an affinity to its node, because its
+  volume is ReadWriteOnce (`docs/install-doc.md:325-341`). It needs no RBAC.
+- **What each mode switches off** is in [architecture.md](architecture.md) §3.
 
 ## 9. Observability in the cluster
 
-- **Metrics:** set `openTelemetry.prometheusExporterPort` (for example 8901). The Service then gets port `metrics` and
-  the `prometheus.io/*` annotations (`templates/service.yaml`).
-- **OTLP:** `openTelemetry.enabled`, `otelEndpoint`, and `otelProtocol`.
-- **Logs** go to the console (JSON properties appended); set the level with `logging.level`. A file sink needs a
-  volume and `extraEnvValues` (`docs/install-doc.md:216-226`).
-- **Alert sample** (`docs/tips-and-tricks.md:98-118`): it uses
-  `trivyoperatordashboard_history_cve_changes_count_cves_total{change_type="added",severity=~"high|critical"} > 0`.
-  Inferred:
-  - on a counter this stays true after the first increase, so `increase(...[window]) > 0` is probably what was meant;
-  - the map's risk 2 says the counter misses new snapshots.
+- **Metrics:** set `openTelemetry.enabled: true` **and** `prometheusExporterPort: 8901`. With OpenTelemetry on and the
+  port empty, the app does not start (map, risk 1). This contradicts the advice not to use the port together with OTLP
+  (`docs/install-doc.md:345`, `docs/wiki/Observability.md:42`).
+- **The metrics port serves the whole app,** not only `/metrics`: both ports lead to the same pipeline
+  (`TrivyOperatorDashboardHostConfiguration.cs:20-37`). With the chart, port 8901 is open even with OpenTelemetry off,
+  because an empty setting counts as set (line 27; inferred). A network policy that lets Prometheus in on 8901 therefore
+  also opens the pages and the API.
+- **An alert on new CVEs** is in `docs/tips-and-tricks.md:98-120`. Its labels match the code
+  (`Application/History/VulnerabilityReportsHistory/Metrics/VulnerabilityReportsHistoryMetrics.cs:47-54`).
+- **Logs** go to the console. A log file needs a writable volume, which the chart cannot add
+  ([operations.md](operations.md) §4).
 
-## 10. Gaps between the chart and the 2.0 backend
+## 10. Defects and traps of the chart
 
-| Gap | Effect | Workaround (`extraEnvValues`) |
-|-----|--------|-------------------------------|
-| `kubernetes.trivyUse*Report` → `KUBERNETES__TRIVYUSE*` | Ignored by 2.0, which reads `EnabledTrivyReports:<Kind>` | `ENABLEDTRIVYREPORTS__<KIND>` = `"false"` |
-| No `ClusterConfigAuditReport` switch | Always on | `ENABLEDTRIVYREPORTS__CLUSTERCONFIGAUDITREPORT` |
-| No Scan on Demand values or RBAC | Feature off | `SCANONDEMAND__*` plus a hand-made Role and RoleBinding (`docs/work/scan-on-demand.md:123-177`) |
-| No `Watchers`, `Details`, `CveEnrichment`, `CveDetails`, or `EndOfLife` values | Shipped defaults apply, including outbound calls to public feeds | Corresponding env vars |
-| Chart and image at 1.9.0 | A default install runs the 1.9 image | `image.tag` |
-| Storage class `managed-csi-premium` | PVC Pending outside AKS | `history.distributedCache.sidecar.pvc.storageClassName` |
-| Readiness stub | Traffic arrives before the initial lists finish | — |
-| Static manifest has no authentication | Anonymous | Use Helm |
+The first five are the risks 1-5 of the [map](existing-system-map.md), where the evidence is.
 
-**Egress.** By default the pod makes outbound HTTPS calls to `api.github.com`, `endoflife.date`, `www.cisa.gov`,
-`api.first.org`, `euvdservices.enisa.europa.eu`, and `cveawg.mitre.org` (`src/backend/TrivyOperator.Dashboard/appsettings.json:132-191`).
-Air-gapped clusters must turn these off: `GITHUB__SERVERCHECKFORUPDATES`, `ENDOFLIFE__ENABLED`,
-`CVEENRICHMENT__ENABLED`, and `CVEDETAILS__ENABLED`. No NetworkPolicy ships with the chart.
+| What you set | What happens | Way around |
+|--------------|--------------|------------|
+| Nothing (installed from this branch) | The 1.9 image runs and ignores the 2.0 settings | `image.tag` |
+| `openTelemetry.enabled` without a port | The app stops at startup, in a loop | `prometheusExporterPort: 8901` |
+| An own kubeconfig | The app does not find the file and shows its own cluster | none in the values: it needs a patched manifest |
+| `scanOnDemand` on, `history` off | No Redis address; the app stops after 60 s, in a loop | `HISTORY__DISTRIBUTEDCACHE__CONNECTIONSTRING` in `extraEnvValues`, and an own Redis |
+| `fileRepository.enabled` | A random part of the report kinds is read, another one after each restart | a patched manifest without the `…SUBPATH` variables |
+| `serviceAccount.name` | The ClusterRoleBinding still names the default account (`templates/clusterrolebinding.yaml:12`; rendered), so the app may read no report | an own binding |
+| `service.port` below 1024 | The app listens on 8900 instead, and the probes fail | keep 8900; the ingress can use 80 or 443 |
+| `replicaCount` above 1 | Two pods share one ReadWriteOnce volume and one Valkey file. Inferred: the second pod waits, or both write the same file; sign-ins and scans break too | keep 1 |
+| `inMemoryCache.expireInMinutes` | Nothing: the app has no such key any more | — |
+
+## 11. Egress
+
+By default the pod calls `api.github.com`, `endoflife.date`, `www.cisa.gov`, `api.first.org`,
+`euvdservices.enisa.europa.eu`, `cveawg.mitre.org`, `api.osv.dev`, **and every registry the cluster's images come from**
+(image updates). What is sent is in the outbound table of the map: the CVE ids of the cluster go to EPSS, and
+repository and tag names go to the registries.
+
+For a closed network, switch off `gitHub.serverCheckForUpdates`, `endOfLife.enabled`, `cveEnrichment.enabled`,
+`cveDetails.enabled`, `advisoryDetails.enabled`, and `imageUpdates.enabled`. The note in `docs/install-doc.md:271-272`
+leaves out the last one; `docs/wiki/Air-Gapped-Clusters.md` has all six, and explains mirrors and proxies.
