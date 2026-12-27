@@ -90,11 +90,25 @@ export class AlertsService {
     });
   }
 
+  // an alert raised while the page connects comes twice: in the list the hub sends on connect, and as a new one
   private addAlert(alert: AlertDto) {
-    this._alerts.update((list) => [...list, alert]);
+    this._alerts.update((list) =>
+      list.some((a) => AlertsService.isSameAlert(a, alert))
+        ? list.map((a) => (AlertsService.isSameAlert(a, alert) ? alert : a))
+        : [...list, alert],
+    );
   }
 
   private removeAlert(alert: AlertDto) {
-    this._alerts.update((list) => list.filter((a) => a.emitter !== alert.emitter || a.emitterKey !== alert.emitterKey));
+    this._alerts.update((list) => list.filter((a) => !AlertsService.isSameAlert(a, alert)));
+  }
+
+  // the identity of an alert, as in the backend: the emitter and its key (an array, so compared by its values)
+  private static isSameAlert(a: AlertDto, b: AlertDto): boolean {
+    return (
+      a.emitter === b.emitter &&
+      a.emitterKey.length === b.emitterKey.length &&
+      a.emitterKey.every((part, index) => part === b.emitterKey[index])
+    );
   }
 }

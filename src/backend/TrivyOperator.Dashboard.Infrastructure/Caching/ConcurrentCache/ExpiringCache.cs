@@ -11,7 +11,7 @@ public class ExpiringCache<TKey, TValue> : Cache<TKey, TValue>, IDisposable
     public ExpiringCache(IMetricsClient metricsClient, CacheExpirationSettings settings)
         : base(metricsClient)
     {
-        expiration = new CacheExpiration(settings, Clear);
+        expiration = new CacheExpiration(settings, Clear, TimeProvider.System);
     }
 
     public void Dispose() => expiration.Dispose();

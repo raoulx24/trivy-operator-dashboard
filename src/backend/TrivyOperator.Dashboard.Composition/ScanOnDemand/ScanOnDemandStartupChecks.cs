@@ -66,6 +66,8 @@ public static class ScanOnDemandStartupChecks
             errors.AddRange(templateErrors);
         }
 
+        errors.AddRange(sp.GetRequiredService<IScanRequestValidator>().RegistryListErrors);
+
         k8s.Kubernetes client = sp.GetRequiredService<IKubernetesClientFactory>()
             .GetClient(sp.GetRequiredService<IContextProvider>().GetDefaultContext());
 

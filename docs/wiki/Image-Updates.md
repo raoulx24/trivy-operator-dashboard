@@ -131,7 +131,7 @@ Helm values under `imageUpdates`. The ones you will actually touch:
 | `tagDigestTtlInMinutes` | `360` | How long a tag check (A) is kept before it is repeated |
 | `floatingTagDigestTtlInMinutes` | `60` | The same for floating tags; shorter, because they move |
 | `tagListTtlInMinutes` | `1440` | How long a tag list (B) is kept |
-| `registryAllowList` | empty | Registries that are checked, comma delimited: exact (`myregistry.io`) or with a leading wildcard (`*.azurecr.io`). Empty: all |
+| `registryAllowList` | empty | Registries that are checked, comma delimited: exact (`myregistry.io`) or with a leading wildcard (`*.azurecr.io`). Docker Hub is `docker.io`. Empty: all. An invalid entry (a scheme, a path) stops the app at startup |
 | `registryDenyList` | empty | Not checked; wins over the allow list |
 | `credentialsSecretName` | `regcred` | A docker config secret for private registries (below) |
 | `registryMappings`, `repositoryMappings` | `{}` | For mirrors and proxy caches (below) |

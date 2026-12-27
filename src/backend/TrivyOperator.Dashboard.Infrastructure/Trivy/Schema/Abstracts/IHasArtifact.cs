@@ -7,4 +7,5 @@ namespace TrivyOperator.Dashboard.Infrastructure.Trivy.Schema.Abstracts;
 public interface IHasArtifact : IKubernetesObject<V1ObjectMeta>
 {
     ArtifactCr Artifact { get; }
+    RegistryCr? Registry { get; }
 }

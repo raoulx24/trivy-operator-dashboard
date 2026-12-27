@@ -136,7 +136,7 @@ scanOnDemand:
 | `initContainerImage` | `registry.k8s.io/pause:3.10` | The blocking init container. Mirror it for [air-gapped clusters](Air-Gapped-Clusters) |
 | `initContainerCommand` | `[]` | Empty for `pause`; for an image like alpine, `["tail", "-f", "/dev/null"]` |
 | `allowedReportTypes` | `VulnerabilityReport,ExposedSecretReport,SbomReport` | The types a user may pick |
-| `registryAllowList` | empty | Registries that may be scanned: exact (`myregistry.io`) or a leading wildcard (`*.azurecr.io`). Empty: all. Docker Hub is `docker.io` |
+| `registryAllowList` | empty | Registries that may be scanned: exact (`myregistry.io`) or a leading wildcard (`*.azurecr.io`). Empty: all. Docker Hub is `docker.io`, whatever address the image uses. An invalid entry (a scheme, a path) turns scan on demand off, with the reason |
 | `registryDenyList` | empty | Same format; wins over the allow list |
 | `scanTimeoutSeconds` | `900` | No selected report by then: Timed out |
 | `reportsGracePeriodSeconds` | `30` | After the first selected report, how long to wait for the others |
@@ -181,7 +181,7 @@ The chart has no value for extra volumes, so mounting a template file needs a pa
 | Submit refused: "Registry ... is not allowed" | The registry lists |
 | Submit refused: report types not allowed | `allowedReportTypes` |
 | Submit refused when the queue is full | `maxQueuedScans` |
-| Stays **Pending** | `maxConcurrentScans` reached, or the pod cannot be created (other errors are retried until the scan is older than the timeout) |
+| Stays **Pending** | `maxConcurrentScans` reached, or the pod cannot be created (a busy API server, an expired token and other errors are retried until the scan is older than the timeout) |
 | **Failed**, pod refused | Missing service account, quota, admission policy (a pod template may be needed) |
 | **Timed out** | The image does not exist, Trivy's pull was refused (see Pull credentials), or Trivy Operator does not watch the scan namespace |
 | A requested report is missing from a **Completed** scan | That report type is disabled in Trivy Operator |

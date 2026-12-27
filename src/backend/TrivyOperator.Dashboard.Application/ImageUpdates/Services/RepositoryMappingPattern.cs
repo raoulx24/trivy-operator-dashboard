@@ -165,7 +165,7 @@ internal sealed partial class RepositoryMappingPattern
         return true;
     }
 
-    // "registry/path", lowercased, without the slashes around; index.docker.io is docker.io
+    // "registry/path", lowercased, without the slashes around; every address of Docker Hub is docker.io
     private static bool TrySplit(
         string? value,
         [NotNullWhen(true)] out string? registry,
@@ -183,13 +183,8 @@ internal sealed partial class RepositoryMappingPattern
             return false;
         }
 
-        registry = text[..slash];
+        registry = ImageReference.NormalizeRegistry(text[..slash]);
         path = text[(slash + 1)..].Trim('/');
-
-        if (registry == ImageReference.DefaultRegistryAlias)
-        {
-            registry = ImageReference.DefaultRegistry;
-        }
 
         return path.Length > 0;
     }

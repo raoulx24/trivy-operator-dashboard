@@ -16,7 +16,7 @@ public static class SbomMappingExtensions
         ReportMetadata metadata = cr.Metadata.ToReportMetadata();
         ContainerName container = cr.Metadata.ToContainerName();
         ImageMeta imageMeta = cr.Report.Artifact.ToImageMeta(cr.Report.Registry);
-        Digest digest = cr.Report.Artifact.ToDigest();
+        Digest digest = cr.Report.Artifact.ToDigest(imageMeta);
 
         Timestamp lastSeenAt = TrivySharedMappingExtensions.ResolveTimestamp(
             cr.Report.UpdateTimestamp,

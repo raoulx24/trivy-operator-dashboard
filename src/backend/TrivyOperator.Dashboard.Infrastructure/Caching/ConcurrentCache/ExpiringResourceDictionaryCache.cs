@@ -13,7 +13,7 @@ public class ExpiringResourceDictionaryCache<TKey, TValue> : ResourceDictionaryC
     public ExpiringResourceDictionaryCache(IMetricsClient metricsClient, CacheExpirationSettings settings)
         : base(metricsClient)
     {
-        expiration = new CacheExpiration(settings, Clear);
+        expiration = new CacheExpiration(settings, Clear, TimeProvider.System);
     }
 
     public void Dispose() => expiration.Dispose();

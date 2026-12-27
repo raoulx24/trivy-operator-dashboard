@@ -15,13 +15,14 @@ namespace TrivyOperator.Dashboard.Application.DigestLifetimes.KubernetesEventPro
 // the cluster source of the digest lifetimes: each vulnerability report seen (added, modified, initial) records its
 // digest and the tags of its occurrences, seen at the report's moment (LastSeenAt, as the history did); the digests of
 // the image references that cannot be parsed are recorded without that tag
-// a report seen again with the same moment is not written again (the initial events of every restart and watcher
-// reconnect): the moment last written per digest is kept in memory
+// a report seen again is not written again (the initial events of every restart and watcher reconnect): the first and
+// the last moment written per digest are kept in memory; an older report that arrives later moves the first one back
 public sealed class DigestLifetimeCollector(IDigestLifetimeStore store, ILogger<DigestLifetimeCollector> logger)
     : IKubernetesEventProcessor<VulnerabilityReport, Digest>
 {
-    // (digest, its tags as one text) -> the moment last written; the same digest can come again with other tags
-    private readonly ConcurrentDictionary<(Digest Digest, string Tags), Timestamp> written = new();
+    // (digest, its tags as one text) -> the moments written; the same digest can come again with other tags
+    private readonly ConcurrentDictionary<(Digest Digest, string Tags), (Timestamp First, Timestamp Last)> written =
+        new();
 
     public async Task ProcessEvent(
         KubernetesEvent<VulnerabilityReport, Digest> kubernetesEvent,
@@ -79,7 +80,9 @@ public sealed class DigestLifetimeCollector(IDigestLifetimeStore store, ILogger<
         (Digest, string) writtenKey = (report.ImageDigest,
             string.Join('|', tags.Keys.Select(static x => x.ToString()).Order(StringComparer.Ordinal)));
 
-        if (written.TryGetValue(writtenKey, out Timestamp previous) && previous >= seenAt)
+        bool isWritten = written.TryGetValue(writtenKey, out (Timestamp First, Timestamp Last) moments);
+
+        if (isWritten && moments.First <= seenAt && seenAt <= moments.Last)
         {
             return;
         }
@@ -89,6 +92,8 @@ public sealed class DigestLifetimeCollector(IDigestLifetimeStore store, ILogger<
             ctx
         );
 
-        written[writtenKey] = seenAt;
+        written[writtenKey] = isWritten
+            ? (seenAt < moments.First ? seenAt : moments.First, seenAt > moments.Last ? seenAt : moments.Last)
+            : (seenAt, seenAt);
     }
 }

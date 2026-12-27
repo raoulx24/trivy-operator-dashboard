@@ -24,6 +24,7 @@ import {
 } from '../home-list-sort/home-list-sort';
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
+import { allowedImages, allowedNamespaces } from './home-where-is.filter';
 
 // what a "where is" list answer (the search) has, whatever it searches
 export interface WhereIsListDto<TItem> {
@@ -217,36 +218,23 @@ export abstract class HomeWhereIsBase<
   // the relation of the detail as sets: the namespaces of each image
   private readonly namespacesOfImage = computed(() => this.detail()?.imageNamespaceIndexes.map((x) => new Set(x)));
 
-  readonly allowedNamespaces = computed<ReadonlySet<number>>(() => {
-    const d = this.detail();
-    const relation = this.namespacesOfImage();
-    const image = this.selectedImage();
-    const first = this.firstImages();
-    const allowed = new Set<number>();
+  readonly allowedNamespaces = computed<ReadonlySet<number>>(() =>
+    allowedNamespaces(
+      this.detail()?.namespaceNames.length ?? 0,
+      this.namespacesOfImage() ?? [],
+      this.selectedImage(),
+      this.firstImages(),
+    ),
+  );
 
-    for (let n = 0; d && relation && n < d.namespaceNames.length; n++) {
-      const inFirst = first === null || [...first].some((i) => relation[i]?.has(n));
-      if (inFirst && (image === null || relation[image]?.has(n))) {
-        allowed.add(n);
-      }
-    }
-    return allowed;
-  });
-
-  readonly allowedImages = computed<ReadonlySet<number>>(() => {
-    const d = this.detail();
-    const relation = this.namespacesOfImage();
-    const namespace = this.selectedNamespace();
-    const first = this.firstImages();
-    const allowed = new Set<number>();
-
-    for (let i = 0; d && relation && i < d.imageNames.length; i++) {
-      if ((first === null || first.has(i)) && (namespace === null || relation[i]?.has(namespace))) {
-        allowed.add(i);
-      }
-    }
-    return allowed;
-  });
+  readonly allowedImages = computed<ReadonlySet<number>>(() =>
+    allowedImages(
+      this.detail()?.imageNames.length ?? 0,
+      this.namespacesOfImage() ?? [],
+      this.selectedNamespace(),
+      this.firstImages(),
+    ),
+  );
 
   readonly state = computed<HomeWidgetState>(() => {
     const resource = this.shown();

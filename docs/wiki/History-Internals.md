@@ -124,7 +124,7 @@ flowchart TD
 
 - **Per digest.** (1.9 applied retention per digest within each namespace.)
 - A **stale** digest is one with no vulnerability report. It is only judged stale when **every vulnerability report watcher is green**: while one is listing or recovering, the cache may be incomplete and running images would look stale, so no stale deletion happens in that cycle.
-- `keepLast` is the floor: a digest is never emptied by the age rule. It must be at least 2, so a diff is always possible. `keepDays` must be at least 1.
+- `keepLast` is the floor: a digest is never emptied by the age rule. It must be at least 2, so a diff is always possible. `keepDays` must be at least 1. A lower value of either stops the app at startup.
 - `deleteStaleImagesAfterDays` is clamped to 0…`keepDays`. With `0`, a digest whose report is deleted and recreated by a rescan can be caught in between.
 - Up to four digests are processed in parallel. When a digest ends up empty, it is removed from the digest set.
 - Deleted snapshots are gone; they no longer show in charts or tables.
@@ -150,7 +150,7 @@ On the first start with history enabled, a **persistence migration** (`Vulnerabi
 
 1. It lists the per-namespace snapshots of the old layout (`vr:namespaces` and its keys).
 2. It merges them **by digest** into the new layout (`vr:{digest}:…` and `vr:digests`), without reading more than it needs. A digest already in `vr:digests` is skipped, and the output of a previous incomplete run is cleaned first, so an interrupted migration can be re-run.
-3. It **deletes** the old namespace-based keys and the `vr:namespaces` index.
+3. It **deletes** the old namespace-based keys and the `vr:namespaces` index. An old snapshot that cannot be read is not migrated: the log has an error with its key, the key is kept, and the set `vr:migration:unreadable` lists all of them. Delete them by hand if you do not need them.
 4. Its status (started, finished, error) is recorded, and a finished migration is never run again.
 
 **Rolling back to 1.9 after this point means 1.9 finds no history in the layout it expects.** Take a copy of the Valkey volume before upgrading if going back matters (see [Upgrading](Upgrading)).
@@ -159,8 +159,8 @@ On the first start with history enabled, a **persistence migration** (`Vulnerabi
 
 Two other timelines live in the same store and feed other widgets. They are separate from snapshots:
 
-- **Fixed version history** records, per (CVE, package), the first fixed version seen (the baseline) and every later change. A report only counts if it was modified after the last entry, so an older scan from another image, with an older Trivy DB, cannot undo a newer one. It powers *Fixes now available* and *Fix waiting time*. A housekeeping job removes pairs that no stored report references and nobody touched for 72 hours (the default grace).
-- **Digest lifetimes** (`digestLifetimes.retentionInDays`, 60 by default) record when each digest was first and last seen. They power *Rebuilds*, *Oldest running images* and the "Running N days" tag.
+- **Fixed version history** records, per (CVE, package), the first fixed version seen (the baseline) and every later change. A report only counts if it was modified after the last entry, so an older scan from another image, with an older Trivy DB, cannot undo a newer one. It powers *Fixes now available* and *Fix waiting time*. A housekeeping job removes pairs that no stored report references and nobody touched for 72 hours (the default grace). It waits while the vulnerability report watchers are not all green, so a pair in use is not taken for an unused one.
+- **Digest lifetimes** (`digestLifetimes.retentionInDays`, 60 by default) record when each digest was first and last seen. They power *Rebuilds*, *Oldest running images* and the "Running N days" tag. The digests of the current vulnerability reports are never removed, and nothing is removed while the vulnerability report watchers are not all green.
 
 ## See also
 

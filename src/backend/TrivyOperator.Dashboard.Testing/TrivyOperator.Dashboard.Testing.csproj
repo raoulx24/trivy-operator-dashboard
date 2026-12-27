@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>TrivyOperator.Dashboard.Testing</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TrivyOperator.Dashboard.Domain\TrivyOperator.Dashboard.Domain.csproj" />
+    </ItemGroup>
+</Project>

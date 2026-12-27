@@ -1420,15 +1420,15 @@ public class HomeService(
             .. scoped.Where(x => x.Report.Secrets.Count > 0)
                 .Select(x =>
                     {
-                        ReportImageOccurrence first = x.Occurrences[0];
+                        ReportImageOccurrence newest = x.Occurrences.Newest()!;
                         HashSet<NamespaceName> reachedNamespaces =
                             [.. x.Occurrences.Select(o => o.Metadata.NamespaceName),];
 
                         return new HomeExposedSecretImageDto(
                             x.Report.ImageDigest.Value,
-                            first.ImageMeta.Registry.Value,
-                            first.ImageMeta.Repo.Value,
-                            first.ImageMeta.Tag.Value,
+                            newest.ImageMeta.Registry.Value,
+                            newest.ImageMeta.Repo.Value,
+                            newest.ImageMeta.Tag.Value,
                             x.Report.Secrets.Count,
                             x.Report.Secrets.Min(s => s.Rule.Severity.Rank),
                             x.Occurrences.Select(o => o.Metadata.Uid).Distinct().Count(),

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { HomeWhereIsLicenseDetailDto } from '@api/models/home-where-is-license-detail-dto';
@@ -199,16 +199,24 @@ export class HomeWhereIsLicenseComponent extends HomeWhereIsBase<
   protected readonly packageRowDimmer = (row: PackageRow): boolean => row.images === 0;
   protected readonly packagesAllowed = computed(() => this.packageRows().filter((x) => x.images > 0).length);
 
-  // the selected row of the table follows the selection of the package (also when a select makes it)
+  // the package was selected by a click in its table; any other change of the selection resets it
+  private readonly isPackageClicked = linkedSignal({ source: this.selectedFirst, computation: () => false });
+
+  // the selected row of the table follows the selection of the package (also when a select makes it: the table then scrolls
+  // to it, not after a click in the table itself)
   protected readonly packageSelection = computed<SelectedDtosEvent<PackageRow>>(() => {
     const index = this.selectedFirst();
 
-    return { selectedDtos: this.packageRows().filter((x) => x.index === index), source: 'programmatic' };
+    return {
+      selectedDtos: this.packageRows().filter((x) => x.index === index),
+      source: this.isPackageClicked() ? 'user' : 'programmatic',
+    };
   });
 
   protected onPackageSelection(event: SelectedDtosEvent<PackageRow>): void {
     if (event.source === 'user') {
       this.selectedFirst.set(event.selectedDtos[0]?.index ?? null);
+      this.isPackageClicked.set(true);
     }
   }
 

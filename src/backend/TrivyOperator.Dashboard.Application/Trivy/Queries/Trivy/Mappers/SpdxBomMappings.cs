@@ -10,8 +10,7 @@ public static class SpdxBomMappings
     // name: the document name when the report has no occurrence to take it from (e.g. a scan on demand result)
     public static SpdxBom ToSpdx(this SbomReport report, string? name = null)
     {
-        ReportImageOccurrence occurrence = report.Occurrences.Count == 0
-            ? new ReportImageOccurrence() : report.Occurrences[0];
+        ReportImageOccurrence occurrence = report.Occurrences.Newest() ?? new ReportImageOccurrence();
 
         return new SpdxBom
         {

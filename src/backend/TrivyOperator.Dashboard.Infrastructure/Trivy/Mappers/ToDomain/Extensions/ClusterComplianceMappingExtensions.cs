@@ -76,9 +76,20 @@ public static class ClusterComplianceMappingExtensions
         [.. cr.Commands?.Select(x => new ControlCommandId(x.Id)) ?? [],]
     );
 
+    // the status follows the specification only at the next run of the schedule, so a result can be about a control
+    // that the specification no longer has: then it is described by what the result itself says
     private static ControlResult ToControlResult(this ControlCheck cr, IReadOnlyCollection<Control> controls)
     {
-        Control control = controls.Single(x => x.Id.Value == cr.Id);
+        ControlId id = new(cr.Id);
+        Control control = controls.FirstOrDefault(x => x.Id == id) ??
+                          new Control(
+                              id,
+                              new ControlName(cr.Name),
+                              new ControlDescription(null),
+                              new Severity(cr.SeverityCr.ToString()),
+                              [],
+                              []
+                          );
 
         return new ControlResult(control, new CheckResultTotalFail(cr.TotalFail));
     }

@@ -63,8 +63,12 @@ public sealed class ScanPodClient(
             logger.LogInformation("Scan pod {podName} already exists", pod.Metadata.Name);
         }
         // 4xx: the request itself is refused (service account, quota, admission, ...), retrying does not help
-        // anything else (5xx, network) is thrown as is, so the caller can retry
-        catch (HttpOperationException ex) when ((int)ex.Response.StatusCode is >= 400 and < 500)
+        // anything else (5xx, network, a busy API server, a token that has just expired) is thrown as is, so the caller
+        // can retry
+        catch (HttpOperationException ex) when ((int)ex.Response.StatusCode is >= 400 and < 500 &&
+                                                ex.Response.StatusCode is not (HttpStatusCode.Unauthorized
+                                                    or HttpStatusCode.RequestTimeout
+                                                    or HttpStatusCode.TooManyRequests))
         {
             throw new ScanPodRejectedException(GetStatusMessage(ex), ex);
         }

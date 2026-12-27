@@ -250,16 +250,22 @@ public sealed class ImageUpdatesTimedHostedService(
     {
         if (currentOptions.RegistryAllowList != allowListText)
         {
+            allowList = ParseList(currentOptions.RegistryAllowList, nameof(currentOptions.RegistryAllowList));
             allowListText = currentOptions.RegistryAllowList;
-            allowList = RegistryPatternList.Parse(allowListText);
         }
 
         if (currentOptions.RegistryDenyList != denyListText)
         {
+            denyList = ParseList(currentOptions.RegistryDenyList, nameof(currentOptions.RegistryDenyList));
             denyListText = currentOptions.RegistryDenyList;
-            denyList = RegistryPatternList.Parse(denyListText);
         }
     }
+
+    // checked at the start of the app too, so this is a list changed since then: every run fails until it is corrected
+    // (the old list is not used instead: what the new one denies would be asked)
+    private static RegistryPatternList ParseList(string? value, string optionName) =>
+        RegistryPatternList.TryParse(value, out RegistryPatternList? list, out string? error) ? list
+            : throw new InvalidOperationException($"ImageUpdates:{optionName}: {error}");
 
     // the lists apply to the registry in the reports, except for a repository mapped by RepositoryMappings: to the
     // registry it is checked at (a cached repository of a denied registry is checked upstream)

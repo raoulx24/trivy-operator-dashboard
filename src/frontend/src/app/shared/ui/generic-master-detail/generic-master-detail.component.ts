@@ -10,7 +10,6 @@ import {
 } from '../trivy-table/trivy-table.types';
 
 import { ViewportService } from '@core/layout/viewport.service';
-import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
 import { Splitter, SplitterModule } from '@openng/optimus-ui/splitter';
 import { DataSet, DataSetDetail } from '@shared/abstracts/types/data-set';
 import { resetSplitterSizes } from '../splitter/splitter.utils';
@@ -27,8 +26,6 @@ export class GenericMasterDetailComponent<
   TDataSet extends DataSet<TDataSetDetail>,
   TDataSetDetail extends DataSetDetail,
 > {
-  private readonly kubernetesContextService = inject(KubernetesContextStateService);
-
   severityDtos = input<SeverityDto[]>([]);
   activeNamespaces = input<string[]>([]);
   mainTableColumns = input.required<TrivyTableColumn[]>();
@@ -97,8 +94,6 @@ export class GenericMasterDetailComponent<
   protected _isMainTableLoading: boolean = this.isMainTableLoading();
 
   constructor() {
-    let initialized = false;
-
     effect(() => {
       this._isMainTableLoading = this.isMainTableLoading();
     });
@@ -110,19 +105,10 @@ export class GenericMasterDetailComponent<
       const value = this.singleSelectDataDto();
       if (this.lastKnownSelectedUid !== value?.uid) {
         this.lastKnownSelectedUid = value?.uid;
-        this.selectedDataEvent = { source: 'programmatic', selectedDtos: value ? [value] : [] };
-      }
-    });
-    effect(() => {
-      const ctx = this.kubernetesContextService.selectedContext();
-
-      if (!initialized) {
-        initialized = true;
-        return; // skip initial run
-      }
-
-      if (ctx) {
-        this.refreshRequested.emit();
+        // the page can give another object than the row of the table (e.g. the dto its row was copied from): the row is
+        // taken, else the table would show it selected (by its data key) but not find it to scroll to it
+        const row = value ? (this._dataDtos.find((dto) => dto.uid === value.uid) ?? value) : undefined;
+        this.selectedDataEvent = { source: 'programmatic', selectedDtos: row ? [row] : [] };
       }
     });
   }

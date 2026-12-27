@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 import { ClusterSbomReportDto } from '@api/models/cluster-sbom-report-dto';
 import { SbomReportImageMinimalDto } from '@api/models/sbom-report-image-minimal-dto';
@@ -52,6 +53,8 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
 
   // endregion
 
+  private fullClusterSbomsSubscription?: Subscription;
+
   private readonly service = inject(ClusterSbomReportService);
   private readonly newTab = inject(NewTabNavigationService);
 
@@ -63,7 +66,8 @@ export class ClusterSbomReportsComponent extends DataPageBase<SbomReportImageMin
 
   protected override getTableDataDtos() {
     super.getTableDataDtos();
-    this.service.getClusterSbomReportDtos().subscribe({
+    this.fullClusterSbomsSubscription?.unsubscribe();
+    this.fullClusterSbomsSubscription = this.service.getClusterSbomReportDtos().subscribe({
       next: (res) => (this.fullClusterSboms = res),
       error: (err) => this.onError(err),
     });

@@ -24,6 +24,8 @@ export interface TrivyReport<TDetail extends TrivyReportDetail> extends DataSet<
   highCount: number;
   mediumCount: number;
   lowCount: number;
+  // not in the security assessments
+  unknownCount?: number;
 }
 
 export interface TrivyReportDetail extends DataSetDetail {

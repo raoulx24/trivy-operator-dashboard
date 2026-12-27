@@ -27,6 +27,10 @@ public static class WatcherStateServiceRegistrationExtensions
     {
         WatcherStateCompositionMode mode = WatcherStateCompositionResolver.Resolve(configuration);
 
+        // in every mode, empty without watchers: the liveness check needs them
+        services.Configure<WatchersOptions>(configuration.GetSection("Watchers"));
+        services.AddSingleton<ICache<WatcherId, WatcherStateInfo>, Cache<WatcherId, WatcherStateInfo>>();
+
         switch (mode)
         {
             case WatcherStateCompositionMode.Disabled:
@@ -48,14 +52,10 @@ public static class WatcherStateServiceRegistrationExtensions
     // 2nd level - services registration
     private static void AddWatcherStateServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<WatchersOptions>(configuration.GetSection("Watchers"));
-
         // backoff and Red threshold; used by the watch sessions and by the watcher state / alert processors
         services.AddSingleton<IWatchRetryPolicy, WatchRetryPolicy>();
 
         Dictionary<string, bool> enabledReports = configuration.LoadEnabledTrivyReports();
-
-        services.AddSingleton<ICache<WatcherId, WatcherStateInfo>, Cache<WatcherId, WatcherStateInfo>>();
 
         // singleton (stateless), as it is also used by the WatcherStateCacheTimedHostedService
         services.AddSingleton<IKnownKubernetesTypeFactory, KnownKubernetesTypeFactory>();

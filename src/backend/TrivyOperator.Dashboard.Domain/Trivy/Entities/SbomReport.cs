@@ -39,7 +39,7 @@ public sealed record SbomReport(
 
         return this with
         {
-            Occurrences = Occurrences.MergeInto(other.Occurrences),
+            Occurrences = other.Occurrences.MergeInto(Occurrences),
             LastSeenAt = otherIsNewer ? other.LastSeenAt : LastSeenAt,
             Scanner = otherIsNewer ? other.Scanner : Scanner,
             Summary = otherIsNewer ? other.Summary : Summary,

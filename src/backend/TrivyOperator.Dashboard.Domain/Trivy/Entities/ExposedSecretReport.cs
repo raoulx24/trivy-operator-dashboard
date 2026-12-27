@@ -36,7 +36,7 @@ public sealed record ExposedSecretReport(
 
         return this with
         {
-            Occurrences = Occurrences.MergeInto(other.Occurrences),
+            Occurrences = other.Occurrences.MergeInto(Occurrences),
             LastSeenAt = otherIsNewer ? other.LastSeenAt : LastSeenAt,
             Scanner = otherIsNewer ? other.Scanner : Scanner,
             SeverityCounters = otherIsNewer ? other.SeverityCounters : SeverityCounters,

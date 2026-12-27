@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Abstractions;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Metrics;
 using TrivyOperator.Dashboard.Application.ImageUpdates.Models;
@@ -72,6 +73,9 @@ public static class ImageUpdatesServiceRegistrationExtensions
     // 2nd level - services registration
     private static void AddImageUpdatesServices(this IServiceCollection services, IConfiguration configuration)
     {
+        CheckRegistryList(configuration, "ImageUpdates:RegistryAllowList");
+        CheckRegistryList(configuration, "ImageUpdates:RegistryDenyList");
+
         // the subjects per context, with their last seen moment (grace period) - read by the query service
         services
             .AddSingleton<ICache<ContextName, ImageUpdateContextSubjects>,
@@ -93,6 +97,7 @@ public static class ImageUpdatesServiceRegistrationExtensions
 
         services.AddSingleton<IImageUpdatesRefreshTrigger, ImageUpdatesRefreshTrigger>();
         services.AddSingleton<IRegistryEndpointResolver, RegistryEndpointResolver>();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IRegistryCredentialProvider, DockerConfigFolderCredentialProvider>();
         services.AddSingleton<RegistryTokenCache>();
 
@@ -121,5 +126,14 @@ public static class ImageUpdatesServiceRegistrationExtensions
                 sp.GetRequiredService<ILogger<ImageUpdatesMappingsFileWatcher>>()
             )
         );
+    }
+
+    // an invalid pattern stops the app at startup: it would match nothing, so a denied registry would be asked
+    private static void CheckRegistryList(IConfiguration configuration, string key)
+    {
+        if (!RegistryPatternList.TryParse(configuration[key], out _, out string? error))
+        {
+            throw new InvalidOperationException($"{key}: {error}");
+        }
     }
 }

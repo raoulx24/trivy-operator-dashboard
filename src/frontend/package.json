@@ -10,6 +10,7 @@
     "demo:sanitize": "node build/demo/sanitize.mjs",
     "build:sme": "ng build --source-map=true --named-chunks==true && source-map-explorer dist/**/*.js",
     "watch": "ng build --watch --configuration development",
+    "pretest": "node build/preBuild.js",
     "test": "ng test",
     "prebuild": "node build/preBuild.js",
     "update-endpoints:local": "curl -L http://localhost:5032/swagger/v1/swagger.yaml -o backend-api.yaml",
@@ -44,7 +45,6 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "22.3.2",
     "@angular-eslint/builder": "22.8.0",
     "@angular-eslint/eslint-plugin": "22.8.0",
     "@angular-eslint/eslint-plugin-template": "22.8.0",
@@ -57,20 +57,13 @@
     "@tailwindcss/postcss": "4.3.5",
     "@types/cytoscape": "3.31.0",
     "@types/cytoscape-fcose": "2.2.5",
-    "@types/jasmine": "5.1.15",
     "@types/node": "24.13.6",
     "@typescript-eslint/eslint-plugin": "8.77.0",
     "@typescript-eslint/parser": "8.77.0",
     "baseline-browser-mapping": "2.11.46",
     "eslint": "9.39.5",
     "eslint-plugin-html": "8.2.1",
-    "istanbul-lib-instrument": "6.0.3",
-    "jasmine-core": "5.13.0",
-    "karma": "6.4.4",
-    "karma-chrome-launcher": "3.2.0",
-    "karma-coverage": "2.2.1",
-    "karma-jasmine": "5.1.0",
-    "karma-jasmine-html-reporter": "2.3.0",
+    "jsdom": "31.3.0",
     "ng-openapi-gen": "1.1.0",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
@@ -79,6 +72,7 @@
     "prettier-plugin-organize-imports": "4.3.0",
     "source-map-explorer": "2.5.3",
     "tailwindcss": "4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

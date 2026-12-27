@@ -1,8 +1,8 @@
-import { effect, inject } from '@angular/core';
+import { effect, inject, untracked } from '@angular/core';
 import { injectLogger } from '@core/logging/inject-logger';
 import { CurrentPageService } from '@core/services/current-page.service';
 import { KubernetesContextStateService } from '@core/state/kubernetes-context-state.service';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 // data page base class for components that display data retrieved from the API
 export abstract class DataPageBase<TData> {
@@ -11,6 +11,7 @@ export abstract class DataPageBase<TData> {
   protected abstract readonly dataDtosLoader: () => Observable<TData[]>;
 
   protected isMainTableLoading: boolean = false;
+  private dataDtosSubscription?: Subscription;
 
   // injected services for error handling
   protected readonly log = injectLogger(() => this.currentPageService.title());
@@ -19,17 +20,19 @@ export abstract class DataPageBase<TData> {
   protected readonly kubernetesContextService = inject(KubernetesContextStateService);
 
   constructor() {
-    // watch for changes in the selected Kubernetes context and refresh the table data accordingly
+    // a change of the selected Kubernetes context is a refresh of the page. Only the page does it: the components in it
+    // (master-detail, SBOM) must not ask for a refresh of their own, or everything would be requested twice
     let initialized = false;
     effect(() => {
-      const ctx = this.kubernetesContextService.selectedContext();
+      this.kubernetesContextService.selectedContext();
 
       if (!initialized) {
         initialized = true;
         return; // skip initial run
       }
 
-      this.getTableDataDtos();
+      // untracked: only the context triggers this, not what the request is made of (e.g. the filters of the toolbar)
+      untracked(() => this.onRefreshRequested());
     });
   }
 
@@ -41,7 +44,9 @@ export abstract class DataPageBase<TData> {
   protected getTableDataDtos(): void {
     this.isMainTableLoading = true;
 
-    this.dataDtosLoader().subscribe({
+    // only the last request counts: an older answer (e.g. of the context before) must not replace a newer one
+    this.dataDtosSubscription?.unsubscribe();
+    this.dataDtosSubscription = this.dataDtosLoader().subscribe({
       next: (dtos) => this.onGetDataDtos(dtos),
       error: (err) => this.onError(err),
     });

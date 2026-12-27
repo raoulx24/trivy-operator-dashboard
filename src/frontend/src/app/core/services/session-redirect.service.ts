@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT, inject, Injectable } from '@angular/core';
 
 import { injectLogger } from '../logging/inject-logger';
 
@@ -17,6 +17,7 @@ export class SessionRedirectService {
   private static readonly loopGuardMs = 30_000;
 
   private readonly log = injectLogger('Session');
+  private readonly document = inject(DOCUMENT);
   private isHandled = false;
 
   redirectToLogin(): void {
@@ -36,13 +37,13 @@ export class SessionRedirectService {
     }
 
     this.writeLastRedirectAt(String(now));
-    window.location.assign(this.buildLoginUrl());
+    this.document.location.assign(this.buildLoginUrl());
   }
 
   // <base>auth/login?returnUrl=~/<the current page, relative to the base>
   private buildLoginUrl(): string {
-    const base = new URL(document.baseURI);
-    const current = window.location.href;
+    const base = new URL(this.document.baseURI);
+    const current = this.document.location.href;
     const relativePage = current.startsWith(base.href) ? current.substring(base.href.length) : '';
 
     const loginUrl = new URL('auth/login', base);

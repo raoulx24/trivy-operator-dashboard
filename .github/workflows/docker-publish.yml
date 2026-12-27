@@ -52,44 +52,38 @@ jobs:
         echo "majorminor=${{ steps.gitversion.outputs.Major }}.${{ steps.gitversion.outputs.Minor }}" >> $GITHUB_OUTPUT
         echo "majorminorpatch=${{ steps.gitversion.outputs.MajorMinorPatch }}" >> $GITHUB_OUTPUT
 
-  # build-angular:
-  #   runs-on: ubuntu-latest
-  #   needs: pre-build
-  #   outputs:
-  #     tar-name: ${{ steps.set-name.outputs.tar }}
+  # The Angular build is the same for all platforms, so it runs once; build-dotnet takes its output as an artifact.
+  build-frontend:
+    runs-on: ubuntu-latest
 
-  #   steps:
-  #     - name: Checkout
-  #       uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+    name: Build frontend
 
-  #     - name: Set tarball name
-  #       id: set-name
-  #       run: echo "tar=node-build-export-${{ needs.pre-build.outputs.semvertag }}.tar" >> $GITHUB_OUTPUT
-      
-  #     - name: Build Angular stage only
-  #       run: |
-  #         docker build \
-  #           --target build-node \
-  #           -f build/dockerfile \
-  #           -t build-node .
+    steps:
+    - name: Checkout
+      uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-  #     - name: Build minimal Angular export image
-  #       run: |
-  #         docker build \
-  #           --target final-node-build \
-  #           -f build/dockerfile.tranzit.node-build \
-  #           -t node-build-export .
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
 
-  #     - name: Save export image as tarball
-  #       run: |
-  #         docker save node-build-export -o ${{ steps.set-name.outputs.tar }}
+    - name: Build the frontend stage
+      uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+      with:
+        context: .
+        file: build/dockerfile
+        target: frontend
+        outputs: type=local,dest=frontend-dist
+        # otherwise a provenance.json is written next to the files
+        provenance: false
+        cache-from: type=gha,scope=${{ github.repository }}-${{ github.ref_name }}-frontend
+        cache-to: type=gha,scope=${{ github.repository }}-${{ github.ref_name }}-frontend
 
-  #     - name: Upload tarball
-  #       uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-  #       with:
-  #         name: ${{ steps.set-name.outputs.tar }}
-  #         path: ${{ steps.set-name.outputs.tar }}
-  #         retention-days: 1
+    - name: Upload frontend
+      uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      with:
+        name: frontend-dist
+        path: frontend-dist
+        if-no-files-found: error
+        retention-days: 1
 
   # The build job builds the Docker image for each platform specified in the matrix.
   build-dotnet:
@@ -122,7 +116,7 @@ jobs:
     
     needs:
     - pre-build
-    # - build-angular
+    - build-frontend
 
     runs-on: ${{ matrix.platform == 'linux/amd64' && 'ubuntu-latest' || matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' }}
 
@@ -138,16 +132,11 @@ jobs:
     - name: Checkout
       uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-    # - name: Download node-build export tarball
-    #   uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
-    #   with:
-    #     name: ${{ needs.build-angular.outputs.tar-name }}
-    #     path: .
-
-    # - name: Load node-build export image into Docker
-    #   run: |
-    #     docker load -i ${{ needs.build-angular.outputs.tar-name }}
-    #     docker tag node-build-export build-node:latest
+    - name: Download frontend
+      uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+      with:
+        name: frontend-dist
+        path: frontend-dist
 
     - name: Docker meta default
       id: meta
@@ -181,6 +170,9 @@ jobs:
       with:
         context: .
         file: build/dockerfile
+        # replaces the dockerfile stage with the same name
+        build-contexts: |
+            frontend=./frontend-dist
         platforms: ${{ matrix.platform }}
         labels: ${{ steps.meta.outputs.labels }}
         annotations: ${{ steps.meta.outputs.annotations }}

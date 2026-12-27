@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { levelOf, quantileThresholds } from '../heatmap-levels';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
 import { PopoverService } from '../popover/popover.service';
 
@@ -122,22 +123,15 @@ export class MatrixHeatmapComponent {
     });
   }
 
-  // the upper bounds of the quantile steps, distinct (fewer steps when the values have few distinct ones)
-  private readonly thresholds = computed<number[]>(() => {
-    const all = this.rows()
-      .flatMap((row) => row.cells.map((c) => c.value))
-      .filter((v): v is number => typeof v === 'number' && v > 0)
-      .sort((a, b) => a - b);
-
-    if (all.length === 0) return [];
-
-    const result: number[] = [];
-    for (let k = 1; k < LEVELS; k++) {
-      const t = all[Math.max(0, Math.ceil((k / LEVELS) * all.length) - 1)];
-      if (t < all[all.length - 1] && !result.includes(t)) result.push(t);
-    }
-    return result;
-  });
+  // the upper bounds of the levels (see quantileThresholds)
+  private readonly thresholds = computed<number[]>(() =>
+    quantileThresholds(
+      this.rows()
+        .flatMap((row) => row.cells.map((c) => c.value))
+        .filter((v): v is number => typeof v === 'number'),
+      LEVELS,
+    ),
+  );
 
   protected readonly legendLevels = computed(() => this.levels.slice(0, this.thresholds().length + 1));
 
@@ -207,7 +201,7 @@ export class MatrixHeatmapComponent {
           rowLabel: row.label,
           columnLabel,
           value,
-          level: this.levelOf(value),
+          level: levelOf(value, this.thresholds()),
           color: value > 0 ? (cell?.color ?? null) : null,
           textColor: value > 0 ? (cell?.textColor ?? null) : null,
           selectable: selectable && value > 0,
@@ -246,10 +240,5 @@ export class MatrixHeatmapComponent {
       columnLabel: cell.columnLabel,
       value: cell.value,
     });
-  }
-
-  private levelOf(value: number): number {
-    if (value <= 0) return 0;
-    return 1 + this.thresholds().filter((t) => value > t).length;
   }
 }

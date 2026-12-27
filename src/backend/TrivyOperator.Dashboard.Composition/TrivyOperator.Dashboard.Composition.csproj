@@ -34,6 +34,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="TrivyOperator.Dashboard.Composition.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
         <Content Update="wwwroot/favicon.ico">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>

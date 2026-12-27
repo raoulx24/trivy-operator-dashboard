@@ -20,7 +20,13 @@ WORKDIR /src/dist
 RUN find . -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -exec gzip -k -n -9 {} \;
 RUN find . -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -exec brotli -k -Z {} \;
 
-# Stage 2 - dotnet publish
+# Stage 2 - only what the image takes from the Angular build. In CI it is built once, and given to the build of each
+# platform as the build context "frontend", which replaces this stage (so stage 1 does not run there)
+FROM scratch AS frontend
+COPY --from=build-node /src/dist/browser /wwwroot
+COPY --from=build-node /src/frontend.cdx.json /
+
+# Stage 3 - dotnet publish
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-dotnet
 COPY ./src/backend /src
 ARG FILEVERSION
@@ -29,11 +35,11 @@ RUN dotnet publish /src/TrivyOperator.Dashboard.Composition/TrivyOperator.Dashbo
     --configuration Release -o /build \
     -p:FileVersion=$FILEVERSION -p:SemVerFileVersion=$SEMVERFILEVERSION
 
-# Stage 3 - Final
+# Stage 4 - Final
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS final
 COPY --from=build-dotnet /build /opt/trivy.dashboard
-COPY --from=build-node /src/dist/browser /opt/trivy.dashboard/wwwroot
+COPY --from=frontend /wwwroot /opt/trivy.dashboard/wwwroot
 # next to the app, not in wwwroot: it must not be served
-COPY --from=build-node /src/frontend.cdx.json /opt/trivy.dashboard/
+COPY --from=frontend /frontend.cdx.json /opt/trivy.dashboard/
 WORKDIR /opt/trivy.dashboard
 ENTRYPOINT ["dotnet", "TrivyOperator.Dashboard.dll"]

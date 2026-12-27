@@ -174,11 +174,15 @@ public sealed class DistributedCacheFixedVersionHistoryStore(
                         case FixedVersionWriteKind.Baseline:
                         case FixedVersionWriteKind.Change:
                             FixedVersionEntry entry = write.Entry!;
+                            FixedVersionEntryPersistenceModel model = ToPersistenceModel(entry);
                             FixedVersionEntryPersistenceModel[] entries = write.Kind == FixedVersionWriteKind.Baseline
-                                ? [ToPersistenceModel(entry),] :
-                                [
-                                    .. storedEntries.GetValueOrDefault(write.Key, []), ToPersistenceModel(entry),
-                                ];
+                                ? [] : storedEntries.GetValueOrDefault(write.Key, []);
+
+                            // already there when the executor runs this again after a lost answer
+                            if (entries.LastOrDefault() != model)
+                            {
+                                entries = [.. entries, model,];
+                            }
 
                             pending.Add(
                                 writeBatch.HashSetAsync(

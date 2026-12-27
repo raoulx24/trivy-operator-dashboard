@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { devRoutes } from './app.dev-routes';
+
 export const routes: Routes = [
   {
     path: '',
@@ -42,11 +44,7 @@ export const routes: Routes = [
     loadComponent: () => import('@features/image-updates/image-updates.component').then((m) => m.ImageUpdatesComponent),
     data: { title: 'Image Updates' },
   },
-  {
-    path: 'test1',
-    loadComponent: () => import('@features/playground/tests.component').then((m) => m.TestsComponent),
-    data: { title: 'Test1' },
-  },
+  ...devRoutes,
   {
     path: '',
     loadChildren: () => import('@features/trivy-reports/trivy-reports.routes').then((m) => m.trivyReportsRoutes),

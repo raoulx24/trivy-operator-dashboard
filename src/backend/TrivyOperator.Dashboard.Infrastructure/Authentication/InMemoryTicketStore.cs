@@ -31,7 +31,7 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
     private readonly TimeSpan absoluteTimeout;
 
     private readonly MemoryCache cache = new(new MemoryCacheOptions());
-    private readonly Lock expiryLock = new();
+    private readonly Lock changeLock = new();
     private readonly ILogger<InMemoryTicketStore> logger;
 
     public InMemoryTicketStore(IOptions<AuthenticationOptions> options, ILogger<InMemoryTicketStore> logger)
@@ -50,9 +50,17 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
         return Task.FromResult(key);
     }
 
+    // only a session that still exists: a request that was running during the sign-out must not bring it back
+    // (a new sign-in with the cookie of a session that is gone comes to StoreAsync, not here)
     public Task RenewAsync(string key, AuthenticationTicket ticket)
     {
-        Set(key, ticket);
+        lock (changeLock)
+        {
+            if (cache.TryGetValue(key, out _))
+            {
+                Set(key, ticket);
+            }
+        }
 
         return Task.CompletedTask;
     }
@@ -73,7 +81,7 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
 
         // parallel requests (e.g. the calls at app start) can all read the same expired ticket: only the one that still
         // finds it logs and removes it. A Removed eviction, which OnEvicted does not log again
-        lock (expiryLock)
+        lock (changeLock)
         {
             if (cache.TryGetValue(key, out _))
             {
@@ -87,7 +95,10 @@ public sealed class InMemoryTicketStore : ITicketStore, IDisposable
 
     public Task RemoveAsync(string key)
     {
-        cache.Remove(key);
+        lock (changeLock)
+        {
+            cache.Remove(key);
+        }
 
         return Task.CompletedTask;
     }

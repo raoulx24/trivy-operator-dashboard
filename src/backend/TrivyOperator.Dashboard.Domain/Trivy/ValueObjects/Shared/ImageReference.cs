@@ -9,10 +9,14 @@ namespace TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 public sealed partial record ImageReference
 {
     public const string DefaultRegistry = "docker.io";
-    public const string DefaultRegistryAlias = "index.docker.io";
     private const string DefaultTag = "latest";
     private const string OfficialImagesPrefix = "library/";
     private const int MaxLength = 1024;
+    private const string HttpsPort = ":443";
+
+    // the other addresses of Docker Hub: the same images, so for every rule about registries they are docker.io
+    internal static readonly IReadOnlyList<string> DockerHubAliases =
+        ["index.docker.io", "registry-1.docker.io", "registry.hub.docker.com",];
 
     private ImageReference(ImageRegistry registry, ImageRepository repo, ImageTag tag, Digest digest)
     {
@@ -158,9 +162,18 @@ public sealed partial record ImageReference
         );
     }
 
+    // docker.io for every address of Docker Hub, also with its default port; any other registry as it is
+    // expects lower case
+    public static string NormalizeRegistry(string registry)
+    {
+        string host = registry.EndsWith(HttpsPort, StringComparison.Ordinal) ? registry[..^HttpsPort.Length] : registry;
+
+        return host == DefaultRegistry || DockerHubAliases.Contains(host) ? DefaultRegistry : registry;
+    }
+
     public override string ToString() => FullName;
 
-    // validates the parts and applies the Docker Hub normalization (index.docker.io -> docker.io, library/ prefix)
+    // validates the parts and applies the Docker Hub normalization (its aliases -> docker.io, library/ prefix)
     private static bool TryCreate(
         string registry,
         string repo,
@@ -172,7 +185,8 @@ public sealed partial record ImageReference
     {
         reference = null;
 
-        if (digest is not null && !DigestRegex().IsMatch(digest))
+        // a stand-in id (Digest.StandInFor) looks like a digest, but names no build
+        if (digest is not null && (!DigestRegex().IsMatch(digest) || !new Digest(digest).IsValid))
         {
             error = $"'{digest}' is not a valid digest.";
             return false;
@@ -197,10 +211,7 @@ public sealed partial record ImageReference
             return false;
         }
 
-        if (registry == DefaultRegistryAlias)
-        {
-            registry = DefaultRegistry;
-        }
+        registry = NormalizeRegistry(registry);
 
         if (registry == DefaultRegistry && !repo.Contains('/'))
         {

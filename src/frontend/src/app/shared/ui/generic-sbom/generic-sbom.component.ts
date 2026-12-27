@@ -380,7 +380,11 @@ export class GenericSbomComponent implements OnInit {
         return; // skip initial run
       }
 
-      this.onRefreshRequested();
+      // the page asks for the images of the new context (DataPageBase); without the image selector the report is given as
+      // is (e.g. a scan on demand result): it is not of a context, and nobody would load it again
+      untracked(() => {
+        if (this.isImageSelectorVisible()) this.resetImages();
+      });
     });
   }
 
@@ -452,15 +456,20 @@ export class GenericSbomComponent implements OnInit {
     }
     this.selectedSbomDetailDto = dto;
     this.selectedSbomDetailBomRef = dto.bomRef;
-    this.selectedSbomDetail = { source: 'programmatic', selectedDtos: [dto] };
+    // chosen by the user: the list does not scroll to it
+    this.selectedSbomDetail = { source: 'user', selectedDtos: [dto] };
   }
 
   onRefreshRequested() {
+    this.resetImages();
+
+    this.refreshRequestedChange.emit();
+  }
+
+  private resetImages() {
     this.namespacedImageDtos = undefined;
     this.selectorImageDtos = undefined;
     this.resetAllRelatedData();
-
-    this.refreshRequestedChange.emit();
   }
 
   private resetAllRelatedData() {
@@ -531,7 +540,8 @@ export class GenericSbomComponent implements OnInit {
 
   private refreshGraphNodeSeverities() {
     const visible = this.visibleSeverityIds();
-    this.graphNodeSeverities.set(new Map(this.dependsOnBoms.map((x) => [x.bomRef, sbomWorstSeverity(x, visible)])));
+    // all the packages of the graph, also the ones hidden in it (they can be shown again)
+    this.graphNodeSeverities.set(new Map(this.graphRows.map((x) => [x.bomRef, sbomWorstSeverity(x, visible)])));
   }
 
   private refreshVisibleDependsOnBoms() {
@@ -576,6 +586,8 @@ export class GenericSbomComponent implements OnInit {
       isMain: x.bomRef == this.graphMainBomRef,
       severity: sbomWorstSeverity(x, visibleSeverityIds),
     }));
+    // the new nodes have their severities: the ones set over the nodes before do not apply to them
+    this.graphNodeSeverities.set(null);
   }
 
   setGraphGroupBy(groupBy: GenericSbomGraphGroupBy | null) {
@@ -662,14 +674,17 @@ export class GenericSbomComponent implements OnInit {
     }
   }
 
+  // the graph also reports the selections it was given: one already selected here changes nothing (and must not cancel the
+  // scroll of the list to it); any other was made by the user, so the list does not scroll to it
   onNodeIdChange(nodeId: string | undefined) {
+    if (nodeId && nodeId === this.selectedSbomDetailBomRef) {
+      return;
+    }
     if (nodeId) {
       const sbomReportDetailDto = this.dependsOnBoms?.find((x) => x.bomRef == nodeId);
-      const prevSelectedDto = this.selectedSbomDetailBomRef;
-      const source = prevSelectedDto === sbomReportDetailDto?.bomRef ? 'user' : 'programmatic';
       if (sbomReportDetailDto) {
         this.selectedSbomDetailDto = sbomReportDetailDto;
-        this.selectedSbomDetail = { source: source, selectedDtos: [sbomReportDetailDto] };
+        this.selectedSbomDetail = { source: 'user', selectedDtos: [sbomReportDetailDto] };
       }
     } else {
       this.selectedSbomDetailDto = undefined;

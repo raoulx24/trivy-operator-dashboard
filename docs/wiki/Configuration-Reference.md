@@ -85,9 +85,9 @@ Needs Redis or Valkey. With `history.enabled: false` the chart sets **neither th
 | Value | Default | What it does |
 |---|---|---|
 | `history.enabled` | `true` | History on or off |
-| `history.retention.runIntervalInMinutes` | `360` | How often the retention job runs |
-| `history.retention.keepDays` | `14` | Days of history kept (minimum 1). Also the window of the history widgets |
-| `history.retention.keepLast` | `2` | Snapshots always kept per image, whatever their age (minimum 2) |
+| `history.retention.runIntervalInMinutes` | `360` | How often the retention job runs (minimum 1) |
+| `history.retention.keepDays` | `14` | Days of history kept (minimum 1, a lower value stops the app at startup). Also the window of the history widgets |
+| `history.retention.keepLast` | `2` | Snapshots always kept per image, whatever their age (minimum 2, a lower value stops the app at startup) |
 | `history.retention.deleteStaleImagesAfterDays` | `3` | An image with no vulnerability report loses all its history after this (0 to `keepDays`). `0` deletes at once, which can hit an active image while Trivy Operator rescans it |
 | `history.distributedCache.connectionString` | `localhost:6379,ssl=False,abortConnect=False` | The Redis/Valkey connection. Stored in the chart's secret |
 | `history.distributedCache.retryOptions.maxRetries`, `initialDelay`, `maxDelay` | `5`, `50ms`, `1s` | Retries of a failed Redis call |
@@ -245,7 +245,7 @@ All on by default; the behaviour is in [CVE Enrichment and End of Life](CVE-Enri
 
 | Service | Used by | Switch off with |
 |---|---|---|
-| `api.github.com` | The version check on the About page | `gitHub.serverCheckForUpdates: false` (interval: `gitHub.checkForUpdatesIntervalInMinutes`, default `360`) |
+| `api.github.com` | The version check on the About page | `gitHub.serverCheckForUpdates: false` (interval: `gitHub.checkForUpdatesIntervalInMinutes`, default `360`, also used for a value under 1) |
 | `endoflife.date` | End of life | `endOfLife.enabled` |
 | `www.cisa.gov`, `api.first.org`, `euvdservices.enisa.europa.eu` | CVE enrichment | `cveEnrichment.enabled` (or each source) |
 | `cveawg.mitre.org` or `services.nvd.nist.gov` | CVE details | `cveDetails.enabled` |

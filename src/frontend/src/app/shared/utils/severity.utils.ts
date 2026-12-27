@@ -117,7 +117,8 @@ export class SeverityUtils {
       return `${severityIds.length} selected`;
     } else {
       const selectedSeverityNames: string[] = [];
-      severityIds
+      // a copy: the ids are the caller's (the selected ones of a filter)
+      [...severityIds]
         .sort((a, b) => a - b)
         .forEach((x) => {
           selectedSeverityNames.push(this.getCapitalizedName(x));

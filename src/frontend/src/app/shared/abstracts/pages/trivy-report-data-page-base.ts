@@ -183,7 +183,13 @@ export abstract class TrivyReportMasterDetailDataPageBase<
   }
 
   protected hasSeverities(report: TTrivyReport): boolean {
-    return report.criticalCount > 0 || report.highCount > 0 || report.mediumCount > 0 || report.lowCount > 0;
+    return (
+      report.criticalCount > 0 ||
+      report.highCount > 0 ||
+      report.mediumCount > 0 ||
+      report.lowCount > 0 ||
+      (report.unknownCount ?? 0) > 0
+    );
   }
 
   protected onMainTableMultiHeaderActionRequested(event: string) {

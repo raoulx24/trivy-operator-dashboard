@@ -5,11 +5,8 @@ import { Pipe, PipeTransform } from '@angular/core';
   standalone: true, // 👈 This makes it standalone!
 })
 export class GenericObjectArraySummaryPipe implements PipeTransform {
-  transform(value: any[]): string {
-    if (value === null) return 'mama mia';
-    if (!Array.isArray(value)) return 'none 1';
-    if (!Array.isArray(value)) return 'none 1';
-    if (value.length === 0) return 'none 2';
+  transform(value: any[] | null | undefined): string {
+    if (!Array.isArray(value)) return '';
 
     return value
       .filter((obj) => this.isValidFormat(obj))

@@ -12,6 +12,7 @@ public sealed class CveEnrichmentHousekeepingHostedService(
     IOptionsMonitor<CveEnrichmentOptions> options,
     ICveSubjects subjects,
     ICache<CveId, CveInfo> infos,
+    TimeProvider timeProvider,
     ILogger<CveEnrichmentHousekeepingHostedService> logger
 ) : BackgroundService
 {
@@ -32,7 +33,7 @@ public sealed class CveEnrichmentHousekeepingHostedService(
             {
                 TimeSpan interval =
                     TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
-                await Task.Delay(interval, ctx);
+                await Task.Delay(interval, timeProvider, ctx);
             }
             catch (OperationCanceledException)
             {

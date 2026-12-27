@@ -58,6 +58,7 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
 
   protected isDependencyTreeViewVisible = signal<boolean>(false);
 
+  // the image the page was opened for: selected when it comes, until the user chooses (onMainTableSelectedRowChanged)
   private queryDigest?: string;
 
   protected override initialize(): void {
@@ -74,11 +75,12 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
 
     super.onGetDataDtos(dtos);
 
-    if (this.queryDigest) {
-      this.singleSelectDataDto = dtos.find((x) => x.digest == this.queryDigest);
+    const queryDto = this.queryDigest ? dtos.find((x) => x.digest === this.queryDigest) : undefined;
+    if (queryDto) {
+      this.singleSelectDataDto = queryDto;
       // programmatic preselection does not go through onMainTableSelectedRowChanged,
       // but "Compare with..." and "Image overview" read selectedTrivyReportDto
-      this.selectedTrivyReportDto = this.singleSelectDataDto ?? null;
+      this.selectedTrivyReportDto = queryDto;
     }
 
     // we do not need to keep the original dataDtos since we have viewDataDtos, so we can clear it to save memory
@@ -94,6 +96,7 @@ export abstract class NamespacedAggregateTrivyReportDataPageBase<
     super.onMainTableSelectedRowChanged(event);
 
     this.singleSelectDataDto = event ?? undefined;
+    this.queryDigest = undefined;
   }
 
   protected override onMainTableMultiHeaderActionRequested(event: string) {

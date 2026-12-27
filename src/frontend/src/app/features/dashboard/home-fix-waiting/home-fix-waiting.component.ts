@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
-import { HomeActiveVulnerabilityDto } from '@api/models/home-active-vulnerability-dto';
 import { HomeService } from '@api/services/home.service';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { SeverityCssStyleByIdPipe } from '@shared/pipes/severity-css-style-by-id.pipe';
@@ -36,59 +35,15 @@ import { HomeSearchBoxComponent } from '../home-search-box/home-search-box.compo
 import { HomeWidgetBase } from '../home-widget-base/home-widget.base';
 import { HomeWidgetFrameComponent, HomeWidgetHelp } from '../home-widget-frame/home-widget-frame.component';
 import { HomeWidgetState } from '../home-widget-placeholder/home-widget-placeholder.types';
-
-type GroupBy = 'id' | 'package' | 'image';
-type SortBy = 'wait' | 'reach';
-
-// one entry of the list: an id, a package or an image, with the rows (id, package) it is made of
-interface WaitGroup {
-  // unique among the entries, the id of the timeline row: 'id:cve-2024-1', 'package:openssl', 'image:nginx:1.25'
-  key: string;
-  name: string;
-  // the longest wait of its rows in whole days (from the oldest fix date), null when no row has a date
-  days: number | null;
-  oldestFixSince: string | undefined;
-  ids: Set<string>;
-  packages: Set<string>;
-  images: Set<string>;
-  namespaces: Set<string>;
-  rows: HomeActiveVulnerabilityDto[];
-}
-
-// the waiting buckets, for the colors of the bars, in days: [from, to)
-interface WaitBucket {
-  label: string;
-  from: number;
-  to: number;
-  color: string;
-}
-
-const BUCKETS: WaitBucket[] = [
-  {
-    label: '< 7d',
-    from: 0,
-    to: 7,
-    color: 'var(--tod-fix-waiting-age-1)',
-  },
-  {
-    label: '7–30d',
-    from: 7,
-    to: 30,
-    color: 'var(--tod-fix-waiting-age-2)',
-  },
-  {
-    label: '30–90d',
-    from: 30,
-    to: 90,
-    color: 'var(--tod-fix-waiting-age-3)',
-  },
-  {
-    label: '≥ 90d',
-    from: 90,
-    to: Infinity,
-    color: 'var(--tod-fix-waiting-age-4)',
-  },
-];
+import {
+  GroupBy,
+  SortBy,
+  WaitGroup,
+  sortWaitGroups,
+  toWaitGroups,
+  waitBucketOf,
+  waitGroupDetails,
+} from './home-fix-waiting.groups';
 
 // the room of a character of a row label of the timeline (px, a rough size), to cut a label that does not fit
 const LABEL_CHAR_WIDTH = 7;
@@ -202,7 +157,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   });
 
   // ---- the collapsed widget: the ids (all the rows), the longest wait first
-  private readonly idGroups = computed(() => this.sortGroups(this.toGroups(this.allItems(), 'id'), 'wait'));
+  private readonly idGroups = computed(() => sortWaitGroups(toWaitGroups(this.allItems(), 'id', this.todayMs), 'wait'));
   protected readonly topGroups = computed(() => this.idGroups().slice(0, HomeFixWaitingComponent.collapsedListLimit));
   protected readonly longestDays = computed(() => this.idGroups()[0]?.days ?? null);
   protected readonly undatedIds = computed(() => this.idGroups().filter((x) => x.days === null).length);
@@ -222,7 +177,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   );
 
   protected readonly groups = computed(() =>
-    this.sortGroups(this.toGroups(this.items(), this.groupBy()), this.sortBy()),
+    sortWaitGroups(toWaitGroups(this.items(), this.groupBy(), this.todayMs), this.sortBy()),
   );
 
   // the labels are cut to the room the grouping gives them (an image name is long: its end, the tag, is kept)
@@ -235,9 +190,9 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
       label: this.cut(this.rowLabel(g), maxChars, this.groupBy() === 'image'),
       start: g.days ?? 0,
       // without a date there is no bar to draw (a bar at "today" would read as a wait of 0 days)
-      color: g.days === null ? 'transparent' : this.bucketOf(g.days).color,
+      color: g.days === null ? 'transparent' : waitBucketOf(g.days).color,
       valueLabel: this.daysLabel(g.days),
-      details: this.details(g),
+      details: waitGroupDetails(g),
     }));
   });
 
@@ -393,7 +348,7 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
   }
 
   protected bucketColor(days: number | null): string {
-    return days === null ? 'transparent' : this.bucketOf(days).color;
+    return days === null ? 'transparent' : waitBucketOf(days).color;
   }
 
   // "CVE-2024-2961 · glibc", "CVE-2024-2961 · glibc +2", "openssl · 9 ids", "nginx:1.25 · 3 ids"
@@ -403,82 +358,6 @@ export class HomeFixWaitingComponent extends HomeWidgetBase {
       return `${g.name} · ${packages[0] ?? ''}${packages.length > 1 ? ` +${packages.length - 1}` : ''}`;
     }
     return `${g.name} · ${g.ids.size} ${g.ids.size === 1 ? 'id' : 'ids'}`;
-  }
-
-  private toGroups(rows: HomeActiveVulnerabilityDto[], by: GroupBy): WaitGroup[] {
-    const byKey = new Map<string, WaitGroup>();
-    for (const row of rows) {
-      const names = by === 'id' ? [row.vulnerabilityId] : by === 'package' ? [row.packageName] : row.imageNames;
-      for (const name of names) {
-        const key = `${by}:${name.toLowerCase()}`;
-        let group = byKey.get(key);
-        if (!group) {
-          group = {
-            key,
-            name,
-            days: null,
-            oldestFixSince: undefined,
-            ids: new Set(),
-            packages: new Set(),
-            images: new Set(),
-            namespaces: new Set(),
-            rows: [],
-          };
-          byKey.set(key, group);
-        }
-
-        group.rows.push(row);
-        group.ids.add(row.vulnerabilityId);
-        group.packages.add(row.packageName);
-        row.imageNames.forEach((x) => group.images.add(x));
-        row.namespaceNames.forEach((x) => group.namespaces.add(x));
-        if (row.fixSince && (!group.oldestFixSince || row.fixSince < group.oldestFixSince)) {
-          group.oldestFixSince = row.fixSince;
-        }
-      }
-    }
-
-    const groups = [...byKey.values()];
-    groups.forEach((g) => (g.days = this.daysSince(g.oldestFixSince)));
-    return groups;
-  }
-
-  // wait: the longest first, the ones without a date last, then by reach; reach: the most images first, then by wait
-  private sortGroups(groups: WaitGroup[], by: SortBy): WaitGroup[] {
-    const wait = (a: WaitGroup, b: WaitGroup) => (b.days ?? -1) - (a.days ?? -1);
-    const reach = (a: WaitGroup, b: WaitGroup) => b.images.size - a.images.size;
-    return [...groups].sort((a, b) => (by === 'wait' ? wait(a, b) || reach(a, b) : reach(a, b) || wait(a, b)));
-  }
-
-  // the lines of the popover of a bar
-  private details(g: WaitGroup): string[] {
-    const lines: string[] = [];
-    if (g.key.startsWith('id:')) {
-      // a package with the version that fixes it (the same package can be in several rows: one line each)
-      const fixes = [...new Set(g.rows.map((x) => `${x.packageName} → ${x.fixedVersion ?? '?'}`))];
-      lines.push(...fixes.slice(0, 5));
-      if (fixes.length > 5) {
-        lines.push(`+${fixes.length - 5} more packages`);
-      }
-    } else {
-      lines.push(
-        `${g.ids.size} ${g.ids.size === 1 ? 'id' : 'ids'}, ${g.packages.size} ${g.packages.size === 1 ? 'package' : 'packages'}`,
-      );
-    }
-    if (g.key.startsWith('image:')) {
-      lines.push(g.name);
-    }
-    lines.push(`${g.images.size} ${g.images.size === 1 ? 'image' : 'images'} · ${g.namespaces.size} ns`);
-    lines.push(g.oldestFixSince ? `fix known since ${g.oldestFixSince.substring(0, 10)}` : 'fix known: no date');
-    return lines;
-  }
-
-  private bucketOf(days: number): WaitBucket {
-    return BUCKETS.find((b) => days >= b.from && days < b.to) ?? BUCKETS[BUCKETS.length - 1];
-  }
-
-  private daysSince(value: string | undefined): number | null {
-    return value ? Math.max(0, Math.floor((this.todayMs - new Date(value).getTime()) / 86_400_000)) : null;
   }
 
   // a label that does not fit: its start ("…" at the end), or its end (for an image, whose tag is at the end)

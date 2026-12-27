@@ -767,6 +767,7 @@ public static class TrivyReportServiceRegistrationExtensions
                 sp.GetRequiredKeyedService<InMemoryDetailRepository<TDetail, TId>>(family),
                 [.. sp.GetKeyedServices<IDetailReferenceProvider<TId>>(family),],
                 sp.GetRequiredService<IJobStatusRegistry>(),
+                sp.GetRequiredService<TimeProvider>(),
                 sp.GetRequiredService<ILogger<DetailsHousekeepingHostedService<TDetail, TId>>>()
             )
         );

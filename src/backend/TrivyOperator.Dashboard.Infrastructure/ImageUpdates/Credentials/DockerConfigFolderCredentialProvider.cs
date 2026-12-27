@@ -14,12 +14,13 @@ namespace TrivyOperator.Dashboard.Infrastructure.ImageUpdates.Credentials;
 // - re-read when the snapshot is older than ReloadInterval (polling: mounted secrets change by a symlink swap,
 //   which file watchers report unreliably); a file that cannot be read or parsed keeps its previous entries
 // - the merged list is rebuilt (and its warnings logged) only when a file changed, so warnings are not repeated
-// matching follows the kubelet: the key's scheme and a trailing /v1/ or /v2/ are removed, index.docker.io and
-// registry-1.docker.io are read as docker.io; the host matches exactly or with '*' globs per label (*.azurecr.io),
+// matching follows the kubelet: the key's scheme and a trailing /v1/ or /v2/ are removed, the other
+// addresses of Docker Hub are read as docker.io; the host matches exactly or with '*' globs per label (*.azurecr.io),
 // the port must be the same, the key's path must be a prefix (whole segments) of the repository path
 // the most specific key wins (longest path, then no wildcard); between equal ones, the later file (ordinal by name)
 public sealed partial class DockerConfigFolderCredentialProvider(
     IOptionsMonitor<ImageUpdatesOptions> options,
+    TimeProvider timeProvider,
     ILogger<DockerConfigFolderCredentialProvider> logger
 ) : IRegistryCredentialProvider
 {
@@ -64,10 +65,11 @@ public sealed partial class DockerConfigFolderCredentialProvider(
     private CredentialEntry[] GetEntries()
     {
         string folder = options.CurrentValue.CredentialsFolder.Trim();
+        DateTime now = timeProvider.GetUtcNow().UtcDateTime;
 
         lock (syncRoot)
         {
-            if (folder == loadedFolder && DateTime.UtcNow - loadedAt < ReloadInterval)
+            if (folder == loadedFolder && now - loadedAt < ReloadInterval)
             {
                 return entries;
             }
@@ -79,7 +81,7 @@ public sealed partial class DockerConfigFolderCredentialProvider(
                 loadedFolder = folder;
             }
 
-            loadedAt = DateTime.UtcNow;
+            loadedAt = now;
 
             if (folder.Length == 0)
             {
@@ -347,12 +349,7 @@ public sealed partial class DockerConfigFolderCredentialProvider(
             return false;
         }
 
-        if (host is ImageReference.DefaultRegistryAlias or "registry-1.docker.io")
-        {
-            host = ImageReference.DefaultRegistry;
-        }
-
-        key = new CredentialKey(host, port, path);
+        key = new CredentialKey(ImageReference.NormalizeRegistry(host), port, path);
 
         return true;
     }

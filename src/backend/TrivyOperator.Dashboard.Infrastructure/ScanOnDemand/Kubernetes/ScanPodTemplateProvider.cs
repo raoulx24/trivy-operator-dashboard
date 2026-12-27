@@ -60,7 +60,9 @@ public sealed class ScanPodTemplateProvider(
 
         try
         {
-            template = KubernetesYaml.Deserialize<V1Pod>(File.ReadAllText(path));
+            // null for a file without content (empty, or only comments)
+            template = KubernetesYaml.Deserialize<V1Pod>(File.ReadAllText(path)) ??
+                       throw new InvalidDataException("the file is empty.");
         }
         catch (Exception ex)
         {

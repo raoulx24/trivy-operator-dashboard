@@ -1,0 +1,72 @@
+name: Tests
+
+# Apart from the image build (docker-publish.yml), which neither runs the tests nor waits for them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+
+    name: Backend tests
+
+    # for the tests of the Redis stores; the version of the deployment files
+    services:
+      valkey:
+        image: valkey/valkey:7.2
+        ports:
+        - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      with:
+        # the tests run code of packages: do not leave the token in .git/config
+        persist-credentials: false
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Run the tests
+      working-directory: src/backend
+      env:
+        TOD_TESTS_REDIS: localhost:6379
+      run: dotnet test --configuration Release
+
+  test-frontend:
+    name: Frontend tests
+    runs-on: ubuntu-latest
+    # the same node as the build (build/dockerfile)
+    container: node:26
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: src/frontend
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      with:
+        # the tests run code of packages: do not leave the token in .git/config
+        persist-credentials: false
+
+    - name: Install packages
+      run: npm ci
+
+    - name: Run tests
+      run: npm test -- --no-watch

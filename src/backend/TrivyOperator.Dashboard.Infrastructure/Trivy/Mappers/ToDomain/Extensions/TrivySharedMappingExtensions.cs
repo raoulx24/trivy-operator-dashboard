@@ -14,7 +14,8 @@ public static class TrivySharedMappingExtensions
 {
     public static Uid ToUidKey(this IKubernetesObject<V1ObjectMeta> cr) => (cr.Metadata ??= new V1ObjectMeta()).ToUid();
 
-    public static Digest ToDigestKey(this IHasArtifact cr) => new(cr.Artifact.Digest);
+    public static Digest ToDigestKey(this IHasArtifact cr) =>
+        cr.Artifact.ToDigest(cr.Artifact.ToImageMeta(cr.Registry));
 
     public static ReportMetadata ToReportMetadata(this V1ObjectMeta metadata) => new(
         new ResourceName(metadata.Name),
@@ -42,7 +43,13 @@ public static class TrivySharedMappingExtensions
         new ImageTag(artifact.Tag)
     );
 
-    public static Digest ToDigest(this ArtifactCr artifact) => new(artifact.Digest);
+    // the digest is optional in the CRDs; without it, the image gets a stand-in id
+    public static Digest ToDigest(this ArtifactCr artifact, ImageMeta imageMeta)
+    {
+        Digest digest = new(artifact.Digest);
+
+        return digest.IsValid ? digest : Digest.StandInFor(imageMeta);
+    }
 
     public static Scanner ToScanner(this ScannerCr? scanner) => new(
         new ScannerName(scanner?.Name),

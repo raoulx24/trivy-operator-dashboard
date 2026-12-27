@@ -15,16 +15,21 @@ public sealed class GitHubReleaseCacheTimedHostedService(
     IOptions<ReleaseOptions> options,
     ICache<ReleaseId, Release> cache,
     IJobStatusRegistry jobs,
+    TimeProvider timeProvider,
     ILogger<AppVersionsService> logger
 ) : IHostedService, IDisposable
 {
     private const string JobName = "GitHub releases check";
 
-    private readonly int timeFrameInMinutes = options.Value.CheckForUpdatesIntervalInMinutes;
+    // a timer with a period of 0 runs only once, and a negative one stops the start of the app
+    // the default and not 1 minute: GitHub allows 60 anonymous requests in an hour, and a run makes two
+    private readonly int timeFrameInMinutes = options.Value.CheckForUpdatesIntervalInMinutes < 1
+        ? new ReleaseOptions().CheckForUpdatesIntervalInMinutes : options.Value.CheckForUpdatesIntervalInMinutes;
+
     private bool disposed;
     private Task? executingTask;
     private CancellationTokenSource? stoppingCts;
-    private Timer? timer;
+    private ITimer? timer;
 
     public void Dispose()
     {
@@ -39,7 +44,7 @@ public sealed class GitHubReleaseCacheTimedHostedService(
 
         stoppingCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         jobs.Register(new JobDefinition(JobName, JobName, TimeSpan.FromMinutes(timeFrameInMinutes)));
-        timer = new Timer(Execute, null, TimeSpan.Zero, TimeSpan.FromMinutes(timeFrameInMinutes));
+        timer = timeProvider.CreateTimer(Execute, null, TimeSpan.Zero, TimeSpan.FromMinutes(timeFrameInMinutes));
 
         return Task.CompletedTask;
     }
@@ -48,7 +53,7 @@ public sealed class GitHubReleaseCacheTimedHostedService(
     {
         logger.LogInformation("GitHub Release Cache Timed Hosted Service is stopping.");
 
-        timer?.Change(Timeout.Infinite, 0);
+        timer?.Change(Timeout.InfiniteTimeSpan, TimeSpan.Zero);
 
         if (executingTask == null || executingTask.IsCompleted)
         {

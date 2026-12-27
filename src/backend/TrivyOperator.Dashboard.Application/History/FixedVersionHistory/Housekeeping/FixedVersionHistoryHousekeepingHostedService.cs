@@ -1,4 +1,7 @@
 using Microsoft.Extensions.Options;
+using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Extensions;
+using TrivyOperator.Dashboard.Application.Kubernetes.WatcherState.Models;
+using TrivyOperator.Dashboard.Application.Shared.Cache.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.Abstractions;
 using TrivyOperator.Dashboard.Application.Shared.Details.Options;
 using TrivyOperator.Dashboard.Application.Shared.Jobs.Abstractions;
@@ -16,12 +19,17 @@ namespace TrivyOperator.Dashboard.Application.History.FixedVersionHistory.Housek
 // a report can be gone for a while (TTL replacement, rescan queue) and a removed pair comes back as new
 // - the states are read before the references: an event in between touches the pair, and the conditional
 //   delete keeps it
+// - nothing is removed while the reports are not all loaded (watchedReportTypes: the enabled report types behind the
+//   references): a pair in use would look unused
 // - the first tick is one interval after the start, so the initial events have touched the pairs in use
 public sealed class FixedVersionHistoryHousekeepingHostedService(
     IOptionsMonitor<DetailsOptions> options,
     IFixedVersionHistoryStore store,
     IReadOnlyList<IDetailReferenceProvider<PackageVulnerabilityKey>> references,
+    IReadOnlyList<Type> watchedReportTypes,
+    ICache<WatcherId, WatcherStateInfo> watcherStates,
     IJobStatusRegistry jobs,
+    TimeProvider timeProvider,
     ILogger<FixedVersionHistoryHousekeepingHostedService> logger
 ) : BackgroundService
 {
@@ -53,7 +61,7 @@ public sealed class FixedVersionHistoryHousekeepingHostedService(
             {
                 TimeSpan interval =
                     TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
-                await Task.Delay(interval, ctx);
+                await Task.Delay(interval, timeProvider, ctx);
             }
             catch (OperationCanceledException)
             {
@@ -91,9 +99,18 @@ public sealed class FixedVersionHistoryHousekeepingHostedService(
             return;
         }
 
+        if (!watchedReportTypes.All(watcherStates.AreAllGreen))
+        {
+            logger.LogInformation(
+                "Fixed version history housekeeping - not all vulnerability report watchers are Green. Nothing is removed in this cycle."
+            );
+            jobs.Skipped(JobName, "Waiting for the vulnerability reports to load");
+            return;
+        }
+
         jobs.Started(JobName);
 
-        DateTime cutoff = DateTime.UtcNow.AddHours(-graceInHours);
+        DateTime cutoff = timeProvider.GetUtcNow().UtcDateTime.AddHours(-graceInHours);
 
         IReadOnlyList<FixedVersionState> states = await store.GetAllStatesAsync(ctx);
 

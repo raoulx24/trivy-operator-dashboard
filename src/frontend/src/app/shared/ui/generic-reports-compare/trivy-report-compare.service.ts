@@ -220,24 +220,9 @@ export class TrivyReportCompareService {
     isFirst: boolean,
     groupedFields: (keyof TDetail)[],
   ): void {
-    let modified = false;
-
+    // several values on one side are no change: the two sides are compared once complete (finalizeComparison)
     groupedFields.forEach((field) => {
-      const fieldKey = String(field);
-      const raw = (incoming as any)[fieldKey];
-
-      const key = isFirst ? '__first' : '__second';
-      const store: SideStore = (existing[key] ??= {});
-
-      const before = store[fieldKey];
-      this.mergeSideValue(existing, field, raw, isFirst);
-      const after = store[fieldKey];
-
-      if (before !== undefined && before !== after) {
-        modified = true;
-      }
+      this.mergeSideValue(existing, field, (incoming as any)[String(field)], isFirst);
     });
-
-    existing.modified = existing.modified || modified;
   }
 }

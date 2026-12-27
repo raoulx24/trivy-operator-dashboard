@@ -182,6 +182,9 @@ export class CronPipe implements PipeTransform {
 
   // Day of week: 7 is Sunday too; a full set of values is the same as '*'.
   private normalizeDayOfWeek(field: CronField): CronField {
+    if (field.kind === 'step' && field.step >= 7) {
+      return { kind: 'values', values: [0] };
+    }
     if (field.kind !== 'values') {
       return field;
     }
@@ -221,7 +224,14 @@ export class CronPipe implements PipeTransform {
     const full = /^\*\/(\d+)$/.exec(text);
     if (full) {
       const step = parseInt(full[1], 10);
-      return step > 0 ? { kind: 'step', step } : null;
+      if (step < 1) {
+        return null;
+      }
+      if (step === 1) {
+        return { kind: 'any' };
+      }
+      // a step past the end of the range: only its first value is left ('*/90' minutes is minute 0)
+      return min + step > max ? { kind: 'values', values: [min] } : { kind: 'step', step };
     }
 
     const values = new Set<number>();

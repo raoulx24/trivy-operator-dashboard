@@ -15,16 +15,19 @@ internal sealed class CacheExpiration : IDisposable
     private readonly TimeSpan expireAfter;
     private readonly Lock expirationLock = new();
     private readonly TimeSpan? maxAge;
+    private readonly TimeProvider timeProvider;
 
-    private Timer? expirationTimer;
-    private DateTimeOffset lastAccess = DateTimeOffset.UtcNow;
+    private ITimer? expirationTimer;
+    private DateTimeOffset lastAccess;
     private DateTimeOffset? firstAccess;
 
-    public CacheExpiration(CacheExpirationSettings settings, Action clear)
+    public CacheExpiration(CacheExpirationSettings settings, Action clear, TimeProvider timeProvider)
     {
         expireAfter = TimeSpan.FromMinutes(settings.ExpireInMinutes);
         maxAge = settings.MaxAgeInMinutes > 0 ? TimeSpan.FromMinutes(settings.MaxAgeInMinutes) : null;
         this.clear = clear;
+        this.timeProvider = timeProvider;
+        lastAccess = timeProvider.GetUtcNow();
 
         TimeSpan shortest = maxAge is { } age && age < expireAfter ? age : expireAfter;
         checkInterval = TimeSpan.FromTicks(shortest.Ticks / 10);
@@ -57,7 +60,7 @@ internal sealed class CacheExpiration : IDisposable
 
     private void Touch()
     {
-        lastAccess = DateTimeOffset.UtcNow;
+        lastAccess = timeProvider.GetUtcNow();
         firstAccess ??= lastAccess;
 
         EnsureExpirationTimer();
@@ -70,14 +73,14 @@ internal sealed class CacheExpiration : IDisposable
             return;
         }
 
-        expirationTimer = new Timer(_ => CheckExpiration(), null, checkInterval, checkInterval);
+        expirationTimer = timeProvider.CreateTimer(_ => CheckExpiration(), null, checkInterval, checkInterval);
     }
 
     private void CheckExpiration()
     {
         lock (expirationLock)
         {
-            DateTimeOffset now = DateTimeOffset.UtcNow;
+            DateTimeOffset now = timeProvider.GetUtcNow();
             bool isIdle = now - lastAccess >= expireAfter;
             bool isTooOld = maxAge is { } age && firstAccess is { } first && now - first >= age;
 

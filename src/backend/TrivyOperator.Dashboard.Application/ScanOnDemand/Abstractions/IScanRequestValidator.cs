@@ -10,6 +10,8 @@ public interface IScanRequestValidator
     // the ceiling from the settings, unknown names left out
     IReadOnlySet<ScanReportType> AllowedReportTypes { get; }
 
+    // why the registry lists of the settings cannot be used; empty when they are valid
+    IReadOnlyList<string> RegistryListErrors { get; }
 
     ScanRequestValidation Validate(string? imageReference, IReadOnlyCollection<ScanReportType> requested);
 }

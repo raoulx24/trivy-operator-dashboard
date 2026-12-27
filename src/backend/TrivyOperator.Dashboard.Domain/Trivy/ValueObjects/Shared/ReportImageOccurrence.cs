@@ -35,6 +35,10 @@ public sealed record ReportImageOccurrence(ReportMetadata Metadata, ContainerNam
 
 public static class ReportImageOccurrenceCollectionExtensions
 {
+    // names an image that runs under several tags; null when there is no occurrence
+    public static ReportImageOccurrence? Newest(this IEnumerable<ReportImageOccurrence> occurrences) =>
+        occurrences.MaxBy(static x => x.Metadata.CreationTimestamp);
+
     public static IReadOnlyList<ReportImageOccurrence> MergeInto(
         this IReadOnlyList<ReportImageOccurrence> current,
         IReadOnlyList<ReportImageOccurrence>? others

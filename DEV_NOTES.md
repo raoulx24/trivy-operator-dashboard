@@ -12,6 +12,40 @@
 - If needed, the [k8s.create.kubeconfig.for.sa.ps1](tools/k8s.create.kubeconfig.for.sa.ps1) script can be used for the
   creation of custom kube config file(s).
 
+## Running the tests
+
+Run from `src/backend`:
+
+```powershell
+dotnet test
+```
+
+One project, or one class:
+
+```powershell
+dotnet test --project TrivyOperator.Dashboard.Domain.Tests
+```
+
+```powershell
+dotnet test --project TrivyOperator.Dashboard.Domain.Tests --filter-class "*DigestTests"
+```
+
+The tests of the Redis stores and migrations need a real Redis or Valkey, given in `TOD_TESTS_REDIS`; without it they
+are skipped. **They delete everything in its database**, so never give them the development one (they refuse a database
+with data they did not write). A throwaway one, for example in WSL:
+
+```bash
+valkey-server --bind 127.0.0.1 --port 6390 --save "" --appendonly no
+```
+
+```powershell
+$env:TOD_TESTS_REDIS = "127.0.0.1:6390"
+```
+
+On Windows arm64, keep the platform on `Any CPU`: the `x64` output does not load in the arm64 runtime.
+
+In CI, the `Tests` workflow runs them, started by hand. The `Docker` workflow (the image build) does not run them.
+
 ## Code cleanup (JetBrains cleanupcode)
 
 The tool is pinned in [dotnet-tools.json](src/backend/dotnet-tools.json); rules come from
@@ -231,7 +265,19 @@ itself:
 
 ## Running unit tests
 
-Run `npm test` or directly `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npm test` to execute the unit tests with [Vitest](https://vitest.dev) (it generates the API client first). In a terminal it
+stays on and runs the tests again on each change; for a single run:
+
+```sh
+npm test -- --no-watch
+```
+
+- a spec sits next to its file (`x.ts`, `x.spec.ts`) and imports `describe`, `it`, `expect` and `vi` from `vitest`
+- no browser is used: the DOM is simulated by jsdom, which has no layout. What it lacks is stubbed in `src/testing/setup.ts`
+- `src/testing` also has what the specs share: `InMemoryPersistenceService`, `RecordingLogSink` and
+  `FakeHubConnectionFactory`
+- `it.fails` marks a known bug (section 8 of `docs/work/frontend-tests-plan.md`); once it is fixed, remove `.fails`
+- in CI, the `Tests` workflow runs them, started by hand; the `Docker` workflow (the image build) does not
 
 ## Running end-to-end tests
 

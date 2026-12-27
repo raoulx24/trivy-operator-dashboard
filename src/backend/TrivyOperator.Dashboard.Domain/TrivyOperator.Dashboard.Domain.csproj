@@ -2,4 +2,8 @@
     <PropertyGroup>
         <RootNamespace>TrivyOperator.Dashboard.Domain</RootNamespace>
     </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="TrivyOperator.Dashboard.Domain.Tests" />
+    </ItemGroup>
 </Project>

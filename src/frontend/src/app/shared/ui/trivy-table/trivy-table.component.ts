@@ -22,7 +22,7 @@ import { IconComponent } from '@shared/ui/icon/icon.component';
 import { PillButtonComponent } from '@shared/ui/pill-button/pill-button.component';
 import { ScrollerComponent } from '@shared/ui/scroller/scroller.component';
 
-import { FilterService, MenuItem, SortMeta } from '@openng/optimus-ui/api';
+import { FilterService, MenuItem, SortMeta, TableState } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
@@ -240,6 +240,8 @@ export class TrivyTableComponent<TData> implements OnInit {
   });
   // the sort before the last click, to tell the third click (descending -> ascending) from the others
   private lastSortMeta: SortMeta[] = [];
+  // the row selected by the host, until the table scrolls to it
+  private rowToScrollTo?: TData;
   protected isTableRowsSelected = computed(() => this.selectedData().selectedDtos.length > 0);
   // the selected rows, for the 'selectionChevron' cells
   protected readonly selectedRowSet = computed(() => new Set<TData>(this.selectedData().selectedDtos));
@@ -333,9 +335,7 @@ export class TrivyTableComponent<TData> implements OnInit {
     });
     // selectedDataDtos
     effect(() => {
-      const value = this.selectedData().selectedDtos;
-
-      this.scrollToDto();
+      this.scrollToDto(this.selectedData());
     });
     effect(() => {
       const value = this.refreshValue();
@@ -439,17 +439,28 @@ export class TrivyTableComponent<TData> implements OnInit {
     this.selectedData.set({ selectedDtos: value, source: 'user' });
   }
 
-  scrollToDto() {
-    if (this.selectedData().source === 'programmatic' && this.selectedData().selectedDtos.length > 0) {
-      const value = this.selectedData().selectedDtos[0];
+  // scrolls to a row selected by the host, never to one selected by the user (who also cancels a scroll not done yet)
+  private scrollToDto(selection: SelectedDtosEvent<TData>) {
+    const row = selection.source === 'programmatic' ? selection.selectedDtos[0] : undefined;
+    this.rowToScrollTo = row;
+    if (!row) return;
 
-      setTimeout(() => {
-        const index = this.dataDtos()?.indexOf(value);
-        if (index !== -1 && this.trivyTable) {
-          this.trivyTable.scrollToVirtualIndex(index);
-        }
-      }, 100);
-    }
+    // the wait starts once the rows are rendered: the scroller then still sets its sizes (in timers, see also newData), and
+    // a scroll before that is lost
+    afterNextRender(
+      () =>
+        setTimeout(() => {
+          if (this.rowToScrollTo !== row) return;
+          this.rowToScrollTo = undefined;
+
+          // the rows as shown (sorted and filtered), not dataDtos: the index is the one of the scroller
+          const index = this.trivyTable?.processedData.indexOf(row) ?? -1;
+          if (index !== -1) {
+            this.trivyTable.scrollToVirtualIndex(index);
+          }
+        }, 100),
+      { injector: this.injector },
+    );
   }
 
   protected onOverlayToggle() {
@@ -605,12 +616,15 @@ export class TrivyTableComponent<TData> implements OnInit {
   // the other columns keep sorting). True when the sort was changed here (onSort then runs again from it)
   private removeSortOnThirdClick(): boolean {
     const table = this.trivyTable;
-    const meta = table?.multiSortMeta ?? [];
+    // the sort of a restored state, before the first render: not a click (see onTableStateRestore)
+    if (!table) return false;
+
+    const meta = table.multiSortMeta ?? [];
     const previous = this.lastSortMeta;
     this.lastSortMeta = meta.map((x) => ({ ...x }));
 
     const removed = meta.find((x) => x.order === 1 && previous.some((p) => p.field === x.field && p.order === -1));
-    if (!table || !removed) return false;
+    if (!removed) return false;
 
     this.applySort(meta.filter((x) => x.field !== removed.field));
     return true;
@@ -635,9 +649,10 @@ export class TrivyTableComponent<TData> implements OnInit {
     if (this.tableStateKey) table.saveState();
   }
 
-  // a restored sort is the one the next click starts from (so its third click is told too)
-  protected onTableStateRestore() {
-    this.lastSortMeta = (this.trivyTable?.multiSortMeta ?? []).map((x) => ({ ...x }));
+  // a restored sort is the one the next click starts from (so its third click is told too). It is read from the state of the
+  // event: the table restores it during its creation, when trivyTable is not set yet
+  protected onTableStateRestore(state: TableState) {
+    this.lastSortMeta = (state.multiSortMeta ?? []).map((x) => ({ ...x }));
     // the restored filters are applied with the data: the chip reads them once rendered
     afterNextRender(() => this.refreshFilterState(), { injector: this.injector });
   }

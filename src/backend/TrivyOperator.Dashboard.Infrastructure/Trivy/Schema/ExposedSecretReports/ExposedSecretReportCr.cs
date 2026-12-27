@@ -12,4 +12,5 @@ public class ExposedSecretReportCr : CustomResource, IHasArtifact
     public ReportCr Report { get; init; } = new();
 
     public ArtifactCr Artifact => Report.Artifact;
+    public RegistryCr? Registry => Report.Registry;
 }

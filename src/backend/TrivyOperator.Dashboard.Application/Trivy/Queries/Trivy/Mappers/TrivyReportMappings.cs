@@ -82,9 +82,14 @@ public static class TrivyReportMappings
         string id = DeterministicId.Create(component.Purl?.Value ?? component.Name.Value, component.Version.Value)
             .ToString();
 
+        // the compare matches on the package without its version (and its distro, as for the vulnerabilities): an upgraded
+        // package is one row with the versions of each side, not one row per version
+        PackageKey? packageKey = component.Purl is { } purl ? PackageKey.FromPurl(purl) : null;
+        string matchKey = DeterministicId.Create(packageKey?.WithoutDistro().Value ?? component.Name.Value).ToString();
+
         return new SbomReportDetailDto(
             id,
-            DeterministicId.Create(component.Purl?.Value ?? component.Name.Value).ToString(),
+            matchKey,
             component.Name.Value,
             component.Purl?.Value ?? string.Empty,
             component.Version.Value,

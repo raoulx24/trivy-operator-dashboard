@@ -1,4 +1,5 @@
-﻿using TrivyOperator.Dashboard.Composition.AdvisoryDetails;
+﻿using Microsoft.Extensions.DependencyInjection.Extensions;
+using TrivyOperator.Dashboard.Composition.AdvisoryDetails;
 using TrivyOperator.Dashboard.Composition.Alerts;
 using TrivyOperator.Dashboard.Composition.BackendSettings;
 using TrivyOperator.Dashboard.Composition.CveDetails;
@@ -25,6 +26,9 @@ public static class TrivyOperatorDashboardServiceRegistrationExtensions
 {
     public static void AddTrivyOperatorDashboardServices(this IServiceCollection services, IConfiguration configuration)
     {
+        // the clock of the timed jobs
+        services.TryAddSingleton(TimeProvider.System);
+
         services.AddJobStatusServices();
         services.AddAlertsRelatedServices();
         services.AddBackendSettingsRelatedServices(configuration);

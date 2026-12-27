@@ -11,7 +11,7 @@ namespace TrivyOperator.Dashboard.Application.ImageUpdates.Services;
 
 // 1. RepositoryMappings: the most specific entry whose Source matches the repository gives the registry and the
 //    repository actually queried (RepositoryMappingOptions); a mapped repository is not mapped again
-// 2. otherwise RegistryMappings: exact source registry (case insensitive; index.docker.io is read as docker.io) ->
+// 2. otherwise RegistryMappings: exact source registry (case insensitive; every address of Docker Hub is docker.io) ->
 //    "host[/prefix]"; an empty or unusable target means no mapping
 // the Docker Hub registry is served by registry-1.docker.io
 // the mappings are read on every call, so reloads apply; the repository mappings are parsed again (and an unusable
@@ -50,7 +50,7 @@ public sealed class RegistryEndpointResolver(
             }
             else
             {
-                registry = target[..slash];
+                registry = ImageReference.NormalizeRegistry(target[..slash]);
                 repositoryPath = $"{target[(slash + 1)..].Trim('/')}/{repositoryPath}";
             }
         }
@@ -163,14 +163,7 @@ public sealed class RegistryEndpointResolver(
 
         foreach ((string source, string value) in options.CurrentValue.RegistryMappings)
         {
-            string normalizedSource = source.Trim().ToLowerInvariant();
-
-            if (normalizedSource == ImageReference.DefaultRegistryAlias)
-            {
-                normalizedSource = ImageReference.DefaultRegistry;
-            }
-
-            if (normalizedSource != registry)
+            if (ImageReference.NormalizeRegistry(source.Trim().ToLowerInvariant()) != registry)
             {
                 continue;
             }
@@ -182,8 +175,7 @@ public sealed class RegistryEndpointResolver(
                 return false;
             }
 
-            target = normalizedTarget == ImageReference.DefaultRegistryAlias ? ImageReference.DefaultRegistry
-                : normalizedTarget;
+            target = ImageReference.NormalizeRegistry(normalizedTarget);
 
             return true;
         }

@@ -62,8 +62,12 @@ public sealed class ImageOverviewService(
             }.OfType<IImageReport>(),
         ];
 
+        // the newest workload names the image, as in the vulnerability reports; only the ones of the namespace asked
         ReportImageOccurrence? occurrence = reports.OrderByDescending(static x => x.LastSeenAt.Value)
-            .Select(static x => x.Occurrences.FirstOrDefault())
+            .Select(x => x.Occurrences
+                .Where(o => namespaceName is null || o.Metadata.NamespaceName == new NamespaceName(namespaceName))
+                .Newest()
+            )
             .FirstOrDefault(static x => x is not null);
 
         if (occurrence is null)

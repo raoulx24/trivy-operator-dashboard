@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output } from '@angular/core';
 
 import { cornerMarkerPath } from '../corner-marker/corner-marker-path';
+import { levelOf, quantileThresholds } from '../heatmap-levels';
 import { CHART_TIP_SOURCE, ChartTip } from '../popover/chart-tip';
 import { PopoverService } from '../popover/popover.service';
 import { ScrollerComponent } from '../scroller/scroller.component';
@@ -108,22 +109,13 @@ export class ActivityHeatmapComponent {
 
   protected readonly levels = Array.from({ length: LEVELS }, (_, i) => i + 1);
 
-  // the upper bounds of the quantile steps, distinct (fewer steps when the values have few distinct ones)
-  private readonly thresholds = computed<number[]>(() => {
-    const values = this.data()
-      .map((d) => d.value)
-      .filter((v) => v > 0)
-      .sort((a, b) => a - b);
-
-    if (values.length === 0) return [];
-
-    const result: number[] = [];
-    for (let k = 1; k < LEVELS; k++) {
-      const t = values[Math.max(0, Math.ceil((k / LEVELS) * values.length) - 1)];
-      if (t < values[values.length - 1] && !result.includes(t)) result.push(t);
-    }
-    return result;
-  });
+  // the upper bounds of the levels (see quantileThresholds)
+  private readonly thresholds = computed<number[]>(() =>
+    quantileThresholds(
+      this.data().map((d) => d.value),
+      LEVELS,
+    ),
+  );
 
   protected readonly usedLevels = computed(() => this.thresholds().length + 1);
 
@@ -189,7 +181,7 @@ export class ActivityHeatmapComponent {
         cells.push({
           day,
           value,
-          level: this.levelOf(value),
+          level: levelOf(value, this.thresholds()),
           emphasis1: e1,
           emphasis2: e2,
           emphasis3: e3,
@@ -256,11 +248,6 @@ export class ActivityHeatmapComponent {
     const from = this.parse(this.from() ?? days[0]);
     const to = this.parse(this.to() ?? days[days.length - 1]);
     return from === undefined || to === undefined || to < from ? undefined : [from, to];
-  }
-
-  private levelOf(value: number): number {
-    if (value <= 0) return 0;
-    return 1 + this.thresholds().filter((t) => value > t).length;
   }
 
   // 0 = the first day of the week

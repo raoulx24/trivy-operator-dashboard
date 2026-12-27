@@ -9,12 +9,14 @@ using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 namespace TrivyOperator.Dashboard.Application.ScanOnDemand.Services;
 
 // the option lists are parsed once
-// registry patterns: see RegistryPatternList; the deny list wins over the allow list
+// registry patterns: see RegistryPatternList; the deny list wins over the allow list; with an invalid list every image
+// is refused (the startup checks turn the feature off anyway)
 public sealed class ScanRequestValidator : IScanRequestValidator
 {
-    private readonly RegistryPatternList allowList;
+    private readonly RegistryPatternList? allowList;
     private readonly FrozenSet<ScanReportType> allowedReportTypes;
-    private readonly RegistryPatternList denyList;
+    private readonly RegistryPatternList? denyList;
+    private readonly IReadOnlyList<string> registryListErrors;
 
     public ScanRequestValidator(IOptions<ScanOnDemandOptions> options, ILogger<ScanRequestValidator> logger)
     {
@@ -36,11 +38,24 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         }
 
         allowedReportTypes = allowed.ToFrozenSet();
-        allowList = RegistryPatternList.Parse(options.Value.RegistryAllowList);
-        denyList = RegistryPatternList.Parse(options.Value.RegistryDenyList);
+        List<string> errors = [];
+
+        if (!RegistryPatternList.TryParse(options.Value.RegistryAllowList, out allowList, out string? allowListError))
+        {
+            errors.Add($"ScanOnDemand:RegistryAllowList: {allowListError}.");
+        }
+
+        if (!RegistryPatternList.TryParse(options.Value.RegistryDenyList, out denyList, out string? denyListError))
+        {
+            errors.Add($"ScanOnDemand:RegistryDenyList: {denyListError}.");
+        }
+
+        registryListErrors = errors;
     }
 
     public IReadOnlySet<ScanReportType> AllowedReportTypes => allowedReportTypes;
+
+    public IReadOnlyList<string> RegistryListErrors => registryListErrors;
 
     public ScanRequestValidation Validate(string? imageReference, IReadOnlyCollection<ScanReportType> requested)
     {
@@ -49,6 +64,10 @@ public sealed class ScanRequestValidator : IScanRequestValidator
         if (!ImageReference.TryParse(imageReference, out ImageReference? image, out string? parseError))
         {
             errors.Add(parseError);
+        }
+        else if (allowList is null || denyList is null)
+        {
+            errors.AddRange(registryListErrors);
         }
         else
         {

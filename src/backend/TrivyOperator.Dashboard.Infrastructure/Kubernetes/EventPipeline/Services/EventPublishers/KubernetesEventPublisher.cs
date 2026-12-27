@@ -60,8 +60,37 @@ public sealed class KubernetesEventPublisher<TKubernetesObject, TResource, TKey>
 
         if (kubernetesObject?.Metadata?.Uid is not null)
         {
-            resource = resourceMaterializer.Materialize(kubernetesObject);
             resourceId = new Uid(kubernetesObject.Metadata.Uid);
+
+            // an object that cannot be mapped is skipped, like a malformed one: an exception here would make the
+            // watcher list everything again, and again, so one bad object would keep out its whole type
+            try
+            {
+                resource = resourceMaterializer.Materialize(kubernetesObject);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(
+                    ex,
+                    "Skipped object that could not be mapped - {kubernetesObjectType} - {watcherEventType} - {scope} - {namespace}/{name} - uid {uid} - {exceptionMessage}",
+                    typeof(TKubernetesObject).Name,
+                    eventType,
+                    scope,
+                    location.NamespaceName,
+                    kubernetesObject.Metadata.Name,
+                    kubernetesObject.Metadata.Uid,
+                    ex.Message
+                );
+
+                eventType = PipelineEventType.Skipped;
+                malformed = new MalformedObject(
+                    kubernetesObject.Metadata.Uid,
+                    kubernetesObject.Metadata.Name,
+                    kubernetesObject.Metadata.NamespaceProperty,
+                    kubernetesObject.Metadata.ResourceVersion,
+                    ex
+                );
+            }
         }
 
         try

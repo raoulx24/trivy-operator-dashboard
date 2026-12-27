@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
@@ -62,6 +63,8 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   isDependencyTreeViewVisible = signal<boolean>(false);
   // endregion
 
+  private fullSbomSubscription?: Subscription;
+
   private readonly service = inject(SbomReportService);
   private readonly http = inject(HttpClient);
   private readonly newTab = inject(NewTabNavigationService);
@@ -78,13 +81,6 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
     super.initialize();
   }
 
-  getTableDataDtos() {
-    this.service.getSbomReportImageMinimalDtos().subscribe({
-      next: (res) => this.onGetDataDtos(res),
-      error: (err) => this.onError(err),
-    });
-  }
-
   onGetDataDtos(dtos: SbomReportImageMinimalDto[]) {
     this.dataDtos = dtos;
     if (this.isPreselected) {
@@ -99,9 +95,11 @@ export class SbomReportsComponent extends DataPageBase<SbomReportImageMinimalDto
   }
 
   onSelectedImageIdChange(imageId: string | undefined) {
+    // only the last chosen image counts: an older answer must not replace a newer one
+    this.fullSbomSubscription?.unsubscribe();
     this.selectedSbomReportImageMinimalDto = this.dataDtos?.find((x) => x.uid === imageId);
     if (this.selectedSbomReportImageMinimalDto) {
-      this.service
+      this.fullSbomSubscription = this.service
         .getSbomReportImageDtoByDigest({
           digest: this.selectedSbomReportImageMinimalDto.digest,
         })

@@ -23,6 +23,7 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
     IDetailRepository<TDetail, TId> details,
     IReadOnlyList<IDetailReferenceProvider<TId>> references,
     IJobStatusRegistry jobs,
+    TimeProvider timeProvider,
     ILogger<DetailsHousekeepingHostedService<TDetail, TId>> logger
 ) : BackgroundService
     where TDetail : IDetail<TId>
@@ -56,7 +57,7 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
             {
                 TimeSpan interval =
                     TimeSpan.FromSeconds(Math.Max(1, options.CurrentValue.HousekeepingIntervalInSeconds));
-                await Task.Delay(interval, ctx);
+                await Task.Delay(interval, timeProvider, ctx);
             }
             catch (OperationCanceledException)
             {
@@ -97,7 +98,7 @@ public sealed class DetailsHousekeepingHostedService<TDetail, TId>(
 
         jobs.Started(familyName);
 
-        Timestamp cutoff = new(DateTime.UtcNow.AddHours(-graceInHours));
+        Timestamp cutoff = new(timeProvider.GetUtcNow().UtcDateTime.AddHours(-graceInHours));
 
         IReadOnlyDictionary<ContextName, IReadOnlyDictionary<TId, DetailEntry<TDetail>>> entries =
             await details.GetEntries(ctx);
