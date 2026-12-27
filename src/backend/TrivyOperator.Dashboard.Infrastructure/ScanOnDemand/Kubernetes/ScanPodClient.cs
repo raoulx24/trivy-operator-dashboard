@@ -57,17 +57,19 @@ public sealed class ScanPodClient(
         {
             await GetClient().CoreV1.CreateNamespacedPodAsync(pod, Options.NamespaceName, cancellationToken: ctx);
         }
-        catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.Conflict)
+        catch (HttpOperationException ex) when (ex.Response.StatusCode == HttpStatusCode.Conflict &&
+                                                GetStatus(ex)?.Reason == "AlreadyExists")
         {
             // created before a restart; the same scan id means the same pod
             logger.LogInformation("Scan pod {podName} already exists", pod.Metadata.Name);
         }
         // 4xx: the request itself is refused (service account, quota, admission, ...), retrying does not help
-        // anything else (5xx, network, a busy API server, a token that has just expired) is thrown as is, so the caller
-        // can retry
+        // anything else (5xx, network, a busy API server, a token that has just expired, a conflict on the resource
+        // quota, which also is a 409) is thrown as is, so the caller can retry
         catch (HttpOperationException ex) when ((int)ex.Response.StatusCode is >= 400 and < 500 &&
                                                 ex.Response.StatusCode is not (HttpStatusCode.Unauthorized
                                                     or HttpStatusCode.RequestTimeout
+                                                    or HttpStatusCode.Conflict
                                                     or HttpStatusCode.TooManyRequests))
         {
             throw new ScanPodRejectedException(GetStatusMessage(ex), ex);
@@ -176,28 +178,28 @@ public sealed class ScanPodClient(
         return new ScanPodStatus(phase, pod.Status?.Reason, pod.Status?.Message, false);
     }
 
-    private static string GetStatusMessage(HttpOperationException ex)
+    private static string GetStatusMessage(HttpOperationException ex) =>
+        GetStatus(ex)?.Message is { } message && !string.IsNullOrWhiteSpace(message)
+            ? message : $"{(int)ex.Response.StatusCode} {ex.Response.ReasonPhrase}";
+
+    // null when the answer has no Status object
+    private static V1Status? GetStatus(HttpOperationException ex)
     {
         string? content = ex.Response.Content;
 
-        if (!string.IsNullOrWhiteSpace(content))
+        if (string.IsNullOrWhiteSpace(content))
         {
-            try
-            {
-                V1Status? status = KubernetesJson.Deserialize<V1Status>(content);
-
-                if (!string.IsNullOrWhiteSpace(status?.Message))
-                {
-                    return status.Message;
-                }
-            }
-            catch (Exception)
-            {
-                // not a Status object; fall back to the HTTP status
-            }
+            return null;
         }
 
-        return $"{(int)ex.Response.StatusCode} {ex.Response.ReasonPhrase}";
+        try
+        {
+            return KubernetesJson.Deserialize<V1Status>(content);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private k8s.Kubernetes GetClient() => kubernetesClientFactory.GetClient(contextProvider.GetDefaultContext());

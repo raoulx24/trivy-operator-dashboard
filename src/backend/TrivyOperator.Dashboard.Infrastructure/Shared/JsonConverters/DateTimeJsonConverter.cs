@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Shared.JsonConverters;
@@ -10,7 +11,7 @@ public sealed class DateTimeJsonConverter : JsonConverter<DateTime>
     public override bool HandleNull => true;
 
     public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
-        writer.WriteStringValue(value.ToString(Format));
+        writer.WriteStringValue(value.ToString(Format, CultureInfo.InvariantCulture));
 
     public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
         reader.TokenType switch

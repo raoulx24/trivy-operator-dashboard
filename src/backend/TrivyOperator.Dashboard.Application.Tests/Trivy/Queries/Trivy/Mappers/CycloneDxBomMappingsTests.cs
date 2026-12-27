@@ -67,6 +67,25 @@ public sealed class CycloneDxBomMappingsTests
         Assert.Null(bom.Components[2].LicensesJson);
     }
 
+    // the format takes one of the two
+    [Theory]
+    [InlineData("MIT", "MIT License", "MIT", null)]
+    [InlineData(null, "MIT License", null, "MIT License")]
+    public void License_has_an_id_or_a_name(string? id, string? name, string? expectedId, string? expectedName)
+    {
+        SbomReport report = TestReports.SbomReport(
+            components:
+            [
+                TestReports.Component("image"),
+                TestReports.Component("openssl", licenses: [License.FromIdOrName(id, name, null)!,]),
+            ]
+        );
+
+        CycloneDxLicense license = Assert.Single(report.ToCycloneDx().Components[0].LicensesJson!).License!;
+
+        Assert.Equal((expectedId, expectedName), (license.Id, license.Name));
+    }
+
     [Fact]
     public void Layer_of_a_component_is_written_as_trivy_writes_it()
     {
@@ -101,6 +120,12 @@ public sealed class CycloneDxBomMappingsTests
         );
         Assert.Equal(3, json.RootElement.GetProperty("components").GetArrayLength());
         Assert.False(json.RootElement.GetProperty("components")[2].TryGetProperty("licenses", out _));
+        // no empty package URL
+        Assert.Equal(
+            [true, true, false,],
+            json.RootElement.GetProperty("components").EnumerateArray().Select(x => x.TryGetProperty("purl", out _))
+        );
+        Assert.Equal(2, xml.Descendants(ns + "purl").Count());
     }
 
     private static string[] Properties(CycloneDxComponent component) =>

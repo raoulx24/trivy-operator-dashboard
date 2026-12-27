@@ -53,7 +53,7 @@ public sealed class ScanPodClientTests
     [Fact]
     public async Task Pod_that_already_exists_is_used()
     {
-        server.Answer = _ => (HttpStatusCode.Conflict, "{}");
+        server.Answer = _ => (HttpStatusCode.Conflict, """{ "kind": "Status", "reason": "AlreadyExists" }""");
 
         Assert.Equal(PodName, await Client().CreatePodAsync(Id, Image, Ctx));
     }
@@ -82,6 +82,15 @@ public sealed class ScanPodClientTests
     public async Task Failure_that_can_pass_is_no_refusal(HttpStatusCode status)
     {
         server.Answer = _ => (status, "{}");
+
+        await Assert.ThrowsAsync<HttpOperationException>(() => Client().CreatePodAsync(Id, Image, Ctx));
+    }
+
+    // the API server answers so when others change the resource quota at the same time; there is no pod
+    [Fact]
+    public async Task Conflict_on_the_quota_is_no_existing_pod()
+    {
+        server.Answer = _ => (HttpStatusCode.Conflict, """{ "kind": "Status", "reason": "Conflict" }""");
 
         await Assert.ThrowsAsync<HttpOperationException>(() => Client().CreatePodAsync(Id, Image, Ctx));
     }

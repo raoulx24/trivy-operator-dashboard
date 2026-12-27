@@ -50,6 +50,19 @@ public sealed class PersistenceMapperTests
         Assert.False(Stored(vulnerability.ToPersistenceModel()).ToDomain().FixedVersion?.IsValid ?? false);
     }
 
+    // the stored forms have no empty date
+    [Fact]
+    public void Missing_dates_are_still_missing()
+    {
+        Vulnerability vulnerability = TestReports.Vulnerability() with { Published = null, Modified = null, };
+
+        Vulnerability back = Stored(vulnerability.ToPersistenceModel()).ToDomain();
+        VulnerabilityDefinition definition = Stored(vulnerability.ToDefinition().ToPersistenceModel()).ToDomain();
+
+        Assert.Equal((null, null), (back.Published, back.Modified));
+        Assert.Equal((null, null), (definition.Published, definition.Modified));
+    }
+
     [Fact]
     public void Shared_details_of_a_vulnerability_come_back()
     {

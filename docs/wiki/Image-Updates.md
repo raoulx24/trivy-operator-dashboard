@@ -184,7 +184,7 @@ imageUpdates:
 
 - **Source** is `registry/path`; each segment is literal or `*` (exactly one segment); a last `**` matches the rest. The registry is literal.
 - **Target** is `registry/path`; `{1}`, `{2}`... are the source's wildcards in order.
-- If several entries match, the one with the most literal segments wins.
+- If several entries match, the one with the most literal segments wins; if they have as many, `*` wins over a last `**`.
 - Entries are **named**, so a values file can override or add one. An entry with empty `Source` and `Target` turns it off.
 - The registry lists and the credentials apply to the **target** registry.
 - A built-in entry, `elastic`, maps `docker.elastic.co/*/*` to `docker.io/elastic/{2}` (the Elastic registry is slow and huge, see [Internals](Image-Updates-Internals#slow-and-big-registries)). A repository Elastic does not publish on Docker Hub ends in a "not found" error: turn the entry off or override it for that one.

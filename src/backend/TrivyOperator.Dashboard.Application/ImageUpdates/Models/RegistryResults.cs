@@ -59,7 +59,8 @@ public sealed record IndexChildrenResult(
         new(status, new HashSet<Digest>(), errorMessage, retryAfter);
 }
 
-// all the tags of a repository (every page); Truncated when the tag cap was reached; Pages: the requests made
+// all the tags of a repository (every page); Truncated when the tag cap was reached or the next page was refused (it is
+// on another host); Pages: the requests made
 // the list is used once, to select the newer tags, and never kept
 public sealed record TagListResult(
     RegistryResultStatus Status,

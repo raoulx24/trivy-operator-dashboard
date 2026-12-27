@@ -118,9 +118,10 @@ public class CycloneDxComponent
     [JsonIgnore]
     public CycloneDxLicenses? LicensesXml { get; set; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("purl")]
     [XmlElement("purl")]
-    public string Purl { get; set; } = string.Empty;
+    public string? Purl { get; set; }
 
     [JsonPropertyName("properties")]
     [XmlArray("properties")]

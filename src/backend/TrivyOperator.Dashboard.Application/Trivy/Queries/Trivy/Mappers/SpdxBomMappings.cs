@@ -39,6 +39,16 @@ public static class SpdxBomMappings
             ],
             Relationships =
             [
+                // what the document is about: the image
+                .. report.Components.Where(component => component.Id == report.RootNodeBomRef)
+                    .Take(1)
+                    .Select(component => new SpdxRelationship
+                        {
+                            SpdxElementId = "SPDXRef-DOCUMENT",
+                            RelatedSpdxElement = $"SPDXRef-{component.Id.Value}",
+                            RelationshipType = "DESCRIBES",
+                        }
+                    ),
                 .. report.Components.Where(component => !component.DependsOnIds.IsDefaultOrEmpty)
                     .SelectMany(component => component.DependsOnIds.Select(dependencyId => new SpdxRelationship
                             {

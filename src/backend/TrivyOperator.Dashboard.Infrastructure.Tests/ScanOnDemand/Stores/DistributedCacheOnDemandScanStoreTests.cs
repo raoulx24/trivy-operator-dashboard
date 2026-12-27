@@ -272,6 +272,36 @@ public sealed class DistributedCacheOnDemandScanStoreTests(RedisFixture redis) :
         Assert.Null(await Store.GetResultAsync(ImageOne, Ctx));
     }
 
+    // whatever is left of the body
+    [Fact]
+    public async Task Cut_result_is_as_a_missing_one()
+    {
+        ICacheEntityCodec[] codecs =
+            [new MemoryPackCacheEntityCodec(), new BrotliMemoryPackCacheEntityCodec(), new JsonCacheEntityCodec(),];
+
+        foreach (ICacheEntityCodec codec in codecs)
+        {
+            DistributedCacheOnDemandScanStore store = CreateStore(codec);
+            await store.SaveResultAsync(
+                Result(ScanId.New()) with
+                {
+                    ExposedSecretReport = TestReports.ExposedSecretReport(secrets: TestReports.Secret()),
+                },
+                Ctx
+            );
+            RedisKey key = (await Dump()).Select(x => x.Split(' ')[0])
+                .First(x => x.StartsWith("sod:result") && x.EndsWith('}'));
+            byte[] body = (byte[])(await Db.HashGetAsync(key, "es:body"))!;
+
+            foreach (int length in new[] { 1, body.Length / 2, body.Length - 1, })
+            {
+                await Db.HashSetAsync(key, "es:body", body[..length]);
+
+                Assert.Null(await store.GetResultAsync(ImageOne, Ctx));
+            }
+        }
+    }
+
     // Redis expires the keys with the real clock
     private static Timestamp Now(int minutes = 0) => new(DateTime.UtcNow.AddMinutes(minutes));
 

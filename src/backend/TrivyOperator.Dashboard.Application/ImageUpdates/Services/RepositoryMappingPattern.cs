@@ -35,12 +35,15 @@ internal sealed partial class RepositoryMappingPattern
         this.targetPath = targetPath;
 
         int literals = sourceSegments.Count(static x => x is not AnySegment and not AnyRest);
-        Specificity = (literals * 10000) + Math.Min(9999, string.Join('/', sourceSegments).Length);
+        Specificity = (literals * 20000) +
+                      (sourceSegments[^1] == AnyRest ? 0 : 10000) +
+                      Math.Min(9999, string.Join('/', sourceSegments).Length);
     }
 
     public string Name { get; }
 
-    // the precedence when several entries match: the most literal segments, then the longest Source
+    // the precedence when several entries match: the most literal segments, then the ones without **, then the longest
+    // Source
     public int Specificity { get; }
 
     // false when Source or Target is unusable (error says why); the entry is then skipped

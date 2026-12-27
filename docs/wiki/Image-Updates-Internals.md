@@ -60,7 +60,7 @@ A tag is split into an optional `v` prefix, a numeric core and a literal suffix:
 
 Not versions: tags without a leading number (`latest`, `sha-abc`, `sha256-<hex>.sig`), tags whose **suffix contains "latest"** (`2019-latest`: it moves like `latest` does), tags with more than 8 numeric parts, and tags with a number too big for a 64-bit integer (a timestamp with nanoseconds). The core is greedy, so it takes **all** the leading numbers.
 
-Two tags are comparable only with the **same shape**: same prefix, same number of numeric parts, same suffix. Within the same shape, the comparison is by the numbers, left to right.
+Two tags are comparable only with the **same shape**: same prefix, same number of numeric parts, same suffix. A tag with a **single number** is also either a date (`20250108`) or not, and is compared only with its own kind, so `3` never gets `20250108` as a newer major. Within the same shape, the comparison is by the numbers, left to right.
 
 ### Levels
 
@@ -80,7 +80,7 @@ The suffix is split on `- . _ +`. If any segment is one of `alpha, beta, rc, pre
 
 ### The tag list
 
-Tags are read with `GET /v2/<repo>/tags/list?n=1000`, following the `Link: rel="next"` header (a next page on **another host** is not followed). The timeout is **per page**. Reading stops at `maxTagsPerRepository` and the list is marked **truncated**: if nothing newer was found in the part read, the state is **Incomplete**, not "none", because registries list tags in lexical order and newer ones may lie past the cut. If a refetch fails, the previous newer tags are kept and the error is added.
+Tags are read with `GET /v2/<repo>/tags/list?n=1000`, following the `Link: rel="next"` header (a next page on **another host** is not followed, and the list is then marked **truncated**). The timeout is **per page**. Reading stops at `maxTagsPerRepository` and the list is marked **truncated**: if nothing newer was found in the part read, the state is **Incomplete**, not "none", because registries list tags in lexical order and newer ones may lie past the cut. If a refetch fails, the previous newer tags are kept and the error is added.
 
 ## Pacing
 
@@ -112,7 +112,7 @@ Consequences:
 
 - **HTTPS only**, and the certificate must be trusted by the dashboard's trust store. The HTTP connection is renewed every 15 minutes (DNS changes).
 - **Authentication.** A request goes out with a cached bearer token if there is one. On a `401` the `WWW-Authenticate` challenge is answered **once**: *Bearer* gets a token from the realm (anonymous, or with the credential's username and password, or with an identity token through a refresh-token `POST`; the realm must be `https`); *Basic* uses the credential. Then the request is retried. A registry token from the credentials is used as is.
-- **Endpoints.** A repository mapping comes first (the most specific matching entry; a mapped repository is not mapped again), then a registry mapping (exact registry name, case insensitive, `index.docker.io` read as `docker.io`). Docker Hub is served by `registry-1.docker.io`.
+- **Endpoints.** A repository mapping comes first (the most specific matching entry: the most literal segments, then `*` before a last `**`; a mapped repository is not mapped again), then a registry mapping (exact registry name, case insensitive, `index.docker.io` read as `docker.io`). Docker Hub is served by `registry-1.docker.io`.
 - Credentials and tokens are never logged.
 
 ## Registries tested

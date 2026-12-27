@@ -139,7 +139,7 @@ public sealed class ImageUpdateResolverTests
         );
 
         Assert.Equal(NewerTagState.Available, info.NewerTagState);
-        Assert.Contains("truncated", info.ErrorMessage);
+        Assert.Contains("not complete", info.ErrorMessage);
     }
 
     // the oldest of the two checks: the row is only as fresh as that

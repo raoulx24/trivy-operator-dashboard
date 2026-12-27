@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace TrivyOperator.Dashboard.Infrastructure.Shared.JsonConverters;
@@ -13,7 +14,7 @@ public sealed class DateTimeNullableJsonConverter : JsonConverter<DateTime?>
     {
         if (value.HasValue)
         {
-            writer.WriteStringValue(value.Value.ToString(Format));
+            writer.WriteStringValue(value.Value.ToString(Format, CultureInfo.InvariantCulture));
         }
         else
         {

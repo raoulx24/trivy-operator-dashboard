@@ -169,6 +169,7 @@ public sealed class RegistryClient(
             {
                 List<string> tags = [];
                 string? url = firstUrl;
+                bool isNextRefused = false;
                 int pages = 0;
 
                 while (url is not null)
@@ -211,7 +212,7 @@ public sealed class RegistryClient(
                             }
                         }
 
-                        url = GetNextPageUrl(response, endpoint);
+                        (url, isNextRefused) = GetNextPageUrl(response, endpoint);
                     }
                     catch (OperationCanceledException) when (!callCtx.IsCancellationRequested)
                     {
@@ -226,7 +227,12 @@ public sealed class RegistryClient(
                     pages++;
                 }
 
-                return TagListResult.Ok(tags, false, pages);
+                if (isNextRefused)
+                {
+                    logger.LogDebug("Tag list of {endpoint} not complete, its next page was refused", endpoint);
+                }
+
+                return TagListResult.Ok(tags, isNextRefused, pages);
             },
             static message => TagListResult.Failed(RegistryResultStatus.Error, message),
             ctx,
@@ -462,11 +468,11 @@ public sealed class RegistryClient(
         (entry.Platform?.Os == UnknownPlatform && entry.Platform?.Architecture == UnknownPlatform);
 
     // Link: <url>; rel="next" - relative to the API host; a next page on another host is not followed
-    private static string? GetNextPageUrl(HttpResponseMessage response, RegistryEndpoint endpoint)
+    private static (string? Url, bool IsRefused) GetNextPageUrl(HttpResponseMessage response, RegistryEndpoint endpoint)
     {
         if (!response.Headers.TryGetValues("Link", out IEnumerable<string>? values))
         {
-            return null;
+            return (null, false);
         }
 
         foreach (string link in values.SelectMany(static x => x.Split(',')))
@@ -485,13 +491,13 @@ public sealed class RegistryClient(
                 next.Scheme != Uri.UriSchemeHttps ||
                 !string.Equals(next.Authority, baseUri.Authority, StringComparison.OrdinalIgnoreCase))
             {
-                return null;
+                return (null, true);
             }
 
-            return next.ToString();
+            return (next.ToString(), false);
         }
 
-        return null;
+        return (null, false);
     }
 
     private static (RegistryResultStatus Status, string Message, TimeSpan? RetryAfter) Failure(

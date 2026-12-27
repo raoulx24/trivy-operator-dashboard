@@ -196,6 +196,21 @@ public sealed class TagTimelineBuilderTests
         Assert.False(timeline.MixedRunning);
     }
 
+    // both hold the manifest that runs here, so both are as old as it is; the digests are in the other order
+    [Fact]
+    public void Index_rebuilt_for_another_platform_comes_after_the_old_one()
+    {
+        TagTimeline timeline = Timeline(
+            Running(One),
+            Lifetime(IndexOne, InRegistry(6, 9), One),
+            Lifetime(IndexTwo, InRegistry(2, 5), One),
+            Lifetime(One, InCluster(1, 9))
+        );
+
+        Assert.Equal([IndexTwo, IndexOne,], timeline.Builds.Select(x => x.Digest));
+        Assert.Equal([false, false,], timeline.Builds.Select(x => x.IsDrift));
+    }
+
     [Theory]
     [InlineData("latest", true)]
     [InlineData("1.0.0", false)]

@@ -65,6 +65,11 @@ public sealed class TagVersionTests
     [InlineData("1.29", "v1.29", false)]
     [InlineData("1.29-alpine", "1.29-debian", false)]
     [InlineData("1.29-alpine3.21", "1.29-alpine3.22", false)]
+    // a single number is a version or a date
+    [InlineData("3", "20250108", false)]
+    [InlineData("3", "12345678", true)]
+    [InlineData("20250108", "20260101", true)]
+    [InlineData("3.1", "20250108.1", true)]
     public void Shape_is_the_prefix_the_count_of_numbers_and_the_suffix(string one, string two, bool expected)
     {
         Assert.Equal(expected, Parse(one).HasSameShape(Parse(two)));

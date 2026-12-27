@@ -42,8 +42,7 @@ public static class ExposedSecretReportMappings
             filter.Count(4, report.SeverityCounters.UnknownCount),
             report.LastSeenAt.Value,
             [
-                .. report.Secrets.Select(static secret => secret.ToDto())
-                    .Where(x => filter.IncludesSeverity(x.SeverityId)),
+                .. report.Secrets.ToDetailDtos().Where(x => filter.IncludesSeverity(x.SeverityId)),
             ]
         );
     }
@@ -109,8 +108,32 @@ public static class ExposedSecretReportMappings
             report.SeverityCounters.LowCount,
             report.SeverityCounters.UnknownCount,
             report.LastSeenAt.Value,
-            [.. report.Secrets.Select(static secret => secret.ToDto()),]
+            report.Secrets.ToDetailDtos()
         );
+
+    // one rule can match several times in a file, and the matched text is masked, so it does not tell them apart: they
+    // share the MatchKey (the comparison counts them), and the Id of the next ones also has their number
+    private static IReadOnlyList<ExposedSecretReportDetailDto> ToDetailDtos(this IReadOnlyList<Secret> secrets)
+    {
+        Dictionary<string, int> counts = new(StringComparer.Ordinal);
+        List<ExposedSecretReportDetailDto> details = new(secrets.Count);
+
+        foreach (Secret secret in secrets)
+        {
+            ExposedSecretReportDetailDto detail = secret.ToDto();
+            int previous = counts.GetValueOrDefault(detail.MatchKey);
+
+            counts[detail.MatchKey] = previous + 1;
+            details.Add(
+                previous == 0 ? detail : detail with
+                {
+                    Id = DeterministicId.Create(detail.MatchKey, previous).ToString(),
+                }
+            );
+        }
+
+        return details;
+    }
 
     private static ExposedSecretReportDetailDto ToDto(this Secret secret)
     {

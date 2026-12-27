@@ -142,7 +142,10 @@ public static class ImageUpdateResolver
 
         if (tagList?.Truncated == true)
         {
-            errors.Add("The tag list was truncated (MaxTagsPerRepository); newer tags may be missing.");
+            errors.Add(
+                "The tag list is not complete (MaxTagsPerRepository was reached, or the next page is on another " +
+                "host); newer tags may be missing."
+            );
         }
 
         return (fetch.State, fetch.Tags, fetch.FetchedAt);

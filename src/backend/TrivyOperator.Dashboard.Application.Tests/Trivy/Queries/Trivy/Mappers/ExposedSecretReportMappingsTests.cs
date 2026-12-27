@@ -48,6 +48,31 @@ public sealed class ExposedSecretReportMappingsTests
         Assert.Single(dto.Resources);
     }
 
+    // the id is the key of the row in the table, the match key the one of the comparison
+    [Fact]
+    public void Matches_of_one_rule_in_a_file_have_their_own_ids()
+    {
+        ExposedSecretReport report = TestReports.ExposedSecretReport(
+            secrets:
+            [
+                TestReports.Secret("token"), TestReports.Secret("other", Severities.Low), TestReports.Secret("token"),
+                TestReports.Secret("token"),
+            ]
+        );
+
+        IReadOnlyList<ExposedSecretReportDetailDto> details = report.ToDto().Details;
+
+        Assert.Equal(4, details.Select(x => x.Id).Distinct().Count());
+        Assert.Equal(2, details.Select(x => x.MatchKey).Distinct().Count());
+        // the same after a refresh, for another severity filter and for each workload
+        Assert.Equal(details, report.ToDto().Details);
+        Assert.Equal(
+            details.Where(x => x.RuleId == "token"),
+            report.ToDto(TrivyReportFilter.Create(null, "3").Payload).Details
+        );
+        Assert.Equal(details, Assert.Single(report.ToDtos()).Details);
+    }
+
     [Fact]
     public void Export_has_a_row_for_each_workload_and_secret()
     {

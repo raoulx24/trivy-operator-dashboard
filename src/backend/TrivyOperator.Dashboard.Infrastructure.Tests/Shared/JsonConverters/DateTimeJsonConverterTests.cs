@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Infrastructure.Shared.JsonConverters;
 
@@ -23,6 +24,26 @@ public sealed class DateTimeJsonConverterTests
         Assert.Equal(Moment, JsonSerializer.Deserialize<DateTime>(json, Options));
         Assert.Equal(Moment, JsonSerializer.Deserialize<DateTime?>(json, Options));
         Assert.Equal(DateTimeKind.Utc, JsonSerializer.Deserialize<DateTime>(json, Options).Kind);
+    }
+
+    // another separator in the time, another calendar
+    [Theory]
+    [InlineData("fi-FI")]
+    [InlineData("th-TH")]
+    public void Culture_of_the_server_does_not_matter(string culture)
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+
+            Date_is_written_and_read_back();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     // an empty or wrong date in one report must not stop the others

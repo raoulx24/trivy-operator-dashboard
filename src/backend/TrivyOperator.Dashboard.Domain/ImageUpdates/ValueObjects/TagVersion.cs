@@ -7,7 +7,8 @@ namespace TrivyOperator.Dashboard.Domain.ImageUpdates.ValueObjects;
 // "1.29-alpine3.22-perl" -> ("", [1, 29], "-alpine3.22-perl"), "v2.0.1" -> ("v", [2, 0, 1], "")
 // tags without a leading numeric core (latest, sha-abc, sha256-<hex>.sig) are not versions; neither are the ones
 // whose suffix contains "latest" (2019-latest): they move like latest does
-// two versions are comparable only when they have the same shape: same prefix, same number of components, same suffix
+// two versions are comparable only when they have the same shape: same prefix, same number of components, same suffix;
+// with one component also both a date or both not (3 and 20250108 can be in one repository, e.g. alpine)
 public readonly partial record struct TagVersion
 {
     private const int MaxComponents = 8;
@@ -35,6 +36,16 @@ public readonly partial record struct TagVersion
         !string.IsNullOrEmpty(Suffix) &&
         Suffix.Split(SuffixSeparators, StringSplitOptions.RemoveEmptyEntries)
             .Any(static x => PreReleaseRegex().IsMatch(x));
+
+    // a single number that reads as yyyyMMdd
+    private bool IsDate => Components.Count == 1 &&
+                           DateTime.TryParseExact(
+                               Components[0].ToString(CultureInfo.InvariantCulture),
+                               "yyyyMMdd",
+                               CultureInfo.InvariantCulture,
+                               DateTimeStyles.None,
+                               out _
+                           );
 
     // equality by the tag text (Components is a list, so the generated equality would compare references)
     public bool Equals(TagVersion other) => string.Equals(Tag, other.Tag, StringComparison.Ordinal);
@@ -86,7 +97,10 @@ public readonly partial record struct TagVersion
     }
 
     public bool HasSameShape(TagVersion other) =>
-        Prefix == other.Prefix && Components.Count == other.Components.Count && Suffix == other.Suffix;
+        Prefix == other.Prefix &&
+        Components.Count == other.Components.Count &&
+        Suffix == other.Suffix &&
+        IsDate == other.IsDate;
 
     // by components, left to right; meaningful only for versions with the same shape
     public int CompareTo(TagVersion other)

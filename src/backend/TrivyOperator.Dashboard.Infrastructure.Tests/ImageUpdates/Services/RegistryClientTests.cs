@@ -281,6 +281,8 @@ public sealed class RegistryClientTests
 
         Assert.Equal(["1.0",], result.Tags);
         Assert.Single(registry.Requests);
+        // newer tags can be missing
+        Assert.True(result.Truncated);
     }
 
     [Fact]

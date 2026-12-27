@@ -67,7 +67,7 @@ public static class CycloneDxBomMappings
         Version = component.Version.Value,
         Type = component.Type.Value,
         BomRef = component.Id.Value,
-        Purl = component.Purl?.Value ?? string.Empty,
+        Purl = component.Purl is { IsValid: true, } purl ? purl.Value : null,
         Supplier = component.Supplier is null ? null : new CycloneDxSupplier
         {
             Name = component.Supplier.Name,
@@ -89,6 +89,7 @@ public static class CycloneDxBomMappings
 
     // CycloneDX allows several licenses or one expression, not a mix: with any expression in the component, all of
     // them go into one expression (see ToSpdxExpression); null (omitted) when the component has no license
+    // a license has an id or a name, not both; the id says more
     private static CycloneDxLicenses? ToCycloneDxLicenses(IReadOnlyList<License> licenses)
     {
         if (licenses.Count == 0)
@@ -111,7 +112,7 @@ public static class CycloneDxBomMappings
                 .. licenses.Select(static x => new CycloneDxLicense
                     {
                         Id = x.Id,
-                        Name = x.Name,
+                        Name = x.Id is null ? x.Name : null,
                         Url = x.Url?.ToString(),
                     }
                 ),

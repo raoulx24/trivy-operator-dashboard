@@ -92,6 +92,12 @@ public static class TrivySharedMappingExtensions
         throw new InvalidOperationException("None of the provided timestamps were set.");
     }
 
+    // DateTime.MinValue is how a missing date is read (an empty text in the report) and stored
+    internal static Timestamp? ToOptionalTimestamp(this DateTime value) =>
+        value == DateTime.MinValue ? null : new Timestamp(value);
+
+    internal static Timestamp? ToOptionalTimestamp(this DateTime? value) => value?.ToOptionalTimestamp();
+
     public static bool IsOtherNewer<TSelf, TId>(ITrivyReport<TSelf, TId>? other, Timestamp currentLastSeen)
         where TSelf : ITrivyReport<TSelf, TId> => other?.LastSeenAt > currentLastSeen;
 

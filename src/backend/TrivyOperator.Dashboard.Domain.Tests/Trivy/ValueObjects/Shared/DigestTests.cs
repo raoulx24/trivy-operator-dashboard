@@ -19,6 +19,10 @@ public sealed class DigestTests
     }
 
     [Fact]
+    public void All_missing_digests_are_equal() =>
+        Assert.Single(new HashSet<Digest> { default, new(), new(null), new(" "), new("N/A"), });
+
+    [Fact]
     public void Real_digest_is_valid()
     {
         Digest digest = new(" SHA256:ABC ");

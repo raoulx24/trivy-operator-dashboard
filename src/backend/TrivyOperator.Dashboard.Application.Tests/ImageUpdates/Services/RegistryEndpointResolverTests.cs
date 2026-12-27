@@ -93,6 +93,20 @@ public sealed class RegistryEndpointResolverTests
         Assert.Equal(expected, Resolve(image).ToString());
     }
 
+    // as many literal segments, but * is exactly one segment
+    [Theory]
+    [InlineData("mirror.example.com/a/b", "quay.io/one/b")]
+    [InlineData("mirror.example.com/a/b/c", "quay.io/rest/b/c")]
+    public void One_segment_is_more_specific_than_the_rest(string image, string expected)
+    {
+        UseRepositoryMappings(
+            "mirror.example.com/a/** -> quay.io/rest/{1}",
+            "mirror.example.com/a/* -> quay.io/one/{1}"
+        );
+
+        Assert.Equal(expected, Resolve(image).ToString());
+    }
+
     [Theory]
     [InlineData("mirror.example.com -> quay.io/a")]
     [InlineData("mirror.example.com/** -> quay.io")]

@@ -14,6 +14,8 @@ public sealed class NewerTagSelectorTests
     // fewer numbers, fewer levels
     [InlineData("1.29", "1.30 2.0 1.28", null, "1.30", "2.0")]
     [InlineData("20251101", "20251201 20260101 20250101", null, null, "20260101")]
+    [InlineData("3", "4 20250108", null, null, "4")]
+    [InlineData("20250108", "20260101 99999999", null, null, "20260101")]
     // the fourth number is a patch too
     [InlineData("1.2.3.4", "1.2.3.5 1.2.4.0", "1.2.4.0", null, null)]
     public void Newest_tag_of_each_level_is_picked(

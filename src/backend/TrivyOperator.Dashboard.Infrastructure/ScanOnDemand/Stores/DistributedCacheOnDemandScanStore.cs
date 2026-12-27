@@ -1,3 +1,4 @@
+using MemoryPack;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using System.Globalization;
@@ -232,7 +233,8 @@ public sealed class DistributedCacheOnDemandScanStore(
                     return ReadResult(digest, fields);
                 }
                 catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException
-                                               or ArgumentException)
+                                               or ArgumentException or InvalidDataException
+                                               or MemoryPackSerializationException)
                 {
                     logger.LogError(ex, "Scan result in key {distributedCacheKey} could not be read", key.ToString());
                     return null;

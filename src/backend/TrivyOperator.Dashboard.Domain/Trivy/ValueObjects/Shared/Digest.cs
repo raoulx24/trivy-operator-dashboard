@@ -10,7 +10,10 @@ public readonly record struct Digest
 
     public Digest(string? value)
     {
-        Value = string.IsNullOrWhiteSpace(value) ? Sentinel : value.Trim().ToLowerInvariant();
+        string text = (value ?? string.Empty).Trim().ToLowerInvariant();
+
+        // a missing one keeps no text, so it equals default and new Digest()
+        Value = text is "" or Sentinel ? null! : text;
     }
 
     public string Value => field ?? Sentinel;

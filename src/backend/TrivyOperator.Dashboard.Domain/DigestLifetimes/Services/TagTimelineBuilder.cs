@@ -15,6 +15,8 @@ namespace TrivyOperator.Dashboard.Domain.DigestLifetimes.Services;
 // - every other cluster digest of the tag is a build of its own (seen only in the cluster: registry not checked, or
 //   the build is older than the registry data)
 // no window here: the caller filters; ordered by tag
+// the builds are in the order of their first moment; when it is the same (an index rebuilt for another platform has
+// the cluster digests of the old one), in the order the registry had them
 public static class TagTimelineBuilder
 {
     public static IReadOnlyList<TagTimeline> Build(
@@ -91,6 +93,7 @@ public static class TagTimelineBuilder
 
         foreach (TagBuild build in drafts.Select(x => ToBuild(x, cluster, running))
                      .OrderBy(static x => x.FirstSeenAt)
+                     .ThenBy(static x => x.RegistryFirstSeenAt)
                      .ThenBy(static x => x.Digest.Value, StringComparer.Ordinal))
         {
             bool isDrift = builds.Count > 0 &&

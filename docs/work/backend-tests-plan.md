@@ -151,7 +151,7 @@ If Claude writes them, the writing itself is about 8 minutes for P0 and 24 minut
 Done: 176 cases; more than planned, because each row of a table counts as one. Notes:
 
 - `ReportMergeTests` covers the merge of all 20 report types (slim forms included) and compares whole reports, so a new field that a merge forgets is found, if the test gives it a different value in each report.
-- Not covered on purpose, because of open findings: which of two scans of the same moment wins (8.4), a date next to a version (8.19), the order of two indexes that share a manifest (8.20).
+- Not covered on purpose, because of an open finding: which of two scans of the same moment wins (8.4).
 
 ### 5.2 Application (done)
 
@@ -182,7 +182,6 @@ Done: 320 cases; more than planned, because each row of a table counts as one. N
 - **No app code changed.** The two hosted services did not need `TimeProvider`: the tests drive them one run at a time and use stored moments in the past.
 - The home services share one small made-up cluster, `Home/TestCluster`. Its content is in a table at the top of the file, and the totals in the tests are worked out by hand from it.
 - The home services read the clock themselves, so a run that crosses midnight UTC could fail once. Accepted: the tests take about a second.
-- Not covered on purpose, because of open findings: `a/*` against `a/**` (8.21), two matches of one secret rule in a file (8.23), a licence with both id and name (8.24).
 
 ### 5.3 Infrastructure (done)
 
@@ -211,7 +210,7 @@ Done: 265 cases; more than planned, because each row of a table counts as one. N
 - The answers of the enrichment sources are written by hand in the shape of the real ones, shortened. They are not recorded answers.
 - `DistributedCacheOnDemandScanStore` has no queue, so there is no queue order to test. Its tests need Redis, like those of 4.3.
 - Not covered: in `InMemoryDetailRepository`, the refresh of the "touched" moment of an unchanged detail (it needs a wait of at least one second).
-- Not covered on purpose, because of open findings: missing dates (8.31), a cut scan result (8.32), a repeated `bom-ref` (8.33), dates with another culture (8.34).
+- Not covered on purpose, because of an open finding: a repeated `bom-ref` (8.33).
 
 ## 6. P2 (done)
 
@@ -269,8 +268,8 @@ Decide on the open ones before their tests are written, so the tests do not reco
 4. **Two reports with the same digest and the same moment.** The cache takes the header and counters from the new one, but keeps the details of the old one. Probably harmless.
 5. **Closed, by design: `WatchersReadinessHealthCheck` always returns healthy.** Until the reports are loaded, the pages show empty lists. The TODO in the class can go.
 6. **`Severity` has two opposite orders.** `CompareTo` puts Critical first, while `>` says Critical is greater. Useful for sorting, easy to misuse. By design?
-7. `DistributedCacheVulnerabilityReportsHistoryStore` has a large commented-out block (`ComputeVulnerabilitiesHash`): delete it?
-8. **`new Digest()` and `new Digest(null)` are not equal**, although both read `n/a`: the first keeps an empty field, the second stores the text. Found by a test. No effect today: the only `new Digest()` in the code is read for its text. Value objects that declare a constructor without parameters avoid it, except for `default`. Small fix: give `Digest` one too.
+7. **Fixed:** the commented-out block (`ComputeVulnerabilitiesHash`) in `DistributedCacheVulnerabilityReportsHistoryStore` is deleted.
+8. **Fixed: `new Digest()` and `new Digest(null)` were not equal.** A missing digest keeps no text now, so all its forms are equal, `default` too.
 9. **Fixed, security: some registry deny patterns never matched, without a warning.** It concerned `RegistryDenyList` of the scans on demand and of the image updates. Now:
    - all addresses of Docker Hub (`index.docker.io`, `registry-1.docker.io`, `registry.hub.docker.com`, also with `:443`) are read as `docker.io`, in the images, the patterns, the mappings and the credentials; `*.docker.io` stands for Docker Hub too.
    - a wildcard with a port (`*.example.com:5000`) works.
@@ -278,33 +277,33 @@ Decide on the open ones before their tests are written, so the tests do not reco
 10. **Open, probably harmless: two snapshots of one digest at the same moment.** `SnapshotTimeline` treats the other one neither as previous nor as next, so both get their deltas against the one before them. It needs two reports of the same digest with different CVEs and the same timestamp.
 11. **Fixed: one report that cannot be mapped blocked its whole type.** The watcher listed everything again, forever. Now `KubernetesEventPublisher` publishes such an object as `Skipped`, like a malformed one, with a warning in the log. Known limit, the same as for malformed objects: if the last change of a report cannot be mapped, its previous version stays, also after a deletion, until the next full list.
 12. **Fixed, security, small: a sign-out could be undone.** `InMemoryTicketStore.RenewAsync` now renews only a session that still exists. Tested with the real cookie handler too: signing in again with the cookie of a session that is gone still works.
-13. **Open, small: a refused next page of tags looks like a complete list.** The next page on another host is not followed, as it should be, but the result is `Ok` and not `Truncated`, so newer tags can be missing without a sign. Read in the code, not tested.
+13. **Fixed: a refused next page of tags looked like a complete list.** The list is now `Truncated`, so the image shows **Incomplete** when nothing newer was found, and the message names this reason too.
 14. **Fixed: the history could miss a namespace.** An older report of a known snapshot, from another namespace, now adds its namespace; nothing else of the snapshot changes.
 15. **Fixed: one unreadable 1.9 history entry stopped the app from starting.** Such an entry is now left out, with an error in the log, and its key is kept; the kept keys are listed in the set `vr:migration:unreadable`, so they also survive an interrupted migration. If the same snapshot can be read in another namespace, that copy is used. Not tried on real 1.9 data.
 16. **Fixed: a snapshot deleted while it was updated stayed broken.** The update is now one transaction that needs the snapshot to be still there; otherwise the whole snapshot is written again. An entry without `firstSeenAt`, left by an earlier version, is written again completely by the next report of the same CVEs. One that never gets such a report stays in Redis, unused.
 17. **Fixed: a fixed version change could be stored twice.** A change equal to the last stored one is not added again. Doubles that are already stored stay.
 18. **Fixed: exposed secrets and SBOM could show an old tag.** After a rollout to another tag of the same digest, the report that arrives last now gives the tag, as `VulnerabilityReport` already did.
-19. **Open, small: a date can be offered as a newer major version.** A tag with one number is compared with any other such tag, so `3` gets `20250108` as its newer major, if the repository has both kinds (as `alpine` does). Reproduced on `NewerTagSelector`; not checked against the registry. Proposal: for tags with one number, compare only numbers of the same kind (8 digits that are a date, or not).
-20. **Open, small: an index rebuilt for another platform gets a wrong first moment.** Both indexes hold the manifest that runs here, so both get its first cluster moment as `FirstSeenAt`, and with equal moments their order is the one of the digest text: the newer build can be listed before the older one. Reproduced on `TagTimelineBuilder`. No false drift, and the registry moments are right. Proposal: order such builds by `RegistryFirstSeenAt`.
-21. **Open, small: `a/**` wins over `a/*` in the repository mappings.** The option and the wiki (`Image-Updates-Internals.md`) promise the most specific mapping. With the same number of literal segments the longer source text wins, and `**` is longer than `*`. Reproduced on `RegistryEndpointResolver`. Proposal: at equal literals, `*` before `**`.
+19. **Fixed: a date could be offered as a newer major version.** A tag with one number is compared only with its own kind: dates (`yyyyMMdd`) with dates, other numbers with other numbers. Tags with more numbers are compared as before (`3.1` with `20250108.1`).
+20. **Fixed: an index rebuilt for another platform could be listed before the old one.** Builds with the same first moment are now in the order the registry had them. `FirstSeenAt` itself is unchanged: both still have the first cluster moment of the manifest they share.
+21. **Fixed: `a/**` won over `a/*` in the repository mappings.** With the same number of literal segments, a source without `**` now comes first.
 22. **Fixed: the image overview could show the tag of another namespace.** Name, tag and registry now come from the newest workload in the namespace filter. The exposed secrets widget of the home page and the SPDX export took the first workload too, and are fixed the same way. `ActiveVulnerabilityTableBuilder` now takes the newest workload, but of the whole cluster: its table is shared by all the filters, so with a namespace filter the home widgets that use it can still show the tag of another namespace.
-23. **Open, small: two matches of one secret rule in the same file get the same id** (`Id` and `MatchKey` of the detail). Reproduced on the mapping. The effect in the pages was not checked. Proposal: add the matched text to the id.
-24. **Open, small: details of the SBOM exports.** A CycloneDX licence is written with both `id` and `name` when the report has both, and the schema allows one of them; a component without a package URL gets `"purl": ""`; the SPDX file has no `DESCRIBES` relationship. All three seen in the output, but the files were not run through a validator, which would be the next step.
+23. **Fixed: two matches of one secret rule in the same file had the same id.** From the second match on, the `Id` also has its number. The `MatchKey` stays the same on purpose: the comparison page counts the rows that share it. The matched text could not be used, because it is masked.
+24. **Fixed: details of the SBOM exports.** A CycloneDX licence has the id, or the name when there is no id; a component without a package URL has no `purl`; the SPDX file says that it `DESCRIBES` the image. Still open: the files were not run through a validator.
 25. **Fixed: the first moment of a digest was not moved back.** `DigestLifetimeCollector` keeps the first and the last moment it wrote, and skips only the reports between them.
 26. **Fixed with 9: a registry mapping to `index.docker.io/prefix` was not read as Docker Hub.**
 27. **By design? A package search never looks into cluster-scoped images** (nodes), and does not say so. Read in the code, not tested.
 28. **Fixed: a compliance result without its control stopped all compliance reports.** The control is now made from the result itself (id, name, severity; no description or checks), and if the specification has the same id twice, the first one is used.
 29. **Fixed: an empty pod template file stopped the app at startup.** It is now an invalid template, which turns the scans on demand off with the reason.
 30. **Fixed: a busy API server made a scan fail.** 401, 408 and 429 are now tried again at the next step, as the errors of the server, until the scan is older than `ScanTimeoutSeconds` (900). So a token that stays wrong fails the scan only then.
-31. **Open, small: a missing published or modified date becomes 0001-01-01.** The mapping uses `DateTime.MinValue`, and the DTO, whose field is optional, passes it on. Read in the code; how the pages show it was not checked.
-32. **Open, small: a damaged scan result gives an error instead of "not found".** `DistributedCacheOnDemandScanStore.GetResultAsync` does not catch `MemoryPackSerializationException`, which is what a cut body gives. Other damage is caught. The exception of the codec is reproduced.
+31. **Fixed: a missing published or modified date became 0001-01-01.** It is now missing in the API too. The stored form and the stored hashes did not change, and old data is read the same way.
+32. **Fixed: a damaged scan result gave an error instead of "not found".** A cut body is now caught, for each codec.
 33. **Open, minor: two components with the same `bom-ref` get the same id.** CycloneDX does not allow it, so only a wrong SBOM has it. Reproduced.
-34. **Open, minor: dates in the API follow the culture of the server.** `DateTimeJsonConverter` writes without `InvariantCulture`: with Finnish the time is `12.30.05`, with Thai the year is 2569. The cultures are reproduced; the container image sets none, so this should matter only on a computer with such a setting. Related to 2.
+34. **Fixed: dates in the API followed the culture of the server.** Both converters write with `InvariantCulture`.
 35. **Fixed: with several contexts, the liveness check could not be created.** With `Kubernetes:UseDefaultContext=false` the watcher states were not registered, but `WatchersLivenessHealthCheck` needs them, so `/healthz/live`, the liveness probe of the Helm chart and of the static manifest, would fail and Kubernetes would restart the pod again and again (the restart was not tried in a cluster). Now the states and their options are registered in every mode; without watchers they are empty and the check answers healthy. `ApplicationTests` checks it.
 36. **Fixed: two clean-ups did not wait until the reports are loaded.** The fixed version history housekeeping and the digest lifetime retention could delete entries whose images still run, for example when the API server was not reachable after more than three days off. Now both skip the run, and say so in the data health, unless every watcher of the vulnerability reports is Green; the fixed versions also wait for the cluster vulnerability reports, if these are enabled. The rule is the one of the history retention, now shared (`WatcherStateCacheExtensions.AreAllGreen`). Known limits: a watcher that stays Red (one namespace without rights is enough) stops these clean-ups until it is repaired; and while the watcher of one namespace is started again, that namespace has no state for a moment, so the others alone decide.
 37. **Fixed: `History:Retention:KeepLast` 1 stopped the history retention without a sign.** With the history enabled, `KeepLast` under 2 or `KeepDays` under 1 now stops the start of the app, with the name of the setting. They are not corrected silently: a `KeepDays` of 0 read as 1 would delete almost the whole history. The policy is also built inside the `try`, so a wrong one would be a failed run in the data health.
 38. **Fixed: an interval of 0 minutes ran a job only once, and a negative one stopped the start.** The history retention now runs at most every minute, as the other jobs. The check for a new release uses its default (360) for a value under 1: every minute would use up the 60 anonymous requests that GitHub allows in an hour.
-39. **Open, small: every 409 at the creation of a scan pod is read as "the pod already exists".** Kubernetes also answers 409 for a conflict on the resource quota, and then there is no pod, so the scan fails at the next step with "The scan pod no longer exists". Read in the code, not reproduced. Proposal: accept only the reason `AlreadyExists`, and try the others again.
+39. **Fixed: every 409 at the creation of a scan pod was read as "the pod already exists".** Only the reason `AlreadyExists` is; any other conflict, such as one on the resource quota, is tried again like the errors of 30. The conflict itself was not reproduced in a cluster.
 
 ## 9. Order of work
 
@@ -334,7 +333,7 @@ No coverage target at first. Later, one for `Domain` alone would make sense; one
 3. `TimeProvider` added class by class, as proposed? Done so for two classes in slice 2, one in slice 6 and five in slice 7, to be reviewed.
 4. ~~In CI, does a failing test block the image build~~: no, the tests are in a separate workflow.
 5. The minimum before 2.0.0: slices 0 to 3?
-6. The open findings of section 8 (4, 6 to 8, 10, 13, 19 to 21, 23, 24, 27, 31 to 34, 39): fix, or by design?
+6. The open findings of section 8 (4, 6, 10, 27, 33): fix, or by design?
 
 ## Sources
 

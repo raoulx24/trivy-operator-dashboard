@@ -48,11 +48,11 @@ public sealed class SpdxBomMappingsTests
         string[] ids = [.. bom.Packages.Select(x => x.SPDXID),];
 
         Assert.All(ids, x => Assert.Matches("^SPDXRef-[A-Za-z0-9.-]+$", x));
-        SpdxRelationship relationship = Assert.Single(bom.Relationships);
         Assert.Equal(
-            (ids[0], "DEPENDS_ON", ids[1]),
-            (relationship.SpdxElementId, relationship.RelationshipType, relationship.RelatedSpdxElement)
+            [("SPDXRef-DOCUMENT", "DESCRIBES", ids[0]), (ids[0], "DEPENDS_ON", ids[1]),],
+            bom.Relationships.Select(x => (x.SpdxElementId, x.RelationshipType, x.RelatedSpdxElement))
         );
+        Assert.Equal("SPDXRef-DOCUMENT", bom.SPDXID);
     }
 
     [Fact]
