@@ -109,7 +109,7 @@ Everything above is the *resident* data. A few things are loaded **on request** 
 
 *Idle* means "not read for N minutes" (this frees memory of what nobody uses); *max age* counts from the first read after a clear, even while in use (this bounds how old the data can get). The timer runs only while the cache is in use.
 
-> **A setting that does nothing.** The chart's `inMemoryCache.expireInMinutes` is passed as `INMEMORYCACHE__EXPIREINMINUTES`, but the application reads only the four slices above (`InMemoryCache:Namespaces:ExpireInMinutes`, and so on). The options class has no flat property, so the chart value binds to nothing and is **ineffective**. To change a slice, use `extraEnvValues` (for example `INMEMORYCACHE__NAMESPACES__EXPIREINMINUTES`, the standard .NET binding). Worth a fix in the chart.
+> The chart has no value for these. To change a slice, use `extraEnvValues` (for example `INMEMORYCACHE__NAMESPACES__EXPIREINMINUTES`, the standard .NET binding).
 
 The other caches of the app are separate and are explained where they belong: the CVE enrichment and end-of-life data ([CVE Enrichment](CVE-Enrichment-and-End-of-Life#how-it-runs)), the History snapshots in Valkey/Redis ([History Internals](History-Internals)), the scan results ([Scan On Demand Internals](Scan-On-Demand-Internals)).
 

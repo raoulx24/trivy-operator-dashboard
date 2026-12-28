@@ -463,6 +463,11 @@ export class TrivyTableComponent<TData> implements OnInit {
     );
   }
 
+  // to the first row, for a host that shows other data in the same table: the scroller keeps its position when its rows change
+  scrollToTop() {
+    this.trivyTable?.scrollTo({ top: 0 });
+  }
+
   protected onOverlayToggle() {
     this.overlayVisible.update((value) => !value);
   }

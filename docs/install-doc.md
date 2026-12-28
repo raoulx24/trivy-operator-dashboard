@@ -51,7 +51,7 @@ In Helm values file, the following sections are app related
 | key name                        | description |
 | --------------------------------|-------------|
 | kubeConfigFileName              | name of the custom kubeconfig file |
-| kubeConfigPath                  | full path for the kubeconfig file. it should not be changed |
+| kubeConfigPath                  | folder where the secret with the kubeconfig is mounted, e.g. `/opt/tod/kube` |
 | kubeConfigSecretName            | the secret that holds the kubeconfig content | 
 | namespaceList                   | comma-separated list of namespaces. Providing this disables the namespaces watcher |
 | useDefaultContext               | if `true`, only the default context is used and watchers are enabled. <br>if `false`, all contexts are used, but watchers are disabled
@@ -265,7 +265,6 @@ The other keys (`processingIntervalInSeconds`, `requestTimeoutInSeconds`, `subje
 | --------------------------------|-------------|
 | digestLifetimes                 | `retentionInDays` and `retentionRunIntervalInMinutes` of the digest bookkeeping |
 | queues.capacity                 | capacity of the internal queues |
-| inMemoryCache.expireInMinutes   | expiry of the in-memory cache |
 | fileExport.tempFolder           | temp folder for exported files. Empty: the default |
 
 > **Note: outbound calls**  

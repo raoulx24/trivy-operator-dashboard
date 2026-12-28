@@ -87,7 +87,7 @@ What the colours mean: [Watchers, Alerts and Settings](Watchers-Alerts-and-Setti
 
 | Question | If yes | If no |
 |---|---|---|
-| Do I want **history** (and Scan On Demand)? | Keep `history.enabled: true`. Use the bundled Valkey sidecar (recommended), or point `history.distributedCache.connectionString` to your own Valkey or Redis | `history.enabled: false`. You lose History, Scan On Demand and the Home widgets that need them |
+| Do I want **history** (and Scan On Demand)? | Keep `history.enabled: true`. Use the bundled Valkey sidecar (recommended), or point `history.distributedCache.connectionString` to your own Valkey or Redis | `history.enabled: false`. You lose History and the Home widgets that need it; Scan On Demand, if on, still gets the sidecar |
 | Do I want a **sign-in**? | See [Authentication](Authentication); it also needs `publicBaseUrl` and `forwardedHeaders` | The dashboard is open to anyone who can reach it. Keep it internal, or put a proxy in front |
 | Do I need **all namespaces**? | Default. Needs `watch` on namespaces | Set `kubernetes.namespaceList` (include only those) or `kubernetes.excludedNamespaceList` (ignore those) |
 | Do I need **all report kinds**? | Default | Switch kinds off under `enabledTrivyReports`; they are then not watched at all |
@@ -166,7 +166,7 @@ By default the dashboard uses the pod's own service account. You can give it a k
 kubectl create secret generic <kubeConfigSecretName> --from-file=<kubeConfigFileName>=path/to/file
 ```
 
-then set `kubernetes.kubeConfigSecretName`, `kubeConfigFileName` and `kubeConfigPath`.
+then set `kubernetes.kubeConfigSecretName`, `kubeConfigFileName` and `kubeConfigPath` (the folder where the secret is mounted, for example `/opt/tod/kube`).
 
 - **Every context in the file must really work**: authentication plugins (kubelogin, aws-iam-authenticator, gcloud, OIDC, Vault...), reachable clusters, RBAC, valid certificates, unexpired tokens.
 - `kubeConfigFileName` must be the key in the secret. A mismatch **blocks the pod from starting**.

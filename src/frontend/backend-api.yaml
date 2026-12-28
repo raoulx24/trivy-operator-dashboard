@@ -4732,6 +4732,7 @@ components:
           readOnly: true
         purl:
           type: string
+          nullable: true
         properties:
           type: array
           items:

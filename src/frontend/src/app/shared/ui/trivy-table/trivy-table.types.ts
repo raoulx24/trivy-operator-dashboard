@@ -125,6 +125,8 @@ export interface TrivyTableExpandRowData<TData> {
     label: string;
     class?: string;
     buttonLink?: string;
+    // an icon-only button, instead of buttonLink
+    buttonIcon?: string;
     badge?: string;
     // the Optimus icon class of the badge, e.g. 'pi pi-exclamation-circle'
     badgeIcon?: string;

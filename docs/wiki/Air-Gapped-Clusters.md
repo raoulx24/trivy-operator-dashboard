@@ -76,7 +76,7 @@ Mirror these into your registry, and point the chart at the copies:
 
 | Image | Value | Note |
 |---|---|---|
-| `ghcr.io/raoulx24/trivy-operator-dashboard` | `image.repository`, `image.tag` | The dashboard. **Set the tag explicitly**: the chart still carries 1.9.0 |
+| `ghcr.io/raoulx24/trivy-operator-dashboard` | `image.repository`, `image.tag` | The dashboard. An empty tag is the version of the chart |
 | `valkey/valkey:7.2` | `history.distributedCache.sidecar.image.name`, `tag` | The History sidecar. Or use your own Valkey and switch the sidecar off |
 | `registry.k8s.io/pause:3.10` | `scanOnDemand.initContainerImage` | Only with scan on demand: the never-ending init container |
 | Trivy Operator and its images | (its own chart) | Not part of this chart; Trivy Operator needs its own Trivy database, which is **its** air-gap problem, not the dashboard's |

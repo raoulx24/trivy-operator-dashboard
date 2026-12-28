@@ -9,6 +9,6 @@ roleRef:
   name: {{ include "trivy-operator-dashboard.fullname" . }}
 subjects:
 - kind: ServiceAccount
-  name: {{ include "trivy-operator-dashboard.fullname" . }}
+  name: {{ include "trivy-operator-dashboard.serviceAccountName" . }}
   namespace: {{ .Release.Namespace }}
 {{- end }}

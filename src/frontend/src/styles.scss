@@ -328,7 +328,15 @@ p-table.p-datatable-xs .p-datatable-tbody > tr > td {
 p-table.p-datatable-xs .p-datatable-thead > tr > th {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--p-text-muted-color); // roll back: delete this line
+}
+
+// muted headers; not the sorted one, which keeps the selected color of the theme
+p-table.p-datatable-xs .p-datatable-thead > tr > th:not(.p-datatable-column-sorted) {
+  color: var(--p-text-muted-color); // roll back: delete this rule
+}
+
+p-table.p-datatable-xs .p-datatable-thead > tr > th.p-datatable-column-sorted {
+  font-weight: 700;
 }
 
 // the sort and filter icons follow the (muted) color of the header, smaller, and are centered on its text (the filter is a

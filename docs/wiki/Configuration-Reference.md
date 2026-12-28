@@ -80,7 +80,7 @@ As the values file says: set `affinity` so the pod lands next to the PVC, and ru
 
 ## History
 
-Needs Redis or Valkey. With `history.enabled: false` the chart sets **neither the connection string nor the sidecar**, which also removes [Scan On Demand](Scan-On-Demand), because it keeps its results there.
+Needs Redis or Valkey. The chart sets the connection string and the sidecar when `history.enabled` or `scanOnDemand.enabled` is `true`: [Scan On Demand](Scan-On-Demand) keeps its results there too.
 
 | Value | Default | What it does |
 |---|---|---|
@@ -230,7 +230,7 @@ All on by default; the behaviour is in [CVE Enrichment and End of Life](CVE-Enri
 | `cveEnrichment.euvd.processingIntervalInSeconds`, `refreshIntervalInMinutes`, `pageSize`, `errorTtlInMinutes`, `requestTimeoutInSeconds` | `60`, `360`, `100`, `15`, `30` |
 | `cveDetails.enabled` | `true` |
 | `cveDetails.provider` | `CveOrg` (or `Nvd`) |
-| `cveDetails.allowAnyCve` | `true` (the application's own default is `false`) |
+| `cveDetails.allowAnyCve` | `true` |
 | `cveDetails.cveOrg.baseUrl`, `requestTimeoutInSeconds` | `https://cveawg.mitre.org/api/cve`, `30` |
 | `cveDetails.nvd.baseUrl`, `requestTimeoutInSeconds` | `https://services.nvd.nist.gov/rest/json/cves/2.0`, `30` |
 | `cveDetails.nvd.apiKey`, `existingSecret`, `existingSecretKey` | empty, empty, `api-key` (prefer the existing secret) |
@@ -272,7 +272,6 @@ See [Observability](Observability).
 | Value | Default | What it does |
 |---|---|---|
 | `queues.capacity` | `100` | The size of each kind's event queue; when full, the watcher waits (back pressure) |
-| `inMemoryCache.expireInMinutes` | `10` | **Looks ineffective**: the application reads only per-slice values (`INMEMORYCACHE__NAMESPACES__EXPIREINMINUTES`, ...). See [Watchers and Cache](Watchers-and-Cache#the-other-caches) |
 | `fileExport.tempFolder` | empty | The temp folder of exported files. Empty: the system's |
 
 ## The pod and the chart
@@ -280,14 +279,14 @@ See [Observability](Observability).
 | Value | Default | What it does |
 |---|---|---|
 | `replicaCount` | `1` | **Keep 1.** Cache, sessions, alerts and scan processing are per pod |
-| `image.repository`, `tag`, `pullPolicy` | `ghcr.io/raoulx24/trivy-operator-dashboard`, `"1.9.0"`, `Always` | The image. **The tag in the 2.0 branch is still 1.9.0**: set it explicitly |
+| `image.repository`, `tag`, `pullPolicy` | `ghcr.io/raoulx24/trivy-operator-dashboard`, empty, `Always` | The image. An empty tag is the version of the chart (`appVersion`) |
 | `imagePullSecrets`, `nameOverride`, `fullnameOverride` | empty | Standard |
 | `serviceAccount.create`, `annotations`, `name` | `true`, `{}`, empty | The service account |
 | `clusterRbac.create` | `true` | The read-only ClusterRole and binding ([Security Model](Security-Model#what-it-can-touch-in-the-cluster)) |
 | `podAnnotations`, `podLabels` | none, two `app.kubernetes.io/*` labels | Standard |
-| `podSecurityContext` | `fsGroup: 1000` | |
-| `securityContext` | non-root 1000, read-only root, all capabilities dropped | |
-| `service.type`, `service.port` | `ClusterIP`, `8900` | |
+| `podSecurityContext` | `fsGroup: 1000`, seccomp `RuntimeDefault` | |
+| `securityContext` | non-root 1000, read-only root, no privilege escalation, all capabilities dropped | |
+| `service.type`, `service.port` | `ClusterIP`, `8900` | The port of the Service only; the container always listens on 8900 |
 | `ingress.enabled` | **`true`** | **On by default**, host `chart-example.local`, class `nginx`. Set your host and TLS, or turn it off |
 | `ingress.className`, `annotations`, `labels`, `hosts`, `tls` | `nginx`, `{}`, `{}`, one example host, `[]` | Standard |
 | `resources` | `{}` | None by default. The values file *advises* requests 100m / 384Mi and limits 1000m / 384Mi; see [Sizing](Sizing) before you take them |

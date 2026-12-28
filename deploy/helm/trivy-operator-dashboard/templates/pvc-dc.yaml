@@ -1,4 +1,4 @@
-{{- if and .Values.history.enabled .Values.history.distributedCache.sidecar.enabled }}
+{{- if and (include "trivy-operator-dashboard.distributedCacheRequired" .) .Values.history.distributedCache.sidecar.enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

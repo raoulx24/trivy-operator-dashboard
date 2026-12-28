@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, untracked, viewChild } from '@angular/core';
 
 import { SeverityDto } from '@api/models/severity-dto';
 import { TrivyTableComponent } from '../trivy-table/trivy-table.component';
@@ -85,6 +85,7 @@ export class GenericMasterDetailComponent<
   dataDtos = input<TDataSet[]>([]);
   selectedDataEvent: SelectedDtosEvent<TDataSet> = { source: 'user', selectedDtos: [] };
   private lastKnownSelectedUid?: string;
+  private readonly detailsTable = viewChild<TrivyTableComponent<TDataSetDetail>>('detailsTable');
 
   // stacked (below md or in portrait): master on top, details under it, each the full width
   protected readonly isStacked = inject(ViewportService).isStacked;
@@ -104,7 +105,7 @@ export class GenericMasterDetailComponent<
     effect(() => {
       const value = this.singleSelectDataDto();
       if (this.lastKnownSelectedUid !== value?.uid) {
-        this.lastKnownSelectedUid = value?.uid;
+        this.setSelectedUid(value?.uid);
         // the page can give another object than the row of the table (e.g. the dto its row was copied from): the row is
         // taken, else the table would show it selected (by its data key) but not find it to scroll to it
         const row = value ? (this._dataDtos.find((dto) => dto.uid === value.uid) ?? value) : undefined;
@@ -119,7 +120,7 @@ export class GenericMasterDetailComponent<
     this._dataDtos = dataDtos;
 
     const newSelectedDataDto = this._dataDtos.find((dto) => dto.uid === lastUid);
-    this.lastKnownSelectedUid = newSelectedDataDto?.uid;
+    this.setSelectedUid(newSelectedDataDto?.uid);
 
     // setTimeout(() => {
     this.selectedDataEvent = { source: 'programmatic', selectedDtos: newSelectedDataDto ? [newSelectedDataDto] : [] };
@@ -130,16 +131,23 @@ export class GenericMasterDetailComponent<
 
   onMainTableSelectionChange(event: SelectedDtosEvent<TDataSet> | null) {
     if (event == null || event.selectedDtos.length == 0) {
-      this.lastKnownSelectedUid = undefined;
+      this.setSelectedUid(undefined);
       this.mainTableSelectedRowChanged.emit(null);
       this.selectedDataEvent = { source: 'user', selectedDtos: [] };
       return;
     } else {
       const selectedDto = event.selectedDtos[0];
-      this.lastKnownSelectedUid = selectedDto.uid;
+      this.setSelectedUid(selectedDto.uid);
       this.mainTableSelectedRowChanged.emit(selectedDto);
       this.selectedDataEvent = { source: 'user', selectedDtos: [selectedDto] };
     }
+  }
+
+  // the details of another row start from the top; the same row (e.g. after a refresh) keeps the scroll of its details
+  private setSelectedUid(uid: string | undefined) {
+    if (this.lastKnownSelectedUid === uid) return;
+    this.lastKnownSelectedUid = uid;
+    untracked(this.detailsTable)?.scrollToTop();
   }
 
   onRefreshRequested() {

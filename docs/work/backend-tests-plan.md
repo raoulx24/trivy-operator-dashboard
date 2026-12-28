@@ -288,7 +288,7 @@ Decide on the open ones before their tests are written, so the tests do not reco
 21. **Fixed: `a/**` won over `a/*` in the repository mappings.** With the same number of literal segments, a source without `**` now comes first.
 22. **Fixed: the image overview could show the tag of another namespace.** Name, tag and registry now come from the newest workload in the namespace filter. The exposed secrets widget of the home page and the SPDX export took the first workload too, and are fixed the same way. `ActiveVulnerabilityTableBuilder` now takes the newest workload, but of the whole cluster: its table is shared by all the filters, so with a namespace filter the home widgets that use it can still show the tag of another namespace.
 23. **Fixed: two matches of one secret rule in the same file had the same id.** From the second match on, the `Id` also has its number. The `MatchKey` stays the same on purpose: the comparison page counts the rows that share it. The matched text could not be used, because it is masked.
-24. **Fixed: details of the SBOM exports.** A CycloneDX licence has the id, or the name when there is no id; a component without a package URL has no `purl`; the SPDX file says that it `DESCRIBES` the image. Still open: the files were not run through a validator.
+24. **Fixed: details of the SBOM exports.** A CycloneDX licence has the id, or the name when there is no id; a component without a package URL has no `purl`; the SPDX file says that it `DESCRIBES` the image. The files of a real cluster (377 images) were then checked against the official schemas: every SPDX file is valid, 195 of the CycloneDX ones are not, see 40 to 42.
 25. **Fixed: the first moment of a digest was not moved back.** `DigestLifetimeCollector` keeps the first and the last moment it wrote, and skips only the reports between them.
 26. **Fixed with 9: a registry mapping to `index.docker.io/prefix` was not read as Docker Hub.**
 27. **By design? A package search never looks into cluster-scoped images** (nodes), and does not say so. Read in the code, not tested.
@@ -304,6 +304,10 @@ Decide on the open ones before their tests are written, so the tests do not reco
 37. **Fixed: `History:Retention:KeepLast` 1 stopped the history retention without a sign.** With the history enabled, `KeepLast` under 2 or `KeepDays` under 1 now stops the start of the app, with the name of the setting. They are not corrected silently: a `KeepDays` of 0 read as 1 would delete almost the whole history. The policy is also built inside the `try`, so a wrong one would be a failed run in the data health.
 38. **Fixed: an interval of 0 minutes ran a job only once, and a negative one stopped the start.** The history retention now runs at most every minute, as the other jobs. The check for a new release uses its default (360) for a value under 1: every minute would use up the 60 anonymous requests that GitHub allows in an hour.
 39. **Fixed: every 409 at the creation of a scan pod was read as "the pod already exists".** Only the reason `AlreadyExists` is; any other conflict, such as one on the resource quota, is tried again like the errors of 30. The conflict itself was not reproduced in a cluster.
+40. **Open: licence ids that are not SPDX ids make a CycloneDX export invalid.** Seen in 194 of 377 images, with only two ids: `SMAIL-GPL` and `Artistic-dist`. Proposal: write an id that is not in the SPDX list as a name. It needs the list in the app.
+41. **Open: some reports have no usable root component.** 3 of 377 images: the `container` component is there, but the root of the report points to nothing. The CycloneDX file then has `"component": null`, which is not valid, and the SPDX file has no `DESCRIBES`. The raw reports were not read, so the cause is not known. Proposal: take the only `container` component as the root, and leave out a missing one.
+42. **Open, small: a dependency can be listed twice in a CycloneDX export**, which is not valid. 1 of 377 images. Proposal: write each one once.
+43. **Open: the creation date of every SBOM export is 0001-01-01.** The mapping has no source for it (`SbomMetadata.GeneratedAt`). The schemas accept it. Proposal: use the moment of the report.
 
 ## 9. Order of work
 
@@ -333,7 +337,7 @@ No coverage target at first. Later, one for `Domain` alone would make sense; one
 3. `TimeProvider` added class by class, as proposed? Done so for two classes in slice 2, one in slice 6 and five in slice 7, to be reviewed.
 4. ~~In CI, does a failing test block the image build~~: no, the tests are in a separate workflow.
 5. The minimum before 2.0.0: slices 0 to 3?
-6. The open findings of section 8 (4, 6, 10, 27, 33): fix, or by design?
+6. The open findings of section 8 (4, 6, 10, 27, 33, 40 to 43): fix, or by design?
 
 ## Sources
 

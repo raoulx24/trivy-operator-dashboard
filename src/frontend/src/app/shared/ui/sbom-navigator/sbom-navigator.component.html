@@ -2,6 +2,7 @@
 <!-- dataKey and rowExpansionRender go together: trivy-table adds the expander cell per row for the first and the
      expander header for the second -->
 <app-trivy-table
+  #neighboursTable
   class="block flex-1 basis-0 min-h-0"
   [dataDtos]="rows()"
   [dataKey]="'rowKey'"

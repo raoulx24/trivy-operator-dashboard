@@ -22,9 +22,7 @@ public static class TrivyOperatorDashboardHostConfiguration
 
                 options.ListenAnyIP(mainPort);
 
-                string? configMetricsPort = configuration["OpenTelemetry:PrometheusExporterPort"];
-
-                if (configMetricsPort is null)
+                if (!configuration.LoadUsePrometheusExporter())
                 {
                     return;
                 }

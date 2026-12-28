@@ -75,7 +75,7 @@ See [History](History) and [History Internals](History-Internals).
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | The menu entry is greyed out | A start-up check failed, so the feature turned itself off | The reason is in the pod log and in `/api/backend-settings` as `scanOnDemandUnavailableReason` |
-| Typical start-up failures | The namespace does not exist; the service account or pull secret is missing; the pod template is invalid; missing RBAC; file repository or non-default context; no Redis/Valkey (`history.enabled: false`) | Fix and restart |
+| Typical start-up failures | The namespace does not exist; the service account or pull secret is missing; the pod template is invalid; missing RBAC; file repository or non-default context; Redis/Valkey is not reachable | Fix and restart |
 | A scan ends *Timed out* | The image does not exist; Trivy's pull was refused (a cloud registry that relies on node identity); or Trivy Operator does not watch the scan namespace | Check the image name; give Trivy Operator registry access, or use `serviceAccountName` / `imagePullSecretName`; make sure the namespace is not excluded in Trivy Operator |
 | A scan ends *Failed* | The pod was refused (quota, admission, missing service account) or the init image could not be pulled | Events in the scan namespace; in a closed network mirror the init image ([Recipes](Recipes#a-mirrored-init-container-for-scan-on-demand)) |
 | The previous result of the same image is gone | One result is kept per digest | Export before re-scanning if you need before and after |

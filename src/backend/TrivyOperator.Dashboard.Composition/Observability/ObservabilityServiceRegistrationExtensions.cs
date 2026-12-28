@@ -6,6 +6,7 @@ using System.Diagnostics.Metrics;
 using System.Reflection;
 using TrivyOperator.Dashboard.Application.Metrics;
 using TrivyOperator.Dashboard.Application.Metrics.Abstractions;
+using TrivyOperator.Dashboard.Composition.Configuration;
 using TrivyOperator.Dashboard.Infrastructure.Metrics;
 
 namespace TrivyOperator.Dashboard.Composition.Observability;
@@ -25,13 +26,18 @@ public static class ObservabilityServiceRegistrationExtensions
         services.AddSingleton(sp => new MetricsMeter(sp.GetRequiredService<IMeterFactory>(), metricsPrefix));
         services.AddSingleton<IMetricsClient, MetricsClient>();
 
-        services.AddOpenTelemetry(configuration.GetSection("OpenTelemetry"), metricsPrefix);
+        services.AddOpenTelemetry(
+            configuration.GetSection("OpenTelemetry"),
+            metricsPrefix,
+            configuration.LoadUsePrometheusExporter()
+        );
     }
 
     private static void AddOpenTelemetry(
         this IServiceCollection services,
         IConfiguration configuration,
-        string applicationName
+        string applicationName,
+        bool isPrometheusExporterEnabled
     )
     {
         if (configuration.GetValue<bool?>("Enabled") ?? false)
@@ -46,7 +52,6 @@ public static class ObservabilityServiceRegistrationExtensions
             bool? isConsoleEnabled = configuration.GetValue<bool?>("ConsoleEnabled");
             bool? isAspNetCoreEnabled = configuration.GetValue<bool?>("AspNetCoreInstrumentationEnabled");
             bool? isRuntimeEnabled = configuration.GetValue<bool?>("RuntimeInstrumentationEnabled");
-            int? metricsPort = configuration.GetValue<int?>("PrometheusExporterPort");
             // an array is a section (one child per item), not a value: GetValue cannot read it
             double[] histogramBounds = configuration.GetSection("HistogramBoundsInMs").Get<double[]>() is
                 { Length: > 0, } bounds
@@ -143,7 +148,7 @@ public static class ObservabilityServiceRegistrationExtensions
                             metricsBuilder.AddRuntimeInstrumentation();
                         }
 
-                        if (metricsPort is not null)
+                        if (isPrometheusExporterEnabled)
                         {
                             metricsBuilder.AddPrometheusExporter();
                         }

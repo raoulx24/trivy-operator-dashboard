@@ -76,7 +76,7 @@ The table lists the scans. It updates by itself (SignalR); if the connection dro
 
 ## Requirements
 
-- **Valkey/Redis.** Scans and results are stored there, through the connection History uses. In the chart this means `history.enabled: true` (with the sidecar or your own server); see [History](History#turning-it-on).
+- **Valkey/Redis.** Scans and results are stored there, through the connection History uses. The chart sets it up when scan on demand is on, even with the history off (with the sidecar or your own server); see [History](History#turning-it-on).
 - **Default context and no file repository**, as for History.
 - **A dedicated namespace, created by you.** The dashboard never creates namespaces. Do not use one that runs anything else.
 - **Trivy Operator must scan that namespace.** If it has `targetNamespaces` or `excludeNamespaces`, include it.

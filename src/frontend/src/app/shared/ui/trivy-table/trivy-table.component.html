@@ -867,9 +867,11 @@
                                 @if (cell.label) {
                                   <span class="pr-1">{{ cell.label }}</span>
                                 }
-                                @if (cell.buttonLink) {
+                                @if (cell.buttonLink || cell.buttonIcon) {
                                   <p-button
-                                    label="{{ cell.buttonLink }}"
+                                    [ariaLabel]="cell.buttonIcon ? 'Show details' : undefined"
+                                    [icon]="cell.buttonIcon"
+                                    [label]="cell.buttonLink"
                                     size="small"
                                     class="tod-pill-row-button pr-1"
                                     [text]="true"

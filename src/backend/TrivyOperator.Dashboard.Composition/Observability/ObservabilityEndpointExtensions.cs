@@ -8,8 +8,7 @@ public static class ObservabilityEndpointExtensions
     {
         // the Prometheus exporter is registered only when OpenTelemetry is enabled and a port is set (see
         // ObservabilityServiceRegistrationExtensions); without it the scraping endpoint cannot be mapped
-        bool isPrometheusExporterEnabled = (configuration.GetValue<bool?>("OpenTelemetry:Enabled") ?? false) &&
-                                           configuration["OpenTelemetry:PrometheusExporterPort"] is not null;
+        bool isPrometheusExporterEnabled = configuration.LoadUsePrometheusExporter();
 
         if (app.Environment.IsProduction())
         {

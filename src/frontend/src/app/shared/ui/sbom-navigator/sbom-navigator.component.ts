@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 
 import {
   sbomNavigatorColumns,
@@ -90,6 +101,17 @@ export class SbomNavigatorComponent {
   selectRequested = output<string>();
 
   readonly columns: TrivyTableColumn[] = [...sbomNavigatorColumns];
+
+  private readonly neighboursTable = viewChild<TrivyTableComponent<SbomNeighbourRow>>('neighboursTable');
+
+  constructor() {
+    // the neighbours of another package (or of another SBOM) start from the top
+    effect(() => {
+      this.bomRef();
+      this.index();
+      untracked(this.neighboursTable)?.scrollToTop();
+    });
+  }
 
   readonly rows = computed<SbomNeighbourRow[]>(() => {
     const bomRef = this.bomRef();

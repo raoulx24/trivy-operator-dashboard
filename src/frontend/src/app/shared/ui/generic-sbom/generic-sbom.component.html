@@ -155,6 +155,7 @@
           [class.tod-content-border-top]="stacked"
         >
           <app-trivy-table
+            #packagesTable
             [class.tod-splitter-stacked-fill]="stacked"
             [dataDtos]="visibleDependsOnBoms"
             [dataKey]="'bomRef'"
@@ -280,6 +281,7 @@
 
 @if (fullSbomDataDto() && isTrivyReportsCompareVisible()) {
   <p-dialog
+    [focusOnShow]="false"
     closable="true"
     closeOnEscape="true"
     dismissableMask="true"

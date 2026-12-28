@@ -142,6 +142,7 @@ export class GenericSbomComponent implements OnInit {
   // the image pill of the toolbar: name:tag of the selected image, the full reference in its tooltip
   protected readonly isImagePickerOpen = signal<boolean>(false);
   private readonly imagePickerPopover = viewChild<Popover>('imagePickerPopover');
+  private readonly packagesTable = viewChild<TrivyTableComponent<GenericSbomReportDetailDto>>('packagesTable');
   private readonly selectedImageDto = computed(() => {
     const uid = this.selectedImageId();
     return uid ? this.dataDtos().find((x) => x.uid === uid) : undefined;
@@ -524,6 +525,8 @@ export class GenericSbomComponent implements OnInit {
   private showNode(nodeId: string) {
     this.getDataDtosByNodeId(nodeId);
     this.navigation.update(nodeId);
+    // the other packages start from the top; the list then scrolls to the base one, unless a search or a filter hides it
+    untracked(this.packagesTable)?.scrollToTop();
     const baseSbomDetailDto = this.dependsOnBoms.find((x) => x.level == 'Base');
     if (!baseSbomDetailDto) {
       return;

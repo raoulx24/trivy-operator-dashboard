@@ -54,6 +54,7 @@
     <ng-template #panel>
       <div class="w-full" [class.tod-splitter-stacked-panel]="stacked">
         <app-trivy-table
+          #detailsTable
           class="row"
           [activeNamespaces]="activeNamespaces()"
           [class.tod-splitter-stacked-fill]="stacked"

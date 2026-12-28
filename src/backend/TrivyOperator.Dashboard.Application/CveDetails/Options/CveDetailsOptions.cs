@@ -10,7 +10,7 @@ public class CveDetailsOptions
 {
     public bool Enabled { get; init; } = true;
     public string Provider { get; init; } = CveDetailsProviders.CveOrg;
-    public bool AllowAnyCve { get; init; }
+    public bool AllowAnyCve { get; init; } = true;
 }
 
 public static class CveDetailsProviders

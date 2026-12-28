@@ -85,7 +85,8 @@ public static class TrivyDashboardConfigurationReader
 
         foreach (IConfigurationSection child in section.GetChildren())
         {
-            if (!child.Key.EndsWith("Subpath", StringComparison.Ordinal))
+            // any case: the key comes as written in appsettings.json or in the (upper case) environment variable
+            if (!child.Key.EndsWith("CrSubpath", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -136,7 +137,7 @@ public static class TrivyDashboardConfigurationReader
     internal static bool LoadUseCveDetails(this IConfiguration config) => config.GetValue("CveDetails:Enabled", true);
 
     internal static bool LoadCveDetailsAllowAnyCve(this IConfiguration config) =>
-        config.GetValue("CveDetails:AllowAnyCve", false);
+        config.GetValue("CveDetails:AllowAnyCve", true);
 
     // CveOrg (default) or Nvd - checked by the composition
     internal static string LoadCveDetailsProvider(this IConfiguration config) =>
@@ -161,6 +162,11 @@ public static class TrivyDashboardConfigurationReader
     // default context; in the file repository and multi-context modes they are read on demand
     internal static bool LoadWatchVulnerabilityReports(this IConfiguration config) =>
         !config.LoadUseFileRepository() && config.LoadUseDefaultContext();
+
+    // an empty port (the default of the Helm chart) means no exporter, like a missing one
+    internal static bool LoadUsePrometheusExporter(this IConfiguration config) =>
+        (config.GetValue<bool?>("OpenTelemetry:Enabled") ?? false) &&
+        !string.IsNullOrWhiteSpace(config["OpenTelemetry:PrometheusExporterPort"]);
 
     internal static int GetPort(this IConfiguration configuration, string key, int defaultPort)
     {

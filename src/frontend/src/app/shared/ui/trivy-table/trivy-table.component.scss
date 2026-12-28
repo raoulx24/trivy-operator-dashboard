@@ -113,3 +113,9 @@ $default-height-with-filters: max(calc(100dvh - 140px), var(--tod-page-min-heigh
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
+
+/* the horizontal scrollbar is always at the bottom of the table, also with few rows: the scroller of Optimus measures its
+   rows and sometimes sets its own height to theirs (inline, hence the !important), with the scrollbar right under the last row */
+.trivy-table .p-datatable-flex-scrollable > .p-datatable-table-container > p-scroller > .p-virtualscroller {
+  height: 100% !important;
+}

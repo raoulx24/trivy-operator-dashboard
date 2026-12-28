@@ -74,6 +74,19 @@ Create the name of the service account to use
 {{- end -}}
 
 
+{{/*
+Whether the app needs Redis/Valkey: for the history, or for scan on demand (which the app turns off with the file
+repository or without the default context)
+*/}}
+{{- define "trivy-operator-dashboard.distributedCacheRequired" -}}
+{{- if .Values.history.enabled -}}
+true
+{{- else if and .Values.scanOnDemand.enabled .Values.kubernetes.useDefaultContext (not (include "trivy-operator-dashboard.fileRepositoryAllValuesSet" .)) -}}
+true
+{{- end -}}
+{{- end -}}
+
+
 {{- define "trivy-operator-dashboard.fileRepositoryAllValuesSet" -}}
 {{- $fileRepositoryEnabled := "" -}}
 {{- if .Values.fileRepository.enabled -}}
