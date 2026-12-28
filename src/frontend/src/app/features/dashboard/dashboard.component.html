@@ -1,6 +1,6 @@
 <div class="flex flex-col gap-2">
   <!-- the filters live in the nav bar (the template is rendered there, bound to this page): the window of the widgets about
-       changes, the namespaces, the severities, the images of the history, and the refresh -->
+       changes, the namespaces, the severities, and the refresh -->
   <ng-template appToolbar>
     <app-page-toolbar
       [namespaceOptions]="namespaceOptions()"
@@ -28,22 +28,6 @@
           [options]="windowOptions()"
           (ngModelChange)="windowMode.set($event)"
         />
-      </ng-template>
-
-      <!-- the history: only the images running now, or the stale ones too (a pill as the selects, with the switch inside) -->
-      <ng-template appToolbarFilter caption="History" [changed]="activeImagesOnly() ? null : 'stale images included'">
-        <label
-          todPopover="On: the history of the images running now. Off: also the one of the stale images (no longer running)"
-          class="tod-home-filter-switch"
-        >
-          <p-toggleswitch
-            ariaLabel="Active images only"
-            class="tod-home-filter-switch-control"
-            [ngModel]="activeImagesOnly()"
-            (ngModelChange)="activeImagesOnly.set($event)"
-          />
-          <span>Active images only</span>
-        </label>
       </ng-template>
     </app-page-toolbar>
   </ng-template>
@@ -109,7 +93,6 @@
   <div appHomeWidgetGroup class="grid grid-cols-1 lg:grid-cols-3 gap-2">
     <app-home-history-drift
       #historyDrift
-      [activeImagesOnly]="activeImagesOnly()"
       [hint]="historyDriftHint()"
       [namespaces]="namespaces()"
       [refresh]="refreshCounter()"

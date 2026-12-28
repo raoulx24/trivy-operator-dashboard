@@ -84,16 +84,14 @@ describe('DashboardComponent', () => {
     const page = open();
 
     expect([page['windowMode'](), page['severityIds'](), page['namespaces']()]).toEqual(['lastVisit', [0, 1], []]);
-    expect(page['activeImagesOnly']()).toBe(true);
   });
 
   it('keeps what can be used of the saved filters', () => {
     persistence.setObject('home.severityIds', [4, 9, 0]);
     persistence.setObject('home.namespaces', ['old', 7]);
-    persistence.setString('home.activeImagesOnly', 'false');
     const page = open();
 
-    expect([page['severityIds'](), page['namespaces'](), page['activeImagesOnly']()]).toEqual([[4, 0], ['old'], false]);
+    expect([page['severityIds'](), page['namespaces']()]).toEqual([[4, 0], ['old']]);
     // a selected namespace without data can still be removed
     expect(page['namespaceOptions']()).toEqual(['api', 'old', 'web']);
   });
@@ -122,10 +120,7 @@ describe('DashboardComponent', () => {
     page['namespaces'].set(['web']);
     expect(page['stateHint']()).toBe('now · all severities · 1 namespace');
     page['namespaces'].set(['web', 'api']);
-    page['activeImagesOnly'].set(false);
-    expect(page['historyDriftHint']()).toBe(
-      'per UTC day, history retention · all severities · 2 namespaces · with stale images',
-    );
+    expect(page['historyDriftHint']()).toBe('per UTC day, history retention · all severities · 2 namespaces');
   });
 
   it('follows the day of the widget selected, not of the one that collapses', () => {

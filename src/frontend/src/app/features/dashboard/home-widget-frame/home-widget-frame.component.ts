@@ -43,7 +43,8 @@ export interface HomeWidgetHelp {
 // the widget class extends HomeWidgetBase and binds canExpand / expanded / expandToggle to it
 // the same rule for every widget:
 // - collapsed: the top row is the heading (left) and the hint (right), the bottom row the status (left) and the button
-// the top row ends with the refresh button (when refreshable), after the hint
+// the top row ends with the controls shown in both states (the projected content with the attribute
+//   frameHeaderActions) and the refresh button (when refreshable), after the hint
 // - expanded: the top row is the heading (left), the status (center, muted) and the hint (right); the bottom row the
 //   controls of the widget (the projected content with the attribute frameActions, left) and the button
 @Component({

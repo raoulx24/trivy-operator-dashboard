@@ -98,7 +98,7 @@ public sealed class HomeTimelineServiceTests : IAsyncLifetime
     [InlineData(1, 1)]
     [InlineData(100000, 366)]
     // not asked: as long as the history is kept
-    [InlineData(null, 14)]
+    [InlineData(null, 60)]
     public async Task Number_of_days_is_limited(int? days, int expected) =>
         Assert.Equal(expected, (await Service().GetHistoryDrift(days, filter, Ctx)).Days.Count);
 

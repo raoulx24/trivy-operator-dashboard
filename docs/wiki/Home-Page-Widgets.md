@@ -24,7 +24,7 @@
 ## Good to know
 
 - **Most widgets need something switched on.** History widgets need `history.enabled`; CVE data needs `cveEnrichment.enabled`; and so on. A widget that cannot work says why, in its status line (see [Unavailable widgets](#status-line-and-unavailable-widgets)).
-- **All dates are UTC.** The history window is your history retention (14 days if you did not set one). See [History](History).
+- **All dates are UTC.** The history window is your history retention (60 days if you did not set one). See [History](History).
 - **Links from widgets always open in a new browser tab**, so you keep your place on Home.
 - **Nothing here is a verdict.** Counts are of vulnerability ids, images or pairs, and each widget says which. When two numbers look inconsistent, the unit differs (see the tricky bits per widget).
 
@@ -37,7 +37,6 @@ The filters are in the top bar (on narrow screens they collapse into a **Filters
 | **Changes** | The time window: *Since previous visit*, *Last 24 hours*, *Last 7 days*, *History window*. Used only by **New active vulnerabilities**, **Fixes now available** and **Known exploited**. The first two list only what appeared **in** the window. **Known exploited** is different: it lists everything exploited **now**, and the window only decides which entries are marked **new** |
 | **Namespaces** | Which namespaces count. Default: all |
 | **Severities** | Critical, High, Medium, Low, Unknown. Default: Critical and High. At least one stays selected |
-| **History: Active images only** | Default on. Used only by **History drift**. On: the history of images running now. Off: also images no longer running |
 | **Refresh** | Reloads all widgets with the same filters. Each widget also has its own refresh icon |
 
 **Tricky:**
@@ -163,6 +162,8 @@ Secret **values are never shown**, only the secret types per image, coloured by 
 **Answers:** *Did images that were already running get new vulnerabilities without anyone deploying?*
 
 The unit is a **pair** (vulnerability id, severity) per UTC day, counted only while still active. Expanded: a graph of vulnerabilities, images and namespaces, with a line for each pair added to an image. Click nodes to isolate what is connected; **Show all** opens a table.
+
+The **Active images only** switch is in the widget's top row. On (the default): the history of images running now. Off: also images no longer running. It is not saved: each visit starts with it on.
 
 **Tricky:**
 

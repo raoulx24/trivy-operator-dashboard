@@ -5,12 +5,26 @@
   [fillGap]="!isExpanded()"
   [help]="help"
   [hideNavWhenExpanded]="true"
-  [hint]="hint()"
+  [hint]="scopeHint()"
   [refreshable]="true"
   [state]="state()"
   (expandToggle)="toggleExpand()"
   (refreshRequested)="refreshWidget()"
 >
+  <label
+    frameHeaderActions
+    todPopover="On: the history of the images running now. Off: also the one of the stale images (no longer running)"
+    class="tod-home-filter-switch tod-home-filter-switch-small self-center"
+  >
+    <p-toggleswitch
+      ariaLabel="Active images only"
+      class="tod-home-filter-switch-control"
+      [ngModel]="activeImagesOnly()"
+      (ngModelChange)="activeImagesOnly.set($event)"
+    />
+    <span>Active images only</span>
+  </label>
+
   <!-- first: the overview of the days, in a box like the runway of the Base OS widget, and (while expanded) the box of the
        selection, which takes the rest of the width
        the gap above the band is the one between the boxes (1rem), and both boxes start there: the title of the Selected box

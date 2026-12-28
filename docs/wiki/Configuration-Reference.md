@@ -86,7 +86,7 @@ Needs Redis or Valkey. The chart sets the connection string and the sidecar when
 |---|---|---|
 | `history.enabled` | `true` | History on or off |
 | `history.retention.runIntervalInMinutes` | `360` | How often the retention job runs (minimum 1) |
-| `history.retention.keepDays` | `14` | Days of history kept (minimum 1, a lower value stops the app at startup). Also the window of the history widgets |
+| `history.retention.keepDays` | `60` | Days of history kept (minimum 1, a lower value stops the app at startup). Also the window of the history widgets |
 | `history.retention.keepLast` | `2` | Snapshots always kept per image, whatever their age (minimum 2, a lower value stops the app at startup) |
 | `history.retention.deleteStaleImagesAfterDays` | `3` | An image with no vulnerability report loses all its history after this (0 to `keepDays`). `0` deletes at once, which can hit an active image while Trivy Operator rescans it |
 | `history.distributedCache.connectionString` | `localhost:6379,ssl=False,abortConnect=False` | The Redis/Valkey connection. Stored in the chart's secret |

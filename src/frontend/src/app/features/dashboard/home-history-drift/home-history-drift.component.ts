@@ -4,7 +4,6 @@ import {
   computed,
   effect,
   inject,
-  input,
   linkedSignal,
   output,
   signal,
@@ -14,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TagModule } from '@openng/optimus-ui/tag';
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
 import { HomeHistoryDriftDto } from '@api/models/home-history-drift-dto';
 import { HomeService } from '@api/services/home.service';
@@ -29,6 +29,7 @@ import { TrivyTableColumn } from '@shared/ui/trivy-table/trivy-table.types';
 
 import { WeekdayNamePipe } from '@shared/pipes/weekday-name.pipe';
 import { ChartTipDirective } from '@shared/ui/popover/chart-tip.directive';
+import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { HomeDaySelectComponent } from '../home-pivot/home-day-select.component';
 import { HomeImageHistoryService } from '../home-pivot/home-image-history.service';
 import { buildPivotGraph, pivotGraphColumns, pivotGraphNodeHeight } from '../home-pivot/home-pivot-graph';
@@ -83,6 +84,8 @@ interface DriftTableRow {
     SelectModule,
     SkeletonModule,
     TagModule,
+    ToggleSwitchModule,
+    PopoverDirective,
     TrivyTableDialogComponent,
     HomePivotImageFieldsComponent,
     HomePivotOptionComponent,
@@ -125,11 +128,15 @@ export class HomeHistoryDriftComponent extends HomePivotWidgetBase<ImageBox, Pai
   // the popover of the heatmap legend: more is darker in light mode and lighter in dark mode, so it says which
   protected readonly valueHint = computed(
     () =>
-      `Distinct (vulnerability id, severity) pairs added that day to images that were already running (also to the stale ones, with the History switch off), at the selected severities. A new image's first snapshot is not here (see New images). A pair added on several days counts on each. ${this.darkModeService.isDarkMode() ? 'Lighter' : 'Darker'} = more.`,
+      `Distinct (vulnerability id, severity) pairs added that day to images that were already running (also to the stale ones, with "Active images only" off), at the selected severities. A new image's first snapshot is not here (see New images). A pair added on several days counts on each. ${this.darkModeService.isDarkMode() ? 'Lighter' : 'Darker'} = more.`,
   );
 
-  // only the images running now (default), or the stale ones too
-  readonly activeImagesOnly = input<boolean>(true);
+  // only the images running now (default), or the stale ones too; not saved: every visit starts with it on
+  protected readonly activeImagesOnly = signal(true);
+  // the hint of the page, plus what this widget's own switch adds to the scope
+  protected readonly scopeHint = computed(() =>
+    this.activeImagesOnly() ? this.hint() : `${this.hint()} · with stale images`,
+  );
   private readonly driftScope = computed(() => ({ ...this.scope(), activeImagesOnly: this.activeImagesOnly() }));
 
   private readonly daysData = rxResource({

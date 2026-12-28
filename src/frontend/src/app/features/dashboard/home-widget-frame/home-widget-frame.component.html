@@ -27,6 +27,7 @@
         hint()
       }}</span>
     }
+    <ng-content select="[frameHeaderActions]" />
     @if (refreshable()) {
       <p-button
         severity="secondary"

@@ -1802,6 +1802,21 @@ p-multiselect.tod-home-filter-select {
     // the pill shows the focus (its border), so no blue ring around the switch
     --p-toggleswitch-focus-ring-width: 0;
   }
+
+  // in the top row of a home widget: not taller than the icon buttons beside it
+  &.tod-home-filter-switch-small {
+    gap: 0.35rem;
+    height: 1.35rem;
+    padding: 0 0.5rem 0 0.25rem;
+    font-size: 0.7rem;
+
+    .tod-home-filter-switch-control {
+      --p-toggleswitch-width: 1.5rem;
+      --p-toggleswitch-height: 0.85rem;
+      --p-toggleswitch-handle-size: 0.6rem;
+      --p-toggleswitch-gap: 0.125rem;
+    }
+  }
 }
 
 // the overlay of a select of the home filter bar (panelStyleClass, it is appended to the body): the size of the pill

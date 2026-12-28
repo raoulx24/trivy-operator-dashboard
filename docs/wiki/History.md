@@ -10,7 +10,7 @@
 - Each snapshot knows what it **added** and **removed**, by severity, compared with the snapshot before it (the *delta*).
 - The **first** snapshot of an image has no earlier one, so all its deltas are 0. That is why a freshly deployed image shows no drift.
 - History is kept per **image digest**, and each snapshot records the namespaces that run it. A new tag is a new digest, so it starts a new history (use *Compare images* to compare the two).
-- Old snapshots are removed by a retention job: by age (`keepDays`, 14 by default), but never below a minimum number of snapshots per image.
+- Old snapshots are removed by a retention job: by age (`keepDays`, 60 by default), but never below a minimum number of snapshots per image.
 
 Several Home widgets are built from it (see [Home Page Widgets](Home-Page-Widgets)): *History drift*, *New images*, *New active vulnerabilities*, *Fixes now available*, and the lanes of *On a glance*. The [Image overview](Image-Overview) has a history box too. Without history those widgets say "not available".
 
@@ -22,7 +22,7 @@ History is **on by default** in the chart, and it needs a Redis-compatible store
 history:
   enabled: true
   retention:
-    keepDays: 14
+    keepDays: 60
     keepLast: 2
     deleteStaleImagesAfterDays: 3
     runIntervalInMinutes: 360
@@ -37,7 +37,7 @@ history:
 | Value | What it does | Default |
 |---|---|---|
 | `history.enabled` | Turns history on | `true` |
-| `history.retention.keepDays` | Days of history to keep (minimum 1). This is also the **history window** the widgets and the *Highlight days* control use | `14` |
+| `history.retention.keepDays` | Days of history to keep (minimum 1). This is also the **history window** the widgets and the *Highlight days* control use | `60` |
 | `history.retention.keepLast` | Snapshots kept per image whatever their age (minimum 2), so a comparison is always possible | `2` |
 | `history.retention.deleteStaleImagesAfterDays` | An image that has no vulnerability report any more (*stale*) loses its whole history after this many days. Clamped between 0 and `keepDays` | `3` |
 | `history.retention.runIntervalInMinutes` | How often the retention job runs | `360` |
@@ -52,6 +52,7 @@ The full list, and the Redis ACL if your Valkey is locked down, are in [Configur
 - **Disabling history also removes the Valkey sidecar**, and [Scan On Demand](Scan-On-Demand) keeps its results in the same store, so it is affected too.
 - **With the chart's sidecar the volume is always a PVC** (there is no `emptyDir` option), so history survives a pod restart. Valkey saves with `--save 60 100` (RDB snapshots: after 60 seconds if at least 100 keys changed), so on a crash the last changes can be lost; a clean shutdown saves first. If you disable the sidecar, you bring your own store and its persistence.
 - **Size:** about 1000 snapshots take roughly 15 MB, and the sidecar itself adds under 10 MB of memory. Growth is bounded by `keepDays` and `keepLast`.
+- **60 days since 2.0.** The default of `keepDays` was 14 in 1.9. It was extended because the memory footprint of the history is low (see *Size* above). A value you set yourself is not changed. After an upgrade, the window fills up as the days pass: what 1.9 already deleted does not come back.
 - **History starts when you enable it.** Nothing before that is reconstructed, and right after enabling, the "what changed" widgets are quiet by design.
 
 ## The History page
@@ -136,7 +137,7 @@ More about metrics in [Observability](Observability). Which snapshots are counte
 | The page is empty after enabling | History only records from now on. Wait for a scan, or for a change |
 | A new image is missing from the list | It is **Fresh** (no change yet). Add *Fresh* in **Status** |
 | An image I removed is still there | It is **Stale**. It is deleted after `deleteStaleImagesAfterDays`, when the retention job runs |
-| Fewer days than I expected | `keepDays` (14 by default) limits the history window |
+| Fewer days than I expected | `keepDays` (60 by default) limits the history window |
 | History vanished after a restart | The sidecar has no persistent volume, or the PVC was recreated |
 | The pod is *Pending* after install | The default storage class does not exist on your cluster |
 | Severity totals differ slightly from the live pages | History keeps the counts of the report **at the time** (every finding entry counts, repeats included); the live pages recompute severities from the shared store. See [Vulnerability Data Internals](Vulnerability-Data-Internals) |

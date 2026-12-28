@@ -11,12 +11,10 @@ import { AccessTrackingService } from '@features/history-reports/access-tracking
 import { FormsModule } from '@angular/forms';
 
 import { SelectModule } from '@openng/optimus-ui/select';
-import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
 import { PageToolbarFilterDirective } from '@shared/ui/page-toolbar/page-toolbar-slots.directive';
 import { PageToolbarComponent } from '@shared/ui/page-toolbar/page-toolbar.component';
 
-import { PopoverDirective } from '@shared/ui/popover/popover.directive';
 import { ToolbarDirective } from '../../core/layout/toolbar/toolbar.directive';
 import { HomeBaseOsComponent } from './home-base-os/home-base-os.component';
 import { HomeComplianceComponent } from './home-compliance/home-compliance.component';
@@ -61,10 +59,8 @@ import { HomeDaysResult } from './home-widget-placeholder/home-widget-placeholde
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    PopoverDirective,
     FormsModule,
     SelectModule,
-    ToggleSwitchModule,
     PageToolbarComponent,
     PageToolbarFilterDirective,
     ToolbarDirective,
@@ -101,7 +97,6 @@ export class DashboardComponent {
   private static readonly windowModeKey = 'home.windowMode';
   private static readonly severityIdsKey = 'home.severityIds';
   private static readonly namespacesKey = 'home.namespaces';
-  private static readonly activeImagesOnlyKey = 'home.activeImagesOnly';
 
   private readonly homeService = inject(HomeService);
   private readonly accessTrackingService = inject(AccessTrackingService);
@@ -117,10 +112,6 @@ export class DashboardComponent {
   protected windowMode = signal<HomeWindowMode>(this.loadWindowMode());
   protected severityIds = signal<number[]>(this.loadSeverityIds());
   protected namespaces = signal<string[]>(this.loadNamespaces());
-  // the history widgets: only the images running now (default), or the stale ones too
-  protected activeImagesOnly = signal<boolean>(
-    this.persistence.getString(DashboardComponent.activeImagesOnlyKey) !== 'false',
-  );
   // the namespaces with data, plus the selected ones that have none now (kept visible, so they can be removed;
   // they are not dropped silently, as right after a backend start the data may be partial)
   private readonly namespacesWithData = signal<string[]>([]);
@@ -168,8 +159,7 @@ export class DashboardComponent {
   protected readonly baseOsHint = computed(() => `now${this.namespacesLabel()}`);
   protected readonly exposedSecretsHint = computed(() => `running images${this.namespacesLabel()}`);
   protected readonly historyDriftHint = computed(
-    () =>
-      `per UTC day, history retention · ${this.severitiesLabel()}${this.namespacesLabel()}${this.activeImagesOnly() ? '' : ' · with stale images'}`,
+    () => `per UTC day, history retention · ${this.severitiesLabel()}${this.namespacesLabel()}`,
   );
   protected readonly newImagesHint = computed(
     () => `per UTC day, current state · ${this.severitiesLabel()}${this.namespacesLabel()}`,
@@ -285,13 +275,11 @@ export class DashboardComponent {
       const windowMode = this.windowMode();
       const severityIds = this.severityIds();
       const namespaces = this.namespaces();
-      const activeImagesOnly = this.activeImagesOnly();
       this.refreshCounter();
 
       this.persistence.setString(DashboardComponent.windowModeKey, windowMode);
       this.persistence.setObject(DashboardComponent.severityIdsKey, severityIds);
       this.persistence.setObject(DashboardComponent.namespacesKey, namespaces);
-      this.persistence.setBoolean(DashboardComponent.activeImagesOnlyKey, activeImagesOnly);
     });
   }
 

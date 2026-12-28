@@ -50,7 +50,7 @@ history:
   enabled: true
   retention:
     runIntervalInMinutes: 360
-    keepDays: 14
+    keepDays: 60
     keepLast: 2
     deleteStaleImagesAfterDays: 3
   distributedCache:
