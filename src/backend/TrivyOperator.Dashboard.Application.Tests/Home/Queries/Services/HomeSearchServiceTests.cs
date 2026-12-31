@@ -131,6 +131,22 @@ public sealed class HomeSearchServiceTests
         Assert.Equal(("pkg:deb/debian/bash@5.2.0", "deb"), (item.Purl, item.Type));
     }
 
+    // the node has only a cluster report; in a namespace it is not expected
+    [Fact]
+    public async Task Search_in_the_sboms_says_that_cluster_reports_are_not_searched()
+    {
+        cluster.AddSboms();
+
+        Assert.Equal(
+            "1 running image has no SBOM report yet, it is not searched. " +
+            "1 cluster-scoped report (e.g. of a node) is not searched.",
+            (await Service().FindPackage("bash", All, Ctx)).Note
+        );
+        Assert.EndsWith("is not searched.", (await Service().FindLicense("zlib", All, Ctx)).Note);
+        Assert.Contains("cluster-scoped", (await Service().FindLicense("zlib", All, Ctx)).Note);
+        Assert.DoesNotContain("cluster-scoped", (await Service().FindPackage("bash", TeamB, Ctx)).Note ?? "");
+    }
+
     [Theory]
     [InlineData("pkg:deb/debian/zlib", "1.1.0 1.2.0")]
     [InlineData("pkg:deb/debian/zlib@1.2.0", "1.2.0")]

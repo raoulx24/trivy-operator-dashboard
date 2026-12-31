@@ -20,6 +20,7 @@ environment remains robust and secure.
 The application exposes all Trivy Reports:
 
 - Cluster Compliance Reports
+- Cluster Config Audit
 - Cluster Infra Assessment Reports
 - Cluster RBAC Assessment Reports
 - Cluster SBOM Reports

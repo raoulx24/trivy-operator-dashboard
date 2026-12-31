@@ -1,6 +1,7 @@
 ﻿using TrivyOperator.Dashboard.Application.Shared.Queries.Mappers;
 using TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Models;
 using TrivyOperator.Dashboard.Domain.Trivy.Entities;
+using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Sboms;
 using TrivyOperator.Dashboard.Domain.Trivy.ValueObjects.Shared;
 
 namespace TrivyOperator.Dashboard.Application.Trivy.Queries.Trivy.Mappers;
@@ -37,6 +38,7 @@ public static class SpdxBomMappings
                     }
                 ),
             ],
+            HasExtractedLicensingInfos = [.. ToExtractedLicensingInfos(report.Components),],
             Relationships =
             [
                 // what the document is about: the image
@@ -61,4 +63,22 @@ public static class SpdxBomMappings
             ],
         };
     }
+
+    // the text is mandatory, but the report has only the id
+    private static IEnumerable<SpdxExtractedLicensingInfo> ToExtractedLicensingInfos(
+        IEnumerable<Component> components
+    ) =>
+        components.SelectMany(static x => x.Licenses)
+            .Select(static x => x.Id)
+            .OfType<string>()
+            .Distinct(StringComparer.Ordinal)
+            .Select(static id => new SpdxExtractedLicensingInfo
+                {
+                    LicenseId = SpdxLicenseIds.ToExpressionTerm(id),
+                    Name = id,
+                    ExtractedText = $"Only the id is known: {id}",
+                }
+            )
+            .Where(static x => SpdxLicenseIds.IsRef(x.LicenseId))
+            .DistinctBy(static x => x.LicenseId);
 }

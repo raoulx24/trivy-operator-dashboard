@@ -67,10 +67,13 @@ public sealed class CycloneDxBomMappingsTests
         Assert.Null(bom.Components[2].LicensesJson);
     }
 
-    // the format takes one of the two
+    // the format takes one of the two, and as id only one of the SPDX list, in its case
     [Theory]
     [InlineData("MIT", "MIT License", "MIT", null)]
     [InlineData(null, "MIT License", null, "MIT License")]
+    [InlineData("mit", null, "MIT", null)]
+    [InlineData("Artistic-dist", null, null, "Artistic-dist")]
+    [InlineData("made-up", "Made-up License", null, "Made-up License")]
     public void License_has_an_id_or_a_name(string? id, string? name, string? expectedId, string? expectedName)
     {
         SbomReport report = TestReports.SbomReport(
@@ -84,6 +87,17 @@ public sealed class CycloneDxBomMappingsTests
         CycloneDxLicense license = Assert.Single(report.ToCycloneDx().Components[0].LicensesJson!).License!;
 
         Assert.Equal((expectedId, expectedName), (license.Id, license.Name));
+    }
+
+    // an empty one is not valid
+    [Fact]
+    public void Missing_image_component_is_left_out()
+    {
+        CycloneDxBom result = TestReports.SbomReport().ToCycloneDx();
+
+        using JsonDocument json = JsonDocument.Parse(JsonSerializer.Serialize(result));
+
+        Assert.False(json.RootElement.GetProperty("metadata").TryGetProperty("component", out _));
     }
 
     [Fact]

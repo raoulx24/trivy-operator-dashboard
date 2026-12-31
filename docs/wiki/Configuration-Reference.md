@@ -94,7 +94,7 @@ Needs Redis or Valkey. The chart sets the connection string and the sidecar when
 | `history.distributedCache.sidecar.enabled` | `true` | Run Valkey as a sidecar of the pod |
 | `...sidecar.image.name`, `tag` | `valkey/valkey`, `7.2` | Its image |
 | `...sidecar.pvc.storageClassName` | **`managed-csi-premium`** | **An Azure class.** On any other cluster the PVC stays pending: set your own |
-| `...sidecar.pvc.accessModes`, `size` | `ReadWriteOnce`, `10Gi` | Its volume |
+| `...sidecar.pvc.accessModes`, `size` | `ReadWriteOnce`, `10Gi` | Its volume. The claim stays when history is turned off, and after `helm uninstall`: delete it by hand if you no longer need the history |
 | `...sidecar.securityContext` | non-root 1000, read-only root, no capabilities | Its hardening |
 
 The sidecar is the recommended setup: it listens only inside the pod, adds under 10 MB of memory, and about 1000 snapshots take roughly 15 MB. A PVC is required for persistence; block storage is recommended (NFS-like systems were not validated), about 50 IOPS is enough. Tested with Redis 7.2, Valkey 7.2 and Valkey 9; TLS and clusters are supported but less tested. See [History](History) and [History Internals](History-Internals).

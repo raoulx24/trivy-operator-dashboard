@@ -1,6 +1,41 @@
 Release Notes
 ===========================
 
+Version 2.0 [Andromeda](https://en.wikipedia.org/wiki/Andromeda_Galaxy) (January 2027)
+------------------------
+* **Home Page** - rebuilt from scratch, with 18 widgets, each one answering a single question: what is new, what is exploited, what can be fixed today, where is it running. Includes filters by namespace and severity, and a Data Health widget that tells whether the rest can be trusted.
+* **Scan on Demand** - scan an image that is not running in the cluster, then compare it with one that is. The image is never pulled by the kubelet and never runs. Off by default.
+* **Image Updates** - checks the registries of the running images: was the tag rebuilt, and are there newer patch, minor or major tags. Private registries and mirrors are supported.
+* **Authentication** - optional sign-in with any OpenID Connect provider. Off by default. Authentication only: once signed in, everybody sees everything.
+* **CVE Enrichment** - known exploited vulnerabilities (CISA KEV and ENISA EUVD), exploitation probability (EPSS), and the public record of CVEs and other advisories (GHSA, GO, DLA etc.).
+* End of Life - shows whether the operating system of an image is still supported, and until when.
+* Vulnerability Overview - everything about a single vulnerability in one place: packages, images, namespaces and workloads, exploitation, public record.
+* Image Overview - everything about a single image in one place: reports, workloads, history, updates. It replaces Trivy Reports Dependency.
+* New Report - added support for **Cluster Config Audit Reports** (and we thought in 1.8 that we were done 🙂)
+* Vulnerability Reports History - now kept per image instead of per namespace, and for 60 days instead of 14. The existing history is migrated at the first start.
+* SBOM Reports - revamped page, with search by package, license or image layer, and a graph that can focus on what matters.
+* Report Pages - the same toolbar and search everywhere. They now open with Critical and High only; the other severities are one click away, and the choice is remembered.
+* Kubernetes Watchers - one watch per report type for the entire cluster instead of one for each namespace, better error handling and retries. Data is kept while the API server is away.
+* New Prometheus Metrics - new vulnerabilities and fixes, image rebuilds and newer tags, images by OS support state, cache sizes.
+* Technological Upgrades - frontend upgraded to Angular 22 and moved from PrimeNG to Optimus UI; backend split into five projects, with a hefty number of tests for both.
+* Plethora of squashed bugs
+
+### Before you upgrade
+
+* **Breaking change** - the report switches moved from `kubernetes.trivyUse...Report` to `enabledTrivyReports`. The old ones are ignored, so any report that was turned off comes back.
+* Internet access - Image Updates, End of Life, CVE Enrichment, CVE Details and Advisory Details are on by default and call external sites. In an air-gapped cluster, turn them off.
+* Helm - `--reuse-values` does not work for this upgrade. Use your values file, or `--reset-then-reuse-values`.
+* Metrics - some labels changed. If there are alerts on `trivyoperatordashboard_history_cve_changes_count_cves_total`, note that `namespace_name` is gone, while `registry`, `repository` and `tag` are new.
+* Tables - if one looks odd, clear its saved state from Settings.
+
+The full story, including how to roll back, is in [Upgrading](https://github.com/raoulx24/trivy-operator-dashboard/wiki/Upgrading).
+
+### (New) Wiki and Demo
+
+The documentation has a new home, the [Wiki](https://github.com/raoulx24/trivy-operator-dashboard/wiki). And there is a [live demo](https://raoulx24.github.io/trivy-operator-dashboard-demo/#/), with made-up data and nothing to install.
+
+> **Why Andromeda?** After eleven versions we ran out of patience with the gods, so we looked up. Andromeda is a princess in Greek mythology, but also the [nearest large galaxy](https://en.wikipedia.org/wiki/Andromeda_Galaxy) to our own. And it starts with **A**, just like Apollo did for 1.0.1 - a new major version, a new alphabet :-)
+
 Version 1.9 Kleio (June 2026)
 ------------------------
 * **Vulnerability Reports History** - introduces a historical timeline of Vulnerability Reports, highlighting how CVEs evolve across snapshots, including severity shifts, package updates, and appearance/disappearance of issues.

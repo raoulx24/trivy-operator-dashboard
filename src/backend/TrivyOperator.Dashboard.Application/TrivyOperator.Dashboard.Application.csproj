@@ -8,6 +8,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Shared\Queries\Mappers\SpdxLicenseIds.txt" LogicalName="SpdxLicenseIds.txt" />
+    </ItemGroup>
+
+    <ItemGroup>
         <Using Include="Microsoft.Extensions.Hosting" />
         <Using Include="Microsoft.Extensions.Logging" />
     </ItemGroup>

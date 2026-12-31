@@ -76,7 +76,8 @@ public static class ScanOnDemandStartupChecks
             await CheckNamespaceAsync(client, namespaceName, errors, ctx);
             await CheckPermissionsAsync(client, namespaceName, sp.GetRequiredService<ICrdFactory>(), errors, ctx);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        // a request that timed out is an OperationCanceledException too: only a stop of the app goes on
+        catch (Exception ex) when (!ctx.IsCancellationRequested)
         {
             errors.Add($"The Kubernetes checks could not run: {ex.Message}");
         }

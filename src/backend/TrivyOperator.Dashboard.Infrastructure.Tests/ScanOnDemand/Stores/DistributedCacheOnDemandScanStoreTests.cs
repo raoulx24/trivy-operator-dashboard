@@ -321,8 +321,9 @@ public sealed class DistributedCacheOnDemandScanStoreTests(RedisFixture redis) :
     private static OnDemandScanResult Result(ScanId scan, int hours = 24) =>
         new(ImageOne, scan, Now(), Now(hours * 60), null, null, null);
 
+    // the clock of the Redis host can differ from the one here (seen: 3 seconds, Redis in WSL)
     private static void AssertAbout(TimeSpan expected, TimeSpan? actual) =>
-        Assert.InRange(actual!.Value, expected - TimeSpan.FromMinutes(1), expected + TimeSpan.FromSeconds(1));
+        Assert.InRange(actual!.Value, expected - TimeSpan.FromMinutes(1), expected + TimeSpan.FromMinutes(1));
 
     private Task<TimeSpan?> Ttl(OnDemandScan scan) => Db.KeyTimeToLiveAsync($"sod:scan:{scan.Id}");
 

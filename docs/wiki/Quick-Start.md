@@ -90,7 +90,11 @@ More in [Troubleshooting](Troubleshooting).
 helm uninstall trivy-operator-dashboard -n trivy-operator-dashboard
 ```
 
-This removes what the chart created, including the history volume, so the recorded history goes with it.
+This removes what the chart created, except the volume with the history. To delete that too, **with all the history**:
+
+```sh
+kubectl delete pvc trivy-operator-dashboard-dc-data -n trivy-operator-dashboard
+```
 
 ## What next
 

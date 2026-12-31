@@ -159,6 +159,48 @@ public sealed class KubernetesWatchSessionTests
         );
     }
 
+    // the first 410 lists again at once, so only the count makes the next ones wait (WatchRetryPolicy)
+    [Fact]
+    public async Task List_that_expires_again_and_again_is_counted()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            api.Lists.Enqueue(() => Page("10", "page2"));
+            api.Lists.Enqueue(() => throw Gone);
+        }
+
+        await RunUntilIdle();
+
+        Assert.Equal(["Error Gone 1", "Error Gone 2", "Error Gone 3",], events.Log.Where(x => x.StartsWith("Error")));
+    }
+
+    [Fact]
+    public async Task Watch_that_expires_after_each_list_is_counted()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            api.Lists.Enqueue(() => Page("10", null));
+            api.Watches.Enqueue([Gone,]);
+        }
+
+        await RunUntilIdle();
+
+        Assert.Equal(["Error Gone 1", "Error Gone 2",], events.Log.Where(x => x.StartsWith("Error")));
+    }
+
+    [Fact]
+    public async Task Working_watch_ends_the_count_of_the_expired_ones()
+    {
+        api.Lists.Enqueue(() => Page("10", null));
+        api.Watches.Enqueue([Gone,]);
+        api.Lists.Enqueue(() => Page("20", null));
+        api.Watches.Enqueue([Changed(WatchEventType.Added, "a", "21"), Gone,]);
+
+        await RunUntilIdle();
+
+        Assert.Equal(["Error Gone 1", "Error Gone 1",], events.Log.Where(x => x.StartsWith("Error")));
+    }
+
     [Fact]
     public async Task Malformed_object_is_skipped_and_the_others_go_on()
     {

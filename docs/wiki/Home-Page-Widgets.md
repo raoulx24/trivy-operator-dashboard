@@ -101,9 +101,9 @@ Four search widgets: type, press **Enter**. Only the **Namespaces** filter appli
 | Widget | Search for | Minimum | Notes |
 |---|---|---|---|
 | **vulnerability** | the *start* of an id (`CVE-2024-30`, `GHSA-`) | 4 characters | A CVE reported under another id (GHSA, distro advisory) is not found by its CVE. Results show the highest severity and the counts of packages, fixable, images, namespaces and workloads |
-| **package** | a name (`openssl`) or the start of a purl (`pkg:npm/axios@1.6`) | 3 characters | One row per version. Without SBOM reports only vulnerable packages are found, and there is no license data. Add a version to narrow |
+| **package** | a name (`openssl`) or the start of a purl (`pkg:npm/axios@1.6`) | 3 characters | One row per version. Without SBOM reports only vulnerable packages are found, and there is no license data. With them, cluster-scoped reports (e.g. of the nodes) are not searched; the widget says so. Add a version to narrow |
 | **check** | a check id (`KSV014`, `KSV-0014` and `AVD-KSV-0014` are the same) or part of its title (`root`) | 3 characters | A *resource* is the owner of the report (for example the Deployment): Trivy reports per resource, not per container. A namespace filter removes cluster-scoped resources |
-| **license** | an SPDX id or part of a name (`MIT`) | 2 characters | Needs SBOM reports |
+| **license** | an SPDX id or part of a name (`MIT`) | 2 characters | Needs SBOM reports. Cluster-scoped reports are not searched |
 
 Collapsed, they list the first results; click one to expand. Expanded, they show up to 500 matches on the left and, for the selected one, where it runs (namespaces, images) with links to the vulnerability report, the SBOM report, and Image updates (only when a newer version exists).
 

@@ -39,11 +39,15 @@ public static partial class LicenseLabels
 
     // one SPDX expression for several licenses (expressions and ids; names are not SPDX and are skipped):
     // a single term as it is, several joined with AND, the compound ones in parentheses; null when there is none
+    // an id that is not in the SPDX list is written as "LicenseRef-..."
     public static string? ToSpdxExpression(this IEnumerable<License> licenses)
     {
         string[] terms =
         [
-            .. licenses.Select(static x => x.Expression ?? x.Id).OfType<string>().Distinct(StringComparer.Ordinal),
+            .. licenses
+                .Select(static x => x.Expression ?? (x.Id is null ? null : SpdxLicenseIds.ToExpressionTerm(x.Id)))
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal),
         ];
 
         return terms.Length switch

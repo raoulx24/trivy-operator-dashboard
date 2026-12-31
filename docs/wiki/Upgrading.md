@@ -27,7 +27,7 @@ The dashboard is a single pod, so an upgrade restarts it. Expect a short gap, th
 | What | After the restart |
 |---|---|
 | Report cache | Rebuilt from the Kubernetes API. Home fills in within moments; big SBOMs take a little longer |
-| History | Kept, **if** the Valkey volume is kept (the sidecar's PVC, or your own Valkey/Redis) |
+| History | Kept, **if** the Valkey volume is kept (the sidecar's PVC, or your own Valkey/Redis). From 1.9: an image without a report for more than 3 days loses its history a few hours after the upgrade, see `history.retention.deleteStaleImagesAfterDays` |
 | Sign-in sessions | Dropped. Users sign in again, silently if the identity provider's own session is still alive |
 | Image Updates | Re-checked from scratch (the results are in memory only), spread out over time |
 | Scan On Demand results | Kept (they are in Valkey/Redis) |
@@ -97,7 +97,16 @@ The chart's read-only `ClusterRole` is unchanged. Only enabling Scan On Demand a
 
 ## Rolling back
 
-`helm rollback` works as for any release, and the report cache is rebuilt as on any restart. One caution: on the first start, 2.0 **migrates the history** to a new layout (per image digest instead of per namespace) and **deletes the old keys**. 1.9 does not read the new layout, so after a rollback it finds no history. If going back matters to you, take a copy of the Valkey volume before upgrading. Details in [History Internals](History-Internals#migration-19--20).
+`helm rollback` works as for any release, and the report cache is rebuilt as on any restart.
+
+**The 1.9 history is still there.** On the first start, 2.0 copies the history to a new layout (per image digest instead of per namespace) and leaves the old entries as they were. After a rollback, 1.9 finds its history as it was before the upgrade; what 2.0 recorded in the meantime is not in it. (Read from the code of both versions; a real rollback was not tried.)
+
+Two things to know:
+
+- **Upgrading again after a rollback does not copy the history again.** The copy is done once. What 1.9 recorded between the rollback and the second upgrade does not show in 2.0. To start over, restore a copy of the Valkey volume from before the first upgrade.
+- **The old entries take memory until a later release removes them,** about as much as your 1.9 history did. To remove them sooner, see [History Internals](History-Internals#removing-the-19-entries).
+
+A copy of the Valkey volume before the upgrade is still the safest way back.
 
 ## If something is off after the upgrade
 

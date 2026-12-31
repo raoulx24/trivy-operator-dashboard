@@ -37,6 +37,7 @@
 |---|---|---|
 | `OOMKilled` | Out of memory. The reports live in memory, SBOMs being the largest | Raise the limit, lower `resourceListPageSizes`, switch off unused kinds ([Sizing](Sizing)) |
 | Restarts with *liveness probe failed* | A green watcher was silent too long and the watchdog could not fix it | Read the log around the restart; check the network between the pod and the API server ([Watchers and Cache](Watchers-and-Cache#the-watchdog-and-the-probes)) |
+| Vulnerability reports stop updating, then the pod restarts again and again | Redis/Valkey went away | [When Redis/Valkey is down](#when-redisvalkey-is-down) |
 | Never becomes ready | The readiness probe always answers ready, so this is not it: look at the image pull, the volumes and the log | `kubectl describe pod` |
 
 ## Sign-in
@@ -61,12 +62,24 @@ See [Authentication](Authentication) and [OIDC and Sessions](OIDC-and-Sessions#f
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| History is empty or disabled | `history.enabled: false`, or Redis/Valkey is not reachable | Check the connection string and the sidecar |
-| The sidecar's PVC stays *Pending* | The default storage class (`managed-csi-premium`) is an Azure class | Set your own `storageClassName` ([Configuration Reference](Configuration-Reference#history)) |
+| History is disabled | `history.enabled: false` | Switch it on |
+| The sidecar's PVC stays *Pending* | The default storage class (`managed-csi-premium`) is an Azure class | Delete the pending claim (its name ends in `-dc-data`, see `kubectl get pvc`; it has no data yet), then upgrade with your own `storageClassName` ([Configuration Reference](Configuration-Reference#history)). An uninstall does not delete the claim |
 | History disappears after a restart | The sidecar has no persistent volume | Give it a PVC |
 | An image's history vanished | It was *stale* (no report) for longer than `deleteStaleImagesAfterDays` | Raise it; `0` can also delete an active image during a rescan |
 | Delta counts differ slightly from the live pages | History keeps the counts of the report at the time; the live pages recompute | Expected after a reclassification ([Vulnerability Data Internals](Vulnerability-Data-Internals)) |
 | The "new CVEs" alert stays silent | The CVEs came with a new image (a new digest): its first snapshot is not counted | [Observability](Observability#the-applications-own-metrics) |
+
+### When Redis/Valkey is down
+
+This applies when the dashboard uses Redis/Valkey: for history, or for Scan on Demand. The dashboard **waits for it, on purpose**: a report that is skipped would be a hole in the history. No alert is raised; this is what you see, in order:
+
+1. **Vulnerability reports stop updating.** The dashboard retries the same report every 1 to 30 seconds, and the ones behind it wait. The pod log repeats `Failed to store snapshot for ... Retrying in ...`. (With history on.)
+2. **The pod restarts,** after roughly 15 minutes with the default settings: the vulnerability report watchers look silent, so the liveness probe fails.
+3. **The pod does not start any more.** At start-up the dashboard waits up to 60 seconds for Redis/Valkey, then stops with `Distributed Cache server is not reachable after retries.` Kubernetes shows `CrashLoopBackOff`.
+
+**What to do:** bring Redis/Valkey back. With the sidecar, look at its log (`kubectl logs <pod> -c distributed-cache`) and at its volume: full, or not mounted. With your own server, check the connection string, the password and the network. The dashboard then goes on by itself, and reads the current reports again after a restart; a report that was replaced while the dashboard was not running is not in the history.
+
+**If you need the dashboard before that,** set `history.enabled: false` and `scanOnDemand.enabled: false` for the time being. With the sidecar, the chart keeps the volume claim (since 2.0), so the history is there again when you switch it back on. If you come from 1.9, upgrade first and switch it off in a second step: a claim created by 1.9 is protected only after the first upgrade.
 
 See [History](History) and [History Internals](History-Internals).
 
@@ -75,7 +88,7 @@ See [History](History) and [History Internals](History-Internals).
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | The menu entry is greyed out | A start-up check failed, so the feature turned itself off | The reason is in the pod log and in `/api/backend-settings` as `scanOnDemandUnavailableReason` |
-| Typical start-up failures | The namespace does not exist; the service account or pull secret is missing; the pod template is invalid; missing RBAC; file repository or non-default context; Redis/Valkey is not reachable | Fix and restart |
+| Typical start-up failures | The namespace does not exist; the service account or pull secret is missing; the pod template is invalid; missing RBAC; file repository or non-default context | Fix and restart |
 | A scan ends *Timed out* | The image does not exist; Trivy's pull was refused (a cloud registry that relies on node identity); or Trivy Operator does not watch the scan namespace | Check the image name; give Trivy Operator registry access, or use `serviceAccountName` / `imagePullSecretName`; make sure the namespace is not excluded in Trivy Operator |
 | A scan ends *Failed* | The pod was refused (quota, admission, missing service account) or the init image could not be pulled | Events in the scan namespace; in a closed network mirror the init image ([Recipes](Recipes#a-mirrored-init-container-for-scan-on-demand)) |
 | The previous result of the same image is gone | One result is kept per digest | Export before re-scanning if you need before and after |

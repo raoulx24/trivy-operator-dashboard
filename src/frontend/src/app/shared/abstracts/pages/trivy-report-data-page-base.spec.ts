@@ -337,6 +337,28 @@ describe('the report page bases', () => {
       expect(page.requests).toHaveLength(2);
     });
 
+    it('of the context before are dropped when the ones of the new context cannot be loaded', () => {
+      const page = start(ResourcePage);
+      page.requests[0].answer.next([resource('a', 'of dev')]);
+      selectedContext.set('prod');
+      TestBed.tick();
+      expect(page['visibleDataDtos']).toHaveLength(1);
+
+      page.requests[1].answer.error(new Error('down'));
+
+      expect(page['visibleDataDtos']).toEqual([]);
+      expect(page['isMainTableLoading']).toBe(false);
+    });
+
+    it('stay when a refresh in the same context fails', () => {
+      const page = start(ResourcePage);
+      page.requests[0].answer.next([resource('a', 'of dev')]);
+      page.onRefreshRequested();
+      page.requests[1].answer.error(new Error('down'));
+
+      expect(page['visibleDataDtos'].map((x) => x.resourceName)).toEqual(['of dev']);
+    });
+
     it('are the ones of the last request, whichever answer comes last', () => {
       const page = start(ResourcePage);
       selectedContext.set('prod');
@@ -454,6 +476,17 @@ describe('the report page bases', () => {
       ]);
       expect(page['activeNamespaces']).toEqual(['a', 'b', 'c']);
       expect(page['dataDtos']).toEqual([]);
+    });
+
+    it('drops the images of the context before when the new ones cannot be loaded', () => {
+      const page = start(ImagePage);
+      page.requests[0].answer.next(images);
+      selectedContext.set('prod');
+      TestBed.tick();
+      page.requests[1].answer.error(new Error('down'));
+
+      expect(page['visibleDataDtos']).toEqual([]);
+      expect(page['viewDataDtos']).toEqual([]);
     });
 
     it('offers to compare an image once per namespace', () => {

@@ -12,6 +12,8 @@ export abstract class DataPageBase<TData> {
 
   protected isMainTableLoading: boolean = false;
   private dataDtosSubscription?: Subscription;
+  // the Kubernetes context of the data shown; undefined: nothing is loaded yet
+  private loadedContext?: string | null;
 
   // injected services for error handling
   protected readonly log = injectLogger(() => this.currentPageService.title());
@@ -47,9 +49,27 @@ export abstract class DataPageBase<TData> {
     // only the last request counts: an older answer (e.g. of the context before) must not replace a newer one
     this.dataDtosSubscription?.unsubscribe();
     this.dataDtosSubscription = this.dataDtosLoader().subscribe({
-      next: (dtos) => this.onGetDataDtos(dtos),
-      error: (err) => this.onError(err),
+      next: (dtos) => {
+        this.loadedContext = this.currentContext();
+        this.onGetDataDtos(dtos);
+      },
+      error: (err) => {
+        this.clearDataOfOtherContext();
+        this.onError(err);
+      },
     });
+  }
+
+  // after a failed load the last data stays, unless it is of another context: it would be taken for the selected one
+  private clearDataOfOtherContext(): void {
+    if (this.loadedContext === undefined || this.loadedContext === this.currentContext()) return;
+
+    this.loadedContext = undefined;
+    this.onGetDataDtos([]);
+  }
+
+  private currentContext(): string | null {
+    return untracked(() => this.kubernetesContextService.selectedContext());
   }
 
   protected onGetDataDtos(dtos: TData[]): void {

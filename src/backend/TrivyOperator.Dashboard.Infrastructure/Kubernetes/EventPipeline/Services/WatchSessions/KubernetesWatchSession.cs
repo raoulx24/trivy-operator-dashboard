@@ -47,6 +47,10 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
     private int consecutiveFailures;
     private DateTime failingSince;
 
+    // the 410s since a watch last worked; listed pages do not reset it, or a list that expires again and again (e.g. too
+    // long for its continue token) would start over without any delay, forever
+    private int consecutiveGone;
+
     // an initial list published some pages and did not complete; the next list must start from a clean state
     private bool initialListIncomplete;
 
@@ -158,7 +162,11 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
                     await PublishWatchEvent(watchEvent, ctx);
 
                     ResetFailures();
+                    consecutiveGone = 0;
                 }
+
+                // ended without a failure: the resourceVersion was good, also when nothing happened
+                consecutiveGone = 0;
 
                 logger.LogDebug(
                     "Watch stopped - {kubernetesObjectType} - {scope} - resuming from {resourceVersion}",
@@ -180,6 +188,16 @@ public sealed class KubernetesWatchSession<TKubernetesObjectList, TKubernetesObj
             catch (Exception ex)
             {
                 WatchFailure failure = ClassifyNext(ex, phase);
+
+                if (failure.Category == WatchFailureCategory.Gone)
+                {
+                    consecutiveGone++;
+                    failure = failure with
+                    {
+                        ConsecutiveFailures = Math.Max(failure.ConsecutiveFailures, consecutiveGone),
+                    };
+                }
+
                 CommitFailure(failure);
 
                 if (failure.Category == WatchFailureCategory.Gone)

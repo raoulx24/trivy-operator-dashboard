@@ -37,6 +37,15 @@ public sealed class LicenseLabelsTests
         }.ToLabels()
     );
 
+    [Theory]
+    [InlineData("mit", "MIT")]
+    [InlineData("GPL-2.0+", "GPL-2.0+")]
+    [InlineData("apache-2.0+", "Apache-2.0+")]
+    [InlineData("made_up license/1.0", "LicenseRef-made-up-license-1.0")]
+    [InlineData("LicenseRef-made-up", "LicenseRef-made-up")]
+    public void Id_in_an_spdx_expression_is_of_the_list_or_a_reference(string id, string expected) =>
+        Assert.Equal(expected, new[] { License.FromIdOrName(id, null, null)!, }.ToSpdxExpression());
+
     // an SPDX expression takes only ids and expressions; free names would make it invalid
     [Fact]
     public void Spdx_expression_joins_ids_and_expressions()

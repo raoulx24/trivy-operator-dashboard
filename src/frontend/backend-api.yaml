@@ -8402,6 +8402,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SpdxPackage'
+        hasExtractedLicensingInfos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpdxExtractedLicensingInfo'
         relationships:
           type: array
           items:
@@ -8417,6 +8421,16 @@ components:
           type: array
           items:
             type: string
+      additionalProperties: false
+    SpdxExtractedLicensingInfo:
+      type: object
+      properties:
+        licenseId:
+          type: string
+        name:
+          type: string
+        extractedText:
+          type: string
       additionalProperties: false
     SpdxPackage:
       type: object

@@ -665,7 +665,7 @@ public partial class HomeSearchService(
                 }
             }
 
-            return (matches, WithoutSbomNote(imagesWithoutSbom));
+            return (matches, NotSearchedNote(imagesWithoutSbom, table, scope));
         }
 
         foreach (ActiveVulnerability row in table.Rows)
@@ -812,7 +812,7 @@ public partial class HomeSearchService(
             }
         }
 
-        return (byLicense, WithoutSbomNote(imagesWithoutSbom));
+        return (byLicense, NotSearchedNote(imagesWithoutSbom, table, scope));
     }
 
     // the sbom purls of the running images in scope, and how many of them have no sbom yet
@@ -895,6 +895,27 @@ public partial class HomeSearchService(
         tableCache.GetOrBuild(tableBuilder.Build, ctx);
 
     private static string TooShort(int minLength) => $"Type at least {minLength} characters.";
+
+    // which images a search in the sboms does not see: the ones without an sbom yet, and the cluster-scoped ones (they
+    // have no digest, so no purls; with a namespace filter they are out of scope anyway)
+    private static string? NotSearchedNote(int imagesWithoutSbom, ActiveVulnerabilityTable table, HomeScope scope)
+    {
+        string?[] notes =
+        [
+            WithoutSbomNote(imagesWithoutSbom),
+            ClusterScopedNote(table.Images.Values.Count(x => x.Digest is null && scope.Contains(x))),
+        ];
+
+        return notes.Any(static x => x is not null) ? string.Join(' ', notes.OfType<string>()) : null;
+    }
+
+    private static string? ClusterScopedNote(int clusterScopedImages) =>
+        clusterScopedImages switch
+        {
+            0 => null,
+            1 => "1 cluster-scoped report (e.g. of a node) is not searched.",
+            _ => $"{clusterScopedImages} cluster-scoped reports (e.g. of the nodes) are not searched.",
+        };
 
     private static string? WithoutSbomNote(int imagesWithoutSbom) =>
         imagesWithoutSbom switch

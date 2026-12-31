@@ -55,9 +55,11 @@ public abstract class InMemoryTrivyReportCache<TResource, TKey>(
 
             CacheEntry<TResource, TKey> mergedEntry;
 
-            if (resource.IsOtherNewer(currentEntry.Entry))
+            // the same question as in MergeFrom, so the details are always of the report that gave the rest: with the
+            // same moment (two workloads scanned in one second, or a report that is sent again) both take the input one
+            if (!currentEntry.Entry.IsOtherNewer(resource))
             {
-                // the other is newer, so we ignore the details, just update the Entry
+                // the current one is newer, so we ignore the details, just update the Entry
                 mergedEntry = new CacheEntry<TResource, TKey>
                 {
                     Entry = merged,
@@ -66,7 +68,7 @@ public abstract class InMemoryTrivyReportCache<TResource, TKey>(
             }
             else
             {
-                // the input one (resource) is newer, so we create a full-fledged CacheEntry
+                // the input one (resource) is not older, so we create a full-fledged CacheEntry
                 mergedEntry = CacheEntryBuilder.ToCacheEntry(merged);
             }
 

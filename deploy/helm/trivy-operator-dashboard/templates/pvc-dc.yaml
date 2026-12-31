@@ -3,6 +3,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ include "trivy-operator-dashboard.fullname" . }}-dc-data
+  annotations:
+    # the history is in it: it stays when the history is turned off, and after an uninstall
+    helm.sh/resource-policy: keep
 spec:
   accessModes:
   - {{ .Values.history.distributedCache.sidecar.pvc.accessModes }}

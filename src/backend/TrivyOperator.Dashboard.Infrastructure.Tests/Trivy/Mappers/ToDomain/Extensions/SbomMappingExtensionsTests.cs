@@ -46,7 +46,8 @@ public sealed class SbomMappingExtensionsTests
         ],
         "dependencies": [
           { "ref": "00000000-0000-0000-0000-00000000000a",
-            "dependsOn": ["00000000-0000-0000-0000-00000000000b", "pkg:npm/left@1.0.0", "unknown"] },
+            "dependsOn": ["00000000-0000-0000-0000-00000000000b", "pkg:npm/left@1.0.0", "unknown",
+              "00000000-0000-0000-0000-00000000000b"] },
           { "ref": "unknown", "dependsOn": ["00000000-0000-0000-0000-00000000000b"] },
           { "ref": "00000000-0000-0000-0000-00000000000b" }
         ]
@@ -65,6 +66,23 @@ public sealed class SbomMappingExtensionsTests
         ReportImageOccurrence occurrence = Assert.Single(report.Occurrences);
         Assert.Equal(TestReports.Image(), occurrence.ImageMeta);
         Assert.Equal(("team-a", "app"), (occurrence.Metadata.NamespaceName.Value, occurrence.Container.Value));
+    }
+
+    // the moment of the report is 2026-01-15T12:00:00Z
+    [Theory]
+    [InlineData("{ \"timestamp\": \"2026-01-15T13:30:00+02:00\" }", "2026-01-15T11:30:00.0000000Z")]
+    [InlineData("{ \"timestamp\": \"\" }", "2026-01-15T12:00:00.0000000Z")]
+    [InlineData("{ }", "2026-01-15T12:00:00.0000000Z")]
+    [InlineData("null", "2026-01-15T12:00:00.0000000Z")]
+    public void Creation_date_is_the_one_of_the_sbom_or_of_the_report(string metadata, string expected)
+    {
+        string components = $"\"metadata\": {metadata}";
+
+        Assert.Equal(expected, Map(components).SbomMetadata.GeneratedAt.ToString());
+        Assert.Equal(
+            expected,
+            Read<ClusterSbomReportCr>(components).ToClusterSbom(null).SbomMetadata.GeneratedAt.ToString()
+        );
     }
 
     [Fact]

@@ -33,6 +33,11 @@ public static class DistributedCacheKeyExtensions
     public static string GetAllSnapshotsKeyPattern() =>
         $"{SnapshotKeyPrefix}:{{*}}:*";
 
+    // "vr:{namespace}:digest:cvesHash", the layout before 2.0: the migration keeps those keys, for a rollback, and
+    // GetAllSnapshotsKeyPattern matches them too
+    public static bool IsPreV2SnapshotKey(string key) =>
+        key.IndexOf("}:", StringComparison.Ordinal) is var end and >= 0 && key.IndexOf(':', end + 2) >= 0;
+
     public static RedisKey ToDigestsRedisKey() => (RedisKey)DigestsKey;
 }
 

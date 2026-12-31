@@ -34,6 +34,12 @@ public class SpdxBom
     [XmlArrayItem("package")]
     public List<SpdxPackage> Packages { get; set; } = [];
 
+    // the licenses of the packages that are not in the SPDX list ("LicenseRef-..."): each must be declared here
+    [JsonPropertyName("hasExtractedLicensingInfos")]
+    [XmlArray("hasExtractedLicensingInfos")]
+    [XmlArrayItem("extractedLicensingInfo")]
+    public List<SpdxExtractedLicensingInfo> HasExtractedLicensingInfos { get; set; } = [];
+
     [JsonPropertyName("relationships")]
     [XmlArray("relationships")]
     [XmlArrayItem("relationship")]
@@ -81,6 +87,21 @@ public class SpdxPackage
     [JsonPropertyName("filesAnalyzed")]
     [XmlElement("filesAnalyzed")]
     public bool FilesAnalyzed { get; set; }
+}
+
+public class SpdxExtractedLicensingInfo
+{
+    [JsonPropertyName("licenseId")]
+    [XmlAttribute("licenseId")]
+    public string LicenseId { get; set; } = string.Empty;
+
+    [JsonPropertyName("name")]
+    [XmlElement("name")]
+    public string Name { get; set; } = string.Empty;
+
+    [JsonPropertyName("extractedText")]
+    [XmlElement("extractedText")]
+    public string ExtractedText { get; set; } = string.Empty;
 }
 
 public class SpdxRelationship

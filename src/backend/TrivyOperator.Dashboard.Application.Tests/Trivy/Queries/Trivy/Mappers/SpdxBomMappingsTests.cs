@@ -58,4 +58,28 @@ public sealed class SpdxBomMappingsTests
     [Fact]
     public void License_is_an_expression_or_no_assertion() =>
         Assert.Equal(["NOASSERTION", "OpenSSL AND MIT",], bom.Packages.Select(x => x.LicenseDeclared));
+
+    [Fact]
+    public void License_outside_the_spdx_list_is_a_reference_declared_once()
+    {
+        License license = License.FromIdOrName("Artistic-dist", null, null)!;
+
+        SpdxBom result = TestReports.SbomReport(
+            components:
+            [
+                TestReports.Component("image"),
+                TestReports.Component("perl", licenses: [license, License.FromIdOrName("MIT", null, null)!,]),
+                TestReports.Component("perl-base", licenses: [license,]),
+            ]
+        ).ToSpdx();
+
+        Assert.Equal(
+            ["NOASSERTION", "LicenseRef-Artistic-dist AND MIT", "LicenseRef-Artistic-dist",],
+            result.Packages.Select(x => x.LicenseDeclared)
+        );
+        SpdxExtractedLicensingInfo info = Assert.Single(result.HasExtractedLicensingInfos);
+        Assert.Equal(("LicenseRef-Artistic-dist", "Artistic-dist"), (info.LicenseId, info.Name));
+        Assert.NotEmpty(info.ExtractedText);
+        Assert.Empty(bom.HasExtractedLicensingInfos);
+    }
 }

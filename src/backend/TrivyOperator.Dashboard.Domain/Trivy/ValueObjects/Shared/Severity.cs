@@ -63,6 +63,8 @@ public readonly record struct Severity : IComparable<Severity>
 
     public static ImmutableArray<Severity> RankedSeverities => RankedSeveritiesLazy.Value;
 
+    // two opposite orders, on purpose: sorting puts the most severe first (OrderBy, and Min for the worst), while the
+    // operators read as words: Critical > High
     public int CompareTo(Severity other) => Rank.CompareTo(other.Rank);
 
     public static bool operator <(Severity left, Severity right) => left.Rank > right.Rank;

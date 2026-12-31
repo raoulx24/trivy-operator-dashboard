@@ -20,11 +20,11 @@ public sealed class InMemoryImageReportCacheTests
     private static readonly Digest OtherDigest = new("sha256:other");
 
     private readonly InMemoryImageReportCache<VulnerabilityReport> cache;
+    private readonly IKubernetesContextResolver contextResolver = Substitute.For<IKubernetesContextResolver>();
     private ContextName context = new("cluster-one");
 
     public InMemoryImageReportCacheTests()
     {
-        IKubernetesContextResolver contextResolver = Substitute.For<IKubernetesContextResolver>();
         contextResolver.TryGetCurrentContext(out Arg.Any<ContextName>())
             .Returns(call =>
                 {
@@ -63,6 +63,31 @@ public sealed class InMemoryImageReportCacheTests
 
         Assert.Equal(("team-a team-b", "CVE-DAY-2"), await Read());
         Assert.Single(await cache.GetResources(TestContext.Current.CancellationToken));
+    }
+
+    // the ids are new in every report, so the root and the layers must be of the report that gave the components; the
+    // moment is the same when two workloads are scanned in one second, or when the report is sent again
+    [Theory]
+    [InlineData(1, 2)]
+    [InlineData(2, 1)]
+    [InlineData(1, 1)]
+    public async Task Root_and_layers_of_an_sbom_fit_its_components(int firstDay, int secondDay)
+    {
+        InMemoryImageReportCache<SbomReport> sboms = new(
+            new ResourceDictionaryCache<Digest, CacheEntry<SbomReport, Digest>>(Substitute.For<IMetricsClient>()),
+            new SbomReportCacheEntryBuilder<SbomReport, Digest>(new MemoryPackCacheEntityCodec()),
+            contextResolver,
+            NullLogger<InMemoryImageReportCache<SbomReport>>.Instance
+        );
+        await sboms.Upsert(Sbom("one", firstDay), TestContext.Current.CancellationToken);
+        await sboms.Upsert(Sbom("two", secondDay), TestContext.Current.CancellationToken);
+
+        SbomReport report = (await sboms.GetResource(TestReports.ImageDigest, TestContext.Current.CancellationToken))!;
+
+        string expected = firstDay > secondDay ? "one" : "two";
+        Assert.Equal(expected, report.Components.Single(x => x.Id == report.RootNodeBomRef).Name.Value);
+        Assert.Equal($"sha256:{expected}", Assert.Single(report.Layers).DiffId.Value);
+        Assert.Equal(2, report.Occurrences.Count);
     }
 
     [Fact]
@@ -161,6 +186,11 @@ public sealed class InMemoryImageReportCacheTests
 
         Assert.Equal(200, (await Read()).Namespaces.Split(' ').Length);
     }
+
+    private static SbomReport Sbom(string root, int day) => TestReports.SbomReport(
+        lastSeenAt: TestSnapshots.Day(day),
+        components: [TestReports.Component(root), TestReports.Component("openssl"),]
+    ) with { Layers = [new ImageLayer(new Digest($"sha256:{root}"), new Digest(null)),], };
 
     private async Task<Uid> Store(
         string namespaceName,

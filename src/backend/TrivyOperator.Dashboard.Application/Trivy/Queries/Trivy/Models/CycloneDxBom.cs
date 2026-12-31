@@ -48,6 +48,7 @@ public class CycloneDxMetadata
     [XmlArrayItem("tool")]
     public CycloneDxTool[]? Tools { get; set; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("component")]
     [XmlElement("component")]
     public CycloneDxComponent? Component { get; set; }

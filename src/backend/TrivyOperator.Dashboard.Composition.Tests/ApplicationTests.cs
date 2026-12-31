@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using k8s;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,12 +8,16 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TrivyOperator.Dashboard.Api.Home.Controllers;
+using TrivyOperator.Dashboard.Application.ScanOnDemand.Abstractions;
 using TrivyOperator.Dashboard.Composition.Api;
 using TrivyOperator.Dashboard.Composition.Authentication;
 using TrivyOperator.Dashboard.Composition.Health;
 using TrivyOperator.Dashboard.Composition.Observability;
+using TrivyOperator.Dashboard.Composition.ScanOnDemand;
 using TrivyOperator.Dashboard.Composition.Tests.Fakes;
 using TrivyOperator.Dashboard.Composition.TrivyOperatorDashboard;
+using TrivyOperator.Dashboard.Domain.Kubernetes.ValueObjects;
+using TrivyOperator.Dashboard.Infrastructure.Kubernetes.ClientFactory.Abstractions;
 
 namespace TrivyOperator.Dashboard.Composition.Tests;
 
@@ -145,6 +150,40 @@ public sealed class ApplicationTests : IDisposable
         ).Build();
 
         app.Services.GetService<IStartupValidator>()?.Validate();
+    }
+
+    // the client reports a timeout as a cancellation; the rest of the app does not need the feature
+    [Fact]
+    public async Task Timeout_of_the_scan_on_demand_checks_turns_off_only_the_feature()
+    {
+        string kubeConfigFile = Path.Combine(folder.FullName, "kubeconfig");
+        await File.WriteAllTextAsync(kubeConfigFile, KubeConfig, TestContext.Current.CancellationToken);
+        IConfiguration configuration = TestSettings.With(
+            $"Kubernetes:KubeConfigFileName={kubeConfigFile};ScanOnDemand:Enabled=true"
+        );
+        WebApplicationBuilder builder = Builder(configuration);
+        builder.Services.AddSingleton<IKubernetesClientFactory, TimingOutClientFactory>();
+        await using WebApplication app = builder.Build();
+
+        await app.RunScanOnDemandStartupChecksAsync(configuration, TestContext.Current.CancellationToken);
+
+        IScanOnDemandAvailability availability = app.Services.GetRequiredService<IScanOnDemandAvailability>();
+        Assert.False(availability.IsAvailable);
+        Assert.Contains("The Kubernetes checks could not run: timed out", availability.Reason);
+    }
+
+    private sealed class TimingOutClientFactory : IKubernetesClientFactory
+    {
+        public k8s.Kubernetes GetClient(ContextName contextName) => new(
+            new KubernetesClientConfiguration { Host = "https://cluster.example.com", },
+            new TimingOutHandler()
+        );
+    }
+
+    private sealed class TimingOutHandler : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ctx) =>
+            throw new TaskCanceledException("timed out");
     }
 
     private static bool IsOurs(Type type) => !type.ContainsGenericParameters &&

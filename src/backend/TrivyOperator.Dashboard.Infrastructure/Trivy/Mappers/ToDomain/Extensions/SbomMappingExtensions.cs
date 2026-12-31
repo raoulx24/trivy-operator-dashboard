@@ -49,7 +49,7 @@ public static class SbomMappingExtensions
         // Incoming report wins: materialize the SBOM graph.
         SbomSummary summary = cr.Report.Summary.ToSbomSummary();
         Scanner scanner = cr.Report.Scanner.ToScanner();
-        SbomMetadata sbomMetadata = ToSbomMetadata(cr.Report.Components);
+        SbomMetadata sbomMetadata = ToSbomMetadata(cr.Report.Components, lastSeenAt);
 
         List<ComponentCr> allComponents = CollectAllComponents(cr.Report);
         Dictionary<string, ComponentId> idMap = BuildIdMap(allComponents);
@@ -111,7 +111,7 @@ public static class SbomMappingExtensions
         // Incoming report wins: materialize expensive SBOM details.
         Scanner scanner = cr.Report.Scanner.ToScanner();
         SbomSummary summary = cr.Report.Summary.ToSbomSummary();
-        SbomMetadata sbomMetadata = ToSbomMetadata(cr.Report.Components);
+        SbomMetadata sbomMetadata = ToSbomMetadata(cr.Report.Components, lastSeenAt);
 
         List<ComponentCr> allComponents = CollectAllComponents(cr.Report);
         Dictionary<string, ComponentId> idMap = BuildIdMap(allComponents);
@@ -130,13 +130,14 @@ public static class SbomMappingExtensions
         return existing is null ? incoming : incoming.MergeFrom(existing);
     }
 
-    private static SbomMetadata ToSbomMetadata(ComponentsCr cr) => new(
+    // generated: as the SBOM says; the moment of the report when it does not
+    private static SbomMetadata ToSbomMetadata(ComponentsCr cr, Timestamp lastSeenAt) => new(
         cr.BomFormat,
         cr.SpecVersion,
         new SbomSerialNumber(cr.SerialNumber),
         cr.Version ?? 0,
-        new Timestamp(DateTime.MinValue)
-    ); // keep as-is until real source exists
+        (cr.MetadataCr?.Timestamp).ToOptionalTimestamp() ?? lastSeenAt
+    );
 
     private static Supplier? ToSupplier(SupplierCr? source)
     {
@@ -384,7 +385,8 @@ public static class SbomMappingExtensions
                 }
             }
 
-            result[fromId] = buffer.Count == 0 ? ImmutableArray<ComponentId>.Empty : [.. buffer,];
+            // some reports list a dependency twice, which CycloneDX does not allow
+            result[fromId] = buffer.Count == 0 ? ImmutableArray<ComponentId>.Empty : [.. buffer.Distinct(),];
         }
 
         return result;

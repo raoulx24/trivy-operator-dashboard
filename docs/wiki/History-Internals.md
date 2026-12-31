@@ -74,7 +74,7 @@ Deltas describe the step *between two neighbours*, so a change in the middle of 
 | Same CvesHash, same place, other content | The snapshot against its predecessor |
 | Existing snapshot moved | The **old successor** against the old predecessor; the moved snapshot against its **new** predecessor; the **new successor** against the moved snapshot |
 
-Neighbours are updated **first** and the moved snapshot **last**, so a failure halfway leaves the snapshot where it was and the retry computes everything again. A failed write is retried until it succeeds, with a growing pause (1 to 30 seconds): a report is never skipped, so a lasting store failure holds back the vulnerability reports behind it. A neighbour that cannot be read (deleted meanwhile, or corrupt) is logged and left out, and the snapshots are compared with the nearest readable one.
+Neighbours are updated **first** and the moved snapshot **last**, so a failure halfway leaves the snapshot where it was and the retry computes everything again. A failed write is retried until it succeeds, with a growing pause (1 to 30 seconds): a report is never skipped, so a lasting store failure holds back the vulnerability reports behind it (see [Troubleshooting](Troubleshooting#when-redisvalkey-is-down)). A neighbour that cannot be read (deleted meanwhile, or corrupt) is logged and left out, and the snapshots are compared with the nearest readable one.
 
 Examples (letters are snapshots, in order):
 
@@ -150,10 +150,21 @@ On the first start with history enabled, a **persistence migration** (`Vulnerabi
 
 1. It lists the per-namespace snapshots of the old layout (`vr:namespaces` and its keys).
 2. It merges them **by digest** into the new layout (`vr:{digest}:…` and `vr:digests`), without reading more than it needs. A digest already in `vr:digests` is skipped, and the output of a previous incomplete run is cleaned first, so an interrupted migration can be re-run.
-3. It **deletes** the old namespace-based keys and the `vr:namespaces` index. An old snapshot that cannot be read is not migrated: the log has an error with its key, the key is kept, and the set `vr:migration:unreadable` lists all of them. Delete them by hand if you do not need them.
+3. It **keeps** the old keys and the `vr:namespaces` index, for a rollback to 1.9. 2.0 does not read or update them after this. A later release will remove them. An old snapshot that cannot be read is not migrated: the log has an error with its key, and the set `vr:migration:unreadable` lists all of them.
 4. Its status (started, finished, error) is recorded, and a finished migration is never run again.
 
-**Rolling back to 1.9 after this point means 1.9 finds no history in the layout it expects.** Take a copy of the Valkey volume before upgrading if going back matters (see [Upgrading](Upgrading)).
+**Rolling back to 1.9** finds the history as it was before the upgrade. A second upgrade does not run the migration again, so what 1.9 recorded in between is not copied (see [Upgrading](Upgrading#rolling-back)).
+
+### Removing the 1.9 entries
+
+They take about as much memory as the 1.9 history did. If you are sure that you will not go back to 1.9, you can remove them by hand, once the log says that the migration completed:
+
+```bash
+valkey-cli --scan --pattern 'vr:{*}:*:*' | xargs -r valkey-cli unlink
+valkey-cli unlink vr:namespaces vr:migration:unreadable
+```
+
+The 2.0 snapshots have one part less in their key (`vr:{<digest>}:<cves-hash>`), so the pattern does not match them. On a cluster, run it on every primary.
 
 ## Related timelines
 
