@@ -9,6 +9,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -21,11 +22,13 @@ import { ScrollerComponent } from '../scroller/scroller.component';
 
 import {
   Item,
+  anchorOf,
   buildGraph,
   capColumns,
   mergeEdges,
   nextSelection,
   nodesOnPath,
+  placeMiddleBlock,
   reduceCrossings,
 } from './layered-graph.order';
 import {
@@ -159,8 +162,9 @@ export class LayeredGraphComponent {
   maxNodesPerColumn = input<number | (number | null)[] | null>(null);
   // sort the nodes of the columns to reduce the crossings of the edges; off keeps the order of the input
   optimizeOrder = input<boolean>(true);
-  // with a selection, the nodes on a path through it (the selected one and its peers) move to the middle of the graph,
-  // the others go above and below; off keeps every node where it is
+  // with a selection, the column where it began stays as it is (so its nodes can be clicked one after the other), and in
+  // the other columns the nodes on a path through it are gathered in line with its selected node, the others go above and
+  // below; off keeps every node where it is
   centerSelection = input<boolean>(true);
   // the nodes the host wants faded (e.g. the ones a search does not match); null: none. A node that stands for several
   // ("+n more") is faded when all of them are
@@ -417,6 +421,17 @@ export class LayeredGraphComponent {
   // is linked to only some of them is not lit)
   private readonly related = computed<Set<string> | null>(() => this.onPath());
 
+  // the selected node whose column stays still (see anchorOf); it remembers the column where the selection began
+  private readonly anchor = linkedSignal<string[], { id: string; column: number } | null>({
+    source: this.selection,
+    computation: (selection, previous) => {
+      const graph = untracked(this.graph);
+      const id = anchorOf(graph, selection, previous?.value?.column ?? null);
+
+      return id === null ? null : { id, column: graph.nodes.get(id)!.column };
+    },
+  });
+
   // the order of the nodes in the columns (it does not depend on the selection, or the ordering would be done again at
   // every click), and the edges between them
   private readonly arrangement = computed(() => {
@@ -439,52 +454,89 @@ export class LayeredGraphComponent {
     const rowsMode = this.orientation() === 'rows';
     const { columns: geometry, contentWidth } = this.geometry();
     const { orders, merged, maxRows } = this.arrangement();
-    const related = this.centerSelection() ? this.related() : null;
+    const graph = this.graph();
+    const selection = this.selection();
+    const anchor = this.centerSelection() ? this.anchor() : null;
     const nodeHeight = this.nodeHeight();
     const gap = this.nodeGap();
     const subGap = this.subColumnGap();
 
-    // The nodes of a layer go in three blocks along the cross axis (y for columns, x for rows): the nodes before the
-    // middle block, the middle block (the nodes on a path through the selected one, or the whole layer when nothing is
-    // selected), and the nodes after it. Each block keeps its order and fills the sub-columns (sub-rows) of the layer.
-    // `pitch` is the size of a node on the cross axis with the gap, `middleLine` the line the middle blocks are centered
+    // With a selection, the layer where it began (the anchor) stays as it is, and each of the others goes in three blocks
+    // along the cross axis (y for columns, x for rows): the nodes before the middle block, the middle block (in line with
+    // the selected node of the anchor), and the nodes after it. The middle block has the nodes on a path through the nodes
+    // selected in the other layers: the selection of the layer itself does not count, so a click on another node of the
+    // block does not move them. Each block keeps its order and fills the sub-columns (sub-rows) of the layer.
+    // `pitch` is the size of a node on the cross axis with the gap, `middleLine` the line the layers are centered
     // on: in columns the captions are not in this svg (they stay on top when it scrolls), so the nodes start at 0.
     const pitch = rowsMode ? 0 : nodeHeight + gap;
     const crossSize = rowsMode ? contentWidth : maxRows === 0 ? 0 : maxRows * pitch - gap;
     const middleLine = crossSize / 2;
 
     const placed = new Map<string, PlacedItem>();
-    orders.forEach((order, layer) => {
+    // the places across a block (the rows of a column, the nodes side by side of a row) and their pitch
+    const placesOf = (count: number, layer: number): number => Math.ceil(count / geometry[layer].subColumns);
+    const sizeOf = (layer: number): number => (rowsMode ? geometry[layer].nodeWidth + gap : pitch);
+    const put = (block: Item[], layer: number, from: number): void => {
       const { start, nodeWidth, subColumns: k } = geometry[layer];
-      const isMiddle = (item: Item): boolean => related === null || item.members.some((id) => related.has(id));
+      block.forEach((item, i) => {
+        const across = from + Math.floor(i / k) * sizeOf(layer);
+        const along = i % k;
+        placed.set(
+          item.id,
+          rowsMode
+            ? { ...item, width: nodeWidth, x: across, y: start + along * (nodeHeight + subGap) }
+            : { ...item, width: nodeWidth, x: start + along * (nodeWidth + subGap), y: across },
+        );
+      });
+    };
+    const putWhole = (layer: number): void =>
+      put(orders[layer], layer, middleLine - (placesOf(orders[layer].length, layer) * sizeOf(layer) - gap) / 2);
+
+    // the anchor goes first: the others line up with its selected node (or the "+n more" node it is behind)
+    let line = middleLine;
+    if (anchor) {
+      putWhole(anchor.column);
+      const item = orders[anchor.column].find((x) => x.members.includes(anchor.id));
+      const place = item && placed.get(item.id);
+      if (place) line = rowsMode ? place.x + place.width / 2 : place.y + nodeHeight / 2;
+    }
+
+    orders.forEach((order, layer) => {
+      if (anchor?.column === layer) return;
+
+      const lit = anchor
+        ? nodesOnPath(
+            graph,
+            selection.filter((id) => graph.nodes.get(id)!.column !== layer),
+          )
+        : null;
+      const isMiddle = (item: Item): boolean => lit !== null && item.members.some((id) => lit.has(id));
       const middle = order.filter(isMiddle);
+      if (middle.length === 0) {
+        putWhole(layer);
+
+        return;
+      }
+
       const others = order.filter((item) => !isMiddle(item));
-      // the other nodes are split in two halves, the bigger one first (above, or at the left)
-      const before = others.slice(0, Math.ceil(others.length / 2));
-      const after = others.slice(before.length);
+      const size = sizeOf(layer);
+      const middlePlaces = placesOf(middle.length, layer);
+      const { start, before } = placeMiddleBlock(
+        line,
+        middlePlaces,
+        placesOf(others.length, layer),
+        size,
+        gap,
+        crossSize,
+      );
+      const split = before * geometry[layer].subColumns;
 
-      // the places across a block (the rows of a column, the nodes side by side of a row) and their pitch
-      const places = (count: number): number => Math.ceil(count / k);
-      const size = rowsMode ? nodeWidth + gap : pitch;
-      const middleStart = middleLine - (places(middle.length) * size - gap) / 2;
-      const put = (block: Item[], from: number): void =>
-        block.forEach((item, i) => {
-          const across = from + Math.floor(i / k) * size;
-          const along = i % k;
-          placed.set(
-            item.id,
-            rowsMode
-              ? { ...item, width: nodeWidth, x: across, y: start + along * (nodeHeight + subGap) }
-              : { ...item, width: nodeWidth, x: start + along * (nodeWidth + subGap), y: across },
-          );
-        });
-
-      put(before, middleStart - places(before.length) * size);
-      put(middle, middleStart);
-      put(after, middleStart + places(middle.length) * size);
+      put(others.slice(0, split), layer, start - before * size);
+      put(middle, layer, start);
+      put(others.slice(split), layer, start + middlePlaces * size);
     });
 
-    // the blocks can stick out of the graph by half a step: everything moves (and the graph grows) to make room
+    // the blocks can stick out of the graph by a place: everything moves (and the graph grows) to make room
     let shift = 0;
     let far = rowsMode ? Math.max(0, ...geometry.map((g) => g.start + g.span)) : crossSize;
     let wide = contentWidth;

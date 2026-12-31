@@ -143,6 +143,46 @@ export function nextSelection(graph: LayeredGraph, current: string[], id: string
   return [id, ...rest.filter((other) => linked.has(other))];
 }
 
+// the selected node whose column stays still, while the others line up with it: the one in the column where the selection
+// began (previousColumn), for as long as that column has one. The order of the selection does not tell it, as the owners
+// can give it back in another one. Otherwise the last one of the selection (the oldest, see nextSelection)
+export function anchorOf(graph: LayeredGraph, selected: string[], previousColumn: number | null): string | null {
+  return selected.find((id) => graph.nodes.get(id)?.column === previousColumn) ?? selected.at(-1) ?? null;
+}
+
+// where the middle block of a layer goes, so that it is centered on a line but the layer stays in the graph: the start of
+// the block (px), and how many of the places of the other nodes are before it (the rest are after). A place is a row of a
+// column (or a node across, in rows), `size` is a place with its gap. The others are split in two halves, unless one side
+// has no room. A layer that does not fit anyway (its blocks can take a place more than the layer) sticks out at the end.
+export function placeMiddleBlock(
+  line: number,
+  middlePlaces: number,
+  otherPlaces: number,
+  size: number,
+  gap: number,
+  crossSize: number,
+): { start: number; before: number } {
+  // a place that is short only by the rounding of the px counts
+  const whole = (value: number): number => Math.max(0, Math.floor(value + 1e-6));
+  const length = middlePlaces * size - gap;
+  const half = Math.ceil(otherPlaces / 2);
+
+  const start = Math.max(0, Math.min(line - length / 2, crossSize - length));
+  const roomBefore = whole(start / size);
+  const roomAfter = whole((crossSize - start - length) / size);
+  if (roomBefore + roomAfter >= otherPlaces) {
+    return { start, before: Math.max(Math.min(half, roomBefore), otherPlaces - roomAfter) };
+  }
+
+  // too tight for that: the places of the full layer, so that none is lost to the two rests
+  const capacity = whole((crossSize + gap) / size);
+  const free = Math.max(0, capacity - middlePlaces);
+  const origin = Math.max(0, (crossSize - (capacity * size - gap)) / 2);
+  const index = Math.max(0, Math.min(Math.round((start - origin) / size), free));
+
+  return { start: origin + index * size, before: Math.min(otherPlaces, index) };
+}
+
 // the edges between the items, by key (the ones that end in a hidden node are merged into the "+n more" node)
 export function mergeEdges(columnItems: Item[][], edges: [string, string][]): Map<string, MergedEdge> {
   const itemOf = new Map<string, Item>();

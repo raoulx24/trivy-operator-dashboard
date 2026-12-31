@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   Item,
+  anchorOf,
   buildGraph,
   capColumns,
   mergeEdges,
   nextSelection,
   nodesOnPath,
+  placeMiddleBlock,
   reach,
   reduceCrossings,
 } from './layered-graph.order';
@@ -131,6 +133,54 @@ describe('nextSelection', () => {
     expect(nextSelection(GRAPH, ['cve1', 'web'], 'cve2')).toEqual(['cve2', 'web']);
     expect(nextSelection(GRAPH, ['nginx', 'api', 'cve2'], 'redis')).toEqual(['redis', 'cve2']);
     expect(nextSelection(GRAPH, ['cve1'], 'cve3')).toEqual(['cve3']);
+  });
+});
+
+describe('anchorOf', () => {
+  it('is the oldest selected node, and none without a selection', () => {
+    expect(anchorOf(GRAPH, [], null)).toBeNull();
+    expect(anchorOf(GRAPH, ['web', 'cve2'], null)).toBe('cve2');
+  });
+
+  it('stays in the column where the selection began, in any order of the selection', () => {
+    expect(anchorOf(GRAPH, ['web', 'cve1'], 0)).toBe('cve1');
+    expect(anchorOf(GRAPH, ['cve2', 'web'], 0)).toBe('cve2');
+  });
+
+  it('moves when that column has no selected node left', () => {
+    expect(anchorOf(GRAPH, ['web', 'nginx'], 0)).toBe('nginx');
+  });
+});
+
+// places of 40 (30 and a gap of 10); a graph of 10 places is 390 high
+describe('placeMiddleBlock', () => {
+  const place = (line: number, middle: number, others: number, crossSize = 390) =>
+    placeMiddleBlock(line, middle, others, 40, 10, crossSize);
+
+  it('centers the block on the line, with half of the others on each side', () => {
+    expect(place(215, 1, 4)).toEqual({ start: 200, before: 2 });
+    expect(place(195, 2, 3)).toEqual({ start: 160, before: 2 });
+  });
+
+  it('stops at the ends of the graph, and puts the others where there is room', () => {
+    expect(place(15, 3, 4)).toEqual({ start: 0, before: 0 });
+    expect(place(375, 3, 4)).toEqual({ start: 280, before: 4 });
+    expect(place(55, 1, 4)).toEqual({ start: 40, before: 1 });
+  });
+
+  it('keeps a full layer in the graph, wherever the line is', () => {
+    for (let middle = 1; middle <= 10; middle++) {
+      for (let line = 15; line <= 375; line += 10) {
+        const { start, before } = place(line, middle, 10 - middle);
+        expect(start - before * 40).toBeGreaterThanOrEqual(0);
+        expect(start + 10 * 40 - before * 40 - 10).toBeLessThanOrEqual(390);
+      }
+    }
+  });
+
+  it('sticks out only at the end when the blocks take a place more than there is', () => {
+    const { start, before } = place(215, 1, 10);
+    expect(start - before * 40).toBeGreaterThanOrEqual(0);
   });
 });
 
